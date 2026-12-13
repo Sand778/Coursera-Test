@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="minero-token" content="{{TOKEN}}">
+  <title>MineroBTC · Panel</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<div class="viz-root app">
+  <header class="topbar">
+    <div class="brand">
+      <img src="/favicon.svg" alt="" width="28" height="28">
+      <span>MineroBTC</span>
+    </div>
+    <div id="status-pill" class="pill pill-stopped" role="status" aria-live="polite">
+      <span class="pill-icon" aria-hidden="true">■</span>
+      <span class="pill-text">Cargando…</span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-pause" class="btn btn-ghost hidden" type="button">Pausar</button>
+      <button id="btn-toggle" class="btn btn-primary" type="button">Iniciar minería</button>
+    </div>
+  </header>
+
+  <div id="offline-banner" class="banner banner-critical hidden" role="alert">
+    <strong>Sin conexión con MineroBTC.</strong> El programa parece estar cerrado. Vuelve a abrirlo con el
+    archivo «Iniciar MineroBTC» y recarga esta página.
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab active" role="tab" data-tab="panel" aria-selected="true">Panel</button>
+    <button class="tab" role="tab" data-tab="config" aria-selected="false">Configuración</button>
+    <button class="tab" role="tab" data-tab="calc" aria-selected="false">Calculadora</button>
+    <button class="tab" role="tab" data-tab="log" aria-selected="false">Registro</button>
+    <button class="tab" role="tab" data-tab="help" aria-selected="false">Ayuda</button>
+  </nav>
+
+  <main>
+    <!-- =============================================================== PANEL -->
+    <section id="tab-panel" class="tab-page" role="tabpanel">
+      <div id="onboarding" class="card onboarding hidden">
+        <h2>Bienvenido 👋 Solo falta un paso</h2>
+        <p>Pega la <strong>dirección de tu billetera de Bitcoin</strong>. Si tu equipo llegara a encontrar un bloque,
+          el premio se enviaría directamente a esa dirección. No necesitas crear cuentas en ningún sitio.</p>
+        <div class="field-row">
+          <input id="onb-address" class="input mono" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="bc1q… o 1… o 3…" aria-label="Dirección de Bitcoin">
+          <button id="onb-save" class="btn btn-primary" type="button" disabled>Guardar y empezar</button>
+        </div>
+        <p id="onb-feedback" class="feedback" aria-live="polite"></p>
+        <p class="muted small">¿No tienes billetera? Instala una billetera de Bitcoin reconocida en tu teléfono
+          (por ejemplo, una de código abierto) y copia su dirección para «Recibir».</p>
+      </div>
+
+      <div id="reality-note" class="banner banner-info">
+        <div>
+          <strong>Antes de empezar, lo importante:</strong> minar Bitcoin con una computadora normal funciona como
+          una lotería. La probabilidad de ganar es muy baja y, en promedio, la electricidad cuesta más de lo que se gana.
+          <a href="#" data-goto="calc">Ver los números reales en la calculadora →</a>
+        </div>
+        <button class="icon-btn" type="button" data-dismiss="reality-note" aria-label="Ocultar aviso">✕</button>
+      </div>
+
+      <div class="tiles">
+        <div class="tile">
+          <div class="tile-label">Velocidad</div>
+          <div class="tile-value" id="t-hashrate">—</div>
+          <div class="tile-sub" id="t-hashrate-sub">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Acciones aceptadas</div>
+          <div class="tile-value" id="t-shares">—</div>
+          <div class="tile-sub" id="t-shares-sub">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Mejor dificultad de la sesión</div>
+          <div class="tile-value" id="t-best">—</div>
+          <div class="tile-sub" id="t-best-sub">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Tiempo minando</div>
+          <div class="tile-value" id="t-time">—</div>
+          <div class="tile-sub" id="t-time-sub">&nbsp;</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Velocidad de minado</h3>
+            <p class="muted small">Hashes calculados por segundo por todo tu equipo</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Periodo del gráfico">
+            <button class="seg active" data-range="fast" type="button">Última hora</button>
+            <button class="seg" data-range="slow" type="button">24 horas</button>
+          </div>
+        </div>
+        <div id="chart" class="chart" aria-label="Gráfico de velocidad de minado"></div>
+        <details class="table-toggle">
+          <summary>Ver como tabla</summary>
+          <div class="table-wrap"><table class="data-table" id="chart-table"><thead><tr><th>Hora</th><th class="num">Velocidad</th></tr></thead><tbody></tbody></table></div>
+        </details>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Conexión con el pool</h3>
+          <dl class="kv" id="pool-info"></dl>
+        </div>
+        <div class="card">
+          <h3>Protección del equipo</h3>
+          <dl class="kv" id="protect-info"></dl>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Últimas acciones enviadas</h3>
+          <p class="muted small">Una «acción» (share) es una prueba de que tu equipo está trabajando. No es dinero:
+            demuestra que el minero funciona bien.</p>
+          <div class="table-wrap"><table class="data-table" id="shares-table">
+            <thead><tr><th>Hora</th><th>Resultado</th><th class="num">Dificultad</th><th class="num">Respuesta</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <h3>Actividad reciente</h3>
+          <ul class="events" id="events"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Desde que usas MineroBTC</h3>
+        <div class="totals" id="totals"></div>
+      </div>
+    </section>
+
+    <!-- =============================================================== CONFIG -->
+    <section id="tab-config" class="tab-page hidden" role="tabpanel">
+      <form id="config-form" class="form" novalidate>
+        <div class="card">
+          <h3>1 · Tu dirección de Bitcoin</h3>
+          <p class="muted small">Ahí se enviaría el premio si tu equipo encontrara un bloque. Revisa que sea tuya.</p>
+          <input id="cfg-direccion" name="direccion" class="input mono" type="text" autocomplete="off"
+                 spellcheck="false" placeholder="bc1q…">
+          <p id="cfg-direccion-feedback" class="feedback" aria-live="polite"></p>
+          <label class="label" for="cfg-nombre">Nombre de este equipo (para identificarlo en el pool)</label>
+          <input id="cfg-nombre" name="nombre_equipo" class="input" type="text" maxlength="32">
+        </div>
+
+        <div class="card">
+          <h3>2 · Pool de minería</h3>
+          <p class="muted small">Los pools «solo» envían el bloque completo a tu dirección si lo encuentras. Son los únicos
+            adecuados para una computadora normal. Si el principal falla, se usa el de respaldo automáticamente.</p>
+          <label class="label" for="cfg-pool1">Pool principal</label>
+          <select id="cfg-pool1" class="input"></select>
+          <input id="cfg-pool1-url" class="input mono hidden" type="text" placeholder="stratum+tcp://servidor:puerto">
+          <label class="label" for="cfg-pool2">Pool de respaldo</label>
+          <select id="cfg-pool2" class="input"></select>
+          <input id="cfg-pool2-url" class="input mono hidden" type="text" placeholder="stratum+tcp://servidor:puerto">
+        </div>
+
+        <div class="card">
+          <h3>3 · Rendimiento</h3>
+          <label class="label" for="cfg-hilos">Núcleos del procesador a usar: <output id="out-hilos">1</output>
+            <span class="muted">de <span id="cpu-count">?</span></span></label>
+          <input id="cfg-hilos" name="hilos" type="range" min="1" max="4" step="1" class="range">
+          <p class="muted small">Recomendado: todos menos uno, para que el equipo siga respondiendo bien.</p>
+          <label class="label" for="cfg-intensidad">Intensidad: <output id="out-intensidad">100</output> %</label>
+          <input id="cfg-intensidad" name="intensidad" type="range" min="10" max="100" step="5" class="range">
+          <p class="muted small">Menos intensidad = el procesador descansa a ratos: menos calor, ruido y consumo.</p>
+          <label class="check"><input type="checkbox" name="prioridad_baja"> Prioridad baja (tus otros programas van primero)</label>
+        </div>
+
+        <div class="card">
+          <h3>4 · Protecciones automáticas</h3>
+          <label class="check"><input type="checkbox" name="pausar_con_bateria"> Pausar cuando el portátil use la batería</label>
+          <div class="inline-field">
+            <label class="label" for="cfg-temp">Pausar si el procesador supera</label>
+            <input id="cfg-temp" name="temperatura_maxima" class="input input-sm" type="number" min="0" max="105" step="1">
+            <span>°C <span class="muted small">(0 = desactivado)</span></span>
+          </div>
+          <p class="muted small" id="temp-note"></p>
+          <label class="check"><input type="checkbox" name="solo_inactivo"> Minar solo cuando no esté usando el equipo</label>
+          <div class="inline-field">
+            <label class="label" for="cfg-idle">Considerar inactivo tras</label>
+            <input id="cfg-idle" name="minutos_inactividad" class="input input-sm" type="number" min="1" max="240">
+            <span>minutos sin usar teclado ni ratón</span>
+          </div>
+          <label class="check"><input type="checkbox" name="horario_activo"> Minar solo en un horario (por ejemplo, tarifa eléctrica nocturna)</label>
+          <div class="inline-field">
+            <label class="label" for="cfg-h1">De</label>
+            <input id="cfg-h1" name="horario_inicio" class="input input-sm" type="time">
+            <label class="label" for="cfg-h2">a</label>
+            <input id="cfg-h2" name="horario_fin" class="input input-sm" type="time">
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>5 · Funcionamiento continuo</h3>
+          <p class="muted small">Una computadora apagada no puede minar. Lo que sí hace MineroBTC es arrancar solo cada vez
+            que enciendes el equipo y evitar que se suspenda mientras mina.</p>
+          <label class="check"><input type="checkbox" id="cfg-autoinicio"> Iniciar MineroBTC automáticamente al encender el equipo</label>
+          <p class="muted small" id="autostart-note"></p>
+          <label class="check"><input type="checkbox" name="minar_al_abrir"> Empezar a minar en cuanto se abra el programa</label>
+          <label class="check"><input type="checkbox" name="evitar_suspension"> Evitar que el equipo se suspenda mientras mina</label>
+        </div>
+
+        <details class="card advanced">
+          <summary><h3>Opciones avanzadas</h3></summary>
+          <label class="label" for="cfg-diff">Dificultad sugerida al pool (0 = automática)</label>
+          <input id="cfg-diff" name="dificultad_sugerida" class="input input-sm" type="number" min="0" step="any">
+          <label class="label" for="cfg-port">Puerto del panel (requiere reiniciar el programa)</label>
+          <input id="cfg-port" name="puerto_panel" class="input input-sm" type="number" min="1024" max="65000">
+          <p class="muted small">Carpeta de datos y registros: <code id="data-dir"></code></p>
+        </details>
+
+        <div class="form-actions">
+          <p id="config-feedback" class="feedback" aria-live="polite"></p>
+          <button class="btn btn-primary" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =============================================================== CALCULADORA -->
+    <section id="tab-calc" class="tab-page hidden" role="tabpanel">
+      <div class="card">
+        <h3>¿Cuánto puedo ganar con mi equipo?</h3>
+        <p class="muted small">Usa datos reales y actuales de la red de Bitcoin. Sin promesas, solo matemáticas.</p>
+        <form id="calc-form" class="calc-grid" novalidate>
+          <label class="label">Velocidad de tu equipo (H/s)
+            <input name="hashrate" class="input" type="number" min="0" step="any">
+          </label>
+          <label class="label">Consumo extra al minar (vatios)
+            <input name="watts" class="input" type="number" min="1" step="1">
+          </label>
+          <label class="label">Precio de la electricidad (por kWh)
+            <input name="kwh" class="input" type="number" min="0" step="0.01">
+          </label>
+          <label class="label">Moneda
+            <select name="moneda" class="input"><option value="USD">Dólares (USD)</option><option value="EUR">Euros (EUR)</option></select>
+          </label>
+          <div class="calc-actions">
+            <button id="btn-measure" class="btn btn-ghost" type="button">Medir mi equipo</button>
+            <button class="btn btn-primary" type="submit">Calcular</button>
+          </div>
+        </form>
+        <p id="calc-feedback" class="feedback" aria-live="polite"></p>
+      </div>
+
+      <div id="calc-result" class="hidden">
+        <div class="banner banner-info big-summary" id="calc-summary"></div>
+        <div class="tiles">
+          <div class="tile"><div class="tile-label">Tiempo promedio para encontrar un bloque</div><div class="tile-value" id="c-time">—</div></div>
+          <div class="tile"><div class="tile-label">Probabilidad de encontrar un bloque en un año</div><div class="tile-value" id="c-prob">—</div></div>
+          <div class="tile"><div class="tile-label">Ingreso promedio por mes</div><div class="tile-value" id="c-income">—</div><div class="tile-sub" id="c-income-sub"></div></div>
+          <div class="tile"><div class="tile-label">Electricidad por mes</div><div class="tile-value" id="c-cost">—</div><div class="tile-sub" id="c-cost-sub"></div></div>
+        </div>
+        <div class="card">
+          <h3>Tu equipo frente a la red</h3>
+          <dl class="kv" id="calc-details"></dl>
+          <p class="muted small" id="calc-source"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== REGISTRO -->
+    <section id="tab-log" class="tab-page hidden" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <h3>Registro del programa</h3>
+          <label class="check small"><input type="checkbox" id="log-follow" checked> Seguir automáticamente</label>
+        </div>
+        <div id="log" class="log mono" tabindex="0" aria-label="Registro"></div>
+      </div>
+    </section>
+
+    <!-- =============================================================== AYUDA -->
+    <section id="tab-help" class="tab-page hidden" role="tabpanel">
+      <div class="card faq">
+        <h3>Preguntas frecuentes</h3>
+        <details open>
+          <summary>¿Puede minar con la computadora apagada?</summary>
+          <p><strong>No.</strong> Minar es hacer cálculos, y una computadora apagada no calcula. Ningún programa puede hacerlo,
+            y desconfía de cualquiera que lo prometa. Lo que MineroBTC sí hace para que la minería sea «continua»:</p>
+          <ul>
+            <li>Arranca solo cada vez que enciendes el equipo (Configuración → Funcionamiento continuo).</li>
+            <li>Evita que el equipo se suspenda por inactividad mientras mina.</li>
+            <li>Se reconecta solo si se cae internet o el pool, y cambia a un pool de respaldo si hace falta.</li>
+            <li>Reinicia sus propios procesos si alguno falla.</li>
+          </ul>
+          <p>En un portátil, cerrar la tapa suele suspenderlo: revisa las opciones de energía de tu sistema si quieres
+            que siga minando con la tapa cerrada (y vigila la temperatura).</p>
+        </details>
+        <details>
+          <summary>¿Cuánto dinero voy a ganar?</summary>
+          <p>Con sinceridad: lo más probable es que <strong>nada</strong>. La red de Bitcoin usa máquinas especializadas (ASIC)
+            millones de veces más rápidas que cualquier computadora. Con un PC, minar Bitcoin es una lotería con
+            una probabilidad diminuta, pero real, de ganar un bloque completo. Abre la <a href="#" data-goto="calc">Calculadora</a>
+            para ver los números exactos de tu equipo.</p>
+        </details>
+        <details>
+          <summary>¿Qué es un «pool solo» y por qué se usa?</summary>
+          <p>Un pool normal reparte el premio entre todos según su trabajo, pero exige una velocidad mínima que una
+            computadora no alcanza, así que nunca pagaría nada. En un pool «solo» minas por tu cuenta: si tu equipo
+            encuentra un bloque, el premio completo (más de 3 BTC) va directo a tu dirección, sin cuentas ni retiros.</p>
+        </details>
+        <details>
+          <summary>¿Qué significan «acciones» y «mejor dificultad»?</summary>
+          <p>Las <strong>acciones</strong> (shares) son soluciones «fáciles» que demuestran que tu equipo trabaja bien. La
+            <strong>mejor dificultad</strong> es el mejor resultado que ha conseguido tu equipo: para ganar un bloque tendría que
+            superar la dificultad de la red, que se muestra en «Conexión con el pool».</p>
+        </details>
+        <details>
+          <summary>¿Puede dañar mi computadora?</summary>
+          <p>Minar mantiene el procesador trabajando al máximo, lo que genera calor, ruido y consumo. MineroBTC lo controla:
+            prioridad baja, intensidad ajustable, pausa por temperatura (en Linux) y pausa al usar batería. En portátiles,
+            usa una intensidad moderada y una superficie ventilada.</p>
+        </details>
+        <details>
+          <summary>¿Existen alternativas que sí den dinero?</summary>
+          <ul>
+            <li><strong>Mineros ASIC pequeños</strong> (de unos 15 W): siguen siendo lotería, pero millones de veces más rápidos que un PC.</li>
+            <li><strong>Mineros ASIC profesionales:</strong> solo son rentables con electricidad muy barata.</li>
+            <li><strong>Otras criptomonedas pensadas para CPU</strong> (como Monero): una computadora gana algo de forma
+              constante, aunque suele ser muy poco frente al costo de la electricidad.</li>
+          </ul>
+          <p class="warn-text">⚠ Cuidado con la «minería en la nube» que promete ganancias fijas: la mayoría son estafas.</p>
+        </details>
+        <details>
+          <summary>El pool no conecta. ¿Qué hago?</summary>
+          <p>Comprueba tu conexión a internet y que tu antivirus o firewall no bloquee a Python. Puedes probar los pools
+            desde una terminal con <code>python -m minero prueba --conexion</code>. Si un pool deja de funcionar,
+            elige otro en Configuración.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>MineroBTC v{{VERSION}} · Código abierto · Panel local, solo accesible desde este equipo</span>
+    <button id="btn-quit" class="btn btn-ghost btn-sm" type="button">Cerrar MineroBTC</button>
+  </footer>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="tooltip" class="tooltip hidden" role="tooltip"></div>
+</div>
+</body>
+</html>
