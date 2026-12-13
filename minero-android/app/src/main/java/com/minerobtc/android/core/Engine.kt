@@ -41,6 +41,8 @@ data class EngineSnapshot(
     val blockHeight: Int?,
     val stats: StatsSnapshot,
     val history: List<HistoryPoint>,
+    /** La intensidad la está ajustando sola la optimización automática. */
+    val adaptiveActive: Boolean = false,
 )
 
 /** Error con un mensaje pensado para mostrarse al usuario. */
@@ -82,6 +84,7 @@ class MiningEngine(
     private var seq = 0L
     @Volatile private var currentJob: PreparedJob? = null
     @Volatile private var intensity = 0.5
+    @Volatile private var adaptiveLive = false
     @Volatile var networkDifficulty: Double? = null; private set
     @Volatile var blockHeight: Int? = null; private set
     @Volatile private var sessionStarted: Long? = null
@@ -110,6 +113,7 @@ class MiningEngine(
         MinerLog.i(tag, "Iniciando minería con ${newSettings.threads} hilo(s), intensidad ${newSettings.intensity} %.")
         settings = newSettings
         intensity = newSettings.intensity / 100.0
+        adaptiveLive = false
         lastError = ""
         manualPause = false
         synchronized(lock) {
@@ -146,6 +150,7 @@ class MiningEngine(
         oldClient?.join(5_000)
         oldWorkers.forEach { it.join(3_000) }
         hashrate = 0.0
+        adaptiveLive = false
         synchronized(samples) { samples.clear() }
         sessionStarted = null
         stats.save()
@@ -182,11 +187,24 @@ class MiningEngine(
         wakeWorkers()
     }
 
+    /**
+     * Fija la intensidad en vivo (fracción 0..1) sin tocar la configuración guardada.
+     * La usa la optimización automática; se aplica al instante sin reiniciar los hilos.
+     */
+    fun setLiveIntensity(fraction: Double) {
+        intensity = fraction.coerceIn(0.05, 1.0)
+        adaptiveLive = true
+    }
+
     /** Aplica una configuración nueva sin cerrar la app. */
     fun applySettings(newSettings: Settings) {
         val old = settings
         settings = newSettings
-        intensity = newSettings.intensity / 100.0
+        // Si la optimización automática está activa manda ella; si no, manda el control manual.
+        if (!newSettings.adaptiveEnabled || !running) {
+            intensity = newSettings.intensity / 100.0
+            adaptiveLive = false
+        }
         if (!running) return
         val needsRestart = old.address != newSettings.address || old.workerName != newSettings.workerName ||
             old.pools != newSettings.pools || old.threads != newSettings.threads
@@ -565,7 +583,8 @@ class MiningEngine(
             peakHashrate = peakHashrate,
             activeThreads = list.count { it.isAlive },
             threads = if (list.isNotEmpty()) list.size else settings.threads,
-            intensity = settings.intensity,
+            intensity = if (adaptiveLive) Math.round(intensity * 100).toInt().coerceIn(1, 100) else settings.intensity,
+            adaptiveActive = adaptiveLive && running,
             sessionStart = sessionStarted,
             pool = pool,
             networkDifficulty = networkDifficulty,

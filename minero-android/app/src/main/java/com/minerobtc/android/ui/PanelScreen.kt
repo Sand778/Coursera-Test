@@ -99,7 +99,8 @@ private fun StatusCard(state: AppState, actions: MinerActions, onOpenSettings: (
         Column(Modifier.semantics(mergeDescendants = true) { contentDescription = "Velocidad actual: $rateText" }) {
             Text(rateText, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold), color = c.textPrimary)
             val detail = if (e.running) {
-                "Velocidad actual · ${e.activeThreads} de ${e.threads} núcleos · intensidad ${e.intensity} %"
+                val intensityText = if (e.adaptiveActive) "intensidad ${e.intensity} % (automática)" else "intensidad ${e.intensity} %"
+                "Velocidad actual · ${e.activeThreads} de ${e.threads} núcleos · $intensityText"
             } else {
                 "Velocidad actual"
             }

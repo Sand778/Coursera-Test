@@ -26,6 +26,8 @@ data class Settings(
     val minBatteryLevel: Int = 50,
     val pauseOnPowerSave: Boolean = true,
     val pauseOnThermal: Boolean = true,
+    /** Ajusta sola la intensidad para la mayor velocidad sostenida sin recalentar. */
+    val adaptiveEnabled: Boolean = true,
     val startOnBoot: Boolean = false,
     val pricePerKwh: Double = 0.15,
     val watts: Double = 5.0,
@@ -55,6 +57,7 @@ data class Settings(
         put("bateria_minima", minBatteryLevel)
         put("pausar_ahorro_energia", pauseOnPowerSave)
         put("pausar_calor_sistema", pauseOnThermal)
+        put("optimizacion_automatica", adaptiveEnabled)
         put("arrancar_al_encender", startOnBoot)
         put("precio_kwh", pricePerKwh)
         put("consumo_watts", watts)
@@ -132,6 +135,7 @@ data class Settings(
                 minBatteryLevel = clampInt(raw, "bateria_minima", 10, 100, d.minBatteryLevel),
                 pauseOnPowerSave = raw.optBoolean("pausar_ahorro_energia", d.pauseOnPowerSave),
                 pauseOnThermal = raw.optBoolean("pausar_calor_sistema", d.pauseOnThermal),
+                adaptiveEnabled = raw.optBoolean("optimizacion_automatica", d.adaptiveEnabled),
                 startOnBoot = raw.optBoolean("arrancar_al_encender", d.startOnBoot),
                 pricePerKwh = clampDouble(raw, "precio_kwh", 0.0, 100.0, d.pricePerKwh),
                 watts = clampDouble(raw, "consumo_watts", 0.5, 5000.0, d.watts),

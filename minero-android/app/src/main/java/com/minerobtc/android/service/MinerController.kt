@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.minerobtc.android.core.Address
+import com.minerobtc.android.core.AdaptiveController
 import com.minerobtc.android.core.DeviceStatus
 import com.minerobtc.android.core.EngineSnapshot
 import com.minerobtc.android.core.EventKind
@@ -55,6 +56,8 @@ object MinerController {
     }.asCoroutineDispatcher()
 
     private val protection = Protection()
+    private val adaptive = AdaptiveController()
+    @Volatile private var adaptiveWasOn = true
     @Volatile private var device = DeviceStatus()
     @Volatile private var startError: String? = null
     private lateinit var mutableState: MutableStateFlow<AppState>
@@ -75,6 +78,8 @@ object MinerController {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
             },
         )
+        // Sincroniza la intensidad en vivo con la que el usuario tenga guardada.
+        engine.applySettings(settingsStore.current)
         device = DeviceMonitor.read(appContext)
         mutableState = MutableStateFlow(buildState())
         initialized = true
@@ -115,7 +120,34 @@ object MinerController {
     fun checkProtection() {
         if (!initialized) return
         device = DeviceMonitor.read(appContext)
-        engine.setAutoPause(protection.evaluate(settingsStore.current, device))
+        val settings = settingsStore.current
+        engine.setAutoPause(protection.evaluate(settings, device))
+        applyAdaptive(settings)
+    }
+
+    /**
+     * Optimización automática: mientras se mina, ajusta la intensidad para la mayor
+     * velocidad sostenida sin recalentar. No cambia la configuración guardada ni toca
+     * las pausas de protección; solo elige la intensidad de trabajo.
+     */
+    private fun applyAdaptive(settings: Settings) {
+        if (!settings.adaptiveEnabled) {
+            if (adaptiveWasOn) { // al apagarla, vuelve a la intensidad manual y olvida lo aprendido
+                adaptive.reset()
+                engine.applySettings(settings)
+                adaptiveWasOn = false
+            }
+            return
+        }
+        adaptiveWasOn = true
+        if (!engine.running || engine.paused) return
+        val recommended = adaptive.recommend(
+            ceilingPercent = settings.intensity,
+            maxBatteryTempC = settings.maxBatteryTemp,
+            tempC = device.batteryTempC,
+            thermalStatus = device.thermalStatus,
+        )
+        engine.setLiveIntensity(recommended / 100.0)
     }
 
     fun refreshNow() {
@@ -176,6 +208,7 @@ object MinerController {
     internal fun startEngine(onFailure: () -> Unit) {
         scope.launch(engineDispatcher) {
             try {
+                adaptive.reset() // empieza a aprender de cero en cada sesión de minería
                 checkProtection()
                 engine.start(settingsStore.current)
                 checkProtection()

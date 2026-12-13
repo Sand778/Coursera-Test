@@ -84,7 +84,7 @@ fun SettingsScreen(state: AppState, actions: MinerActions, contentPadding: Paddi
                 onDone = { v -> actions.update { it.copy(threads = v.roundToInt()) } },
             )
             LabeledSlider(
-                label = "Intensidad",
+                label = if (s.adaptiveEnabled) "Intensidad máxima" else "Intensidad",
                 valueText = { "${it.roundToInt()} %" },
                 value = s.intensity.toFloat(),
                 range = 10f..100f,
@@ -93,6 +93,12 @@ fun SettingsScreen(state: AppState, actions: MinerActions, contentPadding: Paddi
             )
             Text("Con intensidad baja, el procesador descansa entre ráfagas de trabajo y el teléfono se calienta menos.",
                 style = MaterialTheme.typography.bodySmall, color = Tokens.colors.textSecondary)
+            SwitchRow(
+                "Optimización automática",
+                "Ajusta sola la intensidad para la mayor velocidad posible sin recalentar. Aprende cómo se calienta " +
+                    "tu teléfono y usa el ajuste de arriba como tope. No cambia tu probabilidad de encontrar un bloque.",
+                s.adaptiveEnabled,
+            ) { v -> actions.update { it.copy(adaptiveEnabled = v) } }
         }
 
         SectionCard("Cuidado del teléfono", subtitle = "La minería se pausa sola y vuelve en cuanto todo está bien.") {

@@ -45,6 +45,15 @@ private val FAQ = listOf(
         "muchísimo más que la edad del universo en encontrar un bloque. MineroBTC es real y si ocurriera el premio " +
         "completo (más de 3 BTC) iría a tu billetera, pero tómalo como un boleto de lotería, no como un ingreso. " +
         "La calculadora te muestra los números exactos.",
+    "¿Usa inteligencia artificial para minar más rápido?" to
+        "La optimización automática sí aprende, pero conviene entender qué puede y qué no puede hacer. Minar Bitcoin es " +
+        "probar números al azar con la función SHA-256, que está hecha a propósito para que no exista ningún atajo: " +
+        "ninguna IA puede «aprender» a acertar antes, porque si pudiera, Bitcoin entero se rompería. Así que nada " +
+        "acelera el cálculo en sí ni mejora tu probabilidad de encontrar un bloque. Lo que sí se puede optimizar es " +
+        "cuánto trabaja el teléfono sin recalentarse: si va a tope, se calienta, el sistema baja la velocidad del " +
+        "procesador o la minería se pausa, y la velocidad media baja. La optimización automática aprende cómo se " +
+        "calienta TU teléfono y mantiene el punto justo por debajo del límite, donde la velocidad sostenida es la " +
+        "mayor. Es como un termostato que se ajusta solo. Puedes activarla o apagarla en Ajustes.",
     "¿Puede minar con el teléfono apagado?" to
         "No. Minar es hacer cálculos y un teléfono apagado no calcula nada; ninguna app puede hacerlo. Lo que sí hace " +
         "MineroBTC es seguir minando con la pantalla apagada, volver a empezar sola al encender el teléfono (si lo " +

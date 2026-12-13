@@ -2,7 +2,7 @@
 
 La versión para teléfonos Android del minero de Bitcoin MineroBTC: una app nativa (Kotlin y Jetpack Compose), en español, que mina para un pool usando el procesador del teléfono y cuida la batería.
 
-**Descargar:** [`descargas/MineroBTC-1.0.0.apk`](descargas/MineroBTC-1.0.0.apk) (1,4 MB, Android 8.0 o superior). La página de descarga, con los pasos de instalación, está en [`descargas/index.html`](descargas/index.html).
+**Descargar:** [`descargas/MineroBTC-1.1.0.apk`](descargas/MineroBTC-1.1.0.apk) (1,4 MB, Android 8.0 o superior). La página de descarga, con los pasos de instalación, está en [`descargas/index.html`](descargas/index.html).
 
 ## Lo que hay que saber
 
@@ -21,7 +21,7 @@ La app nunca pide tus palabras de recuperación ni contraseñas, solo la direcci
 
 ### Comprobar el archivo
 
-- SHA-256 del APK: `0e566072727a89b2b4acc6dbb61f876cbb2ea361c02bc251c2c8b8c4b8adc832`
+- SHA-256 del APK: `a5657194a5c7c9dfb496a12ca79bfca59b5764afec4ab185aa35fd81b89ad2f3`
 - Huella SHA-256 del certificado de firma: `40:70:99:ae:4b:b6:36:01:25:8c:d3:3b:b8:39:00:a9:0a:90:6a:3d:97:d5:07:53:30:bd:2b:ce:23:b1:c7:77`
 
 ## Qué hace
@@ -29,7 +29,8 @@ La app nunca pide tus palabras de recuperación ni contraseñas, solo la direcci
 - **Minería real por Stratum V1** contra Public Pool (solo, 0 % de comisión), con CKPool Solo (2 %) como respaldo. También admite cualquier pool `stratum+tcp://` o `stratum+ssl://`. Se reconecta con espera progresiva, cambia al pool de respaldo tras 3 fallos y vuelve al principal después de 15 minutos.
 - **Hash SHA-256d optimizado** en Kotlin puro: midestado de la cabecera, sin asignaciones de memoria en el bucle y descarte rápido con los 32 bits altos. Cada envío se vuelve a comprobar con `MessageDigest` antes de mandarlo al pool.
 - **Servicio en primer plano** con notificación fija y botones de Pausar, Reanudar y Detener. Usa un *wakelock* parcial solo mientras mina y se reinicia sola si Android la cierra (`START_STICKY`).
-- **Protecciones activadas por defecto:** mina solo mientras carga; pausa si la batería pasa de 40 °C (vuelve a 37 °C); sin cargador, pausa con menos del 50 % de batería; pausa con el ahorro de energía; pausa si Android avisa de calor; usa la mitad de los núcleos al 50 % de intensidad.
+- **Protecciones activadas por defecto:** mina solo mientras carga; pausa si la batería pasa de 40 °C (vuelve a 37 °C); sin cargador, pausa con menos del 50 % de batería; pausa con el ahorro de energía; pausa si Android avisa de calor; usa la mitad de los núcleos.
+- **Optimización automática (`AdaptiveController`):** control adaptativo que aprende la respuesta térmica del teléfono (cuántos grados sube la batería por punto de intensidad) y ajusta la intensidad para la mayor velocidad SOSTENIDA sin que salten las pausas por calor; el control manual pasa a ser el tope. No acelera el cálculo de hashes ni cambia la probabilidad de encontrar un bloque: SHA-256 no tiene atajos, así que eso es imposible por diseño. Se puede desactivar.
 - **Supervisión:** si un hilo de minería falla, se reinicia (máximo 10 veces cada 5 minutos). Las estadísticas se guardan cada minuto y la configuración se escribe de forma atómica (si se corrompe, se recupera sola).
 - **Interfaz en español** con modo claro y oscuro: panel con gráfica interactiva, calculadora de rentabilidad con datos de mempool.space o blockchain.info, ajustes, ayuda y registro técnico.
 
@@ -44,8 +45,9 @@ app/src/main/java/com/minerobtc/android/
              Notifications, BootReceiver
   ui/        Pantallas en Compose: Panel, Calculadora, Ajustes,
              Ayuda, Bienvenida
-app/src/test/  55 pruebas: hash, direcciones, motor contra un pool
-               simulado, protecciones, calculadora e interfaz (Robolectric)
+app/src/test/  63 pruebas: hash, direcciones, motor contra un pool
+               simulado, protecciones, optimización adaptativa,
+               calculadora e interfaz (Robolectric)
 descargas/     APK firmado y página de descarga
 ```
 
@@ -72,5 +74,5 @@ Sin ese archivo, `assembleRelease` firma con la clave de depuración. Las actual
 
 ## Qué se ha probado y qué no
 
-- **Probado:** 55 pruebas automáticas pasan. El motor completo envía shares a un pool Stratum simulado que los valida por su cuenta. También se probaron la reconexión, el cambio de pool, la detección de bloque, las pausas, el reinicio de hilos caídos y la interfaz en Robolectric con capturas. El lint de Android no encuentra errores.
+- **Probado:** 63 pruebas automáticas pasan. El motor completo envía shares a un pool Stratum simulado que los valida por su cuenta. También se probaron la reconexión, el cambio de pool, la detección de bloque, las pausas, el reinicio de hilos caídos y la interfaz en Robolectric con capturas. El lint de Android no encuentra errores.
 - **Sin probar:** un teléfono o emulador real (el equipo donde se compiló no tiene aceleración para el emulador), los pools reales desde ese equipo, y el comportamiento del servicio en segundo plano en las capas de Android de cada fabricante (Samsung, Xiaomi y otros cierran apps con más agresividad).
