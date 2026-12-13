@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descargar MineroBTC Android</title>
+<meta name="claude:search" content="Página de descarga de MineroBTC, una app para Android que mina Bitcoin con el teléfono. Tiene un botón para descargar el APK, los pasos para instalarlo fuera de Google Play, capturas de la app, sus protecciones de batería y la huella para comprobar el archivo. Fondo naranja de Bitcoin con un teléfono que muestra el panel de la app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#0b0b0b);--card:light-dark(#fff,#161616);--ink:light-dark(#1a1203,#f2efe9);--soft:light-dark(#5b5449,#b4aca0);--line:light-dark(#e4e0d8,#2a2a2a);--brand:#f7931a;--brandInk:#1a1203;--link:light-dark(#a35200,#ffb35c);--warnBg:light-dark(#fff4e5,#2a1d0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:700;margin-bottom:18px}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px}
+a{color:var(--link)}
+img{max-width:100%;display:block}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* Portada */
+.hero{background:var(--brand);color:var(--brandInk);padding-bottom:0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.hero .copy{padding-bottom:clamp(32px,5vw,72px);align-self:center}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;margin-bottom:28px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--brandInk);display:grid;place-items:center}
+.lead{font-size:19px;max-width:34em;margin:18px 0 28px}
+.dl{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 26px;border-radius:999px;background:var(--brandInk);color:#fff;text-decoration:none;font-weight:600;font-size:18px}
+.dl:hover{background:#000}
+.dl:focus-visible,.nav button:focus-visible,summary:focus-visible{outline:3px solid var(--brandInk);outline-offset:3px}
+.meta{margin-top:14px;font-size:14px;opacity:.85}
+.phones{position:relative;height:clamp(420px,52vw,600px)}
+.phone{position:absolute;bottom:-60px;width:clamp(210px,22vw,290px);aspect-ratio:540/1161;border-radius:36px;background:#111;padding:9px;box-shadow:0 24px 60px rgba(26,18,3,.35)}
+.phone img{width:100%;height:100%;border-radius:28px;object-fit:cover;object-position:top}
+.phone.front{right:clamp(60px,12vw,150px);z-index:2}
+.phone.back{right:0;bottom:-20px;transform:rotate(6deg);opacity:.96}
+
+/* Aviso honesto */
+.truth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.truth div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.truth b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:22px;line-height:1.15;margin-bottom:8px}
+.truth p{color:var(--soft);margin:0}
+
+/* Pasos */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--brandInk);font-weight:700;margin-bottom:12px}
+.steps p{color:var(--soft);margin:0}
+.note{margin-top:16px;background:var(--warnBg);border-radius:12px;padding:14px 16px;font-size:15px}
+
+/* Galería */
+.gal-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.nav{display:flex;gap:8px;margin-bottom:18px}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.gallery{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.gallery figure{flex:none;width:clamp(200px,24vw,260px);margin:0;scroll-snap-align:start}
+.gallery img{border-radius:20px;border:1px solid var(--line);aspect-ratio:540/1161;object-fit:cover;object-position:top;background:var(--card)}
+.gallery figcaption{font-size:15px;color:var(--soft);margin-top:10px}
+
+/* Protecciones y permisos */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.rows{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row span{color:var(--soft);font-size:15px}
+.row b{font-weight:600;text-align:right}
+.perm .row{grid-template-columns:minmax(0,11em) minmax(0,1fr)}
+.perm .row b{text-align:left}
+
+/* Comprobación */
+.check{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.check dt{font-weight:600;margin-top:12px}
+.check dt:first-child{margin-top:0}
+.check dd{margin:4px 0 0}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin:10px 0 0;color:var(--soft)}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+
+@media(max-width:900px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .phones{height:360px}
+  .phone{width:200px}
+  .phone.front{right:auto;left:calc(50% - 100px)}
+  .phone.back{display:none}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .truth,.two{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}.dl{width:100%;justify-content:center}.perm .row{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.gallery{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="copy">
+      <div class="brand">
+        <span class="logo"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(12 12 12)" fill="none" stroke="#f7931a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M8 5h5a3.2 3.2 0 0 1 0 6.4H8M8 11.4h6a3.3 3.3 0 0 1 0 6.6H8M10 3v2M13 3v2M10 19v2M13 19v2"/></g></svg></span>
+        MineroBTC para Android
+      </div>
+      <h1>Mina Bitcoin con tu teléfono, cuidando la batería</h1>
+      <p class="lead">Una app gratuita que pone a trabajar el procesador de tu teléfono para un pool de minería. Mina mientras carga, se pausa sola si el teléfono se calienta y te dice con números reales cuánto puedes esperar. Sin cuentas, sin anuncios y sin comisiones de la app.</p>
+      <a class="dl" id="descargar" href="https://github.com/Sand778/Coursera-Test/raw/claude/happy-feynman-bcd1oq/minero-android/descargas/MineroBTC-1.0.0.apk">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        Descargar APK · 1,4 MB
+      </a>
+      <p class="meta">Versión 1.0.0 · Android 8.0 o superior · Se instala fuera de Google Play (abajo te explicamos cómo).</p>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone back"><img src="capturas/panel-oscuro.webp" alt=""></div>
+      <div class="phone front"><img src="capturas/panel.webp" alt=""></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="antes">
+  <div class="wrap">
+    <h2>Antes de instalar, tres verdades</h2>
+    <div class="truth">
+      <div><b>Ganarás muy poco o nada</b><p>Un teléfono hace entre unos cientos de miles y un par de millones de cálculos por segundo; la red de Bitcoin entera es unas mil billones de veces más rápida. Con 1 MH/s, encontrar un bloque tomaría en promedio más de 10 000 millones de años. La app es una lotería honesta, no un ingreso.</p></div>
+      <div><b>Con el teléfono apagado no mina</b><p>Minar es calcular, y un teléfono apagado no calcula. Lo que sí hace: sigue con la pantalla apagada, vuelve a empezar al encender el teléfono si lo activas y se reconecta sola si se cae internet.</p></div>
+      <div><b>No está en Google Play</b><p>Google no permite apps que minen en el propio teléfono, así que MineroBTC se instala como archivo APK. Abajo tienes la huella para comprobar que el archivo es el original.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="instalar" style="padding-top:0">
+  <div class="wrap">
+    <h2>Cómo instalarla</h2>
+    <ol class="steps">
+      <li><h3>Descarga el APK</h3><p>Abre esta página en el teléfono y toca «Descargar APK». Si el navegador pregunta, elige «Descargar de todas formas».</p></li>
+      <li><h3>Permite la instalación</h3><p>Abre el archivo. Si Android dice que no puede instalar apps desconocidas, toca «Configuración» y activa «Permitir de esta fuente» para tu navegador.</p></li>
+      <li><h3>Instala</h3><p>Toca «Instalar». Si Play Protect avisa que no conoce la app, toca «Más detalles» y luego «Instalar de todas formas».</p></li>
+      <li><h3>Pega tu dirección</h3><p>Abre MineroBTC, pega la dirección de tu billetera de Bitcoin (empieza por bc1, 1 o 3) y toca «Empezar a minar».</p></li>
+    </ol>
+    <p class="note">MineroBTC nunca te pide tus 12 o 24 palabras de recuperación ni ninguna contraseña. Solo necesita tu dirección pública para recibir el premio. Si alguna app o persona te pide esas palabras, es una estafa.</p>
+  </div>
+</section>
+
+<section class="band" id="capturas" style="padding-top:0">
+  <div class="wrap">
+    <div class="gal-head">
+      <h2>Así se ve</h2>
+      <div class="nav"><button type="button" id="prev" aria-label="Anterior">‹</button><button type="button" id="next" aria-label="Siguiente">›</button></div>
+    </div>
+    <div class="gallery" id="gallery" tabindex="0" aria-label="Capturas de la app">
+      <figure><img src="capturas/bienvenida.webp" alt="Pantalla de bienvenida con las tres cosas que hay que saber" loading="lazy"><figcaption>Bienvenida: lo que hay que saber, antes de empezar.</figcaption></figure>
+      <figure><img src="capturas/panel.webp" alt="Panel principal con la velocidad, la gráfica y los envíos aceptados" loading="lazy"><figcaption>Panel: velocidad, gráfica de la última hora y envíos aceptados.</figcaption></figure>
+      <figure><img src="capturas/panel-oscuro.webp" alt="El mismo panel en modo oscuro" loading="lazy"><figcaption>Modo oscuro automático.</figcaption></figure>
+      <figure><img src="capturas/calculadora.webp" alt="Calculadora de rentabilidad con datos de la red" loading="lazy"><figcaption>Calculadora con datos reales de la red y el costo de tu electricidad.</figcaption></figure>
+      <figure><img src="capturas/ajustes.webp" alt="Ajustes de billetera, rendimiento y cuidado del teléfono" loading="lazy"><figcaption>Ajustes: núcleos, intensidad, temperatura y pool.</figcaption></figure>
+      <figure><img src="capturas/ayuda.webp" alt="Preguntas frecuentes en español" loading="lazy"><figcaption>Ayuda en español y registro técnico.</figcaption></figure>
+    </div>
+    <p class="meta" style="color:var(--soft)">Capturas de la app con datos de ejemplo.</p>
+  </div>
+</section>
+
+<section class="band" id="proteccion" style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <h2>Cuida tu teléfono por defecto</h2>
+      <div class="rows">
+        <div class="row"><span>Solo mina mientras carga</span><b>Activado</b></div>
+        <div class="row"><span>Se pausa si la batería pasa de</span><b>40 °C</b></div>
+        <div class="row"><span>Sin cargador, se pausa con batería bajo</span><b>50 %</b></div>
+        <div class="row"><span>Se pausa con el ahorro de energía</span><b>Activado</b></div>
+        <div class="row"><span>Se pausa si Android avisa de calor</span><b>Activado</b></div>
+        <div class="row"><span>Núcleos que usa</span><b>La mitad</b></div>
+      </div>
+      <p class="meta" style="color:var(--soft)">Todo se puede cambiar en Ajustes. Cuando el problema pasa, la minería vuelve sola.</p>
+    </div>
+    <div class="perm">
+      <h2>Qué permisos pide y para qué</h2>
+      <div class="rows">
+        <div class="row"><span>Internet</span><b>Hablar con el pool y leer la dificultad y el precio de Bitcoin.</b></div>
+        <div class="row"><span>Notificaciones</span><b>El aviso fijo que muestra que está minando, con botones de pausa.</b></div>
+        <div class="row"><span>Segundo plano</span><b>Seguir minando con la pantalla apagada.</b></div>
+        <div class="row"><span>Iniciar al encender</span><b>Solo si activas «Empezar al encender el teléfono».</b></div>
+        <div class="row"><span>Batería sin restricciones</span><b>Solo si tocas «Permitir»; evita que Android la cierre para ahorrar batería.</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="comprobar" style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <h2>Preguntas rápidas</h2>
+      <details><summary>¿Dónde va el dinero si encuentro un bloque?</summary><p>A tu dirección, en la misma transacción del bloque que arma el pool. Public Pool (el que usa por defecto) no cobra comisión; CKPool Solo se queda con un 2 %. La app no se queda con nada.</p></details>
+      <details><summary>¿Gasta muchos datos?</summary><p>Muy pocos: unos pocos megabytes al día. El pool solo envía trabajos pequeños y la app solo responde cuando encuentra algo.</p></details>
+      <details><summary>¿Cómo la detengo?</summary><p>Con el botón «Detener» en la app o en la notificación. Si la desinstalas, deja de funcionar por completo.</p></details>
+      <details><summary>¿Por qué otra moneda daría más?</summary><p>Bitcoin se mina con máquinas especiales (ASIC) millones de veces más rápidas que un teléfono. Con un teléfono, casi ninguna moneda paga siquiera la electricidad; esta app te lo dice con números en vez de prometer ganancias.</p></details>
+    </div>
+    <div>
+      <h2>Comprueba el archivo</h2>
+      <dl class="check">
+        <dt>Nombre</dt><dd><code>MineroBTC-1.0.0.apk</code> · paquete <code>com.minerobtc.android</code></dd>
+        <dt>SHA-256 del APK</dt><dd><code>0e566072727a89b2b4acc6dbb61f876cbb2ea361c02bc251c2c8b8c4b8adc832</code></dd>
+        <dt>Huella del certificado de firma (SHA-256)</dt><dd><code>40:70:99:ae:4b:b6:36:01:25:8c:d3:3b:b8:39:00:a9:0a:90:6a:3d:97:d5:07:53:30:bd:2b:ce:23:b1:c7:77</code></dd>
+      </dl>
+      <p class="meta" style="color:var(--soft)">Las actualizaciones futuras llevarán la misma firma. Si un APK dice ser MineroBTC con otra firma, no lo instales.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    MineroBTC 1.0.0 para Android. Primera versión: comprobada con 55 pruebas automáticas; todavía no se ha probado en muchos modelos de teléfono. Minar Bitcoin con un teléfono no es una forma realista de ganar dinero.
+  </div>
+</footer>
+
+<script>
+{
+  const g = document.getElementById('gallery');
+  const step = dir => {
+    const f = g.querySelector('figure');
+    const w = f ? f.getBoundingClientRect().width + 18 : 280;
+    g.scrollBy({left: dir * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  };
+  document.getElementById('prev').addEventListener('click', () => step(-1));
+  document.getElementById('next').addEventListener('click', () => step(1));
+  g.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  });
+}
+</script>
+</body>
+</html>

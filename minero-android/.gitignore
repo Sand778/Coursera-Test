@@ -1,0 +1,19 @@
+# Compilación
+build/
+.gradle/
+.kotlin/
+*.apk
+!descargas/*.apk
+*.aab
+
+# Local de cada equipo
+local.properties
+.idea/
+*.iml
+captures/
+
+# Claves de firma: nunca al repositorio
+keystore.properties
+firma/
+*.jks
+*.keystore

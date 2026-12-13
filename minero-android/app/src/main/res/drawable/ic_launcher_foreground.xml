@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:rotation="12" android:pivotX="54" android:pivotY="54">
+        <!-- Cuerpo de la "B": un trazo vertical y dos lóbulos. -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="5.5"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round"
+            android:pathData="M43,36 L43,72 M40,36 L57,36 C65,36 65,53 57,53 L43,53 M43,53 L59,53 C69,53 69,72 59,72 L40,72" />
+        <!-- Las dos rayitas verticales arriba y abajo. -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="4.5"
+            android:strokeLineCap="round"
+            android:pathData="M48,30 L48,36 M55,30 L55,36 M48,72 L48,78 M55,72 L55,78" />
+    </group>
+</vector>
