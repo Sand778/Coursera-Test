@@ -226,9 +226,11 @@ function renderStatus(s) {
   // Tiles
   const sesion = s.sesion, totales = s.totales;
   $("#t-hashrate").textContent = fmtHashrate(s.hashrate);
-  $("#t-hashrate-sub").textContent = s.minando
+  let hashrateSub = s.minando
     ? `${s.hilos_activos} de ${s.cpus} núcleos · intensidad ${s.intensidad} %`
     : `Máxima medida: ${fmtHashrate(s.hashrate_maximo)}`;
+  if (s.minando && s.gpu && s.gpu.funcionando) hashrateSub += ` · GPU ${fmtHashrate(s.gpu.hashrate)}`;
+  $("#t-hashrate-sub").textContent = hashrateSub;
   $("#t-shares").textContent = fmtNumber(sesion.aceptadas, 0);
   const extra = [];
   if (sesion.rechazadas) extra.push(`${sesion.rechazadas} rechazadas`);
@@ -272,6 +274,27 @@ function renderStatus(s) {
     ["Inactividad", p.inactividad_disponible ? `${fmtDuration(p.inactividad_segundos)} sin usar el equipo` : "No disponible en este sistema"],
     ["Suspensión", s.suspension_bloqueada ? "Bloqueada mientras mina ✓" : "Permitida"],
   ]);
+
+  // GPU (tarjeta gráfica): se muestra solo si hay una disponible o está activada.
+  const g = s.gpu || {};
+  const gpuCard = $("#gpu-card");
+  if (g.disponible || g.activada) {
+    gpuCard.classList.remove("hidden");
+    const estado = !g.disponible ? "No disponible"
+      : !g.activada ? "Desactivada"
+      : g.funcionando ? "Minando ✓"
+      : s.minando ? "Activada (iniciando…)" : "Activada (empezará al minar)";
+    const grows = [["Estado", estado]];
+    if (g.nombre) grows.push(["Dispositivo", g.nombre]);
+    if (g.activada && g.funcionando) grows.push(["Velocidad de la GPU", fmtHashrate(g.hashrate)]);
+    if (g.error) grows.push(["Aviso", g.error]);
+    setKV($("#gpu-info"), grows);
+    $("#gpu-note").textContent = g.activada
+      ? "La GPU calcula más rápido, pero consume más electricidad y no mejora de forma apreciable tus probabilidades."
+      : "Puedes activarla en Configuración → Tarjeta gráfica (GPU).";
+  } else {
+    gpuCard.classList.add("hidden");
+  }
 
   // Acciones recientes
   const tbody = $("#shares-table tbody");
@@ -505,6 +528,21 @@ async function loadConfig(force) {
       ? `Activo en ${data.autoinicio.sistema}: ${data.autoinicio.archivos.join(", ")}`
       : `Sistema detectado: ${data.autoinicio.sistema}. No requiere permisos de administrador.`;
     $("#data-dir").textContent = data.carpeta_datos;
+    // Estado de la GPU en la página de configuración.
+    const gpu = data.gpu || {};
+    const gpuEstado = $("#cfg-gpu-estado");
+    const gpuCheck = $("#cfg-gpu");
+    if (gpu.disponible) {
+      const dev = (gpu.dispositivos && gpu.dispositivos[0]) || null;
+      gpuEstado.textContent = dev
+        ? `Tarjeta detectada: ${dev.nombre} (${dev.memoria_mb} MB).`
+        : "Se detectó una tarjeta compatible con OpenCL.";
+      gpuCheck.disabled = false;
+    } else {
+      gpuEstado.textContent = "No se detectó una tarjeta compatible. " + (gpu.motivo || "");
+      gpuCheck.disabled = true;
+      gpuCheck.checked = false;
+    }
     const tempAvailable = state.status && state.status.proteccion.temperatura != null;
     $("#temp-note").textContent = tempAvailable ? ""
       : "Tu sistema no informa la temperatura del procesador; esta protección no podrá actuar. Usa una intensidad moderada.";

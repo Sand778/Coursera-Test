@@ -174,6 +174,11 @@ class PanelServer:
                         "pools_predefinidos": POOLS_PREDEFINIDOS,
                         "autoinicio": autoinicio.describe(),
                         "carpeta_datos": str(data_dir()),
+                        "gpu": {
+                            "disponible": panel.miner.gpu_available,
+                            "dispositivos": panel.miner.gpu_devices,
+                            "motivo": panel.miner.gpu_unavailable_reason,
+                        },
                     })
                 if path == "/api/registro":
                     return self._json({"lineas": list(panel.log_buffer.lines)[-250:]})

@@ -21,7 +21,7 @@ import threading
 import time
 from collections import OrderedDict, deque
 
-from . import __version__
+from . import __version__, gpu
 from .bitcoin import (DIFF1_TARGET, NONCE_SPACE, difficulty_to_target, dsha256,
                       nbits_to_target, target_to_difficulty)
 from .configuracion import ConfigStore, build_pools
@@ -34,7 +34,8 @@ from .trabajo import build_header_prefix, header_with_nonce, nonce_to_hex
 
 log = logging.getLogger("minero.motor")
 
-_RESTART_KEYS = ("direccion", "nombre_equipo", "pools", "hilos", "prioridad_baja")
+_RESTART_KEYS = ("direccion", "nombre_equipo", "pools", "hilos", "prioridad_baja",
+                 "gpu", "gpu_dispositivo", "gpu_lote_log2")
 _MAX_JOBS_KEPT = 16
 _ESTIMATED_HASHRATE_PER_THREAD = 1.5e6
 
@@ -84,9 +85,21 @@ class Miner:
 
         self._client: StratumClient | None = None
         self._workers: list[_WorkerHandle] = []
+        self._gpu: _WorkerHandle | None = None
         self._shared: dict | None = None
         self._results_thread: threading.Thread | None = None
         self._worker_restarts: deque = deque(maxlen=20)
+        self._gpu_restarts: deque = deque(maxlen=20)
+        self._gpu_failed = False
+
+        # Disponibilidad de GPU (se calcula una vez; no cambia durante la sesión).
+        self.gpu_available = gpu.is_available()
+        self.gpu_devices = gpu.list_devices()
+        self.gpu_unavailable_reason = "" if self.gpu_available else gpu.unavailable_reason()
+        self.gpu_name = ""
+        self.gpu_error = ""
+        self.gpu_hashrate = 0.0
+        self._gpu_samples: deque = deque(maxlen=60)
 
         self._jobs: OrderedDict[int, dict] = OrderedDict()
         self._seq = 0
@@ -143,18 +156,22 @@ class Miner:
                 self.running = False
                 client, self._client = self._client, None
                 workers, self._workers = self._workers, []
+                gpu_handle, self._gpu = self._gpu, None
                 shared, self._shared = self._shared, None
                 self._jobs.clear()
                 self._current_job = None
             if client:
                 client.stop()
                 client.join(timeout=5)
-            self._stop_workers(workers, shared)
+            all_workers = workers + ([gpu_handle] if gpu_handle else [])
+            self._stop_workers(all_workers, shared)
             if self._results_thread:
                 self._results_thread.join(timeout=3)
             self.inhibitor.release()
             self.hashrate = 0.0
+            self.gpu_hashrate = 0.0
             self._samples.clear()
+            self._gpu_samples.clear()
             self.stats.save()
             self.stats.add_event(reason, "info")
             log.info("%s.", reason)
@@ -196,27 +213,59 @@ class Miner:
 
     def _spawn_workers(self, cfg: dict) -> None:
         threads = cfg["hilos"]
+        gpu_on = bool(cfg.get("gpu")) and self.gpu_available
+        # Un trabajador más (la GPU) comparte el mismo reparto de extranonce2 que los
+        # hilos de CPU: cada uno usa un "índice" distinto dentro del mismo "stride",
+        # así nunca repiten trabajo entre sí.
+        slots = threads + (1 if gpu_on else 0)
         shared = {
             "result_q": self.ctx.Queue(),
-            "counters": self.ctx.Array("Q", threads, lock=False),
+            "counters": self.ctx.Array("Q", slots, lock=False),
             "paused": self.ctx.Value("b", 0, lock=False),
             "intensity": self.ctx.Value("d", cfg["intensidad"] / 100.0, lock=False),
             "stop": self.ctx.Event(),
             "threads": threads,
+            "slots": slots,
+            "stride": slots,
+            "gpu": gpu_on,
+            "gpu_device": cfg.get("gpu_dispositivo"),
+            "gpu_batch_log2": int(cfg.get("gpu_lote_log2") or 0),
             "low_priority": cfg["prioridad_baja"],
         }
         self._last_counter_total = 0
+        self._gpu_failed = False
+        self._gpu_restarts.clear()
+        self._gpu_samples.clear()
+        self.gpu_name = ""
+        self.gpu_error = ""
+        self.gpu_hashrate = 0.0
         with self._lock:
             self._shared = shared
             self._workers = [self._start_worker(i, shared) for i in range(threads)]
+            self._gpu = self._start_gpu_worker(threads, shared) if gpu_on else None
 
     def _start_worker(self, index: int, shared: dict) -> _WorkerHandle:
         job_queue = self.ctx.Queue()
         process = self.ctx.Process(
             target=worker_main,
             name=f"MineroBTC-hilo-{index + 1}",
-            args=(index, shared["threads"], job_queue, shared["result_q"], shared["counters"],
+            args=(index, shared["stride"], job_queue, shared["result_q"], shared["counters"],
                   shared["paused"], shared["intensity"], shared["stop"], shared["low_priority"]),
+            daemon=True,
+        )
+        process.start()
+        if self._current_job is not None:
+            job_queue.put(self._current_job)
+        return _WorkerHandle(index, process, job_queue)
+
+    def _start_gpu_worker(self, index: int, shared: dict) -> _WorkerHandle:
+        job_queue = self.ctx.Queue()
+        process = self.ctx.Process(
+            target=gpu.gpu_worker_main,
+            name="MineroBTC-GPU",
+            args=(index, shared["stride"], job_queue, shared["result_q"], shared["counters"],
+                  shared["paused"], shared["intensity"], shared["stop"],
+                  shared["gpu_device"], shared["gpu_batch_log2"]),
             daemon=True,
         )
         process.start()
@@ -262,13 +311,43 @@ class Miner:
                 worker.job_queue.cancel_join_thread()
                 worker.job_queue.close()
                 self._workers[pos] = self._start_worker(worker.index, self._shared)
+            self._check_gpu_worker()
+
+    def _check_gpu_worker(self) -> None:
+        gpu_handle = self._gpu
+        if gpu_handle is None or gpu_handle.process.is_alive():
+            return
+        # Si la GPU ya reportó un error grave (sin dispositivo, kernel, etc.) no se
+        # reintenta: la CPU sigue minando sola.
+        if self._gpu_failed:
+            self._gpu = None
+            return
+        now = time.monotonic()
+        recent = [t for t in self._gpu_restarts if now - t < 300]
+        if len(recent) >= 5:
+            self._gpu_failed = True
+            self.gpu_error = ("La minería por GPU falló varias veces; se desactivó. "
+                              "La CPU sigue minando.")
+            log.error(self.gpu_error)
+            self.stats.add_event("GPU desactivada tras fallos repetidos", "warn")
+            self._gpu = None
+            return
+        self._gpu_restarts.append(now)
+        log.warning("El proceso de la GPU terminó (código %s); reiniciándolo.",
+                    gpu_handle.process.exitcode)
+        gpu_handle.job_queue.cancel_join_thread()
+        gpu_handle.job_queue.close()
+        self._gpu = self._start_gpu_worker(gpu_handle.index, self._shared)
 
     def _broadcast(self, job: dict) -> None:
-        for worker in self._workers:
+        workers = list(self._workers)
+        if self._gpu is not None:
+            workers.append(self._gpu)
+        for worker in workers:
             try:
                 worker.job_queue.put(job)
             except (OSError, ValueError) as exc:
-                log.debug("No se pudo enviar el trabajo al hilo %d: %s", worker.index + 1, exc)
+                log.debug("No se pudo enviar el trabajo al trabajador %s: %s", worker.index, exc)
 
     def _apply_pause(self) -> None:
         with self._lock:
@@ -365,6 +444,16 @@ class Miner:
                         log.info("Nuevo récord personal de dificultad: %.4g", message[2])
                 elif kind == "error":
                     log.error("Error en el hilo %d: %s", message[1] + 1, message[2])
+                elif kind == "gpu_ready":
+                    self.gpu_name = message[2]
+                    self.gpu_error = ""
+                    log.info("GPU lista para minar: %s", message[2])
+                    self.stats.add_event(f"GPU activa: {message[2]}", "ok")
+                elif kind == "gpu_error":
+                    self.gpu_error = message[2]
+                    self._gpu_failed = True
+                    log.error("Error de la GPU: %s", message[2])
+                    self.stats.add_event(f"Error de la GPU: {message[2]}", "error")
             except Exception:  # noqa: BLE001
                 log.exception("Error procesando un resultado de minería")
 
@@ -428,7 +517,8 @@ class Miner:
             self.hashrate = 0.0
             return
         counters = shared["counters"]
-        total = sum(counters[i] for i in range(shared["threads"]))
+        slots = shared["slots"]
+        total = sum(counters[i] for i in range(slots))
         delta = max(0, total - self._last_counter_total)
         self._last_counter_total = total
         self.stats.add_hashes(delta, elapsed if mining_now else 0.0)
@@ -440,6 +530,18 @@ class Miner:
             self.hashrate = 0.0
         if self.hashrate > self.measured_peak:
             self.measured_peak = self.hashrate
+
+        # Velocidad propia de la GPU (su contador es el que sigue a los hilos de CPU).
+        if shared.get("gpu"):
+            gpu_total = counters[shared["threads"]]
+            self._gpu_samples.append((now, gpu_total))
+            gwin = [s for s in self._gpu_samples if now - s[0] <= 10.5]
+            if len(gwin) >= 2 and gwin[-1][0] > gwin[0][0]:
+                self.gpu_hashrate = (gwin[-1][1] - gwin[0][1]) / (gwin[-1][0] - gwin[0][0])
+            else:
+                self.gpu_hashrate = 0.0
+        else:
+            self.gpu_hashrate = 0.0
 
     def _update_protection(self) -> None:
         cfg = self.config_store.get()
@@ -521,6 +623,17 @@ class Miner:
             "red": {
                 "dificultad": self.network_difficulty,
                 "altura": self.block_height,
+            },
+            "gpu": {
+                "disponible": self.gpu_available,
+                "activada": bool(cfg.get("gpu")),
+                "funcionando": bool(self.running and self._gpu is not None
+                                    and self._gpu.process.is_alive()),
+                "nombre": self.gpu_name or (self.gpu_devices[0]["nombre"] if self.gpu_devices else ""),
+                "error": self.gpu_error or (self.gpu_unavailable_reason
+                                            if not self.gpu_available else ""),
+                "hashrate": round(self.gpu_hashrate, 1),
+                "dispositivos": self.gpu_devices,
             },
             "proteccion": self.protection.snapshot(cfg),
             "suspension_bloqueada": self.inhibitor.active,

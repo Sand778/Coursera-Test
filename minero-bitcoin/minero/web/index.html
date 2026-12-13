@@ -117,6 +117,12 @@
         </div>
       </div>
 
+      <div class="card hidden" id="gpu-card">
+        <h3>Tarjeta gráfica (GPU)</h3>
+        <dl class="kv" id="gpu-info"></dl>
+        <p class="muted small" id="gpu-note"></p>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <h3>Últimas acciones enviadas</h3>
@@ -174,6 +180,16 @@
           <input id="cfg-intensidad" name="intensidad" type="range" min="10" max="100" step="5" class="range">
           <p class="muted small">Menos intensidad = el procesador descansa a ratos: menos calor, ruido y consumo.</p>
           <label class="check"><input type="checkbox" name="prioridad_baja"> Prioridad baja (tus otros programas van primero)</label>
+        </div>
+
+        <div class="card">
+          <h3>3b · Tarjeta gráfica (GPU)</h3>
+          <p class="muted small" id="cfg-gpu-estado">Comprobando si hay una tarjeta compatible…</p>
+          <label class="check"><input type="checkbox" name="gpu" id="cfg-gpu"> Usar también la tarjeta gráfica para minar</label>
+          <p class="muted small">La GPU calcula los hashes <strong>más rápido</strong> que el procesador (es hardware, no
+            una IA). A cambio, consume bastante más electricidad y hace más ruido. <strong>No mejora de forma
+            apreciable tus probabilidades</strong>: para Bitcoin, hasta una GPU es cientos de miles de veces más lenta
+            que un ASIC. Actívala solo si quieres aprovechar la tarjeta que ya tienes.</p>
         </div>
 
         <div class="card">
@@ -314,6 +330,17 @@
           <p>Las <strong>acciones</strong> (shares) son soluciones «fáciles» que demuestran que tu equipo trabaja bien. La
             <strong>mejor dificultad</strong> es el mejor resultado que ha conseguido tu equipo: para ganar un bloque tendría que
             superar la dificultad de la red, que se muestra en «Conexión con el pool».</p>
+        </details>
+        <details>
+          <summary>¿Sirve usar la tarjeta gráfica (GPU)?</summary>
+          <p>Una GPU calcula los hashes <strong>más rápido</strong> que el procesador (es hardware, no una IA), y MineroBTC
+            puede usarla además de los núcleos del procesador. Pero <strong>no mejora de forma apreciable tus probabilidades</strong>:
+            para Bitcoin, hasta una GPU es cientos de miles de veces más lenta que un ASIC, consume bastante más electricidad
+            y hace más ruido. Actívala solo si quieres aprovechar la tarjeta que ya tienes.</p>
+          <p>Necesita el soporte de OpenCL: instálalo una vez con <code>pip install pyopencl</code> (en NVIDIA ya viene con el
+            controlador). Luego pruébala con <code>python -m minero prueba --gpu</code> y actívala en
+            <a href="#" data-goto="config">Configuración → Tarjeta gráfica (GPU)</a>. Antes de enviar cada resultado al pool,
+            el programa lo recalcula y lo verifica, así que un error de la tarjeta nunca enviaría datos incorrectos.</p>
         </details>
         <details>
           <summary>¿Puede dañar mi computadora?</summary>

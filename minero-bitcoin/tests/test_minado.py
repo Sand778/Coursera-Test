@@ -44,7 +44,7 @@ class MiningTestCase(unittest.TestCase):
         self.pools.append(pool)
         return pool
 
-    def make_miner(self, pool_urls, threads=2, intensity=100) -> Miner:
+    def make_miner(self, pool_urls, threads=2, intensity=100, gpu=False) -> Miner:
         store = ConfigStore()
         store.update({
             "direccion": ADDRESS,
@@ -52,6 +52,8 @@ class MiningTestCase(unittest.TestCase):
             "pools": [{"nombre": f"simulado-{i}", "url": url} for i, url in enumerate(pool_urls)],
             "hilos": threads,
             "intensidad": intensity,
+            "gpu": gpu,
+            "gpu_lote_log2": 18,  # lote pequeño para que las pruebas sean rápidas
             "evitar_suspension": False,
             "pausar_con_bateria": False,
             "temperatura_maxima": 0,
@@ -139,6 +141,50 @@ class TestEndToEnd(MiningTestCase):
                                    and miner._workers[0].process.is_alive(), timeout=15))
         before = pool.accepted
         self.assertTrue(wait_until(lambda: pool.accepted > before + 2))
+        self.assertEqual(pool.rejected, 0, pool.reject_reasons)
+
+
+from minero import gpu as gpu_module  # noqa: E402
+
+
+@unittest.skipUnless(gpu_module.is_available(),
+                     "no hay ningún dispositivo OpenCL para probar la GPU")
+class TestGpuMining(MiningTestCase):
+    """La GPU minando de verdad a través del motor, contra el pool simulado.
+
+    Se ejecuta solo si hay un runtime OpenCL instalado (en CI suele usarse POCL,
+    que ofrece un dispositivo OpenCL sobre la CPU). Verifica que las acciones de la
+    GPU pasan la verificación independiente del pool: si el orden de bytes del
+    kernel fuese incorrecto, el pool las rechazaría.
+    """
+
+    def test_gpu_shares_are_accepted(self):
+        pool = self.make_pool(difficulty=0.0005)
+        miner = self.make_miner([pool.url], threads=1, gpu=True)
+        miner.start()
+        # El proceso de la GPU debe arrancar y anunciarse como funcionando.
+        self.assertTrue(wait_until(lambda: miner.status()["gpu"]["funcionando"], timeout=30),
+                        "el proceso de la GPU no arrancó")
+        # Y el pool debe aceptar acciones válidas, sin rechazos por orden de bytes.
+        self.assertTrue(wait_until(lambda: pool.accepted >= 3, timeout=90),
+                        "el pool no recibió acciones válidas de la GPU")
+        self.assertEqual(pool.rejected, 0, pool.reject_reasons)
+        status = miner.status()
+        self.assertTrue(status["gpu"]["activada"])
+        self.assertGreater(status["sesion"]["mejor_dificultad"], 0.0005)
+
+    def test_gpu_survives_disabled_when_no_device_pref(self):
+        # Con un índice de dispositivo inexistente, elige igualmente uno válido.
+        pool = self.make_pool(difficulty=0.0005)
+        store = ConfigStore()
+        store.update({"direccion": ADDRESS, "nombre_equipo": "prueba",
+                      "pools": [{"nombre": "sim", "url": pool.url}], "hilos": 1,
+                      "gpu": True, "gpu_dispositivo": 99, "gpu_lote_log2": 18,
+                      "evitar_suspension": False, "pausar_con_bateria": False,
+                      "temperatura_maxima": 0})
+        self.miner = Miner(store, Stats(store.path.with_name("estadisticas.json")))
+        self.miner.start()
+        self.assertTrue(wait_until(lambda: pool.accepted >= 1, timeout=90))
         self.assertEqual(pool.rejected, 0, pool.reject_reasons)
 
 

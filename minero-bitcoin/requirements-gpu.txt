@@ -1,0 +1,13 @@
+# Dependencias OPCIONALES para la minería por GPU (tarjeta gráfica) vía OpenCL.
+#
+# El núcleo de MineroBTC (minería por CPU, panel, calculadora, etc.) NO necesita
+# nada de esto: funciona solo con la biblioteca estándar de Python 3.9+.
+#
+# Instálalas solo si quieres usar tu tarjeta gráfica:
+#     pip install -r requirements-gpu.txt
+#
+# En NVIDIA, el controlador oficial ya incluye el runtime de OpenCL; en AMD e
+# Intel suele venir con el controlador de la tarjeta. pyopencl instala numpy.
+
+pyopencl>=2022.1
+numpy>=1.21

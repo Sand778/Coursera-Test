@@ -68,6 +68,9 @@ def default_config() -> dict:
         "hilos": max(1, cpus - 1),
         "intensidad": 100,
         "prioridad_baja": True,
+        "gpu": False,
+        "gpu_dispositivo": None,
+        "gpu_lote_log2": 0,
         "dificultad_sugerida": 0.0,
         "minar_al_abrir": True,
         "pausar_con_bateria": True,
@@ -152,6 +155,17 @@ def normalize(raw: dict, strict: bool = False) -> dict:
 
     cfg["hilos"] = _clamp_number(raw.get("hilos"), 1, cpus, cfg["hilos"], integer=True)
     cfg["intensidad"] = _clamp_number(raw.get("intensidad"), 10, 100, 100, integer=True)
+
+    # GPU (tarjeta gráfica): opcional y desactivada por defecto.
+    cfg["gpu"] = bool(raw.get("gpu", False))
+    device = raw.get("gpu_dispositivo")
+    if device is None or (isinstance(device, str) and not device.strip()):
+        cfg["gpu_dispositivo"] = None
+    else:
+        cfg["gpu_dispositivo"] = _clamp_number(device, 0, 64, 0, integer=True)
+    # Tamaño del lote de la GPU como potencia de dos (0 = automático). Límite 18–24.
+    lote = _clamp_number(raw.get("gpu_lote_log2", 0), 0, 24, 0, integer=True)
+    cfg["gpu_lote_log2"] = lote if lote == 0 or lote >= 18 else 18
     cfg["dificultad_sugerida"] = _clamp_number(raw.get("dificultad_sugerida"), 0, 1e12, 0.0)
     cfg["temperatura_maxima"] = _clamp_number(raw.get("temperatura_maxima"), 0, 105, 85, integer=True)
     if 0 < cfg["temperatura_maxima"] < 50:

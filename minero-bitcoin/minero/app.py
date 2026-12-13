@@ -293,10 +293,77 @@ def cmd_prueba(args) -> int:
         multi = benchmark(cfg["hilos"], 4.0)
         print(f"  {cfg['hilos']} hilos: {format_hashrate(multi)}")
 
+    if args.gpu:
+        ok &= _gpu_test(cfg)
+    else:
+        from . import gpu
+        if gpu.is_available():
+            devs = gpu.list_devices()
+            print(f"\nGPU: {len(devs)} dispositivo(s) OpenCL disponible(s) "
+                  f"(usa 'prueba --gpu' para probarlos).")
+        else:
+            print("\nGPU: no disponible (la minería por CPU funciona igual; la GPU es opcional).")
+
     if args.conexion:
         ok &= _connection_test(cfg)
     print("\nResultado:", "todo correcto ✔" if ok else "hay problemas ✘")
     return 0 if ok else 1
+
+
+def _gpu_test(cfg: dict) -> bool:
+    """Prueba la minería por GPU: lista dispositivos, compila el kernel y verifica
+    que los candidatos que reporta la GPU son correctos (recalculándolos con hashlib)."""
+    import hashlib
+    import struct
+    import time as _time
+
+    from . import gpu
+
+    print("\n=== Prueba de GPU (tarjeta gráfica) ===")
+    if not gpu.is_available():
+        print("GPU: no disponible —", gpu.unavailable_reason())
+        print("     La minería por CPU funciona igual; la GPU es opcional, así que esto NO es un fallo.")
+        return True
+
+    devices = gpu.list_devices()
+    print("Dispositivos OpenCL encontrados:")
+    for d in devices:
+        print(f"   [{d['indice']}] {d['nombre']} — {d['tipo']}, {d['memoria_mb']} MB, "
+              f"{d['unidades']} unidades de cómputo")
+    device = gpu.pick_device(devices, cfg.get("gpu_dispositivo"))
+    print(f"Usando: {device['nombre']}")
+
+    try:
+        miner = gpu.GpuMiner(device)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[FALLO] No se pudo compilar o iniciar el kernel OpenCL: {exc}")
+        return False
+
+    prefix = bytes(range(76))
+    miner.set_midstate(gpu.sha256_midstate(prefix[:64]))
+    tail = struct.unpack(">3I", prefix[64:76])
+    batch = 1 << 20
+    target = 1 << 244  # fácil: ~256 candidatos esperados en el lote, para la prueba
+    miner.set_target(target)
+
+    began = _time.perf_counter()
+    candidates, top64 = miner.run_batch(tail, 0, batch)
+    elapsed = max(_time.perf_counter() - began, 1e-6)
+
+    # Soundness: cada candidato de la GPU debe superar la verificación con hashlib.
+    bad = 0
+    for nonce in candidates:
+        digest = hashlib.sha256(hashlib.sha256(prefix + struct.pack("<I", nonce)).digest()).digest()
+        if int.from_bytes(digest, "little") > target:
+            bad += 1
+    good = bad == 0 and len(candidates) > 0
+    print(f"[{'OK' if good else 'FALLO'}] El kernel encontró {len(candidates)} candidatos; "
+          f"{len(candidates) - bad} verificados correctos con hashlib.")
+    from .rentabilidad import format_hashrate
+    print(f"   Velocidad de la GPU en la prueba: {format_hashrate(batch / elapsed)} "
+          f"(en tu tarjeta real será mucho mayor que en este entorno de prueba).")
+    print(f"   Mejor dificultad del lote: {gpu.top64_to_difficulty(top64):.4g}")
+    return good
 
 
 def _connection_test(cfg: dict) -> bool:
@@ -362,6 +429,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("prueba", help="autodiagnóstico y prueba de velocidad")
     p.add_argument("--conexion", action="store_true", help="probar también la conexión con los pools")
+    p.add_argument("--gpu", action="store_true", help="probar la minería por GPU (tarjeta gráfica)")
 
     p = sub.add_parser("autoinicio", help="iniciar automáticamente con el equipo")
     p.add_argument("accion", choices=["activar", "desactivar", "estado"])

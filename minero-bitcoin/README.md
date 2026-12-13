@@ -4,7 +4,7 @@ Minero de **Bitcoin** para computadoras normales (Windows, macOS y Linux), con u
 panel web en español, fácil de usar, y un motor robusto que se recupera solo de
 los fallos.
 
-![Estado: estable](https://img.shields.io/badge/estado-estable-brightgreen) ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue) ![Sin dependencias](https://img.shields.io/badge/dependencias-ninguna-lightgrey)
+![Estado: estable](https://img.shields.io/badge/estado-estable-brightgreen) ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue) ![Núcleo sin dependencias](https://img.shields.io/badge/n%C3%BAcleo-sin%20dependencias-lightgrey) ![GPU opcional](https://img.shields.io/badge/GPU-opcional%20(OpenCL)-orange)
 
 ![Panel de MineroBTC minando](docs/captura-panel.png)
 
@@ -110,7 +110,7 @@ En **Configuración → Funcionamiento continuo** activa:
 - **Panel:** estado, velocidad en tiempo real, gráfico de la última hora y de
   24 horas, acciones aceptadas, mejor dificultad, conexión y protecciones.
 - **Configuración:** dirección, pools (principal y de respaldo), núcleos,
-  intensidad, protecciones e inicio automático.
+  intensidad, **tarjeta gráfica (GPU)**, protecciones e inicio automático.
 - **Calculadora:** probabilidad, ingresos esperados y costo de la electricidad
   con datos reales de la red (mempool.space, con blockchain.info como respaldo).
 - **Registro:** todo lo que hace el programa, en directo.
@@ -129,9 +129,50 @@ python -m minero iniciar --sin-panel   # solo terminal (servidores sin pantalla)
 python -m minero configurar            # asistente de configuración en la terminal
 python -m minero calculadora           # mide tu equipo y estima ganancias
 python -m minero prueba --conexion     # autodiagnóstico, velocidad y prueba de pools
+python -m minero prueba --gpu          # probar la minería por GPU (tarjeta gráfica)
 python -m minero autoinicio activar    # arrancar solo al encender el equipo
 python -m minero autoinicio desactivar
 ```
+
+---
+
+## Minería por GPU (tarjeta gráfica) — opcional
+
+Una tarjeta gráfica calcula los hashes de SHA-256 **más rápido** que el
+procesador (de 10 a 60 veces en una GTX 1050 Ti, por ejemplo). Es el modo real de
+«calcular más rápido»: es **hardware dedicado**, no una IA. MineroBTC puede usar
+la GPU **además** de los núcleos del procesador.
+
+**La respuesta honesta sigue siendo la misma:** ni siquiera una GPU te acerca a
+ganar. Para Bitcoin, una tarjeta gráfica es **cientos de miles de veces más
+lenta** que un solo ASIC, consume unos 75 W extra y gasta más electricidad de la
+que podría producir. La minería por GPU para Bitcoin quedó obsoleta hacia 2011.
+Actívala solo si quieres aprovechar la tarjeta que ya tienes; no mejora de forma
+apreciable tus probabilidades.
+
+**Cómo activarla**
+
+1. Instala el soporte de OpenCL (una sola vez):
+   ```bash
+   pip install pyopencl
+   ```
+   En **NVIDIA** el controlador oficial ya incluye OpenCL; en **AMD** e **Intel**
+   suele venir con el controlador de la tarjeta. Si no hay tarjeta ni `pyopencl`,
+   MineroBTC sigue funcionando solo con el procesador: la GPU es opcional.
+2. Comprueba que tu tarjeta se detecta y que los cálculos son correctos:
+   ```bash
+   python -m minero prueba --gpu
+   ```
+3. En el panel, ve a **Configuración → Tarjeta gráfica (GPU)** y marca
+   «Usar también la tarjeta gráfica para minar».
+
+**Cómo está hecho (seguridad de los datos):** el núcleo OpenCL calcula el doble
+SHA-256 de Bitcoin para millones de nonces a la vez, continuando desde el
+*midstate* que calcula el anfitrión (igual que la CPU). Cuando encuentra un
+candidato, el motor **recalcula el hash con `hashlib` y lo verifica** antes de
+enviarlo al pool, así que un error del kernel nunca enviaría datos incorrectos.
+La GPU usa un «índice» distinto del de los hilos de CPU en el mismo reparto de
+`extranonce2`, de modo que nunca repiten trabajo entre sí.
 
 ---
 
@@ -147,11 +188,18 @@ python -m minero autoinicio desactivar
 │ (solo)   │  acciones     │  supervisor    │◄──────────────│ Trabajador 2 │
 └──────────┘               │  protecciones  │   acciones    │     …        │
                            │  estadísticas  │               │ (1 por núcleo)│
-                           └────────────────┘               └──────────────┘
+                           └───────┬────────┘               └──────────────┘
+                                   │ trabajos / acciones    ┌──────────────┐
+                                   └───────────────────────►│  GPU (OpenCL)│
+                                                            │  (opcional)  │
+                                                            └──────────────┘
 ```
 
 - **`trabajador.py`:** calcula doble SHA-256 en un proceso por núcleo, con la
   optimización *midstate*. Rinde unos 1,7 MH/s por núcleo en Python puro.
+- **`gpu.py`:** minería por GPU opcional (OpenCL): un kernel que calcula el doble
+  SHA-256 para millones de nonces a la vez, con verificación del anfitrión. Si no
+  hay `pyopencl` ni tarjeta compatible, no afecta al resto del programa.
 - **`stratum.py`:** cliente Stratum V1 con TLS, reconexión con espera
   exponencial, pool de respaldo, detección de conexiones colgadas,
   `client.reconnect`, `set_extranonce` y `suggest_difficulty`.
