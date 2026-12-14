@@ -72,6 +72,8 @@ def default_config() -> dict:
         "nombre_equipo": _default_worker_name(),
         "pools": copy.deepcopy(POOLS_PREDEFINIDOS),
         "intensidad": 75,          # % de los núcleos lógicos que usará XMRig
+        "usar_gpu": False,         # usar también la GPU (OpenCL) — poco eficiente en Monero
+        "gpu_plataforma": "NVIDIA",  # NVIDIA, AMD o INTEL
         "prioridad_baja": True,
         "huge_pages": True,        # páginas grandes: gran mejora de velocidad en RandomX
         "donate_level": 1,         # donación interna de XMRig (mínimo 1 %)
@@ -171,6 +173,9 @@ def normalize(raw: dict, strict: bool = False) -> dict:
 
     cfg["intensidad"] = _clamp_number(raw.get("intensidad"), 10, 100, cfg["intensidad"], integer=True)
     cfg["donate_level"] = _clamp_number(raw.get("donate_level"), 1, 100, 1, integer=True)
+    cfg["usar_gpu"] = bool(raw.get("usar_gpu", False))
+    plataforma = str(raw.get("gpu_plataforma", "NVIDIA")).upper()
+    cfg["gpu_plataforma"] = plataforma if plataforma in ("NVIDIA", "AMD", "INTEL") else "NVIDIA"
     cfg["temperatura_maxima"] = _clamp_number(raw.get("temperatura_maxima"), 0, 105, 85, integer=True)
     if 0 < cfg["temperatura_maxima"] < 50:
         cfg["temperatura_maxima"] = 50

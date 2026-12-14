@@ -36,7 +36,8 @@ _PROJECT_DIR = Path(__file__).resolve().parent.parent
 # Cambios que obligan a reiniciar XMRig (afectan a cómo mina o a qué pool).
 _RESTART_KEYS = ("direccion", "nombre_equipo", "pools", "intensidad", "prioridad_baja",
                  "huge_pages", "donate_level", "pausar_con_bateria", "pausar_si_activo",
-                 "segundos_inactividad", "xmrig_ruta", "xmrig_version")
+                 "segundos_inactividad", "xmrig_ruta", "xmrig_version",
+                 "usar_gpu", "gpu_plataforma")
 
 
 class MinerError(Exception):
@@ -78,6 +79,9 @@ class Miner:
         self.pool_ping = 0
         self.cpu_nombre = ""
         self.xmrig_version = ""
+        self.gpu_activa = False
+        self.gpu_hashrate = 0.0
+        self.gpu_nombre = ""
         self.session_started: float | None = None
         self._summary: dict = {}
         self._last = {"aceptadas": 0, "rechazadas": 0, "hashes": 0}
@@ -167,6 +171,8 @@ class Miner:
             self.inhibitor.release()
             self.hashrate = 0.0
             self.pool_conectado = False
+            self.gpu_activa = False
+            self.gpu_hashrate = 0.0
             self.stats.save()
             self.stats.add_event(reason, "info")
             log.info("%s.", reason)
@@ -249,6 +255,8 @@ class Miner:
             try:
                 if self.running:
                     self._poll_summary()
+                    if tick % 4 == 2:
+                        self._poll_backends()
                     if tick % 2 == 0:
                         self._check_process()
                     if tick % 5 == 1:
@@ -298,6 +306,21 @@ class Miner:
             self.pool_ping = parsed["ping_ms"]
             self.cpu_nombre = parsed["cpu"] or self.cpu_nombre
             self.xmrig_version = parsed["version"] or self.xmrig_version
+
+    def _poll_backends(self) -> None:
+        with self._lock:
+            client = self._client
+        if not client:
+            return
+        try:
+            data = client.backends()
+        except Exception:  # noqa: BLE001
+            return
+        info = xmrig_mod.parse_backends(data)
+        with self._lock:
+            self.gpu_activa = info["gpu_activa"]
+            self.gpu_hashrate = info["gpu_hashrate"]
+            self.gpu_nombre = info["gpu_nombre"] or self.gpu_nombre
 
     def _check_process(self) -> None:
         with self._lock:
@@ -377,6 +400,13 @@ class Miner:
                 "ping_ms": self.pool_ping,
                 "dificultad": summary.get("dificultad", 0),
                 "fallos": summary.get("fallos", 0),
+            },
+            "gpu": {
+                "activada": bool(cfg.get("usar_gpu")),
+                "plataforma": cfg.get("gpu_plataforma", ""),
+                "funcionando": self.gpu_activa and self.gpu_hashrate > 0,
+                "hashrate": round(self.gpu_hashrate, 1),
+                "nombre": self.gpu_nombre,
             },
             "proteccion": self.protection.snapshot(cfg),
             "suspension_bloqueada": self.inhibitor.active,

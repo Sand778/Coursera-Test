@@ -10,6 +10,6 @@ y para rendir mal en GPU y ASIC. Por eso este minero es para CPU: es lo correcto
 para Monero.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 APP_NAME = "MineroXMR"
 USER_AGENT = f"{APP_NAME}/{__version__}"

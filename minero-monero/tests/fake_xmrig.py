@@ -35,8 +35,20 @@ def main() -> int:
     token = http.get("access-token") or ""
     pools = config.get("pools") or [{}]
     pool_url = pools[0].get("url", "pool.ejemplo.com:3333")
+    gpu_enabled = bool((config.get("opencl") or {}).get("enabled", False))
 
     state = {"start": time.time(), "paused": False, "shares": 0, "hashes": 0}
+
+    def backends():
+        rate = 0.0 if state["paused"] else 512.3
+        grate = 0.0 if state["paused"] else 180.0
+        result = [{"type": "cpu", "enabled": True, "hashrate": {"total": [rate, rate, rate]}}]
+        result.append({
+            "type": "opencl", "enabled": gpu_enabled,
+            "hashrate": {"total": [grate, grate, grate] if gpu_enabled else [None, None, None]},
+            "threads": [{"name": "GPU de prueba OpenCL"}] if gpu_enabled else [],
+        })
+        return result
 
     def summary() -> dict:
         up = time.time() - state["start"]
@@ -93,6 +105,8 @@ def main() -> int:
                 return self._send(401, {"error": "unauthorized"})
             if self.path in ("/2/summary", "/1/summary", "/api.json"):
                 return self._send(200, summary())
+            if self.path == "/2/backends":
+                return self._send(200, backends())
             return self._send(404, {"error": "not found"})
 
         def do_POST(self):  # noqa: N802

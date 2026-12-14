@@ -92,6 +92,16 @@ class TestEndToEnd(MotorTestCase):
                                    and miner.hashrate > 0, timeout=20),
                         "el motor no reinició XMRig")
 
+    def test_gpu_opencl_activa(self):
+        miner = self.make_miner(usar_gpu=True, gpu_plataforma="NVIDIA")
+        miner.start()
+        self.assertTrue(wait_until(lambda: miner.status()["gpu"]["funcionando"], timeout=20),
+                        "la GPU (OpenCL) no se reportó como funcionando")
+        st = miner.status()
+        self.assertTrue(st["gpu"]["activada"])
+        self.assertGreater(st["gpu"]["hashrate"], 0)
+        self.assertIn("prueba", st["gpu"]["nombre"].lower())
+
     def test_sin_direccion_no_arranca(self):
         miner = self.make_miner(address="")
         with self.assertRaises(MinerError):

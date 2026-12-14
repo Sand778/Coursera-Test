@@ -164,6 +164,24 @@
         </div>
 
         <div class="card">
+          <h3>3b · Tarjeta gráfica (GPU) — opcional</h3>
+          <label class="check"><input type="checkbox" name="usar_gpu"> Usar también la GPU para minar (OpenCL), además del procesador</label>
+          <div class="inline-field">
+            <label class="label" for="cfg-gpu-plat">Marca de tu tarjeta</label>
+            <select id="cfg-gpu-plat" name="gpu_plataforma" class="input input-sm">
+              <option value="NVIDIA">NVIDIA (GeForce, p. ej. 1050 Ti)</option>
+              <option value="AMD">AMD (Radeon)</option>
+              <option value="INTEL">Intel</option>
+            </select>
+          </div>
+          <p class="muted small"><strong>Aviso honesto:</strong> en Monero (RandomX) la GPU rinde poco —en una
+            1050 Ti, unos cientos de H/s— y tu <strong>procesador suele rendir más y con mejor eficiencia</strong>.
+            Activarla suele <strong>gastar más electricidad de la que aporta</strong>. Úsala solo si quieres
+            aprovechar la tarjeta y probarlo tú mismo. Necesita el controlador de tu GPU con OpenCL (en NVIDIA ya
+            viene incluido) y una tarjeta con al menos ~3 GB de memoria.</p>
+        </div>
+
+        <div class="card">
           <h3>4 · Protecciones automáticas</h3>
           <label class="check"><input type="checkbox" name="pausar_con_bateria"> Pausar cuando el portátil use la batería</label>
           <label class="check"><input type="checkbox" name="pausar_si_activo"> Pausar mientras uses el equipo (reanuda al dejarlo quieto)</label>

@@ -257,6 +257,15 @@ def build_config(cfg: dict, address: str, http_port: int, http_token: str,
             "yield": True,
         },
         "randomx": {"init": -1, "mode": "auto", "1gb-pages": False},
+        # GPU opcional (OpenCL). Para Monero (RandomX) suele rendir peor que la CPU
+        # y gastar más electricidad; por eso está desactivada salvo que el usuario la active.
+        "opencl": {
+            "enabled": bool(cfg.get("usar_gpu", False)),
+            "cache": True,
+            "loader": None,
+            "platform": str(cfg.get("gpu_plataforma", "NVIDIA")),
+        },
+        "cuda": {"enabled": False},
         "pools": pools,
         "pause-on-battery": bool(cfg.get("pausar_con_bateria", True)),
         "pause-on-active": (int(cfg.get("segundos_inactividad", 10))
@@ -373,6 +382,9 @@ class XmrigClient:
     def summary(self, timeout: float = 4.0) -> dict:
         return self._request("/2/summary", timeout=timeout)
 
+    def backends(self, timeout: float = 4.0):
+        return self._request("/2/backends", timeout=timeout)
+
     def pause(self) -> bool:
         try:
             self._request("/json_rpc", method="POST", body={"method": "pause", "id": 1})
@@ -418,3 +430,30 @@ def parse_summary(summary: dict) -> dict:
         "version": summary.get("version") or "",
         "uptime": summary.get("uptime") or connection.get("uptime") or 0,
     }
+
+
+def parse_backends(backends) -> dict:
+    """Extrae de /2/backends la velocidad por backend (CPU y GPU/OpenCL)."""
+    result = {"cpu_hashrate": 0.0, "gpu_activa": False, "gpu_hashrate": 0.0, "gpu_nombre": ""}
+    if not isinstance(backends, list):
+        return result
+
+    def rate(backend):
+        total = (backend.get("hashrate") or {}).get("total") or []
+        return round(float(total[0] or 0.0), 1) if total and total[0] is not None else 0.0
+
+    for backend in backends:
+        if not isinstance(backend, dict):
+            continue
+        kind = backend.get("type")
+        if kind == "cpu":
+            result["cpu_hashrate"] = rate(backend)
+        elif kind in ("opencl", "cuda"):
+            result["gpu_activa"] = bool(backend.get("enabled"))
+            if backend.get("enabled"):
+                result["gpu_hashrate"] = rate(backend)
+                threads = backend.get("threads") or []
+                if threads and isinstance(threads[0], dict):
+                    result["gpu_nombre"] = (threads[0].get("name")
+                                            or threads[0].get("board") or "")
+    return result

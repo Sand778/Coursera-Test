@@ -26,6 +26,15 @@ proporción a tu trabajo. Aun así, suele ser **poco**, y muchas veces la
 electricidad cuesta más de lo que se gana. La **calculadora** incluida muestra
 los números exactos de tu equipo con datos actuales de la red.
 
+**¿Y si de todas formas quiero usar la GPU?**
+Se puede: XMRig tiene un modo **GPU por OpenCL** para RandomX, y MineroXMR deja
+activarlo en **Configuración → Tarjeta gráfica (GPU)** (funciona a la vez que la
+CPU). Pero sé realista: en una **1050 Ti** son solo **unos cientos de H/s**, tu
+procesador rinde más, y la GPU suele **gastar más electricidad de la que aporta**.
+Está desactivado por defecto; actívalo solo si quieres aprovechar la tarjeta y
+medirlo tú mismo. Necesita el controlador de tu GPU con OpenCL (en NVIDIA ya
+viene) y una tarjeta con al menos ~3 GB de memoria.
+
 **¿Puedo minar con la computadora apagada?**
 **No.** Minar es hacer cálculos, y una computadora apagada no calcula. Lo que sí
 hace MineroXMR para que la minería sea *continua*:

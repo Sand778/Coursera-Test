@@ -121,9 +121,11 @@ function renderStatus(s) {
 
   const ses = s.sesion, tot = s.totales;
   $("#t-hashrate").textContent = fmtHashrate(s.hashrate);
-  $("#t-hashrate-sub").textContent = s.minando
-    ? `intensidad ${s.intensidad} % · ${s.cpu_nombre || "CPU"}`
+  const gpu = s.gpu || {};
+  let hrSub = s.minando ? `intensidad ${s.intensidad} % · ${s.cpu_nombre || "CPU"}`
     : `Máxima medida: ${fmtHashrate(s.hashrate_maximo)}`;
+  if (s.minando && gpu.funcionando) hrSub += ` · GPU ${fmtHashrate(gpu.hashrate)}`;
+  $("#t-hashrate-sub").textContent = hrSub;
   $("#t-shares").textContent = fmtNumber(ses.aceptadas, 0);
   const extra = [];
   if (ses.rechazadas) extra.push(`${ses.rechazadas} rechazadas`);
@@ -143,6 +145,11 @@ function renderStatus(s) {
   if (pool.dificultad) rows.push(["Dificultad de acciones", fmtNumber(pool.dificultad, 0)]);
   if (pool.fallos) rows.push(["Fallos de conexión", fmtNumber(pool.fallos, 0)]);
   rows.push(["Motor", s.xmrig_version ? `XMRig ${s.xmrig_version}` : "XMRig"]);
+  if (gpu.activada) {
+    rows.push(["GPU (OpenCL)", gpu.funcionando
+      ? `Minando ✓ ${gpu.nombre ? "· " + gpu.nombre : ""} (${fmtHashrate(gpu.hashrate)})`
+      : "Activada (iniciando…)"]);
+  }
   if (s.direccion) rows.push(["Tu dirección", s.direccion.slice(0, 12) + "…" + s.direccion.slice(-6)]);
   setKV($("#pool-info"), rows);
 

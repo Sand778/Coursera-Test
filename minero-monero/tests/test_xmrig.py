@@ -53,6 +53,36 @@ class TestBuildConfig(unittest.TestCase):
         conf = xmrig.build_config(cfg, "ADDR", 1, "t", Path("/tmp/x.log"))
         self.assertFalse(conf["pause-on-active"])
 
+    def test_gpu_opencl(self):
+        conf = xmrig.build_config({"pools": [{"url": "a:1"}], "usar_gpu": True,
+                                   "gpu_plataforma": "NVIDIA"}, "A", 1, "t", Path("/tmp/x.log"))
+        self.assertTrue(conf["opencl"]["enabled"])
+        self.assertEqual(conf["opencl"]["platform"], "NVIDIA")
+        self.assertFalse(conf["cuda"]["enabled"])
+        off = xmrig.build_config({"pools": [{"url": "a:1"}]}, "A", 1, "t", Path("/tmp/x.log"))
+        self.assertFalse(off["opencl"]["enabled"])
+
+
+class TestParseBackends(unittest.TestCase):
+    def test_parseo(self):
+        data = [
+            {"type": "cpu", "enabled": True, "hashrate": {"total": [500.0, 490.0, 480.0]}},
+            {"type": "opencl", "enabled": True, "hashrate": {"total": [180.0, 175.0, 170.0]},
+             "threads": [{"name": "GTX 1050 Ti"}]},
+        ]
+        b = xmrig.parse_backends(data)
+        self.assertTrue(b["gpu_activa"])
+        self.assertEqual(b["gpu_hashrate"], 180.0)
+        self.assertEqual(b["gpu_nombre"], "GTX 1050 Ti")
+        self.assertEqual(b["cpu_hashrate"], 500.0)
+
+    def test_gpu_desactivada(self):
+        data = [{"type": "cpu", "enabled": True, "hashrate": {"total": [500.0]}},
+                {"type": "opencl", "enabled": False, "hashrate": {"total": [None]}}]
+        b = xmrig.parse_backends(data)
+        self.assertFalse(b["gpu_activa"])
+        self.assertEqual(b["gpu_hashrate"], 0.0)
+
 
 class TestParseSummary(unittest.TestCase):
     def test_parseo(self):
