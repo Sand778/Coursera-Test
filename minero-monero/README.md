@@ -74,6 +74,16 @@ hace MineroXMR para que la minería sea *continua*:
 Para que arranque solo al encender el equipo, actívalo en
 **Configuración → Funcionamiento continuo**.
 
+### Más velocidad: páginas grandes (opcional, Windows)
+
+RandomX va bastante más rápido con las **«páginas grandes»** de memoria, pero
+Windows solo las permite con permisos de administrador. Para aprovecharlas, abre
+**`Iniciar-MineroXMR-Windows-ADMIN.bat`** en lugar del lanzador normal: Windows
+pedirá confirmación (aviso de Control de cuentas) y XMRig las activará. La primera
+vez Windows puede pedirte **cerrar sesión y volver a entrar** para que el permiso
+surta efecto. Si prefieres no dar permisos de administrador, el lanzador normal
+funciona igual, solo un poco más lento.
+
 ---
 
 ## Comandos de terminal (opcional)
