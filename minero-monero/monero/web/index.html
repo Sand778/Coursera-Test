@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="minero-token" content="{{TOKEN}}">
+  <title>MineroXMR · Minero de Monero</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">ɱ</span>
+        <strong>MineroXMR</strong>
+        <span class="pill pill-stopped" id="status-pill"><span class="pill-icon">■</span><span class="pill-text">Detenido</span></span>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-ghost hidden" id="btn-pause" type="button">Pausar</button>
+        <button class="btn btn-primary" id="btn-toggle" type="button">Iniciar minería</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" role="tab" data-tab="panel" aria-selected="true">Panel</button>
+      <button class="tab" role="tab" data-tab="config" aria-selected="false">Configuración</button>
+      <button class="tab" role="tab" data-tab="calc" aria-selected="false">Calculadora</button>
+      <button class="tab" role="tab" data-tab="log" aria-selected="false">Registro</button>
+      <button class="tab" role="tab" data-tab="help" aria-selected="false">Ayuda</button>
+    </nav>
+
+    <div id="offline-banner" class="banner banner-critical hidden">
+      <div>Sin conexión con MineroXMR. ¿Cerraste el programa? Esta página necesita que siga abierto.</div>
+    </div>
+
+    <!-- =============================================================== PANEL -->
+    <section id="tab-panel" class="tab-page" role="tabpanel">
+      <div id="onboarding" class="card onboarding hidden">
+        <h2>Bienvenido 👋 Solo falta un paso</h2>
+        <p>Pega la <strong>dirección de tu monedero de Monero</strong> (empieza por «4» y tiene 95 caracteres).
+          Los pagos del pool llegan directamente a esa dirección. No necesitas crear cuentas.</p>
+        <div class="field-row">
+          <input id="onb-address" class="input mono" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="4… (95 caracteres)" aria-label="Dirección de Monero">
+          <button id="onb-save" class="btn btn-primary" type="button" disabled>Guardar y empezar</button>
+        </div>
+        <p id="onb-feedback" class="feedback" aria-live="polite"></p>
+        <p class="muted small">¿No tienes monedero? Instala uno oficial (Monero GUI/CLI, Feather, o Cake Wallet
+          en el móvil) y copia tu dirección principal para «Recibir».</p>
+      </div>
+
+      <div id="reality-note" class="banner banner-info">
+        <div>
+          <strong>Lo importante, con honestidad:</strong> Monero está hecho para minarse con el
+          <strong>procesador</strong> (no con la tarjeta gráfica). Con una CPU recibes pagos pequeños pero
+          <em>constantes</em>; muchas veces la electricidad cuesta más de lo que se gana.
+          <a href="#" data-goto="calc">Ver los números reales en la calculadora →</a>
+        </div>
+        <button class="icon-btn" type="button" data-dismiss="reality-note" aria-label="Ocultar aviso">✕</button>
+      </div>
+
+      <div class="tiles">
+        <div class="tile">
+          <div class="tile-label">Velocidad</div>
+          <div class="tile-value" id="t-hashrate">—</div>
+          <div class="tile-sub" id="t-hashrate-sub">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Acciones aceptadas</div>
+          <div class="tile-value" id="t-shares">—</div>
+          <div class="tile-sub" id="t-shares-sub">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Ganancia estimada</div>
+          <div class="tile-value" id="t-earn">—</div>
+          <div class="tile-sub" id="t-earn-sub">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Tiempo minando</div>
+          <div class="tile-value" id="t-time">—</div>
+          <div class="tile-sub" id="t-time-sub">&nbsp;</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Velocidad de minado</h3>
+            <p class="muted small">Hashes por segundo de tu procesador (RandomX)</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Periodo del gráfico">
+            <button class="seg active" data-range="fast" type="button">Última hora</button>
+            <button class="seg" data-range="slow" type="button">24 horas</button>
+          </div>
+        </div>
+        <div id="chart" class="chart" aria-label="Gráfico de velocidad"></div>
+        <details class="table-toggle">
+          <summary>Ver como tabla</summary>
+          <div class="table-wrap"><table class="data-table" id="chart-table"><thead><tr><th>Hora</th><th class="num">Velocidad</th></tr></thead><tbody></tbody></table></div>
+        </details>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Conexión y XMRig</h3>
+          <dl class="kv" id="pool-info"></dl>
+        </div>
+        <div class="card">
+          <h3>Protección del equipo</h3>
+          <dl class="kv" id="protect-info"></dl>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Actividad reciente</h3>
+          <ul class="events" id="events"></ul>
+        </div>
+        <div class="card">
+          <h3>Desde que usas MineroXMR</h3>
+          <div class="totals" id="totals"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== CONFIGURACIÓN -->
+    <section id="tab-config" class="tab-page hidden" role="tabpanel">
+      <form id="config-form" class="form">
+        <div class="card">
+          <h3>1 · Tu dirección de Monero</h3>
+          <label class="label" for="cfg-direccion">Ahí llegarán los pagos del pool. Revisa que sea tuya.</label>
+          <input id="cfg-direccion" name="direccion" class="input mono" type="text" autocomplete="off"
+                 spellcheck="false" placeholder="4… (95 caracteres)">
+          <p id="cfg-direccion-feedback" class="feedback" aria-live="polite"></p>
+          <label class="label" for="cfg-nombre">Nombre de este equipo (para identificarlo en el pool)</label>
+          <input id="cfg-nombre" name="nombre_equipo" class="input" type="text" maxlength="32">
+        </div>
+
+        <div class="card">
+          <h3>2 · Pool de Monero</h3>
+          <p class="muted small">Pools no custodios: pagan directo a tu dirección, sin cuentas. Si el principal
+            falla, se usa el de respaldo.</p>
+          <label class="label" for="cfg-pool1">Pool principal</label>
+          <select id="cfg-pool1" class="input"></select>
+          <input id="cfg-pool1-url" class="input mono hidden" type="text" placeholder="servidor:puerto">
+          <label class="check"><input type="checkbox" id="cfg-pool1-tls"> Usar conexión cifrada (TLS) en el pool principal</label>
+          <label class="label" for="cfg-pool2">Pool de respaldo</label>
+          <select id="cfg-pool2" class="input"></select>
+          <input id="cfg-pool2-url" class="input mono hidden" type="text" placeholder="servidor:puerto">
+        </div>
+
+        <div class="card">
+          <h3>3 · Rendimiento</h3>
+          <label class="label" for="cfg-intensidad">Intensidad: <output id="out-intensidad">75</output> % de la CPU
+            <span class="muted">(<span id="cpu-count">?</span> núcleos)</span></label>
+          <input id="cfg-intensidad" name="intensidad" type="range" min="10" max="100" step="5" class="range">
+          <p class="muted small">Menos intensidad = el procesador descansa: menos calor, ruido y consumo. 75 % deja
+            el equipo usable mientras minas.</p>
+          <label class="check"><input type="checkbox" name="prioridad_baja"> Prioridad baja (tus otros programas van primero)</label>
+          <label class="check"><input type="checkbox" name="huge_pages"> Páginas grandes de memoria (más velocidad; recomendado)</label>
+          <p class="muted small" id="hugepages-note">En Windows, las páginas grandes rinden más si ejecutas MineroXMR
+            como administrador la primera vez. Si no, funciona igual, un poco más lento.</p>
+        </div>
+
+        <div class="card">
+          <h3>4 · Protecciones automáticas</h3>
+          <label class="check"><input type="checkbox" name="pausar_con_bateria"> Pausar cuando el portátil use la batería</label>
+          <label class="check"><input type="checkbox" name="pausar_si_activo"> Pausar mientras uses el equipo (reanuda al dejarlo quieto)</label>
+          <div class="inline-field">
+            <label class="label" for="cfg-idle">Reanudar tras</label>
+            <input id="cfg-idle" name="segundos_inactividad" class="input input-sm" type="number" min="2" max="600">
+            <span>segundos sin usar teclado ni ratón</span>
+          </div>
+          <div class="inline-field">
+            <label class="label" for="cfg-temp">Pausar si el procesador supera</label>
+            <input id="cfg-temp" name="temperatura_maxima" class="input input-sm" type="number" min="0" max="105" step="1">
+            <span>°C <span class="muted small">(0 = desactivado)</span></span>
+          </div>
+          <p class="muted small" id="temp-note"></p>
+          <label class="check"><input type="checkbox" name="horario_activo"> Minar solo en un horario (p. ej. tarifa nocturna)</label>
+          <div class="inline-field">
+            <label class="label" for="cfg-h1">De</label>
+            <input id="cfg-h1" name="horario_inicio" class="input input-sm" type="time">
+            <label class="label" for="cfg-h2">a</label>
+            <input id="cfg-h2" name="horario_fin" class="input input-sm" type="time">
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>5 · Funcionamiento continuo</h3>
+          <p class="muted small">Una computadora apagada no puede minar. MineroXMR arranca solo al encender el
+            equipo y evita que se suspenda mientras mina.</p>
+          <label class="check"><input type="checkbox" id="cfg-autoinicio"> Iniciar MineroXMR automáticamente al encender el equipo</label>
+          <p class="muted small" id="autostart-note"></p>
+          <label class="check"><input type="checkbox" name="minar_al_abrir"> Empezar a minar en cuanto se abra el programa</label>
+          <label class="check"><input type="checkbox" name="evitar_suspension"> Evitar que el equipo se suspenda mientras mina</label>
+        </div>
+
+        <div class="card">
+          <h3>6 · Motor XMRig</h3>
+          <p class="muted small" id="xmrig-estado">Comprobando XMRig…</p>
+          <label class="check"><input type="checkbox" name="permitir_descarga"> Descargar XMRig automáticamente (verificando su firma SHA-256)</label>
+          <label class="label" for="cfg-xmrig-ruta">Ruta a un XMRig que ya tengas (opcional)</label>
+          <input id="cfg-xmrig-ruta" name="xmrig_ruta" class="input mono" type="text" placeholder="(vacío = buscar o descargar automáticamente)">
+          <p class="muted small">XMRig es el minero de RandomX de código abierto. Algunos antivirus lo marcan como
+            sospechoso porque el malware lo abusa; es legítimo y aquí se descarga de su fuente oficial verificando
+            su firma. Puede que tengas que añadir una excepción en tu antivirus.</p>
+        </div>
+
+        <details class="card advanced">
+          <summary><h3>Opciones avanzadas</h3></summary>
+          <div class="inline-field">
+            <label class="label" for="cfg-donate">Donación interna de XMRig</label>
+            <input id="cfg-donate" name="donate_level" class="input input-sm" type="number" min="1" max="100">
+            <span>% <span class="muted small">(mínimo 1 %, es del propio XMRig)</span></span>
+          </div>
+          <label class="label" for="cfg-xmrig-version">Versión de XMRig a descargar</label>
+          <input id="cfg-xmrig-version" name="xmrig_version" class="input input-sm mono" type="text">
+          <label class="label" for="cfg-port">Puerto del panel (requiere reiniciar el programa)</label>
+          <input id="cfg-port" name="puerto_panel" class="input input-sm" type="number" min="1024" max="65000">
+          <p class="muted small">Carpeta de datos y registros: <code id="data-dir"></code></p>
+        </details>
+
+        <div class="form-actions">
+          <p id="config-feedback" class="feedback" aria-live="polite"></p>
+          <button class="btn btn-primary" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =============================================================== CALCULADORA -->
+    <section id="tab-calc" class="tab-page hidden" role="tabpanel">
+      <div class="card">
+        <h3>¿Cuánto puedo ganar con Monero?</h3>
+        <p class="muted small">Estimación con datos reales de la red. Monero con CPU da poco, pero constante.</p>
+        <div class="calc-grid">
+          <label class="label">Tu velocidad (H/s)
+            <input id="calc-hashrate" class="input" type="number" min="0" step="any"></label>
+          <label class="label">Consumo extra (W)
+            <input id="calc-watts" class="input" type="number" min="0" step="any"></label>
+          <label class="label">Precio luz (por kWh)
+            <input id="calc-kwh" class="input" type="number" min="0" step="any"></label>
+          <label class="label">Moneda
+            <select id="calc-moneda" class="input"><option value="USD">USD</option><option value="EUR">EUR</option></select></label>
+        </div>
+        <div class="calc-actions">
+          <button class="btn btn-primary" id="calc-run" type="button">Calcular</button>
+          <span class="muted small" id="calc-source"></span>
+        </div>
+        <div id="calc-results" class="big-summary hidden"></div>
+      </div>
+    </section>
+
+    <!-- =============================================================== REGISTRO -->
+    <section id="tab-log" class="tab-page hidden" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <h3>Registro</h3>
+          <label class="check"><input type="checkbox" id="log-follow" checked> Seguir al final</label>
+        </div>
+        <div class="log" id="log"></div>
+      </div>
+    </section>
+
+    <!-- =============================================================== AYUDA -->
+    <section id="tab-help" class="tab-page hidden" role="tabpanel">
+      <div class="card faq">
+        <h3>Preguntas frecuentes</h3>
+        <details open>
+          <summary>¿Por qué se mina con el procesador y no con la tarjeta gráfica?</summary>
+          <p>Monero usa el algoritmo <strong>RandomX</strong>, diseñado a propósito para rendir bien en procesadores
+            normales y <strong>mal en GPU y ASIC</strong>. Así cualquiera puede minar con su CPU y nadie domina con
+            hardware caro. Tu tarjeta gráfica (por ejemplo una 1050 Ti) rendiría <em>peor</em> que tu propio
+            procesador y gastaría más electricidad, por eso MineroXMR mina con la CPU: es lo correcto para Monero.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto dinero voy a ganar?</summary>
+          <p>A diferencia de Bitcoin (una lotería casi imposible con CPU), en Monero recibes pagos pequeños pero
+            <strong>constantes</strong> en proporción a tu trabajo. Suele ser poco, y muchas veces la electricidad
+            cuesta más de lo que se gana. Mira la <a href="#" data-goto="calc">Calculadora</a> con los números de
+            tu equipo.</p>
+        </details>
+        <details>
+          <summary>¿Qué es XMRig y por qué mi antivirus lo marca?</summary>
+          <p>XMRig es el minero de RandomX de código abierto más eficiente que existe; MineroXMR lo usa como motor.
+            Muchos antivirus lo marcan como «riesgo» porque el malware de criptominería lo abusa, pero el programa
+            en sí es legítimo. MineroXMR lo descarga de su fuente oficial y <strong>verifica su firma SHA-256</strong>.
+            Quizá tengas que añadir una excepción en tu antivirus para que no lo borre.</p>
+        </details>
+        <details>
+          <summary>¿Qué son las «páginas grandes» (huge pages)?</summary>
+          <p>Son una forma de reservar memoria que acelera RandomX de forma notable. En Windows rinden más si
+            ejecutas MineroXMR como administrador al menos la primera vez. Si no puedes, funciona igual, solo un
+            poco más lento.</p>
+        </details>
+        <details>
+          <summary>¿Puede dañar mi computadora?</summary>
+          <p>Minar mantiene el procesador trabajando, lo que genera calor, ruido y consumo. MineroXMR lo controla:
+            intensidad ajustable, prioridad baja, pausa por temperatura, por batería y mientras usas el equipo. En
+            portátiles, usa una intensidad moderada y una superficie ventilada.</p>
+        </details>
+        <details>
+          <summary>¿Puedo minar con la computadora apagada?</summary>
+          <p><strong>No.</strong> Minar es hacer cálculos y una computadora apagada no calcula. Lo que MineroXMR sí
+            hace: arranca solo al encender el equipo, evita que se suspenda mientras mina, y XMRig se reconecta solo
+            si se cae internet o el pool.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="footer">
+      MineroXMR v{{VERSION}} · Código abierto · Motor: XMRig · Panel local, solo accesible desde este equipo
+      <button class="btn btn-ghost btn-sm" id="btn-quit" type="button">Cerrar MineroXMR</button>
+    </footer>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
