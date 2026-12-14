@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="minero-token" content="{{TOKEN}}">
+  <title>MineroETC · Minero de Ethereum Classic</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="viz-root app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⟠</span>
+        <strong>MineroETC</strong>
+        <span class="pill pill-stopped" id="status-pill"><span class="pill-icon">■</span><span class="pill-text">Detenido</span></span>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-ghost hidden" id="btn-pause" type="button">Pausar</button>
+        <button class="btn btn-primary" id="btn-toggle" type="button">Iniciar minería</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" role="tab" data-tab="panel" aria-selected="true">Panel</button>
+      <button class="tab" role="tab" data-tab="config" aria-selected="false">Configuración</button>
+      <button class="tab" role="tab" data-tab="calc" aria-selected="false">Calculadora</button>
+      <button class="tab" role="tab" data-tab="log" aria-selected="false">Registro</button>
+      <button class="tab" role="tab" data-tab="help" aria-selected="false">Ayuda</button>
+    </nav>
+
+    <div id="offline-banner" class="banner banner-critical hidden">
+      <div>Sin conexión con MineroETC. ¿Cerraste el programa? Esta página necesita que siga abierto.</div>
+    </div>
+
+    <!-- =============================================================== PANEL -->
+    <section id="tab-panel" class="tab-page" role="tabpanel">
+      <div id="onboarding" class="card onboarding hidden">
+        <h2>Bienvenido 👋 Solo falta un paso</h2>
+        <p>Pega la <strong>dirección de tu monedero de Ethereum Classic</strong> (empieza por «0x» y tiene 42
+          caracteres). Los pagos del pool llegan directamente a esa dirección. No necesitas crear cuentas.</p>
+        <div class="field-row">
+          <input id="onb-address" class="input mono" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="0x… (42 caracteres)" aria-label="Dirección de Ethereum Classic">
+          <button id="onb-save" class="btn btn-primary" type="button" disabled>Guardar y empezar</button>
+        </div>
+        <p id="onb-feedback" class="feedback" aria-live="polite"></p>
+        <p class="muted small">¿No tienes monedero? Instala uno oficial (MetaMask configurado para ETC, o un
+          monedero de Ethereum Classic) y copia tu dirección «0x» para «Recibir».</p>
+      </div>
+
+      <div id="vram-note" class="banner banner-critical">
+        <div>
+          <strong>Importante:</strong> Ethereum Classic se mina con la <strong>tarjeta gráfica</strong> y su
+          archivo DAG ya supera los 4 GB: necesitas una <strong>GPU con más de 5 GB de memoria</strong>. Una
+          tarjeta de 4 GB (como una GTX 1050 Ti) <strong>ya no puede minar ETC</strong>. El minado por CPU no es viable.
+        </div>
+        <button class="icon-btn" type="button" data-dismiss="vram-note" aria-label="Ocultar aviso">✕</button>
+      </div>
+
+      <div class="tiles">
+        <div class="tile">
+          <div class="tile-label">Velocidad</div>
+          <div class="tile-value" id="t-hashrate">—</div>
+          <div class="tile-sub" id="t-hashrate-sub">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Acciones aceptadas</div>
+          <div class="tile-value" id="t-shares">—</div>
+          <div class="tile-sub" id="t-shares-sub">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Ganancia estimada</div>
+          <div class="tile-value" id="t-earn">—</div>
+          <div class="tile-sub" id="t-earn-sub">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Tiempo minando</div>
+          <div class="tile-value" id="t-time">—</div>
+          <div class="tile-sub" id="t-time-sub">&nbsp;</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Velocidad de minado</h3>
+            <p class="muted small">Hashes por segundo de tu tarjeta gráfica (Etchash)</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Periodo del gráfico">
+            <button class="seg active" data-range="fast" type="button">Última hora</button>
+            <button class="seg" data-range="slow" type="button">24 horas</button>
+          </div>
+        </div>
+        <div id="chart" class="chart" aria-label="Gráfico de velocidad"></div>
+        <details class="table-toggle">
+          <summary>Ver como tabla</summary>
+          <div class="table-wrap"><table class="data-table" id="chart-table"><thead><tr><th>Hora</th><th class="num">Velocidad</th></tr></thead><tbody></tbody></table></div>
+        </details>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Conexión y GPU</h3>
+          <dl class="kv" id="pool-info"></dl>
+        </div>
+        <div class="card">
+          <h3>Protección del equipo</h3>
+          <dl class="kv" id="protect-info"></dl>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Actividad reciente</h3>
+          <ul class="events" id="events"></ul>
+        </div>
+        <div class="card">
+          <h3>Desde que usas MineroETC</h3>
+          <div class="totals" id="totals"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== CONFIGURACIÓN -->
+    <section id="tab-config" class="tab-page hidden" role="tabpanel">
+      <form id="config-form" class="form">
+        <div class="card">
+          <h3>1 · Tu dirección de Ethereum Classic</h3>
+          <label class="label" for="cfg-direccion">Ahí llegarán los pagos del pool. Revisa que sea tuya.</label>
+          <input id="cfg-direccion" name="direccion" class="input mono" type="text" autocomplete="off"
+                 spellcheck="false" placeholder="0x… (42 caracteres)">
+          <p id="cfg-direccion-feedback" class="feedback" aria-live="polite"></p>
+          <label class="label" for="cfg-nombre">Nombre de este equipo (para identificarlo en el pool)</label>
+          <input id="cfg-nombre" name="nombre_equipo" class="input" type="text" maxlength="32">
+        </div>
+
+        <div class="card">
+          <h3>2 · Pool de Ethereum Classic</h3>
+          <p class="muted small">Pools no custodios: pagan directo a tu dirección, sin cuentas. Si el principal
+            falla, se usa el de respaldo.</p>
+          <label class="label" for="cfg-pool1">Pool principal</label>
+          <select id="cfg-pool1" class="input"></select>
+          <input id="cfg-pool1-url" class="input mono hidden" type="text" placeholder="servidor:puerto">
+          <label class="check"><input type="checkbox" id="cfg-pool1-tls"> Usar conexión cifrada (TLS/SSL) en el pool principal</label>
+          <label class="label" for="cfg-pool2">Pool de respaldo</label>
+          <select id="cfg-pool2" class="input"></select>
+          <input id="cfg-pool2-url" class="input mono hidden" type="text" placeholder="servidor:puerto">
+        </div>
+
+        <div class="card">
+          <h3>3 · Tarjeta gráfica</h3>
+          <div class="inline-field">
+            <label class="label" for="cfg-dispositivos">Qué tarjetas usar</label>
+            <select id="cfg-dispositivos" name="dispositivos" class="input input-sm">
+              <option value="ALL">Todas</option>
+              <option value="NVIDIA">Solo NVIDIA</option>
+              <option value="AMD">Solo AMD</option>
+            </select>
+          </div>
+          <div class="inline-field">
+            <label class="label" for="cfg-modo">Modo</label>
+            <select id="cfg-modo" name="modo" class="input input-sm">
+              <option value="eficiencia">Eficiencia (menos consumo)</option>
+              <option value="rendimiento">Rendimiento (más velocidad)</option>
+            </select>
+          </div>
+          <div class="inline-field">
+            <label class="label" for="cfg-temp">Detener la GPU si supera</label>
+            <input id="cfg-temp" name="temperatura_maxima" class="input input-sm" type="number" min="0" max="110" step="1">
+            <span>°C <span class="muted small">(0 = sin límite; lo gestiona lolMiner)</span></span>
+          </div>
+          <p class="muted small"><strong>Recuerda:</strong> para ETC necesitas una GPU con más de 5 GB de memoria.
+            Una tarjeta de 4 GB ya no puede con el DAG de ETC.</p>
+        </div>
+
+        <div class="card">
+          <h3>4 · Protecciones</h3>
+          <label class="check"><input type="checkbox" name="horario_activo"> Minar solo en un horario (p. ej. tarifa nocturna)</label>
+          <div class="inline-field">
+            <label class="label" for="cfg-h1">De</label>
+            <input id="cfg-h1" name="horario_inicio" class="input input-sm" type="time">
+            <label class="label" for="cfg-h2">a</label>
+            <input id="cfg-h2" name="horario_fin" class="input input-sm" type="time">
+          </div>
+          <p class="muted small" id="temp-note"></p>
+        </div>
+
+        <div class="card">
+          <h3>5 · Funcionamiento continuo</h3>
+          <p class="muted small">Una computadora apagada no puede minar. MineroETC arranca solo al encender el
+            equipo y evita que se suspenda mientras mina.</p>
+          <label class="check"><input type="checkbox" id="cfg-autoinicio"> Iniciar MineroETC automáticamente al encender el equipo</label>
+          <p class="muted small" id="autostart-note"></p>
+          <label class="check"><input type="checkbox" name="minar_al_abrir"> Empezar a minar en cuanto se abra el programa</label>
+          <label class="check"><input type="checkbox" name="evitar_suspension"> Evitar que el equipo se suspenda mientras mina</label>
+        </div>
+
+        <div class="card">
+          <h3>6 · Motor lolMiner</h3>
+          <p class="muted small" id="lolminer-estado">Comprobando lolMiner…</p>
+          <label class="check"><input type="checkbox" name="permitir_descarga"> Descargar lolMiner automáticamente desde su GitHub oficial</label>
+          <label class="label" for="cfg-lol-ruta">Ruta a un lolMiner que ya tengas (opcional)</label>
+          <input id="cfg-lol-ruta" name="lolminer_ruta" class="input mono" type="text" placeholder="(vacío = buscar o descargar automáticamente)">
+          <p class="muted small">lolMiner es un minero de Etchash gratuito. Algunos antivirus marcan los mineros
+            como sospechosos; es legítimo, pero quizá tengas que añadir una excepción. Puedes descargarlo tú de
+            lolminer.site y poner aquí la ruta.</p>
+        </div>
+
+        <details class="card advanced">
+          <summary><h3>Opciones avanzadas</h3></summary>
+          <label class="label" for="cfg-lol-version">Versión de lolMiner a descargar</label>
+          <input id="cfg-lol-version" name="lolminer_version" class="input input-sm mono" type="text">
+          <label class="label" for="cfg-lol-sha">Firma SHA-256 esperada de lolMiner (opcional, verificación estricta)</label>
+          <input id="cfg-lol-sha" name="lolminer_sha256" class="input mono" type="text" placeholder="(vacío = no verificar)">
+          <label class="label" for="cfg-port">Puerto del panel (requiere reiniciar el programa)</label>
+          <input id="cfg-port" name="puerto_panel" class="input input-sm" type="number" min="1024" max="65000">
+          <p class="muted small">Carpeta de datos y registros: <code id="data-dir"></code></p>
+        </details>
+
+        <div class="form-actions">
+          <p id="config-feedback" class="feedback" aria-live="polite"></p>
+          <button class="btn btn-primary" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =============================================================== CALCULADORA -->
+    <section id="tab-calc" class="tab-page hidden" role="tabpanel">
+      <div class="card">
+        <h3>¿Cuánto puedo ganar con Ethereum Classic?</h3>
+        <p class="muted small">Estimación con datos reales de la red. Depende mucho del precio del ETC y de tu electricidad.</p>
+        <div class="calc-grid">
+          <label class="label">Tu velocidad (MH/s)
+            <input id="calc-hashrate" class="input" type="number" min="0" step="any"></label>
+          <label class="label">Consumo (W)
+            <input id="calc-watts" class="input" type="number" min="0" step="any"></label>
+          <label class="label">Precio luz (por kWh)
+            <input id="calc-kwh" class="input" type="number" min="0" step="any"></label>
+          <label class="label">Moneda
+            <select id="calc-moneda" class="input"><option value="USD">USD</option><option value="EUR">EUR</option></select></label>
+        </div>
+        <div class="calc-actions">
+          <button class="btn btn-primary" id="calc-run" type="button">Calcular</button>
+          <span class="muted small" id="calc-source"></span>
+        </div>
+        <div id="calc-results" class="big-summary hidden"></div>
+      </div>
+    </section>
+
+    <!-- =============================================================== REGISTRO -->
+    <section id="tab-log" class="tab-page hidden" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <h3>Registro</h3>
+          <label class="check"><input type="checkbox" id="log-follow" checked> Seguir al final</label>
+        </div>
+        <div class="log" id="log"></div>
+      </div>
+    </section>
+
+    <!-- =============================================================== AYUDA -->
+    <section id="tab-help" class="tab-page hidden" role="tabpanel">
+      <div class="card faq">
+        <h3>Preguntas frecuentes</h3>
+        <details open>
+          <summary>¿Qué GPU necesito para minar Ethereum Classic?</summary>
+          <p>ETC usa el algoritmo <strong>Etchash</strong>, que carga un archivo <strong>DAG</strong> en la memoria
+            de la tarjeta. Ese DAG ya pesa más de 4 GB y crece, así que necesitas una GPU con <strong>más de 5 GB
+            de memoria</strong>. Las tarjetas de 4 GB (como una GTX 1050 Ti) <strong>ya no pueden minar ETC</strong>.
+            El minado por CPU no es viable para ETC.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto dinero voy a ganar?</summary>
+          <p>Con una GPU adecuada recibes pagos pequeños pero constantes del pool, en proporción a tu velocidad.
+            Depende mucho del precio del ETC y del costo de tu electricidad; a veces la luz cuesta más de lo que se
+            gana. Mira la <a href="#" data-goto="calc">Calculadora</a> con los números de tu equipo.</p>
+        </details>
+        <details>
+          <summary>¿Qué es lolMiner y por qué mi antivirus lo marca?</summary>
+          <p>lolMiner es un minero de Etchash gratuito y muy eficiente; MineroETC lo usa como motor. Muchos
+            antivirus marcan los programas de minería como «riesgo» porque el malware los abusa, pero lolMiner es
+            legítimo. MineroETC lo descarga por HTTPS de su GitHub oficial y te muestra su firma SHA-256 (puedes
+            exigir una firma concreta en Opciones avanzadas). Quizá tengas que añadir una excepción en tu antivirus.</p>
+        </details>
+        <details>
+          <summary>¿Qué es un «pool» y por qué uso uno?</summary>
+          <p>Minar en solitario con una GPU casi nunca encuentra un bloque. En un pool, muchos mineros suman su
+            trabajo y reparten el premio; estos pools son «no custodios»: pagan directamente a tu dirección de ETC,
+            sin cuentas ni retiros. Si un pool falla, MineroETC usa el de respaldo.</p>
+        </details>
+        <details>
+          <summary>¿Puede dañar mi computadora?</summary>
+          <p>Minar mantiene la tarjeta trabajando, lo que genera calor, ruido y consumo. MineroETC deja elegir el
+            modo de eficiencia y una temperatura máxima (lolMiner detiene la GPU si se calienta demasiado). Asegura
+            buena ventilación.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="footer">
+      MineroETC v{{VERSION}} · Código abierto · Motor: lolMiner · Panel local, solo accesible desde este equipo
+      <button class="btn btn-ghost btn-sm" id="btn-quit" type="button">Cerrar MineroETC</button>
+    </footer>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
