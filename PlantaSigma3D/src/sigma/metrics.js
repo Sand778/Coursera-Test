@@ -36,6 +36,18 @@ export function stageGroups(objects) {
 export function flowPath(objects, site) {
   const { dockIn, dockOut } = defaultDocks(site);
   const groups = stageGroups(objects);
+  // Planta con recorrido definido (puertas, pasillos): puntos fijos + centro de cada etapa
+  if (site.flowRoute?.length) {
+    const byStage = Object.fromEntries(groups.map((g) => [g.stage.id, g]));
+    const pts = [];
+    for (const p of site.flowRoute) {
+      if (p.stage) {
+        const g = byStage[p.stage];
+        if (g) pts.push({ x: g.c.x, z: g.c.z, label: g.stage.name, stage: g.stage.id });
+      } else pts.push({ x: p.x, z: p.z, label: p.label || '', stage: null, via: true });
+    }
+    if (pts.length >= 2) return pts;
+  }
   const pts = [{ ...dockIn, label: 'Entrada', stage: null }];
   for (const g of groups) pts.push({ x: g.c.x, z: g.c.z, label: g.stage.name, stage: g.stage.id });
   pts.push({ ...dockOut, label: 'Despacho', stage: null });

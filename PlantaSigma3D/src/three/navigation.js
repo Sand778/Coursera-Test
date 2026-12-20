@@ -166,7 +166,8 @@ export class Navigation {
     for (const e of this.viewer.objects.values()) {
       const o = e.data;
       const t = getType(o.type);
-      if (o.h < 0.3 || t.room) continue; // se puede pisar estibas vacías; se entra a cuartos
+      // se pisan estibas vacías, se entra a cuartos y se atraviesan canastas y pallets (no estorban al recorrer)
+      if (o.h < 0.3 || t.room || t.passable) continue;
       const f = footprint(o);
       if (x > f.x0 - r && x < f.x1 + r && z > f.z0 - r && z < f.z1 + r) return true;
     }

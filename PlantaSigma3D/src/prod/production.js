@@ -10,7 +10,10 @@ export const DEFAULT_UNITS = {
   kgPerCaja: 20, // cada caja debe pesar 20 kg
   kgPerArroba: 12.5, // arroba colombiana
   kgPerCarga: 125, // carga de café pergamino seco
-  boxTolerance: 0.2 // ± kg aceptados por caja (control estadístico)
+  boxTolerance: 0.2, // ± kg aceptados por caja (control estadístico)
+  // Rendimiento de cereza aprovechable tras el flote: 100 latas ≈ 65–68 canastas de 20 kg (por rectificar)
+  canastasPor100LatasMin: 65,
+  canastasPor100LatasMax: 68
 };
 
 export const UNIT_ALIASES = [
@@ -171,12 +174,22 @@ export function describeConversion(c, u = DEFAULT_UNITS) {
   } else {
     lines.push(`Se reparten exactamente en ${c.cajasCompletas} cajas de ${f(u.kgPerCaja)} kg.`);
   }
+  // Cereza aprovechable: 100 latas ≈ 65–68 canastas de 20 kg (lo demás se descarta en el flote)
+  if (u.canastasPor100LatasMin && c.latas > 0) {
+    const lo = u.canastasPor100LatasMin;
+    const hi = u.canastasPor100LatasMax ?? lo;
+    const mid = (lo + hi) / 2;
+    const kgOut = (c.latas * mid * u.kgPerCaja) / 100;
+    const full = Math.floor(kgOut / u.kgPerCaja + 1e-9);
+    const rest = kgOut - full * u.kgPerCaja;
+    lines.push(`Después del flote se esperan ≈ ${f((c.latas * mid) / 100, 1)} canastas de ${f(u.kgPerCaja)} kg de cereza aprovechable (entre ${f((c.latas * lo) / 100, 1)} y ${f((c.latas * hi) / 100, 1)}): ${full} llenas${rest > 0.05 ? ` + 1 de ~${f(rest, 1)} kg` : ''}; descarte estimado ${f(Math.max(0, c.kg - kgOut), 1)} kg.`);
+  }
   return lines;
 }
 
 /** Estado de producción vacío para un proyecto. */
 export function emptyProduction(projectId) {
-  return { id: projectId, units: { ...DEFAULT_UNITS }, entries: [], dailyTargetKg: 2000, shiftHours: 8, defects: { units: 0, opportunities: 1 } };
+  return { id: projectId, units: { ...DEFAULT_UNITS }, entries: [], batches: [], dailyTargetKg: 2000, shiftHours: 8, defects: { units: 0, opportunities: 1 } };
 }
 
 const TYPE_LABEL = { recepcion: 'Recepción', envio: 'Envío a producción', produccion: 'Producción terminada', despacho: 'Despacho', merma: 'Merma / rechazo' };

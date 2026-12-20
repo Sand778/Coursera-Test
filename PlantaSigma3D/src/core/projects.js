@@ -4,7 +4,7 @@ import { store } from './store.js';
 import { uid } from './catalog.js';
 import { applyPlantConfig } from '../plants/config.js';
 import { deepClone } from './state.js';
-import { defaultInventory } from '../prod/inventory.js';
+import { defaultInventory, ensureInventory } from '../prod/inventory.js';
 import { emptyProduction } from '../prod/production.js';
 import { computeMetrics } from '../sigma/metrics.js';
 import { summarize } from '../sigma/belts.js';
@@ -89,7 +89,7 @@ export async function deleteVersion(id) {
 }
 
 export async function loadInventory(projectId) {
-  return (await store.get('inventory', projectId)) || defaultInventory(projectId);
+  return ensureInventory((await store.get('inventory', projectId)) || defaultInventory(projectId));
 }
 export async function saveInventory(inv) {
   return store.put('inventory', inv);
@@ -97,6 +97,7 @@ export async function saveInventory(inv) {
 export async function loadProduction(projectId) {
   const p = (await store.get('production', projectId)) || emptyProduction(projectId);
   p.units = { ...emptyProduction(projectId).units, ...(p.units || {}) };
+  p.batches ||= [];
   return p;
 }
 export async function saveProduction(prod) {

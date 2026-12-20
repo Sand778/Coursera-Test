@@ -94,8 +94,30 @@ test('la calibración escala muros, recintos y posiciones a las medidas reales',
 test('flujo real de la cereza: recepción → flotación → secado → pesaje → pallets → cuarto frío', () => {
   const { site, objects } = plant();
   const m = computeMetrics({ site, objects });
-  const labels = m.path.map((p) => p.label);
-  assert.deepEqual(labels.slice(1, -1), ['Recepción de sacos', 'Flotación con ozono', 'Secado por aire', 'Llenado y pesaje (20 kg)', 'Pallets por finca']);
+  const stages = m.path.filter((p) => p.stage).map((p) => p.label);
+  assert.deepEqual(stages, ['Recepción de sacos', 'Flotación con ozono', 'Secado por aire', 'Llenado y pesaje (20 kg)', 'Pallets por finca']);
+  // la flecha pasa por el pasillo, entra al cuarto frío y termina en el portón (despacho a Panamá)
+  const inCorridor = m.path.slice(1).some((b, i) => {
+    const a = m.path[i];
+    return [0.25, 0.5, 0.75].some((t) => {
+      const x = a.x + (b.x - a.x) * t;
+      const z = a.z + (b.z - a.z) * t;
+      return x > 3.2 && x < 4.4 && z > 4 && z < 8.45;
+    });
+  });
+  assert.ok(inCorridor, 'la flecha pasa por el pasillo');
+  assert.ok(/Panamá/.test(m.path[m.path.length - 1].label));
+  // y no pasa por encima del baño ni de la oficina
+  const forbidden = [{ x0: 4.45, x1: 6.45, z0: 4.05, z1: 7.7 }, { x0: 4.45, x1: 7.15, z0: 8.5, z1: 9.7 }];
+  for (let i = 1; i < m.path.length; i++) {
+    const a = m.path[i - 1];
+    const b = m.path[i];
+    for (let t = 0; t <= 1; t += 0.05) {
+      const x = a.x + (b.x - a.x) * t;
+      const z = a.z + (b.z - a.z) * t;
+      assert.ok(!forbidden.some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1), `tramo ${a.label} → ${b.label} pasa por (${x.toFixed(1)}, ${z.toFixed(1)})`);
+    }
+  }
   assert.ok(!objects.some((o) => ['hidrolavadora', 'manguera'].includes(o.type)), 'sin hidrolavadora ni mangueras en producción');
   assert.equal(m.backtracks, 0);
   // el secador está pegado y perpendicular a la flotación
@@ -181,5 +203,17 @@ test('no hay zona de fermentación: ni recinto PVC, ni tanque, ni chiller, ni PC
     assert.ok(!r.objects.some((o) => o.zone === 'fermentacion'));
     assert.equal(r.fullMetrics.overlaps, 0);
   }
+  reset();
+});
+
+test('pared del pasillo termina en el quiebre; oficina mirando a la pared; canastas solo junto al secado y al pesaje', () => {
+  const { site, objects } = plant();
+  const corridorWall = site.walls.find((w) => w.a[0] === 4.4 && w.b[0] === 4.4);
+  assert.equal(Math.max(corridorWall.a[1], corridorWall.b[1]), 8.45);
+  const chair = objects.find((o) => /Silla de la oficina/.test(o.name));
+  assert.equal(chair.rotY, 180); // mira al norte (a la pared)
+  const bench = objects.find((o) => o.type === 'meson_lab');
+  assert.ok(Math.abs(footprint(bench).z0 - 8.45) < 0.02, 'mesón contra la pared del quiebre');
+  for (const c of objects.filter((o) => o.type === 'canastas' && o.z > 8.45)) assert.ok(c.z > 14 && c.z < 21, `${c.name} junto al secado o al pesaje`);
   reset();
 });

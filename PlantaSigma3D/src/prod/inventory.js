@@ -10,11 +10,25 @@ export const WAREHOUSES = [
   { id: 'reactivos', name: 'Reactivos e insumos químicos', icon: '🧪', type: 'almacen_reactivos', color: '#7e57c2', shape: 'bottle' },
   { id: 'cuarto_frio', name: 'Cuarto frío', icon: '❄️', type: 'cuarto_frio', color: '#4fc3f7', shape: 'box', cold: true },
   { id: 'materia_prima', name: 'Materia prima (sacos)', icon: '🎒', type: 'almacen_mp', color: '#a1887f', shape: 'sack' },
-  { id: 'producto_terminado', name: 'Producto terminado (cajas 20 kg)', icon: '📦', type: 'almacen_pt', color: '#ffca28', shape: 'box' }
+  { id: 'producto_terminado', name: 'Producto terminado (cajas 20 kg)', icon: '📦', type: 'almacen_pt', color: '#ffca28', shape: 'box' },
+  { id: 'muestras', name: 'Muestras (cereza, jugo, café)', icon: '🧫', type: 'meson_lab', color: '#ab47bc', shape: 'bottle' }
 ];
 export const warehouseById = Object.fromEntries(WAREHOUSES.map((w) => [w.id, w]));
 
-const item = (name, qty, unit, min, extra = {}) => ({ id: uid('i'), name, qty, unit, min, ...extra });
+// Tipo de cada ítem y sus unidades: sólidos (masa), líquidos (volumen) y unidades contables
+export const KINDS = [
+  { id: 'solido', name: 'Sólido', units: ['g', 'kg', 'mg', 'lb'] },
+  { id: 'liquido', name: 'Líquido', units: ['mL', 'L', 'gal'] },
+  { id: 'unidad', name: 'Unidades', units: ['und', 'frascos', 'cajas', 'pares', 'sobres', 'paquetes', 'juegos', 'rollos', 'sacos', 'canastas'] }
+];
+export function inferKind(unit) {
+  const u = String(unit || '').toLowerCase();
+  if (['g', 'kg', 'mg', 'lb', 'gr', 'gramos', 'kilos'].includes(u)) return 'solido';
+  if (['ml', 'l', 'gal', 'litros', 'cc'].includes(u)) return 'liquido';
+  return 'unidad';
+}
+
+const item = (name, qty, unit, min, extra = {}) => ({ id: uid('i'), name, qty, unit, min, kind: extra.kind || inferKind(unit), lot: '', expires: '', conc: '', location: '', notes: '', ...extra });
 
 export function defaultInventory(projectId) {
   return {
@@ -55,15 +69,23 @@ export function defaultInventory(projectId) {
         item('Termómetro digital', 3, 'und', 2),
         item('pHmetro', 1, 'und', 1),
         item('Refractómetro (°Brix)', 1, 'und', 1),
+        item('Prensa manual para muestras', 1, 'und', 1),
+        item('Balanza de 0,1 g (muestras)', 1, 'und', 1),
+        item('Tubos Falcon 50 mL', 50, 'und', 20),
+        item('Vasos de precipitado 50 mL', 6, 'und', 4),
         item('Zaranda de muestras', 1, 'und', 1)
       ],
       reactivos: [
-        item('Hipoclorito de sodio', 20, 'L', 10),
-        item('Alcohol al 70 %', 10, 'L', 6),
-        item('Solución buffer pH 4 y 7', 4, 'frascos', 2),
-        item('Detergente industrial', 15, 'kg', 8),
-        item('Agua destilada', 20, 'L', 10),
-        item('Amonio cuaternario', 8, 'L', 6)
+        item('Solución buffer pH 4,01', 500, 'mL', 100, { conc: 'pH 4,01 a 25 °C', location: 'Nicho de la oficina' }),
+        item('Solución buffer pH 7,01', 500, 'mL', 100, { conc: 'pH 7,01 a 25 °C', location: 'Nicho de la oficina' }),
+        item('Solución buffer pH 10,01', 500, 'mL', 100, { conc: 'pH 10,01 a 25 °C', location: 'Nicho de la oficina' }),
+        item('Solución de almacenamiento del electrodo (KCl)', 230, 'mL', 50, { conc: 'KCl 3,5 M', location: 'Nicho de la oficina' }),
+        item('Solución de limpieza del electrodo', 230, 'mL', 50, { location: 'Nicho de la oficina' }),
+        item('Agua destilada', 20, 'L', 5, { location: 'Oficina' }),
+        item('Alcohol al 70 %', 10, 'L', 3, { conc: '70 % v/v' }),
+        item('Hipoclorito de sodio', 20, 'L', 10, { conc: '5 %' }),
+        item('Amonio cuaternario', 8, 'L', 6),
+        item('Detergente industrial', 15, 'kg', 8)
       ],
       cuarto_frio: [
         item('Muestras de café verde', 30, 'kg', 10),
@@ -80,10 +102,20 @@ export function defaultInventory(projectId) {
         item('Cajas café verde Geisha 20 kg', 25, 'cajas', 10),
         item('Cajas café tostado', 10, 'cajas', 5),
         item('Cajas vacías de cartón', 120, 'und', 60)
-      ]
+      ],
+      muestras: []
     },
     log: []
   };
+}
+
+/** Completa un inventario guardado con lo que agregaron versiones nuevas (almacenes, campos). */
+export function ensureInventory(inv) {
+  inv.warehouses ||= {};
+  for (const w of WAREHOUSES) inv.warehouses[w.id] ||= [];
+  for (const items of Object.values(inv.warehouses)) for (const it of items) if (!it.kind) it.kind = inferKind(it.unit);
+  inv.log ||= [];
+  return inv;
 }
 
 /** Busca un ítem por nombre aproximado en todos los almacenes (o en uno). */
@@ -120,7 +152,8 @@ export function findWarehouseInText(text) {
     ['reactivos', ['reactivo', 'quimico', 'insumo']],
     ['cuarto_frio', ['cuarto frio', 'frio', 'camara fria']],
     ['materia_prima', ['materia prima', 'pergamino', 'bodega de materia']],
-    ['producto_terminado', ['producto terminado', 'terminado']]
+    ['producto_terminado', ['producto terminado', 'terminado']],
+    ['muestras', ['muestra', 'muestras']]
   ];
   for (const [id, words] of map) if (words.some((w) => t.includes(w))) return id;
   return null;
@@ -142,15 +175,39 @@ export function adjustItem(inv, warehouseId, itemId, delta, note = '') {
   return it;
 }
 
-export function addNewItem(inv, warehouseId, name, qty, unit = 'und', min = 0) {
-  const it = item(name, qty, unit, min);
+export function addNewItem(inv, warehouseId, name, qty, unit = 'und', min = 0, extra = {}) {
+  const it = item(name, qty, unit, min, extra);
   (inv.warehouses[warehouseId] ||= []).push(it);
   inv.log.unshift({ ts: Date.now(), warehouseId, itemId: it.id, name, delta: qty, qty, note: 'nuevo ítem' });
   return it;
 }
 
+/** Actualiza los datos de un ítem (nombre, tipo, unidad, lote, vencimiento, concentración…). */
+export function updateItem(inv, warehouseId, itemId, patch) {
+  const it = inv.warehouses[warehouseId]?.find((i) => i.id === itemId);
+  if (!it) return null;
+  if (patch.qty != null && patch.qty !== it.qty) inv.log.unshift({ ts: Date.now(), warehouseId, itemId, name: patch.name || it.name, delta: patch.qty - it.qty, qty: patch.qty, note: 'edición' });
+  Object.assign(it, patch);
+  return it;
+}
+
+/** Ítems que vencen pronto (días) o ya vencidos. */
+export function expiringSoon(inv, days = 30, now = Date.now()) {
+  const out = [];
+  for (const [wid, items] of Object.entries(inv.warehouses))
+    for (const it of items) {
+      if (!it.expires) continue;
+      const t = new Date(it.expires).getTime();
+      if (!Number.isFinite(t)) continue;
+      const left = Math.floor((t - now) / 86400000);
+      if (left <= days) out.push({ warehouseId: wid, item: it, daysLeft: left });
+    }
+  return out.sort((a, b) => a.daysLeft - b.daysLeft);
+}
+
 export function inventoryCSV(inv) {
-  const rows = [['Almacén', 'Ítem', 'Cantidad', 'Unidad', 'Mínimo', 'Estado']];
-  for (const w of WAREHOUSES) for (const it of inv.warehouses[w.id] || []) rows.push([w.name, it.name, it.qty, it.unit, it.min, it.qty <= it.min ? 'REPONER' : 'OK']);
+  const rows = [['Almacén', 'Ítem', 'Tipo', 'Cantidad', 'Unidad', 'Mínimo', 'Lote', 'Vence', 'Concentración', 'Ubicación', 'Notas', 'Estado']];
+  const kn = Object.fromEntries(KINDS.map((k) => [k.id, k.name]));
+  for (const w of WAREHOUSES) for (const it of inv.warehouses[w.id] || []) rows.push([w.name, it.name, kn[it.kind || inferKind(it.unit)], it.qty, it.unit, it.min, it.lot || '', it.expires || '', it.conc || '', it.location || '', it.notes || '', it.qty <= it.min ? 'REPONER' : 'OK']);
   return rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
 }
