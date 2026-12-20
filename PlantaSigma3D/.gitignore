@@ -10,3 +10,6 @@ android/capacitor-cordova-android-plugins/build/
 *.keystore
 *.jks
 .DS_Store
+
+# Fotos y videos de plantas reales (no subir: el repositorio es público)
+referencias/
