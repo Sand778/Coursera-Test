@@ -3,7 +3,7 @@
 //
 // Sistema de coordenadas (metros): x = 0 en la pared oeste (pared de las canastas) y crece
 // hacia el este (pared de las ventanas); z = 0 en la fachada norte (portón de entrada) y crece
-// hacia el sur (pared del fondo, detrás de la zona de fermentación).
+// hacia el sur (pared del fondo de la sala de proceso).
 //
 // Las medidas son ESTIMADAS con referencias de las fotos (puertas de ~1 m y 2,1 m, losetas,
 // estibas de 1,2 × 1,0 m, canastas de 60 × 40 × 31 cm, tablero de control) y con la proporción
@@ -20,8 +20,11 @@
 // Versión 3: plan de canastas por belt (los equipos no se mueven, las canastas sí), lavamanos y
 // fuentes de agua fijos en pared con su espacio reservado, y mejoras propias (bebedero, control
 // de plagas, tablero visual de producción).
+//
+// Versión 4: no hay zona de fermentación (ni cortina PVC, tanque o chiller): la planta solo hace
+// flote y secado de la cereza para guardarla en el cuarto frío en canastas de 20 kg.
 
-export const BOQUETE_VERSION = 3;
+export const BOQUETE_VERSION = 4;
 
 const W = 9.5; // ancho total del terreno modelado (incluye el exterior al este)
 const WP = 7.2; // ancho de la sala de proceso (de la pared de las canastas a la de las ventanas)
@@ -41,7 +44,7 @@ export const boqueteSite = {
   // Flujo real del café: entra por el portón (sacos en pallets) y termina en el cuarto frío
   flowDocks: { dockIn: { x: 5.1, z: 0 }, dockOut: { x: 0.65, z: 8.45 } },
   minTravel: 30, // recorrido mínimo con la línea fija (portón → flotación → pesaje → cuarto frío)
-  // Etapas del flujo de esta planta (la despulpadora y la fermentación no son parte de la línea de cereza)
+  // Etapas del flujo de esta planta (la despulpadora no es parte de la línea de cereza)
   stageOrder: ['recepcion', 'lavado', 'secado', 'empaque', 'almacen_pt'],
   stageOnly: true,
   stageNames: {
@@ -74,7 +77,7 @@ export const boqueteSite = {
   boxName: 'Canastas', // unidad de 20 kg de esta planta
   // Un lugar para cada cosa (5S Seiton): equipos que no son de la línea y dónde conviene dejarlos
   homes: [
-    { type: 'despulpadora_dph3', x: 2.1, z: 21.6, rotY: 0, reason: 'junto a la fermentación (cuando se use, la cereza despulpada va directo al tanque) y fuera del paso de los pallets al cuarto frío' }
+    { type: 'despulpadora_dph3', x: 4.6, z: 22.6, rotY: 0, reason: 'al fondo de la sala, donde no estorba: no se usa en la línea de cereza y libera el paso de los pallets al cuarto frío' }
   ],
   // Canastas: los equipos no se mueven, las canastas sí. Reserva en carriles contra la pared oeste
   // (máximo 6 de alto) y supermercado de canastas vacías junto a quien llena (salida del secador).
@@ -101,8 +104,7 @@ export const boqueteSite = {
     { x0: PX, x1: WP, z0: 8.45, z1: 9.3, label: 'Oficina' },
     { x0: 4.3, x1: 5.1, z0: 11.3, z1: 13.3, label: 'Puesto de flotación' },
     { x0: 2.4, x1: 3.6, z0: 15.6, z1: 17.15, label: 'Puesto de llenado de canastas' },
-    { x0: 1.3, x1: 2.45, z0: 15.3, z1: 15.95, label: 'Puesto de pesaje' },
-    { x0: 2.6, x1: 6.4, z0: 20.0, z1: 20.65, label: 'Acceso a fermentación' }
+    { x0: 1.3, x1: 2.45, z0: 15.3, z1: 15.95, label: 'Puesto de pesaje' }
   ],
   walls: [
     // Fachada norte de la entrada: ventana con reja, puerta de vidrio con cortina y portón enrollable
@@ -130,13 +132,12 @@ export const boqueteSite = {
   ],
   rooms: [
     { name: 'Recepción / entrada', x0: 0, z0: 0, x1: HALL, z1: 4.0, ceiling: 3.0, lx: 2.6, lz: 0.9 },
-    { name: 'Pasillo', x0: CX, z0: 4.0, x1: PX, z1: 8.45, ceiling: 2.7, lx: 3.8, lz: 6.6 },
-    { name: 'Baño (sin fotos)', x0: PX, z0: 4.0, x1: HALL, z1: 6.7, lx: 5.5, lz: 5.3 },
-    { name: 'Cuarto frío', x0: 0, z0: 4.05, x1: CX, z1: 8.45, lx: 1.6, lz: 5.4 },
+    { name: 'Pasillo', x0: CX, z0: 4.0, x1: PX, z1: 8.45, ceiling: 2.7, lx: 3.8, lz: 7.4 },
+    { name: 'Baño (sin fotos)', x0: PX, z0: 4.0, x1: HALL, z1: 6.7, lx: 5.5, lz: 6.0 },
+    { name: 'Cuarto frío', x0: 0, z0: 4.05, x1: CX, z1: 8.45, lx: 1.6, lz: 5.0 },
     { name: 'Oficina', x0: PX, z0: 7.4, x1: WP, z1: 9.2, lx: 6.3, lz: 8.7 },
-    { name: 'Sala de proceso', x0: 0, z0: 8.45, x1: WP, z1: L, ceiling: 3.0, lx: 3.0, lz: 18.8 },
-    { name: 'Fermentación (cortina PVC)', x0: 2.6, z0: 20.65, x1: 6.4, z1: 23.45, lx: 4.5, lz: 21.0 },
-    { name: 'Exterior', x0: HALL, z0: 0, x1: W, z1: 7.4, lx: 8.0, lz: 5.6 },
+    { name: 'Sala de proceso', x0: 0, z0: 8.45, x1: WP, z1: L, ceiling: 3.0, lx: 3.6, lz: 20.6 },
+    { name: 'Exterior', x0: HALL, z0: 0, x1: W, z1: 7.4, label: false },
     { name: 'Exterior', x0: WP, z0: 7.4, x1: W, z1: L, label: false }
   ],
   voids: [
@@ -256,15 +257,9 @@ export const boqueteObjects = [
   O('canastas', 'Canastas – bloque A', 0.45, 14.9, 90, { w: 1.8, d: 0.8, h: 2.5 }),
   O('canastas', 'Canastas – bloque B', 0.45, 17.1, 90, { w: 2.4, d: 0.8, h: 2.5 }),
   O('canastas', 'Canastas – bloque C', 0.45, 19.5, 90, { w: 2.4, d: 0.8, h: 2.2, params: { ragged: true } }),
-  O('canastas', 'Canastas – bloque D (junto a la cortina)', 0.45, 22.0, 90, { w: 1.8, d: 0.8, h: 2.5 }),
+  O('canastas', 'Canastas – bloque D (fondo)', 0.45, 22.0, 90, { w: 1.8, d: 0.8, h: 2.5 }),
   O('estibas_plasticas', 'Estibas plásticas vacías', 2.0, 19.6, 90, { h: 1.0, params: { count: 6, topCrates: 2 } }),
   O('escalera', 'Escalera de tijera', 6.75, 10.8, 90),
-  // ---------- Fermentación (fija, fuera de la línea de cereza) ----------
-  O('recinto_pvc', 'Zona de fermentación (cortina PVC)', 4.5, 22.05, 180, { w: 3.8, fixed: true }),
-  O('fermentador_inox', 'Tanque fermentador inox', 5.4, 22.35, 0, { fixed: true }),
-  O('chiller', 'Chiller (enfriador)', 3.4, 22.6, 180, { fixed: true }),
-  O('ablandador', 'Ablandador de agua (fermentación)', 5.9, 21.15, 180, { fixed: true }),
-  O('estanteria', 'Estante con canastas (fermentación)', 3.6, 23.25, 180, { w: 1.6, d: 0.4, h: 2.2, zone: 'envases', fixed: true }),
   // ---------- Recepción / entrada ----------
   O('canastas', 'Canastas rojas (entrada)', 0.45, 1.3, 90, { w: 1.8, d: 0.8, h: 2.2, params: { palette: ['#c62828', '#d32f2f', '#b71c1c'] } }),
   O('canastas', 'Canastas verdes (entrada)', 0.45, 2.95, 90, { w: 1.2, d: 0.8, h: 2.5, params: { palette: ['#1f6b3a', '#2e7d32', '#1b5e20'] } }),
@@ -295,10 +290,10 @@ export const boquetePhotos = [
   { n: 14, title: 'Despulpadora Bendig', area: 'Sala de proceso', x: 2.4, z: 12.0, yaw: 285 },
   { n: 15, title: 'Cuarto frío, tablero, pasillo y oficina', area: 'Sala de proceso', x: 2.6, z: 12.6, yaw: 10 },
   { n: 16, title: 'Botonera y canastas', area: 'Sala de proceso', x: 1.9, z: 18.0, yaw: 270 },
-  { n: 17, title: 'Secador por aire, tanque y chiller', area: 'Sala de proceso', x: 5.0, z: 18.6, yaw: 190 },
+  { n: 17, title: 'Secador por aire (salida de la cereza)', area: 'Sala de proceso', x: 5.0, z: 18.6, yaw: 190 },
   { n: 18, title: 'Flotación con banda', area: 'Sala de proceso', x: 4.3, z: 14.2, yaw: 90 },
   { n: 19, title: 'Vista hacia el cuarto frío y la oficina', area: 'Sala de proceso', x: 2.2, z: 16.2, yaw: 15 },
-  { n: 20, title: 'Canastas junto a la cortina PVC', area: 'Sala de proceso', x: 2.0, z: 20.3, yaw: 230 },
+  { n: 20, title: 'Canastas al fondo de la sala', area: 'Sala de proceso', x: 2.0, z: 20.3, yaw: 230 },
   { n: 21, title: 'Sopladores del secador y filtro de agua', area: 'Sala de proceso', x: 5.4, z: 18.4, yaw: 120 },
   { n: 22, title: 'Desde el fondo hacia el cuarto frío', area: 'Sala de proceso', x: 5.6, z: 20.2, yaw: 345 },
   { n: 23, title: 'Oficina: pared y mesón', area: 'Oficina', x: 5.8, z: 9.4, yaw: 30 },
@@ -325,14 +320,14 @@ export const boqueteRecommendations = [
   { id: 'fuente-agua', belt: 'green', type: 'fuente_agua', name: 'Fuente de agua (bebedero) en la oficina', x: 4.8, z: 8.7, rotY: 270, priority: 'media', category: 'SST / BPM', reason: 'Agua potable (de la ósmosis) para el personal en una sala húmeda y caliente, en el rincón de la oficina: se hidratan sin salir de la planta y sin beber junto al producto.' },
   { id: 'plagas-oeste', belt: 'green', type: 'control_plagas', name: 'Control de plagas – pared oeste', x: 0.17, z: 12.6, rotY: 270, priority: 'media', category: 'BPM', reason: 'Estaciones de cebo en el perímetro, contra la pared y numeradas en un plano: requisito de BPM para una planta de alimentos.' },
   { id: 'plagas-fondo', belt: 'green', type: 'control_plagas', name: 'Control de plagas – esquina del fondo', x: 0.17, z: 23.25, rotY: 270, priority: 'media', category: 'BPM', reason: 'Esquina detrás de las canastas, donde suelen anidar roedores.' },
-  { id: 'plagas-este', belt: 'green', type: 'control_plagas', name: 'Control de plagas – pared de las ventanas', x: 7.03, z: 21.0, rotY: 90, priority: 'media', category: 'BPM', reason: 'Junto a la fermentación y al filtro de agua (zona húmeda).' },
+  { id: 'plagas-este', belt: 'green', type: 'control_plagas', name: 'Control de plagas – pared de las ventanas', x: 7.03, z: 21.95, rotY: 90, priority: 'media', category: 'BPM', reason: 'Al fondo de la pared de las ventanas, junto al filtro de agua (zona húmeda).' },
   { id: 'plagas-entrada', belt: 'green', type: 'control_plagas', name: 'Control de plagas – entrada', x: 3.85, z: 0.17, rotY: 0, priority: 'media', category: 'BPM', reason: 'Entre la puerta de vidrio y el portón, por donde entran los sacos.' },
   { id: 'tablero-visual', belt: 'black', type: 'tablero_visual', name: 'Tablero de producción por finca', x: 7.06, z: 16.5, y: 1.1, rotY: 90, priority: 'media', category: 'Gestión visual', reason: 'Frente a la línea: kg por hora contra la meta, canastas pesadas por finca, cambios de lote y Cp/Cpk del peso. Todos ven cómo va el turno sin preguntar.' },
   { id: 'carrete', belt: 'white', type: 'carrete_manguera', name: 'Carrete de mangueras (guardado del lavado)', x: 6.95, z: 12.2, rotY: 90, priority: 'alta', category: 'SST / 5S', reason: 'Las mangueras y la hidrolavadora solo se usan al lavar la planta: al terminar, las mangueras se enrollan aquí, junto al agua de la ósmosis, y la hidrolavadora se guarda al lado. Durante la producción el piso queda libre.' },
   { id: 'casilleros', belt: 'white', type: 'casilleros', name: 'Casilleros para objetos personales', x: 6.15, z: 1.35, rotY: 90, priority: 'media', category: '5S / BPM', reason: 'En la oficina hay zapatos y cajas bajo el mesón: los objetos personales deben quedar fuera del área de proceso, en la entrada.' },
   { id: 'limpieza', belt: 'white', type: 'estacion_limpieza', name: 'Estación de limpieza con código de colores', x: 1.7, z: 23.23, rotY: 180, priority: 'media', category: '5S / BPM', reason: 'Jaladores, trapeadores y escobas colgados junto al área húmeda (no en el piso ni en la entrada), separados por color: producto / pisos / baños.' },
   { id: 'extintor-tablero', belt: 'white', type: 'extintor', name: 'Extintor ABC junto al tablero y el cuarto frío', x: 0.32, z: 10.1, rotY: 270, priority: 'alta', category: 'SST', reason: 'No hay extintor visible dentro de la sala de proceso; el tablero de control y el cuarto frío son puntos de riesgo eléctrico.' },
-  { id: 'extintor-co2', belt: 'white', type: 'extintor', name: 'Extintor CO₂ junto a la fermentación', x: 2.3, z: 20.45, rotY: 270, priority: 'media', category: 'SST', reason: 'Cubre el fondo de la sala (chiller, tanque y secador). El CO₂ no deja residuos sobre equipos eléctricos ni sobre la cereza.' },
+  { id: 'extintor-co2', belt: 'white', type: 'extintor', name: 'Extintor CO₂ al fondo de la sala', x: 6.88, z: 21.1, rotY: 90, priority: 'media', category: 'SST', reason: 'Cubre el fondo de la sala, el secador y los motores de los sopladores. El CO₂ no deja residuos sobre equipos eléctricos ni sobre la cereza.' },
   { id: 'botiquin', belt: 'white', type: 'botiquin', name: 'Botiquín de primeros auxilios', x: 6.9, z: 9.95, rotY: 90, priority: 'media', category: 'SST', reason: 'Junto a la oficina, visible desde toda la sala y a la salida del pasillo.' },
   { id: 'residuos', belt: 'yellow', type: 'caneca', name: 'Punto ecológico (flotes, sacos, empaques)', x: 8.0, z: 5.0, rotY: 90, priority: 'baja', category: 'Lean / Ambiental', reason: 'Los flotes de la flotación, los sacos vacíos y los empaques salen de la planta y se juntan afuera, junto al portón, para retirarlos sin cruzar el área de proceso.' }
 ];
@@ -343,13 +338,13 @@ export const boqueteObservations = [
   { id: 'canastas-altas', title: 'Columnas de canastas muy altas dentro del área de proceso', belt: 'white', category: 'SST / Lean', photos: [2, 16, 20, 25], action: 'Máximo 6 de alto (~1,9 m). Separar las canastas vacías limpias de las sucias y dejar a la mano de quien llena solo las que se van a usar.' },
   { id: 'cortina-tela', title: 'Cortina de tela en la puerta de entrada', belt: 'white', category: 'BPM', photos: [1, 6], action: 'Cortina sanitaria de tiras de PVC o puerta de cierre automático, con malla contra insectos.' },
   { id: 'trapeadores', title: 'Trapeadores colgados sin una estación definida', belt: 'white', category: '5S', photos: [4, 5], action: 'Estación de limpieza con código de colores, fuera de la zona de producto.' },
-  { id: 'sin-extintor', title: 'No hay extintor visible dentro de la sala de proceso', belt: 'white', category: 'SST', photos: [10, 25], action: 'Extintor ABC junto al tablero de control y CO₂ junto al chiller.' },
+  { id: 'sin-extintor', title: 'No hay extintor visible dentro de la sala de proceso', belt: 'white', category: 'SST', photos: [10, 25], action: 'Extintor ABC junto al tablero de control y CO₂ al fondo de la sala.' },
   { id: 'oficina-personal', title: 'Objetos personales y cajas bajo el mesón de la oficina', belt: 'white', category: '5S / BPM', photos: [7, 13, 24], action: 'Casilleros en la entrada; en el mesón solo equipos de medición y registros.' },
   { id: 'oficina-electrico', title: 'Multitoma y cables en el piso de la oficina; caja eléctrica abierta en el nicho', belt: 'white', category: 'SST', photos: [8, 23, 24], action: 'Canaletas, tomas a 1,2 m de altura y tapa en la caja eléctrica.' },
   { id: 'wifi', title: 'Datos de conexión WiFi anotados a la vista', belt: 'white', category: 'Seguridad de la información', photos: [26, 27], action: 'Retirar la nota y cambiar la contraseña.' },
   { id: 'escalera', title: 'Escalera guardada dentro de la sala de proceso', belt: 'white', category: '5S', photos: [25], action: 'Guardarla fuera de la sala o en un punto marcado; usarla con arnés para trabajos en altura.' },
   { id: 'entrada-mezcla', title: 'En la entrada se mezclan molino, sillas, sacos vacíos y madera', belt: 'white', category: '5S', photos: [5], action: 'Dejar libre el camino de los pallets de sacos (portón → pasillo), definir un lugar para el molino de muestras y retirar la madera que no se usa.' },
-  { id: 'fuera-linea', title: 'La despulpadora y la fermentación no son parte de la línea de cereza', belt: 'yellow', category: 'Lean – flujo', photos: [12, 14, 17], action: 'Mantenerlas fuera del paso de los pallets y de los puestos de llenado y pesaje.' },
+  { id: 'fuera-linea', title: 'La despulpadora no es parte de la línea de cereza', belt: 'yellow', category: 'Lean – flujo', photos: [12, 14], action: 'Dejarla al fondo de la sala, fuera del paso de los pallets y de los puestos de llenado y pesaje.' },
   { id: 'piso', title: 'Parches de cemento y charcos en el piso', belt: 'green', category: 'BPM', photos: [13, 15, 19], action: 'Reparar con cerámica o epóxico sanitario y corregir la pendiente hacia el canal de drenaje.' },
   { id: 'trazabilidad', title: 'Trazabilidad por finca con cintillos de colores', belt: 'green', category: 'Calidad', photos: [], action: 'Un color por finca, planilla de lote (finca, fecha, sacos, canastas, kg) y no empezar otra finca hasta cerrar el pallet anterior.' },
   { id: 'pesaje', title: 'Pesaje de cada canasta a 20 kg', belt: 'green', category: 'Calidad (Medir)', photos: [12], action: 'Verificar la pesa cada día con una pesa patrón y registrar los pesos en Producción para calcular Cp/Cpk.' },
@@ -371,5 +366,5 @@ export const boquetePlant = {
   photos: boquetePhotos,
   recommendations: boqueteRecommendations,
   observations: boqueteObservations,
-  description: 'Beneficio de cereza de café a cuarto frío: los sacos llegan por el portón y se bajan en pallets; en la flotación con ozono se abren y la cereza se lava; sube por la banda al secador por aire (pegado y perpendicular); al final se recibe en canastas, se pesa cada canasta a 20 kg, se le pone el cintillo de color de la finca y los pallets por finca van al cuarto frío. Incluye la oficina (rincón con pHmetro y refractómetro), la despulpadora Bendig y la fermentación con chiller, que no son parte de esta línea.'
+  description: 'Beneficio de cereza de café a cuarto frío: los sacos llegan por el portón y se bajan en pallets; en la flotación con ozono se abren y la cereza se lava; sube por la banda al secador por aire (pegado y perpendicular); al final se recibe en canastas, se pesa cada canasta a 20 kg, se le pone el cintillo de color de la finca y los pallets por finca van al cuarto frío. Incluye la oficina (rincón con pHmetro y refractómetro) y la despulpadora Bendig, que no es parte de esta línea.'
 };

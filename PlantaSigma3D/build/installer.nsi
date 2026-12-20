@@ -5,7 +5,7 @@ Unicode true
 
 !define APPNAME "PlantaSigma 3D"
 !define APPEXE "PlantaSigma 3D.exe"
-!define VERSION "1.3.0"
+!define VERSION "1.3.1"
 !define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PlantaSigma3D"
 
 Name "${APPNAME} ${VERSION}"
@@ -16,7 +16,7 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 64
 BrandingText "PlantaSigma 3D"
-VIProductVersion "1.3.0.0"
+VIProductVersion "1.3.1.0"
 VIAddVersionKey /LANG=1034 "ProductName" "${APPNAME}"
 VIAddVersionKey /LANG=1034 "FileDescription" "Instalador de ${APPNAME}"
 VIAddVersionKey /LANG=1034 "FileVersion" "${VERSION}"

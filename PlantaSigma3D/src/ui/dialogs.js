@@ -16,7 +16,7 @@ export function openWelcome(ctl) {
     body: real
       ? `<p>Se abrió el <b>modelo 3D de su planta de café (Boquete)</b>, construido a partir de sus fotos y de su flujo: sacos en pallets → flotación con ozono → secador por aire → llenado y pesaje de canastas a 20 kg con cintillo por finca → cuarto frío.</p>
       <p class="small muted">Las medidas son estimadas desde las fotos. Mida con cinta el ancho y el largo y use «📐 Calibrar» en la pestaña Planta.</p>
-      <button class="list-btn" data-w="walk">🚶 <span class="grow"><b>Recorrer la planta caminando</b><br/><span class="small muted">Desde el portón de entrada hasta la fermentación</span></span></button>
+      <button class="list-btn" data-w="walk">🚶 <span class="grow"><b>Recorrer la planta caminando</b><br/><span class="small muted">Desde el portón de entrada hasta el cuarto frío</span></span></button>
       <button class="list-btn" data-w="plant">📸 <span class="grow"><b>Fotos, recomendaciones y mejoras</b><br/><span class="small muted">Dónde poner lavamanos, EPP (fajas, arneses), herramientas… y qué mejorar</span></span></button>
       <button class="list-btn" data-w="white">📈 <span class="grow"><b>Ver la planta como White → Black Belt</b><br/><span class="small muted">Cada nivel reordena la sala de proceso y explica por qué</span></span></button>
       <button class="list-btn" data-w="analyze">📷 <span class="grow"><b>Crear otra planta desde imágenes</b><br/><span class="small muted">Planos, croquis o fotos (IA con Claude o análisis local)</span></span></button>`

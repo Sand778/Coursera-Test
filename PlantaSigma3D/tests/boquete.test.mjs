@@ -170,3 +170,16 @@ test('canastas: máximo 6 de alto, supermercado junto a quien llena y los equipo
   assert.ok(m0.cratesAtHand < 15);
   reset();
 });
+
+test('no hay zona de fermentación: ni recinto PVC, ni tanque, ni chiller, ni PCC de fermentación', () => {
+  const { site, objects } = plant();
+  assert.ok(!objects.some((o) => ['recinto_pvc', 'fermentador_inox', 'chiller'].includes(o.type) || o.zone === 'fermentacion'));
+  assert.ok(!site.rooms.some((r) => /ferment/i.test(r.name)));
+  assert.ok(!applicablePCC(objects).some((p) => /ferment/i.test(p.title) && p.zone === 'fermentacion'));
+  for (const belt of ['white', 'black']) {
+    const r = optimizeBelt({ site, objects }, belt, { staff: 4, recommendations: def.recommendations });
+    assert.ok(!r.objects.some((o) => o.zone === 'fermentacion'));
+    assert.equal(r.fullMetrics.overlaps, 0);
+  }
+  reset();
+});
