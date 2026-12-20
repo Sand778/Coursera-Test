@@ -18,7 +18,8 @@ import { applicablePCC, pccAnchor } from './sigma/haccp.js';
 import { missingEquipment, improvementPoints, suggestPosition } from './sigma/gaps.js';
 import { footprint } from './sigma/geometry.js';
 import { parseCommand, commandContext, exampleCommands } from './ai/commands.js';
-import { interpretCommand, describeApiError, analyzeItemPhoto, fileToImagePayload, DEFAULT_MODEL } from './ai/claude.js';
+import { interpretCommand, describeApiError, analyzeItemPhoto, DEFAULT_MODEL } from './ai/claude.js';
+import { processImage } from './ai/images.js';
 import { dictate, stopDictation, voiceHelp } from './ai/voice.js';
 import { WAREHOUSES, warehouseById, adjustItem, findItem } from './prod/inventory.js';
 import { convert, describeConversion, makeEntry, unitLabel, kgPerUnit } from './prod/production.js';
@@ -1063,15 +1064,20 @@ class Controller {
 
   async addFromPhoto(file) {
     if (!file) return;
-    const img = await fileToImagePayload(file, 1024, 0.85);
-    const thumb = await fileToImagePayload(file, 220, 0.7);
+    let img;
+    try {
+      img = await processImage(file, { maxSide: 1024 });
+    } catch (e) {
+      return toast(e.message, 'err', { timeout: 8000 });
+    }
+    const thumb = img;
     if (this.settings.apiKey && this.settings.useAI) {
       const t = toast('Claude está identificando el objeto de la foto…', 'info', { timeout: 60000 });
       try {
         const r = await analyzeItemPhoto(this.settings.apiKey, { image: img, model: this.settings.model });
         t.remove();
         toast(`Detectado: ${r.name} (${getType(r.type).name}), ${r.w} × ${r.d} × ${r.h} m. Toque la planta para ubicarlo.`, 'ok', { timeout: 7000 });
-        this.startPlacement(r.type, { name: r.name, w: r.w, d: r.d, h: r.h, color: /^#[0-9a-f]{6}$/i.test(r.color) ? r.color : null, notes: r.notes, photo: thumb.dataUrl, source: 'foto-ia' });
+        this.startPlacement(r.type, { name: r.name, w: r.w, d: r.d, h: r.h, color: /^#[0-9a-f]{6}$/i.test(r.color) ? r.color : null, notes: r.notes, photo: thumb.thumbUrl, source: 'foto-ia' });
         return;
       } catch (e) {
         t.remove();

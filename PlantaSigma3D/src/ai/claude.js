@@ -205,17 +205,3 @@ export async function testKey(apiKey, model) {
   const r = await client.messages.create({ model: model || DEFAULT_MODEL, max_tokens: 64, output_config: { effort: 'low' }, messages: [{ role: 'user', content: 'Responde solo: OK' }] });
   return r.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
 }
-
-/** Redimensiona una imagen (File/Blob) a JPEG base64 de lado máximo maxSide. */
-export async function fileToImagePayload(file, maxSide = 1568, quality = 0.85) {
-  const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
-  const w = Math.round(bmp.width * scale);
-  const h = Math.round(bmp.height * scale);
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  c.getContext('2d').drawImage(bmp, 0, 0, w, h);
-  const dataUrl = c.toDataURL('image/jpeg', quality);
-  return { mediaType: 'image/jpeg', data: dataUrl.split(',')[1], dataUrl, width: w, height: h, bitmap: bmp, label: file.name || '' };
-}

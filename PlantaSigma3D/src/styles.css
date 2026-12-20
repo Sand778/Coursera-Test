@@ -157,6 +157,8 @@ table.tbl td.num, table.tbl th.num { text-align: right; font-variant-numeric: ta
 .dropzone.over { border-color: var(--accent); color: var(--text); }
 .thumbs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .thumbs img { width: 70px; height: 54px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+.thumbs .thumb-bad { width: 70px; height: 54px; border-radius: 6px; border: 1px solid #e53935; background: #e5393522; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; overflow: hidden; }
+.thumbs .thumb-bad span { font-size: 8px; color: #ff8a80; max-width: 66px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- barra de comandos ---------- */
 #cmdbar { display: flex; gap: 8px; align-items: center; padding: 8px 12px calc(8px); background: var(--bg2); border-top: 1px solid var(--line); }

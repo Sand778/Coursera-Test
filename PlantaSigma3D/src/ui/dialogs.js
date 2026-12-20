@@ -2,7 +2,8 @@
 import { TYPES, getType, makeObject, STAGES, AREAS, norm } from '../core/catalog.js';
 import { demoSite, demoObjects } from '../core/demo.js';
 import * as P from '../core/projects.js';
-import { analyzePlantImages, fileToImagePayload, describeApiError } from '../ai/claude.js';
+import { analyzePlantImages, describeApiError } from '../ai/claude.js';
+import { processImage, looksLikeImage, averageColor } from '../ai/images.js';
 import { analyzeFloorPlan, parsePlantDescription, layoutFromCounts } from '../ai/localAnalyzer.js';
 import { resolveOverlaps, clampInside } from '../sigma/geometry.js';
 import { $, $$, h, modal, toast, confirmDialog, promptDialog, fmtDate } from './dom.js';
@@ -30,8 +31,11 @@ export function openWelcome(ctl) {
 
 /** Diálogo de análisis: imágenes + descripción → modelo 3D. */
 export function openAnalysisModal(ctl, { focusDescription = false } = {}) {
-  const files = [];
-  const hasKey = !!ctl.settings.apiKey && ctl.settings.useAI;
+  const items = []; // imágenes ya procesadas (reducidas)
+  const failed = [];
+  let queue = Promise.resolve();
+  let pending = 0;
+  const keyNow = () => ($('#azKey', m.body)?.value.trim() || ctl.settings.apiKey) && ctl.settings.useAI !== false;
   const m = modal({
     title: 'Crear modelo 3D desde imágenes',
     wide: true,
@@ -41,7 +45,12 @@ export function openAnalysisModal(ctl, { focusDescription = false } = {}) {
       <div class="grid3" style="margin-top:8px"><label class="field">Ancho nave (m)<input type="number" id="azW" placeholder="auto"/></label><label class="field">Profundidad (m)<input type="number" id="azD" placeholder="auto"/></label><label class="field">Alto (m)<input type="number" id="azH" value="6"/></label></div>
       <label class="field" style="margin-top:8px">Nombre del proyecto<input type="text" id="azName" value="Mi planta"/></label>
       <div class="row wrap" style="margin-top:8px"><label class="check"><input type="radio" name="azMode" value="new" checked/> Crear proyecto nuevo</label><label class="check"><input type="radio" name="azMode" value="merge"/> Agregar a la planta actual</label></div>
-      <div class="card small" style="margin-top:10px">${hasKey ? `🧠 Se usará <b>Claude (${h(ctl.settings.model)})</b> para reconocer equipos, medidas y posiciones en todas las imágenes.` : '💻 <b>Modo local</b>: se detectan recintos y equipos en <b>planos/croquis</b> y se interpreta la descripción. Para reconocer equipos en <b>fotografías</b> agregue su clave de Claude en Ajustes.'}</div>
+      ${ctl.settings.apiKey && ctl.settings.useAI !== false
+        ? `<div class="card small" style="margin-top:10px">🧠 Se usará <b>Claude (${h(ctl.settings.model)})</b> para reconocer equipos, medidas y posiciones en todas las imágenes.</div>`
+        : `<div class="card small" style="margin-top:10px">💻 <b>Modo local</b>: sin IA se reconocen <b>planos o croquis dibujados</b> y la descripción en texto. Para que se reconozcan los equipos en <b>fotografías</b> se necesita la IA (Claude).
+           <details id="azKeyBox" style="margin-top:8px"><summary><b>🔑 Tengo una clave de Claude: analizar las fotos con IA</b></summary>
+           <label class="field" style="margin-top:6px">Clave de API de Anthropic (se guarda solo en este dispositivo)<input type="password" id="azKey" placeholder="sk-ant-…" autocomplete="off"/></label>
+           <p class="muted" style="margin:6px 0 0">Se crea en console.anthropic.com → API Keys. Cada análisis consume créditos de su cuenta de Anthropic.</p></details></div>`}
       <div id="azStatus" class="small" style="margin-top:8px"></div>`,
     footer: [
       { label: 'Cancelar', run: (c) => c() },
@@ -49,18 +58,51 @@ export function openAnalysisModal(ctl, { focusDescription = false } = {}) {
     ]
   });
   const body = m.body;
-  const addFiles = async (list) => {
-    for (const f of list) {
-      if (!f.type.startsWith('image/')) continue;
-      files.push(f);
-      const url = URL.createObjectURL(f);
-      $('#azThumbs', body).insertAdjacentHTML('beforeend', `<img src="${url}" alt="${h(f.name)}"/>`);
-    }
+  const status = (s, focus = false) => {
+    const el = $('#azStatus', body);
+    el.innerHTML = s;
+    if (focus) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  const spin = '<div class="spinner" style="width:20px;height:20px;border-width:3px;display:inline-block;vertical-align:middle;margin-right:6px"></div>';
+  const summary = () => {
+    let s = items.length ? `✅ ${items.length} imagen(es) lista(s).` : '';
+    if (failed.length) s += `<div style="color:#ff8a80;margin-top:4px">⚠️ ${failed.length} no se pudieron leer y se omitirán:<br/>${failed.map(h).join('<br/>')}</div>`;
+    status(s);
+  };
+
+  // Cada imagen se procesa de a una al elegirla: se reduce y se libera el original
+  // (las fotos de celular completas agotan la memoria si se abren todas juntas).
+  const addFiles = (list) => {
+    const arr = [...list].filter((f) => looksLikeImage(f) || !f.type);
+    if (!arr.length) return;
+    pending += arr.length;
+    queue = queue.then(async () => {
+      for (const f of arr) {
+        status(`${spin}Preparando imagen ${items.length + failed.length + 1} de ${items.length + failed.length + pending}…`);
+        try {
+          const p = await processImage(f);
+          items.push(p);
+          $('#azThumbs', body).insertAdjacentHTML('beforeend', `<img src="${p.thumbUrl}" alt="${h(f.name)}"/>`);
+        } catch (e) {
+          failed.push(e.message);
+          $('#azThumbs', body).insertAdjacentHTML('beforeend', `<div class="thumb-bad" title="${h(e.message)}">⚠️<span>${h(f.name || 'imagen')}</span></div>`);
+        }
+        pending--;
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      summary();
+    });
   };
   $('#azPick', body).onclick = () => $('#azFiles', body).click();
   $('#azCam', body).onclick = () => $('#azCamIn', body).click();
-  $('#azFiles', body).onchange = (e) => addFiles(e.target.files);
-  $('#azCamIn', body).onchange = (e) => addFiles(e.target.files);
+  $('#azFiles', body).onchange = (e) => {
+    addFiles(e.target.files);
+    e.target.value = '';
+  };
+  $('#azCamIn', body).onchange = (e) => {
+    addFiles(e.target.files);
+    e.target.value = '';
+  };
   const drop = $('#azDrop', body);
   drop.addEventListener('dragover', (e) => {
     e.preventDefault();
@@ -74,41 +116,55 @@ export function openAnalysisModal(ctl, { focusDescription = false } = {}) {
   });
   if (focusDescription) setTimeout(() => $('#azDesc', body).focus(), 50);
 
-  const status = (s) => ($('#azStatus', body).innerHTML = s);
   let busy = false;
   async function run() {
     if (busy) return;
-    const desc = $('#azDesc', body).value.trim();
-    if (!files.length && !desc) return toast('Agregue al menos una imagen o una descripción.', 'warn');
     busy = true;
-    const site = { width: +$('#azW', body).value || 0, depth: +$('#azD', body).value || 0, height: +$('#azH', body).value || 6 };
-    const mode = body.querySelector('input[name="azMode"]:checked').value;
     try {
+      if (pending) status(`${spin}Terminando de preparar las imágenes…`);
+      await queue;
+      const desc = $('#azDesc', body).value.trim();
+      if (!items.length && !desc) {
+        busy = false;
+        summary();
+        return toast(failed.length ? 'Ninguna imagen se pudo leer. Pruebe con fotos en JPG o agregue una descripción.' : 'Agregue al menos una imagen o una descripción.', 'warn', { timeout: 7000 });
+      }
+      const inlineKey = $('#azKey', body)?.value.trim();
+      if (inlineKey) {
+        ctl.settings.apiKey = inlineKey;
+        ctl.settings.useAI = true;
+        await ctl.saveSettings();
+      }
+      const site = { width: +$('#azW', body).value || 0, depth: +$('#azD', body).value || 0, height: +$('#azH', body).value || 6 };
+      const mode = body.querySelector('input[name="azMode"]:checked').value;
+      const thumbs = items.slice(0, 8).map((p) => p.thumbUrl);
       let result;
-      status('<div class="spinner" style="width:22px;height:22px;display:inline-block;vertical-align:middle"></div> Preparando imágenes…');
-      const payloads = [];
-      for (const f of files) payloads.push(await fileToImagePayload(f));
-      const thumbs = [];
-      for (const f of files.slice(0, 8)) thumbs.push((await fileToImagePayload(f, 200, 0.6)).dataUrl);
-      if (hasKey && (payloads.length || desc)) {
-        status('<div class="spinner" style="width:22px;height:22px;display:inline-block;vertical-align:middle"></div> Claude está analizando las imágenes (puede tardar 1–3 minutos)…');
-        const r = await analyzePlantImages(ctl.settings.apiKey, { images: payloads, description: desc, site: site.width ? site : null, model: ctl.settings.model, effort: ctl.settings.effort });
+      if (keyNow()) {
+        status(`${spin}Claude está analizando ${items.length} imagen(es) (puede tardar 1–3 minutos; no cierre esta ventana)…`);
+        const r = await analyzePlantImages(ctl.settings.apiKey, { images: items, description: desc, site: site.width ? site : null, model: ctl.settings.model, effort: ctl.settings.effort });
         const S2 = { width: site.width || Math.max(8, Math.round(r.site.width)), depth: site.depth || Math.max(6, Math.round(r.site.depth)), height: site.height || r.site.height || 6 };
         const objects = r.objects.map((o) => makeObject(o.type, { name: o.name, x: o.x, z: o.z, w: Math.max(0.2, o.w), d: Math.max(0.2, o.d), h: Math.max(0.1, o.h), rotY: o.rotY || 0, zone: o.zone, confidence: o.confidence, notes: o.evidence, source: 'ia' }));
-        result = { site: S2, objects, analysis: { observations: r.observations, wastes: r.wastes, processDescription: r.processDescription, images: thumbs, notes: [] } };
+        if (!objects.length) {
+          busy = false;
+          return status(`<span style="color:#ffe082">Claude no identificó equipos en estas imágenes. ${h(r.processDescription || '')} Agregue fotos más amplias de cada área o una descripción.</span>`, true);
+        }
+        result = { site: S2, objects, analysis: { observations: r.observations, wastes: r.wastes, processDescription: r.processDescription, images: thumbs, notes: failed } };
       } else {
-        status('Analizando localmente…');
+        status(`${spin}Analizando localmente…`);
         let S2 = { ...site };
-        let objects = [];
-        const notes = [];
-        for (const p of payloads) {
-          const r = await analyzeFloorPlan(p.bitmap, S2);
-          notes.push(...r.notes);
-          if (!r.isPhoto) {
+        const objects = [];
+        const notes = [...failed];
+        let photos = 0;
+        for (const p of items) {
+          const r = await analyzeFloorPlan(p.small, S2);
+          if (r.isPhoto) photos++;
+          else {
+            notes.push(...r.notes);
             S2 = r.site;
             objects.push(...r.objects);
           }
         }
+        if (photos) notes.push(`${photos} imagen(es) son fotografías: sin IA se guardan como referencia, pero no se reconocen sus equipos.`);
         if (!S2.width) {
           S2.width = 40;
           S2.depth = 25;
@@ -127,7 +183,10 @@ export function openAnalysisModal(ctl, { focusDescription = false } = {}) {
         }
         if (!objects.length) {
           busy = false;
-          return status(`<span style="color:#ffe082">${h(notes.join(' ') || 'No se detectaron elementos.')}</span>`);
+          status(`<div class="card" style="border-color:#fbc02d;margin:0"><b>${photos ? `Sus ${photos} imágenes son fotografías.` : 'No se detectaron equipos.'}</b><br/>Sin la IA, la aplicación solo reconoce <b>planos o croquis dibujados</b>. Tiene dos opciones:<br/>1) <b>Analizar las fotos con IA:</b> abra «🔑 Tengo una clave de Claude» (arriba), pegue su clave y pulse otra vez «Analizar y generar 3D». Sus fotos no se pierden.<br/>2) <b>Sin IA:</b> escriba en «Descripción» qué equipos hay y las medidas de la nave (p. ej. «nave de 20 x 12 m, 2 despulpadoras, 1 trilladora, 1 empacadora, laboratorio, cuarto frío») y pulse otra vez «Analizar». Las fotos quedan guardadas como referencia.</div>`, true);
+          const kb = $('#azKeyBox', body);
+          if (kb) kb.open = true;
+          return;
         }
         result = { site: S2, objects, analysis: { observations: [], wastes: [], processDescription: '', images: thumbs, notes } };
       }
@@ -140,7 +199,7 @@ export function openAnalysisModal(ctl, { focusDescription = false } = {}) {
     } catch (e) {
       console.error(e);
       busy = false;
-      status(`<span style="color:#ff8a80">${h(describeApiError(e))}</span>`);
+      status(`<span style="color:#ff8a80">${h(describeApiError(e))}</span>`, true);
     }
   }
 }
@@ -274,27 +333,11 @@ export function openCatalog(ctl) {
 
 /** Sin IA: el usuario elige el tipo del objeto fotografiado; la foto queda como referencia. */
 export function openPhotoTypeModal(ctl, thumb) {
-  const avg = (() => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 8;
-    const g = c.getContext('2d');
-    g.drawImage(thumb.bitmap, 0, 0, 8, 8);
-    const d = g.getImageData(0, 0, 8, 8).data;
-    let r = 0;
-    let gg = 0;
-    let b = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      r += d[i];
-      gg += d[i + 1];
-      b += d[i + 2];
-    }
-    const n = d.length / 4;
-    return `#${[r / n, gg / n, b / n].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
-  })();
+  const avg = averageColor(thumb.small);
   const m = modal({
     title: '¿Qué objeto es?',
     wide: true,
-    body: `<div class="row"><img src="${thumb.dataUrl}" style="width:140px;border-radius:8px" alt="foto"/><p class="small muted">Elija el tipo. La foto se guarda como referencia del objeto y su color se usa en el modelo. (Con una clave de Claude en Ajustes, la IA lo identifica sola.)</p></div><input type="text" id="ptSearch" placeholder="Buscar tipo…" style="margin-top:8px"/><div class="catalog" id="ptList" style="margin-top:8px"></div>`,
+    body: `<div class="row"><img src="${thumb.thumbUrl}" style="width:140px;border-radius:8px" alt="foto"/><p class="small muted">Elija el tipo. La foto se guarda como referencia del objeto y su color se usa en el modelo. (Con una clave de Claude en Ajustes, la IA lo identifica sola.)</p></div><input type="text" id="ptSearch" placeholder="Buscar tipo…" style="margin-top:8px"/><div class="catalog" id="ptList" style="margin-top:8px"></div>`,
     footer: []
   });
   const render = (q = '') => {
@@ -309,6 +352,6 @@ export function openPhotoTypeModal(ctl, thumb) {
     const b = e.target.closest('[data-type]');
     if (!b) return;
     m.close();
-    ctl.startPlacement(b.dataset.type, { photo: thumb.dataUrl, color: avg, source: 'foto', fixed: true });
+    ctl.startPlacement(b.dataset.type, { photo: thumb.thumbUrl, color: avg, source: 'foto', fixed: true });
   });
 }

@@ -26,8 +26,8 @@ Está pensada para plantas de beneficio, trilla, tostión y empaque de **café**
 
 ## Instalar
 
-* **Windows**: ejecute `PlantaSigma3D-Setup-1.0.0.exe` (o descomprima `PlantaSigma3D-Windows-1.0.0.zip` y abra `PlantaSigma 3D.exe`). Como el instalador no está firmado, Windows SmartScreen puede advertir: «Más información → Ejecutar de todas formas».
-* **Android**: copie `PlantaSigma3D.apk` al teléfono y ábralo (permita «instalar apps de origen desconocido»). Requiere Android 8.0 o superior.
+* **Windows**: ejecute `PlantaSigma3D-Setup-<versión>.exe` (o descomprima `PlantaSigma3D-Windows-<versión>.zip` y abra `PlantaSigma 3D.exe`). Como el instalador no está firmado, Windows SmartScreen puede advertir: «Más información → Ejecutar de todas formas».
+* **Android**: copie el archivo `.apk` al teléfono y ábralo (permita «instalar apps de origen desconocido»). Requiere Android 8.0 o superior.
 
 ### IA (opcional)
 
@@ -65,6 +65,6 @@ android/      proyecto nativo (Capacitor)
 
 ### Limitaciones conocidas
 
-* El análisis local (sin IA) reconoce **planos y croquis**, no fotografías; para fotos se necesita la clave de Claude o describir la planta con texto.
+* El análisis local (sin IA) reconoce **planos y croquis**, no fotografías; para fotos se necesita la clave de Claude (se puede pegar directamente en la ventana de análisis) o describir la planta con texto. Las fotos se reducen una por una al cargarlas para no agotar la memoria del celular.
 * Las capacidades (kg/h) por equipo son valores de referencia editables en Propiedades; ajústelas a sus equipos para que las estimaciones de producción y personal sean precisas.
 * El APK es de depuración (firmado con clave de desarrollo): sirve para instalar directamente, no para publicar en Google Play.
