@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { getType } from '../core/catalog.js';
 import { M, mat, cardboardTexture } from './materials.js';
+import { PLANT_BUILDERS } from './modelsPlant.js';
 
 class Builder {
   constructor(detail) {
@@ -271,23 +272,37 @@ const BUILDERS = {
   walls(o, b, wallMat, opts = {}) {
     const { w, d, h } = o;
     const t = 0.1;
-    const door = Math.min(1.1, w * 0.4);
-    b.box(w, h, t, wallMat, 0, 0, -d / 2 + t / 2);
+    const door = Math.min(opts.doorWidth || 1.1, w * 0.6);
+    const dx = Math.max(-w / 2 + door / 2 + t, Math.min(w / 2 - door / 2 - t, opts.doorX ?? 0));
+    // muro con hueco de puerta en una cara (z = ±d/2)
+    const face = (z, cx, withDoor, panel) => {
+      if (!withDoor) return b.box(w, h, t, wallMat, 0, 0, z);
+      const left = cx - door / 2 + w / 2;
+      const right = w / 2 - (cx + door / 2);
+      if (left > 0.01) b.box(left, h, t, wallMat, -w / 2 + left / 2, 0, z);
+      if (right > 0.01) b.box(right, h, t, wallMat, w / 2 - right / 2, 0, z);
+      b.box(door, Math.max(0.05, h - 2.1), t, wallMat, cx, 2.1, z);
+      if (panel) b.box(door * 0.95, 2.05, 0.06, panel, cx, 0, z + (z > 0 ? 0.03 : -0.03));
+    };
+    face(d / 2 - t / 2, dx, true, opts.doorPanel);
+    const rear = opts.rearDoorX != null;
+    face(-d / 2 + t / 2, opts.rearDoorX ?? 0, rear, opts.rearPanel || opts.doorPanel);
     b.box(t, h, d, wallMat, -w / 2 + t / 2, 0, 0);
     b.box(t, h, d, wallMat, w / 2 - t / 2, 0, 0);
-    const side = (w - door) / 2;
-    b.box(side, h, t, wallMat, -w / 2 + side / 2, 0, d / 2 - t / 2);
-    b.box(side, h, t, wallMat, w / 2 - side / 2, 0, d / 2 - t / 2);
-    b.box(door, h - 2.1, t, wallMat, 0, 2.1, d / 2 - t / 2);
-    if (opts.doorPanel) b.box(door * 0.95, 2.05, 0.06, opts.doorPanel, 0, 0, d / 2 - 0.02);
     b.box(w, 0.02, d, mat('#cfd8dc', { rough: 0.8 }), 0, 0, 0);
   },
   coldRoom(o, b) {
     const { w, d, h } = o;
-    BUILDERS.walls(o, b, mat('#f5f7f8', { rough: 0.4, metal: 0.1 }), { doorPanel: mat('#cfd8dc', { rough: 0.35, metal: 0.3 }) });
+    const p = o.params || {};
+    const doorX = p.doorX ?? 0;
+    BUILDERS.walls(o, b, mat(p.panelColor || '#f5f7f8', { rough: 0.3, metal: 0.15 }), { doorX, rearDoorX: p.rearDoorX, doorPanel: mat('#f2f4f5', { rough: 0.35, metal: 0.2 }), rearPanel: mat('#b8c0c5', { rough: 0.35, metal: 0.3 }) });
     b.box(w, 0.1, d, mat('#eceff1', { rough: 0.4 }), 0, h, 0);
     b.box(1.2, 0.45, 0.5, M.steel(), 0, h + 0.1, -d * 0.2);
-    b.box(0.35, 0.2, 0.04, M.screen(), w * 0.3, 1.6, d / 2 + 0.01);
+    // controlador de temperatura sobre la puerta y manija
+    b.box(0.45, 0.35, 0.12, M.white(), doorX + 0.75, 2.25, d / 2 + 0.06);
+    b.box(0.14, 0.06, 0.01, mat('#d50000', { rough: 0.3, emissive: '#ff1744' }), doorX + 0.75, 2.4, d / 2 + 0.125);
+    b.box(0.12, 0.2, 0.05, M.darkSteel(), doorX + 0.35, 1.0, d / 2 + 0.06);
+    if (p.rearDoorX != null) b.box(0.2, 0.05, 0.05, M.darkSteel(), p.rearDoorX + 0.3, 1.05, -d / 2 - 0.06);
     if (b.notLow()) {
       b.box(0.9, 1.8, 0.5, M.steel(), -w / 2 + 0.6, 0.05, -d / 2 + 0.4);
       b.box(1.2, 0.8, 0.9, M.cardboard(), w / 2 - 0.8, 0.05, -d / 2 + 0.6);
@@ -440,6 +455,8 @@ const BUILDERS = {
     if (b.notLow()) b.box(0.3, 0.2, 0.02, M.screen(), w * 0.25, h * 0.6, d * 0.48);
   }
 };
+
+Object.assign(BUILDERS, PLANT_BUILDERS);
 
 /** Fusiona las mallas de un grupo por material (preserva transformaciones). */
 function mergeByMaterial(group) {

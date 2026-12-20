@@ -19,6 +19,20 @@ Está pensada para plantas de beneficio, trilla, tostión y empaque de **café**
 | 🕓 **Memoria / historial** | Todo se guarda en el dispositivo. Cada análisis, orden, edición y belt crea una versión: verla, compararla lado a lado (Windows), restaurarla o **reproducir la evolución** de la planta. |
 | 🎤 **Voz y texto** | Barra de órdenes en español: «coloca una fuente de agua de 1x1 m en recepción», «en esta zona me gustaría colocar un baño de 3 x 2,5 m», «mueve la secadora 1 3 metros al este», «rota la despulpadora 2 90 grados», «muéstrame la planta green belt», «simula con 6 personas», «abre el cuarto frío». En Android usa el reconocimiento de voz del teléfono; en Windows, el dictado del sistema (**Windows + H**). Con clave de Claude se entienden órdenes libres. |
 
+## Planta real: «Planta Boquete» (modelo desde fotos)
+
+La aplicación incluye el modelo 3D de una planta real de beneficio húmedo de café, reconstruido a partir de 27 fotos y 2 videos: entrada con portón y ventana con reja, **cuarto frío** (puerta principal hacia la sala de proceso y puerta gris hacia la entrada), **pasillo** de 1,2 m, baño, **laboratorio** (mesón con pHmetro y refractómetro, nicho con prensa) y **sala de proceso** con báscula, despulpadora Bendig DPH-3, lavadora de burbujas, mesa de escurrido con sopladores, ósmosis, ablandadores, tablero de control, zona de fermentación con cortina PVC (tanque inoxidable y chiller), canal de drenaje, columnas de canastas, estibas y gato hidráulico. Se abre sola la primera vez.
+
+* **Pestaña 🏠 Planta**: galería de fotos (cada una con su **punto de vista en 3D**), recomendaciones de ubicación con botones *Ver* y *Agregar* (lavamanos de pedal, pediluvio, perchero de EPP con **fajas lumbares y arneses**, panel de herramientas, extintores, botiquín, casilleros, estación de limpieza, punto ecológico) y mejoras observadas en las fotos agrupadas por belt.
+* **Belts**: en esta planta optimizan solo la **sala de proceso**; cuarto frío, laboratorio, pasillo y fermentación son fijos, y las puertas y accesos quedan libres. Cada nivel agrega los elementos nuevos que le corresponden (White: extintores, botiquín, casilleros, limpieza; Yellow: punto ecológico; Green: lavamanos, pediluvio, EPP, herramientas; Black: lavamanos de la línea húmeda) y lleva lo innecesario a una zona de etiqueta roja exterior.
+* **Medidas**: son estimadas con referencias de las fotos (puertas, losetas, estibas, canastas). Con **📐 Calibrar medidas** se escriben el ancho y el largo medidos con cinta y todo se ajusta a escala.
+
+### Cómo seguir actualizando la planta
+
+1. **Desde la app**: pestaña Planta → *📷 Agregar fotos* (se guardan en el dispositivo). Con la clave de Claude, *🤖 Actualizar la planta con fotos nuevas* compara las fotos con el modelo y propone mover, agregar o quitar equipos; usted aprueba cada cambio y queda una versión en el Historial. Sin IA, párese en el mismo punto en modo caminar y use *Ubicar donde estoy* para la foto; luego agregue o mueva equipos con ＋ o con órdenes.
+2. **Desde el código**: el modelo está en `src/plants/boquete.js` (muros con vanos, recintos, zonas libres, equipos, puntos de vista de las fotos, recomendaciones y observaciones). Edite el archivo, suba `BOQUETE_VERSION` y recompile: la app ofrece *⬆ Actualizar al modelo nuevo* y conserva lo que el usuario agregó. Para otra planta, copie el archivo y regístrelo en `src/plants/index.js`.
+3. **Fotos dentro de la app**: las copias reducidas van en `public/plantas/boquete/NN.jpg` y `NN-t.jpg` (miniatura). Esa carpeta y `referencias/` **no se suben al repositorio** (es público); el modelo 3D y los puntos de vista funcionan igual sin las imágenes.
+
 ### Edición Windows vs. Android
 
 * **Windows**: calidad gráfica alta por defecto (sombras suaves, más detalle), comparación **antes/después lado a lado**, barra de herramientas completa, atajos de teclado y etiquetas. Pensada para equipos con 16–32 GB de RAM y GPU de gama baja (GT 710/730, GT 1030 o gráficos integrados): la calidad se ajusta sola si baja la fluidez.
@@ -54,11 +68,12 @@ El flujo de GitHub Actions `.github/workflows/plantasigma-build.yml` genera ambo
 
 ```
 src/core      catálogo de equipos y etapas, memoria (IndexedDB), proyectos y versiones
-src/three     escena 3D, modelos procedimentales, navegación, edición, personal animado, almacén 3D
+src/three     escena 3D, arquitectura (muros, vanos, recintos), modelos procedimentales, navegación, edición, personal animado, almacén 3D
 src/sigma     métricas del layout, optimizador por belts, personal/capacidad, PCC, faltantes
 src/ai        Claude (visión + salida estructurada), análisis local de planos, intérprete de órdenes, voz
 src/prod      producción de café (unidades, cajas, estadísticas, Cp/Cpk) e inventario
-src/ui        paneles, diálogos y propiedades
+src/plants    plantas reales modeladas desde fotos (Boquete), calibración y fotos
+src/ui        paneles, diálogos, propiedades y pestaña Planta
 electron/     proceso principal de Windows
 android/      proyecto nativo (Capacitor)
 ```

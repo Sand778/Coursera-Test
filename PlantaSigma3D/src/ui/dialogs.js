@@ -2,6 +2,7 @@
 import { TYPES, getType, makeObject, STAGES, AREAS, norm } from '../core/catalog.js';
 import { demoSite, demoObjects } from '../core/demo.js';
 import * as P from '../core/projects.js';
+import { createBuiltinCopy } from '../plants/plantTools.js';
 import { analyzePlantImages, describeApiError } from '../ai/claude.js';
 import { processImage, looksLikeImage, averageColor } from '../ai/images.js';
 import { analyzeFloorPlan, parsePlantDescription, layoutFromCounts } from '../ai/localAnalyzer.js';
@@ -9,23 +10,33 @@ import { resolveOverlaps, clampInside } from '../sigma/geometry.js';
 import { $, $$, h, modal, toast, confirmDialog, promptDialog, fmtDate } from './dom.js';
 
 export function openWelcome(ctl) {
+  const real = !!ctl.project?.builtin;
   const m = modal({
     title: 'Bienvenido a PlantaSigma 3D',
-    body: `<p>Modele su planta en 3D a partir de imágenes analizadas por IA, recórrala caminando, mueva equipos y optimícela paso a paso con <b>Six Sigma (White → Black Belt)</b>.</p>
+    body: real
+      ? `<p>Se abrió el <b>modelo 3D de su planta de café (Boquete)</b>, construido a partir de sus fotos: entrada con portón, cuarto frío, pasillo, laboratorio y sala de proceso con sus equipos.</p>
+      <p class="small muted">Las medidas son estimadas desde las fotos. Mida con cinta el ancho y el largo y use «📐 Calibrar» en la pestaña Planta.</p>
+      <button class="list-btn" data-w="walk">🚶 <span class="grow"><b>Recorrer la planta caminando</b><br/><span class="small muted">Desde el portón de entrada hasta la fermentación</span></span></button>
+      <button class="list-btn" data-w="plant">📸 <span class="grow"><b>Fotos, recomendaciones y mejoras</b><br/><span class="small muted">Dónde poner lavamanos, EPP (fajas, arneses), herramientas… y qué mejorar</span></span></button>
+      <button class="list-btn" data-w="white">📈 <span class="grow"><b>Ver la planta como White → Black Belt</b><br/><span class="small muted">Cada nivel reordena la sala de proceso y explica por qué</span></span></button>
+      <button class="list-btn" data-w="analyze">📷 <span class="grow"><b>Crear otra planta desde imágenes</b><br/><span class="small muted">Planos, croquis o fotos (IA con Claude o análisis local)</span></span></button>`
+      : `<p>Modele su planta en 3D a partir de imágenes analizadas por IA, recórrala caminando, mueva equipos y optimícela paso a paso con <b>Six Sigma (White → Black Belt)</b>.</p>
       <p class="small muted">Se abrió una <b>planta de demostración</b> (beneficio, trilla y empaque de café) para que pruebe todo de inmediato.</p>
       <button class="list-btn" data-w="analyze">📷 <span class="grow"><b>Crear mi planta desde imágenes</b><br/><span class="small muted">Planos, croquis o fotos de áreas y procesos (IA con Claude o análisis local de planos)</span></span></button>
       <button class="list-btn" data-w="describe">📝 <span class="grow"><b>Describir mi planta con texto</b><br/><span class="small muted">«2 despulpadoras, 3 tanques de fermentación, 1 secadora…»</span></span></button>
-      <button class="list-btn" data-w="demo">🏭 <span class="grow"><b>Explorar la planta de demostración</b><br/><span class="small muted">Pruebe los belts, el recorrido, el inventario y la producción</span></span></button>
-      <p class="small muted">Consejo: pulse <b>White Belt</b> y luego <b>Yellow</b>, <b>Green</b> y <b>Black</b> en la barra superior para ver cómo se transforma la planta y por qué.</p>`,
+      <button class="list-btn" data-w="white">🏭 <span class="grow"><b>Explorar la planta de demostración</b><br/><span class="small muted">Pruebe los belts, el recorrido, el inventario y la producción</span></span></button>`,
     footer: []
   });
+  m.root.querySelector('.body').insertAdjacentHTML('beforeend', '<p class="small muted">Consejo: pulse <b>White Belt</b> y luego <b>Yellow</b>, <b>Green</b> y <b>Black</b> en la barra superior para ver cómo se transforma la planta y por qué.</p>');
   m.root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-w]');
     if (!b) return;
     m.close();
     if (b.dataset.w === 'analyze') openAnalysisModal(ctl);
     if (b.dataset.w === 'describe') openAnalysisModal(ctl, { focusDescription: true });
-    if (b.dataset.w === 'demo') ctl.applyBelt('white');
+    if (b.dataset.w === 'white') ctl.applyBelt('white');
+    if (b.dataset.w === 'walk') ctl.walkFromEntrance();
+    if (b.dataset.w === 'plant') ctl.openTab('plant');
   });
 }
 
@@ -254,7 +265,7 @@ export async function openProjectsModal(ctl) {
   const list = await P.listProjects();
   const m = modal({
     title: 'Proyectos',
-    body: `<div class="row wrap" style="margin-bottom:10px"><button class="btn primary" data-a="new">📷 Nuevo desde imágenes</button><button class="btn" data-a="demo">🏭 Nueva planta de demostración</button><button class="btn" data-a="empty">⬜ Planta vacía</button></div>
+    body: `<div class="row wrap" style="margin-bottom:10px"><button class="btn primary" data-a="new">📷 Nuevo desde imágenes</button><button class="btn" data-a="boquete">🏠 Planta Boquete (modelo original)</button><button class="btn" data-a="demo">🏭 Nueva planta de demostración</button><button class="btn" data-a="empty">⬜ Planta vacía</button></div>
       ${list.map((p) => `<div class="card ${p.id === ctl.project.id ? 'sel' : ''}"><div class="row"><div class="grow"><b>${h(p.name)}</b><div class="small muted">${p.base.objects.length} objetos · ${p.site.width} × ${p.site.depth} m · actualizado ${fmtDate(p.updated)}</div></div><button class="btn small" data-open="${p.id}">Abrir</button><button class="btn small" data-ren="${p.id}">✎</button><button class="btn small danger" data-del="${p.id}">✕</button></div></div>`).join('')}`,
     footer: []
   });
@@ -264,8 +275,15 @@ export async function openProjectsModal(ctl) {
     if (t.dataset.a === 'new') {
       m.close();
       openAnalysisModal(ctl);
+    } else if (t.dataset.a === 'boquete') {
+      m.close();
+      await ctl._flush();
+      const p = await createBuiltinCopy('boquete');
+      await ctl.openProject(p);
+      ctl.openTab('plant');
     } else if (t.dataset.a === 'demo') {
       m.close();
+      await ctl._flush();
       const p = await P.createProject({ name: 'Planta de demostración (café)', site: demoSite(), objects: demoObjects(), kind: 'demo', label: 'Planta de demostración' });
       await ctl.openProject(p);
     } else if (t.dataset.a === 'empty') {

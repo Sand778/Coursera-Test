@@ -29,10 +29,22 @@ export const AREAS = [
   { id: 'mantenimiento', name: 'Mantenimiento', color: '#90a4ae' },
   { id: 'transporte', name: 'Transporte interno', color: '#ffd54f' },
   { id: 'cuarentena', name: 'Zona de etiqueta roja (5S)', color: '#e53935' },
+  { id: 'envases', name: 'Canastas, estibas y envases', color: '#26a69a' },
   { id: 'general', name: 'General', color: '#78909c' }
 ];
 
 export const ALL_ZONES = [...STAGES, ...AREAS];
+const DEFAULT_STAGE_ORDER = STAGES.map((s) => s.id);
+
+/**
+ * Cambia el orden del flujo de proceso para la planta abierta (cada planta tiene su propia
+ * secuencia; p. ej. en Boquete el lavado/flotación va antes del despulpado). null = orden estándar.
+ */
+export function applyStageOrder(order) {
+  const ids = order && order.length ? [...order, ...DEFAULT_STAGE_ORDER.filter((id) => !order.includes(id))] : DEFAULT_STAGE_ORDER;
+  STAGES.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+  STAGES.forEach((s, i) => (s.order = i + 1));
+}
 export const stageById = Object.fromEntries(STAGES.map((s) => [s.id, s]));
 export const zoneById = Object.fromEntries(ALL_ZONES.map((z) => [z.id, z]));
 
@@ -70,7 +82,7 @@ export const TYPES = [
   { id: 'pallet_vacio', name: 'Estiba vacía', zone: 'transporte', w: 1.2, d: 1, h: 0.15, color: '#a1887f', rate: 0, crew: [0, 0], model: 'pallet', icon: '🟫', clutter: true, kw: ['estiba vacia', 'pallet vacio', 'estiba', 'pallet'] },
   { id: 'desuso', name: 'Material en desuso', zone: 'general', w: 1.5, d: 1, h: 0.8, color: '#6d6d6d', rate: 0, crew: [0, 0], model: 'junk', icon: '🗑️', clutter: true, kw: ['desuso', 'chatarra', 'basura', 'repuestos viejos', 'material viejo'] },
   // Áreas de apoyo / almacenes interactivos
-  { id: 'cuarto_frio', name: 'Cuarto frío', zone: 'cuarto_frio', w: 4, d: 3, h: 3, color: '#e3f2fd', rate: 0, crew: [0, 0], model: 'coldRoom', icon: '❄️', warehouse: 'cuarto_frio', room: true, kw: ['cuarto frio', 'camara fria', 'refrigeracion', 'nevera'] },
+  { id: 'cuarto_frio', name: 'Cuarto frío', zone: 'cuarto_frio', w: 4, d: 3, h: 3, color: '#e3f2fd', rate: 0, crew: [0, 0], model: 'coldRoom', icon: '❄️', warehouse: 'cuarto_frio', room: true, container: true, kw: ['cuarto frio', 'camara fria', 'refrigeracion', 'nevera'] },
   { id: 'laboratorio', name: 'Laboratorio de calidad / catación', zone: 'laboratorio', w: 4, d: 3.5, h: 3, color: '#e0f7fa', rate: 0, crew: [1, 2], model: 'lab', icon: '🔬', warehouse: 'laboratorio', room: true, kw: ['laboratorio', 'catacion', 'calidad', 'lab'] },
   { id: 'almacen_epp', name: 'Almacén de seguridad (EPP)', zone: 'almacenes', w: 2.2, d: 0.8, h: 2.1, color: '#fbc02d', rate: 0, crew: [0, 0], model: 'cabinet', icon: '🦺', warehouse: 'seguridad', kw: ['almacen de seguridad', 'epp', 'seguridad', 'elementos de proteccion', 'dotacion'] },
   { id: 'almacen_herramientas', name: 'Almacén de herramientas', zone: 'almacenes', w: 2.2, d: 0.8, h: 2.1, color: '#546e7a', rate: 0, crew: [0, 0], model: 'toolboard', icon: '🔧', warehouse: 'herramientas', kw: ['herramientas', 'almacen de herramientas', 'panel de herramientas', 'taller'] },
@@ -89,7 +101,36 @@ export const TYPES = [
   { id: 'montacargas', name: 'Montacargas', zone: 'transporte', w: 2.4, d: 1.2, h: 2.2, color: '#ffb300', rate: 0, crew: [0, 1], model: 'forklift', icon: '🚜', vehicle: true, kw: ['montacargas', 'montacarga', 'elevador de carga'] },
   { id: 'estibador', name: 'Estibador manual (gato)', zone: 'transporte', w: 1.5, d: 0.7, h: 1.2, color: '#f57c00', rate: 0, crew: [0, 0], model: 'palletJack', icon: '🛒', kw: ['estibador', 'gato hidraulico', 'carretilla', 'transpaleta'] },
   { id: 'caneca', name: 'Punto ecológico / canecas', zone: 'servicios', w: 1.5, d: 0.5, h: 1, color: '#43a047', rate: 0, crew: [0, 0], model: 'bins', icon: '♻️', kw: ['caneca', 'punto ecologico', 'reciclaje', 'residuos'] },
-  { id: 'generico', name: 'Equipo genérico', zone: 'general', w: 2, d: 1.5, h: 1.8, color: '#90a4ae', rate: 300, crew: [1, 1], model: 'generic', icon: '🔳', kw: ['equipo', 'maquina'] }
+  { id: 'generico', name: 'Equipo genérico', zone: 'general', w: 2, d: 1.5, h: 1.8, color: '#90a4ae', rate: 300, crew: [1, 1], model: 'generic', icon: '🔳', kw: ['equipo', 'maquina'] },
+  // ---- Equipos tal como se ven en la planta de Boquete (modelos más fieles) ----
+  { id: 'lavadora_burbujas', name: 'Lavadora de burbujas con banda elevadora', zone: 'lavado', w: 3.3, d: 1.3, h: 1.5, color: '#b9c6cf', rate: 1000, crew: [1, 2], model: 'bubbleWasher', icon: '🫧', kw: ['lavadora de burbujas', 'lavadora de flotacion', 'flotador', 'lavadora de cereza', 'banda azul'] },
+  { id: 'secador_aire', name: 'Mesa de escurrido con sopladores (secador por aire)', zone: 'lavado', w: 2.8, d: 1.1, h: 1.55, color: '#c9d1d6', rate: 1000, crew: [0, 1], model: 'airDryer', icon: '🌬️', kw: ['secador por aire', 'sopladores', 'escurridor', 'mesa vibratoria', 'mesa de escurrido', 'cuchilla de aire'] },
+  { id: 'despulpadora_dph3', name: 'Despulpadora Bendig DPH-3', zone: 'despulpado', w: 0.75, d: 0.95, h: 1.3, color: '#cfd8dc', rate: 350, crew: [1, 1], model: 'pulperSmall', icon: '⚙️', kw: ['bendig', 'dph-3', 'dph3', 'despulpadora pequena', 'despulpador bendig'] },
+  { id: 'bascula_columna', name: 'Báscula de plataforma con indicador', zone: 'recepcion', w: 0.6, d: 0.8, h: 1.15, color: '#1e88e5', rate: 3000, crew: [1, 1], model: 'platformScale', icon: '⚖️', kw: ['bascula azul', 'bascula digital', 'bascula de piso', 'pesa digital'] },
+  { id: 'fermentador_inox', name: 'Tanque fermentador de acero inoxidable', zone: 'fermentacion', w: 1.35, d: 1.35, h: 2.5, color: '#c7cfd4', rate: 500, crew: [0, 1], model: 'fermenterTall', icon: '🛢️', kw: ['tanque inox', 'fermentador', 'tanque de acero', 'biorreactor', 'tanque vertical'] },
+  { id: 'chiller', name: 'Enfriador de agua (chiller)', zone: 'fermentacion', w: 1.2, d: 0.8, h: 1.25, color: '#ece6d6', rate: 0, crew: [0, 0], model: 'chiller', icon: '🧊', kw: ['chiller', 'enfriador', 'unidad de enfriamiento', 'condensadora'] },
+  { id: 'osmosis', name: 'Equipo de ósmosis inversa', zone: 'mantenimiento', w: 0.9, d: 0.6, h: 1.8, color: '#c9d1d6', rate: 0, crew: [0, 0], model: 'roSystem', icon: '💧', kw: ['osmosis', 'osmosis inversa', 'tratamiento de agua', 'purificador de agua'] },
+  { id: 'ablandador', name: 'Filtro / ablandador de agua', zone: 'mantenimiento', w: 0.9, d: 0.6, h: 1.6, color: '#e8dcc0', rate: 0, crew: [0, 0], model: 'softener', icon: '🚿', kw: ['ablandador', 'suavizador', 'filtro de agua', 'tanque de salmuera'] },
+  { id: 'tablero_control', name: 'Tablero de control de acero inoxidable', zone: 'mantenimiento', w: 0.9, d: 0.4, h: 1.95, color: '#c7cfd4', rate: 0, crew: [0, 0], model: 'controlPanel', icon: '🎛️', kw: ['tablero de control', 'tablero inox', 'panel de control', 'controladores'] },
+  { id: 'canastas', name: 'Columnas de canastas cosecheras', zone: 'envases', w: 1.2, d: 0.4, h: 2.4, color: '#37474f', rate: 0, crew: [0, 0], model: 'crates', icon: '🧺', kw: ['canastas', 'canastillas', 'cajas plasticas', 'gavetas', 'canastas cosecheras', 'javas'] },
+  { id: 'estibas_plasticas', name: 'Estibas plásticas apiladas', zone: 'envases', w: 1.2, d: 1.0, h: 0.9, color: '#212121', rate: 0, crew: [0, 0], model: 'plasticPallets', icon: '⬛', kw: ['estibas plasticas', 'pallets plasticos', 'tarimas plasticas'] },
+  { id: 'hidrolavadora', name: 'Hidrolavadora', zone: 'mantenimiento', w: 0.4, d: 0.4, h: 0.95, color: '#ffa000', rate: 0, crew: [0, 0], model: 'pressureWasher', icon: '🔫', kw: ['hidrolavadora', 'lavadora a presion', 'karcher', 'ingco'] },
+  { id: 'manguera', name: 'Mangueras sobre el piso', zone: 'mantenimiento', w: 2.4, d: 1.4, h: 0.05, color: '#c62828', rate: 0, crew: [0, 0], model: 'hose', icon: '➰', hazard: true, kw: ['manguera', 'mangueras', 'cables en el piso'] },
+  { id: 'carrete_manguera', name: 'Carrete enrollador de manguera', zone: 'mantenimiento', w: 0.6, d: 0.35, h: 0.7, color: '#ff7043', rate: 0, crew: [0, 0], model: 'hoseReel', icon: '🌀', kw: ['carrete', 'enrollador', 'carrete de manguera'] },
+  { id: 'escalera', name: 'Escalera de tijera', zone: 'mantenimiento', w: 0.7, d: 0.55, h: 1.8, color: '#e65100', rate: 0, crew: [0, 0], model: 'ladder', icon: '🪜', kw: ['escalera'] },
+  { id: 'molino_rodillos', name: 'Molino de rodillos con tolva (muestras)', zone: 'laboratorio', w: 0.75, d: 0.75, h: 1.9, color: '#cfd8dc', rate: 50, crew: [0, 1], model: 'rollerMill', icon: '🌀', kw: ['molino de rodillos', 'molino de muestras', 'quebrador'] },
+  { id: 'carro_inox', name: 'Carro de acero inoxidable', zone: 'transporte', w: 0.8, d: 0.55, h: 0.75, color: '#cfd8dc', rate: 0, crew: [0, 0], model: 'cart', icon: '🛒', kw: ['carro', 'carrito', 'mesa con ruedas'] },
+  { id: 'taburete', name: 'Taburete de madera', zone: 'laboratorio', w: 0.45, d: 0.45, h: 1.0, color: '#4e342e', rate: 0, crew: [0, 0], model: 'stool', icon: '🪑', kw: ['taburete', 'silla', 'silla de madera', 'banco'] },
+  { id: 'sacos_pila', name: 'Sacos', zone: 'almacen_mp', w: 0.9, d: 0.7, h: 0.6, color: '#fbc02d', rate: 0, crew: [0, 0], model: 'sackPile', icon: '🎒', kw: ['saco amarillo', 'sacos amarillos', 'pila de sacos'] },
+  { id: 'meson_lab', name: 'Mesón de laboratorio (galvanizado)', zone: 'laboratorio', w: 2.0, d: 0.55, h: 0.9, color: '#9aa4ab', rate: 0, crew: [1, 1], model: 'labBench', icon: '🧪', warehouse: 'laboratorio', kw: ['meson', 'meson de laboratorio', 'mesa de reactivos', 'mesa del laboratorio'] },
+  { id: 'nicho_lab', name: 'Nicho de laboratorio con prensa', zone: 'laboratorio', w: 1.3, d: 0.7, h: 2.2, color: '#d7c3a5', rate: 0, crew: [0, 0], model: 'labNiche', icon: '🔬', warehouse: 'reactivos', kw: ['nicho', 'prensa', 'nicho del laboratorio'] },
+  { id: 'panel_alarma', name: 'Panel de alarma contra incendio', zone: 'seguridad', w: 0.45, d: 0.15, h: 0.6, color: '#d32f2f', rate: 0, crew: [0, 0], model: 'firePanel', icon: '🚨', kw: ['panel de alarma', 'alarma contra incendio', 'edwards', 'fireshield'] },
+  { id: 'aire_acondicionado', name: 'Aire acondicionado (split)', zone: 'servicios', w: 0.95, d: 0.25, h: 0.32, color: '#f5f5f5', rate: 0, crew: [0, 0], model: 'acUnit', icon: '❄️', kw: ['aire acondicionado', 'split', 'minisplit'] },
+  { id: 'recinto_pvc', name: 'Zona de fermentación con cortina PVC', zone: 'fermentacion', w: 4.2, d: 2.8, h: 2.8, color: '#cfe8f3', rate: 0, crew: [0, 0], model: 'pvcEnclosure', icon: '🫙', room: true, container: true, kw: ['cortina pvc', 'zona de fermentacion', 'cuarto de fermentacion', 'recinto de fermentacion'] },
+  { id: 'pediluvio', name: 'Pediluvio (desinfección de botas)', zone: 'servicios', w: 1.0, d: 0.6, h: 0.08, color: '#26c6da', rate: 0, crew: [0, 0], model: 'footbath', icon: '🥾', kw: ['pediluvio', 'tapete sanitizante', 'lava botas', 'desinfeccion de botas'] },
+  { id: 'perchero_epp', name: 'Perchero de EPP (fajas lumbares, arneses, delantales)', zone: 'almacenes', w: 1.2, d: 0.35, h: 1.8, color: '#fdd835', rate: 0, crew: [0, 0], model: 'eppRack', icon: '🦺', warehouse: 'seguridad', kw: ['perchero', 'fajas', 'faja lumbar', 'fajas lumbares', 'arneses', 'arnes', 'delantales', 'perchero de epp'] },
+  { id: 'estacion_limpieza', name: 'Estación de limpieza (panel de aseo)', zone: 'servicios', w: 1.2, d: 0.3, h: 1.8, color: '#90caf9', rate: 0, crew: [0, 0], model: 'cleaningBoard', icon: '🧹', kw: ['estacion de limpieza', 'trapeadores', 'escobas', 'panel de aseo', 'jaladores'] },
+  { id: 'casilleros', name: 'Casilleros para objetos personales', zone: 'servicios', w: 1.2, d: 0.45, h: 1.8, color: '#1e5fa8', rate: 0, crew: [0, 0], model: 'lockerBank', icon: '🔐', kw: ['casilleros', 'locker', 'objetos personales'] }
 ];
 
 export const typeById = Object.fromEntries(TYPES.map((t) => [t.id, t]));
@@ -204,7 +245,8 @@ export function makeObject(typeId, props = {}) {
     source: props.source || 'manual',
     notes: props.notes || '',
     photo: props.photo || null,
-    confidence: props.confidence ?? null
+    confidence: props.confidence ?? null,
+    params: props.params || null
   };
 }
 

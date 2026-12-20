@@ -1,7 +1,7 @@
 // Proyectos y memoria histórica (versiones) de cada planta.
 
 import { store } from './store.js';
-import { uid } from './catalog.js';
+import { uid, applyStageOrder } from './catalog.js';
 import { deepClone } from './state.js';
 import { defaultInventory } from '../prod/inventory.js';
 import { emptyProduction } from '../prod/production.js';
@@ -12,7 +12,7 @@ export async function listProjects() {
   return (await store.all('projects')).sort((a, b) => b.updated - a.updated);
 }
 
-export async function createProject({ name, site, objects, analysis = null, kind = 'analysis', label = 'Planta inicial' }) {
+export async function createProject({ name, site, objects, analysis = null, kind = 'analysis', label = 'Planta inicial', extra = {} }) {
   const id = uid('p');
   const now = Date.now();
   const project = {
@@ -24,8 +24,10 @@ export async function createProject({ name, site, objects, analysis = null, kind
     base: { objects: deepClone(objects), aisle: null, zones: null },
     analysis,
     staff: 4,
-    checklist: {}
+    checklist: {},
+    ...extra
   };
+  applyStageOrder(project.site.stageOrder || null);
   await store.put('projects', project);
   await store.put('inventory', defaultInventory(id));
   await store.put('production', emptyProduction(id));

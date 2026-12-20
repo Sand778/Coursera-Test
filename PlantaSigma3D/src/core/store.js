@@ -3,8 +3,10 @@
 // en el WebView de Android (Capacitor) y en el navegador.
 
 const DB_NAME = 'plantasigma3d';
-const DB_VERSION = 1;
-const STORES = ['projects', 'versions', 'inventory', 'production', 'settings', 'checklists'];
+const DB_VERSION = 2;
+// v2: «photos» guarda las fotos que el usuario agrega a una planta (reducidas) para actualizarla.
+const STORES = ['projects', 'versions', 'inventory', 'production', 'settings', 'checklists', 'photos'];
+const INDEXED = new Set(['versions', 'photos']);
 
 let dbPromise = null;
 let memoryFallback = null; // si IndexedDB no está disponible (modo privado), se usa memoria
@@ -23,7 +25,7 @@ function openDB() {
       for (const s of STORES) {
         if (!db.objectStoreNames.contains(s)) {
           const os = db.createObjectStore(s, { keyPath: 'id' });
-          if (s === 'versions') os.createIndex('projectId', 'projectId');
+          if (INDEXED.has(s)) os.createIndex('projectId', 'projectId');
         }
       }
     };
@@ -84,12 +86,18 @@ export const store = {
     if (memoryFallback) return memoryFallback[storeName].delete(id);
     return tx(storeName, 'readwrite', (os) => reqP(os.delete(id)));
   },
-  async versionsOf(projectId) {
+  async byProject(storeName, projectId) {
     await openDB();
     let list;
-    if (memoryFallback) list = [...memoryFallback.versions.values()].filter((v) => v.projectId === projectId).map(clone);
-    else list = await tx('versions', 'readonly', (os) => reqP(os.index('projectId').getAll(projectId)));
+    if (memoryFallback) list = [...memoryFallback[storeName].values()].filter((v) => v.projectId === projectId).map(clone);
+    else list = await tx(storeName, 'readonly', (os) => reqP(os.index('projectId').getAll(projectId)));
     return (list || []).sort((a, b) => a.ts - b.ts);
+  },
+  async versionsOf(projectId) {
+    return this.byProject('versions', projectId);
+  },
+  async photosOf(projectId) {
+    return this.byProject('photos', projectId);
   },
   async getSetting(key, def = null) {
     const r = await this.get('settings', key);
@@ -105,6 +113,7 @@ export const store = {
     await this.del('inventory', projectId);
     await this.del('production', projectId);
     await this.del('checklists', projectId);
+    for (const ph of await this.photosOf(projectId)) await this.del('photos', ph.id);
   },
   isPersistent() {
     return !memoryFallback;

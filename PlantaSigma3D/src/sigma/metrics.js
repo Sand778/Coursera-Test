@@ -5,7 +5,14 @@
 import { STAGES, getType, zoneOf, stageById } from '../core/catalog.js';
 import { footprint, rectOverlap, centroid, manhattan, segmentsCross, countOverlaps, dist } from './geometry.js';
 
+// Elementos que van contra el muro por diseño (no cuentan como «pegados al muro» en BPM).
+const WALL_TYPES = new Set(['extintor', 'botiquin', 'almacen_herramientas', 'almacen_epp', 'almacen_reactivos', 'estanteria', 'fuente_agua', 'lavamanos', 'ducha_emergencia', 'caneca', 'compresor', 'perchero_epp', 'estacion_limpieza', 'casilleros', 'carrete_manguera', 'panel_alarma', 'tablero_control', 'osmosis', 'ablandador', 'aire_acondicionado', 'meson_lab', 'nicho_lab', 'pediluvio']);
+
 export function defaultDocks(site) {
+  // En plantas con área de trabajo (p. ej. la sala de proceso de Boquete) el flujo de material se
+  // mide entre la entrada y la salida de esa área, no entre las puertas del edificio.
+  const wa = site.workArea;
+  if (wa?.dockIn && wa?.dockOut) return { dockIn: { ...wa.dockIn }, dockOut: { ...wa.dockOut } };
   return {
     dockIn: site.dockIn || { x: 0, z: site.depth * 0.5 },
     dockOut: site.dockOut || { x: site.width, z: site.depth * 0.5 }
@@ -117,7 +124,7 @@ export function computeMetrics(layout) {
 
   // Equipos pegados a muros (< 0,4 m): dificultan limpieza y control de plagas (BPM)
   const nearWall = objects.filter((o) => {
-    if (['extintor', 'botiquin', 'almacen_herramientas', 'almacen_epp', 'almacen_reactivos', 'estanteria', 'fuente_agua', 'lavamanos', 'ducha_emergencia', 'caneca', 'compresor'].includes(o.type) || getType(o.type).room) return false;
+    if (o.fixed || (o.y || 0) > 0.05 || WALL_TYPES.has(o.type) || getType(o.type).room) return false;
     const f = footprint(o);
     return f.x0 < 0.4 || f.z0 < 0.4 || f.x1 > site.width - 0.4 || f.z1 > site.depth - 0.4;
   });

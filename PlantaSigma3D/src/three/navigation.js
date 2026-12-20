@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { footprint } from '../sigma/geometry.js';
 import { getType } from '../core/catalog.js';
+import { hitsWall } from './architecture.js';
 
 const EYE = 1.65;
 
@@ -159,6 +160,8 @@ export class Navigation {
     if (!site) return false;
     const r = 0.3;
     if (x < r || z < r || x > site.width - r || z > site.depth - r) return true;
+    if (this.viewer.wallColliders && hitsWall(this.viewer.wallColliders, x, z, r)) return true;
+    for (const v of site.voids || []) if (x > v.x0 && x < v.x1 && z > v.z0 && z < v.z1) return true;
     if (!this.collide) return false;
     for (const e of this.viewer.objects.values()) {
       const o = e.data;
@@ -222,6 +225,16 @@ export class Navigation {
     v.normalize().multiplyScalar(dt * 12);
     t.add(v);
     cam.add(v);
+  }
+
+  /** Coloca la cámara en un punto de vista (como una foto: posición y dirección en grados). */
+  setViewpoint(x, z, yawDeg, pitchDeg = -4) {
+    if (this.mode !== 'walk') this.setMode('walk');
+    this.camera.position.set(x, EYE, z);
+    // yaw de la foto: 0° = mirando al norte (-z), 90° = al este (+x)
+    this.yaw = -THREE.MathUtils.degToRad(yawDeg);
+    this.pitch = THREE.MathUtils.degToRad(pitchDeg);
+    this.vel.set(0, 0, 0);
   }
 
   /** Objeto más cercano frente a la cámara (para "entrar" a un almacén caminando). */

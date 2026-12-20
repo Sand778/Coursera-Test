@@ -7,6 +7,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { buildModel, disposeModel } from './models.js';
 import { concreteTexture, mat, iconTexture } from './materials.js';
 import { getType } from '../core/catalog.js';
+import { buildArchitecture, tileFloorTexture } from './architecture.js';
 
 export const QUALITY = {
   low: { pixelRatio: 1, shadows: false, shadowSize: 0, detail: 'low', antialias: false, env: false, maxWorkers: 12 },
@@ -36,6 +37,10 @@ export class Viewer {
     this._fpsTime = 0;
     this.autoQuality = true;
     this.labelsVisible = false;
+    this.wallCut = true;
+    this.cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.3);
+    this.arch = null;
+    this.wallColliders = null;
     this._init();
   }
 
@@ -48,6 +53,7 @@ export class Viewer {
     r.shadowMap.enabled = this.q.shadows;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.setScissorTest(false);
+    r.localClippingEnabled = true;
     this.container.appendChild(r.domElement);
     r.domElement.style.touchAction = 'none';
     this.renderer = r;
@@ -184,7 +190,7 @@ export class Viewer {
       this.renderer.setViewport(0, 0, w, h);
       this.renderer.render(this.scene, this.camera);
     }
-    if (this.labelsVisible || this.markers.length) this.labelRenderer.render(this.scene, this.camera);
+    this.labelRenderer.render(this.scene, this.camera);
     // FPS / calidad adaptativa
     this._frames++;
     this._fpsTime += dt;
@@ -212,10 +218,14 @@ export class Viewer {
     ground.position.set(W / 2, -0.02, D / 2);
     ground.receiveShadow = true;
     this.siteGroup.add(ground);
-    // piso de concreto
-    const tex = concreteTexture().clone();
-    tex.needsUpdate = true;
-    tex.repeat.set(W / 4, D / 4);
+    // piso: cerámica (plantas reales) o concreto pulido
+    let tex;
+    if (site.floor === 'tile') tex = tileFloorTexture(W, D);
+    else {
+      tex = concreteTexture().clone();
+      tex.needsUpdate = true;
+      tex.repeat.set(W / 4, D / 4);
+    }
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, metalness: 0.05 }));
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(W / 2, 0, D / 2);
@@ -224,30 +234,48 @@ export class Viewer {
     this.floor = floor;
     this.siteGroup.add(floor);
 
-    // muros (se desvanecen cuando tapan la vista)
-    const wallMat = () => new THREE.MeshStandardMaterial({ color: '#d7dde2', roughness: 0.85, transparent: true, opacity: 1 });
-    const t = 0.25;
-    const mk = (w, d, x, z, normal) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), wallMat());
-      m.position.set(x, H / 2, z);
-      m.castShadow = false;
-      m.receiveShadow = true;
-      m.userData.normal = normal;
-      m.userData.center = new THREE.Vector3(x, H / 2, z);
-      this.siteGroup.add(m);
-      return m;
-    };
-    this.walls = [mk(W + t * 2, t, W / 2, -t / 2, new THREE.Vector3(0, 0, -1)), mk(W + t * 2, t, W / 2, D + t / 2, new THREE.Vector3(0, 0, 1)), mk(t, D, -t / 2, D / 2, new THREE.Vector3(-1, 0, 0)), mk(t, D, W + t / 2, D / 2, new THREE.Vector3(1, 0, 0))];
-    // franja inferior de los muros
-    const base = mat('#5f6b73', { rough: 0.8 });
-    for (const [w, d, x, z] of [[W, 0.05, W / 2, 0.03], [W, 0.05, W / 2, D - 0.03], [0.05, D, 0.03, D / 2], [0.05, D, W - 0.03, D / 2]]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), base);
-      m.position.set(x, 0.15, z);
-      this.siteGroup.add(m);
+    this.arch = null;
+    this.wallColliders = null;
+    if (site.walls?.length) {
+      // planta real: muros interiores y exteriores con vanos, salas, drenajes, cielo raso
+      this.arch = buildArchitecture(site);
+      this.siteGroup.add(this.arch.group);
+      // carteles (salida, extintor, evacuación): al caminar solo se ven de cerca
+      this._walkLabels = [];
+      this.arch.group.traverse((o) => o.isCSS2DObject && o.element.className === 'sign-label' && this._walkLabels.push(o));
+      this.wallColliders = this.arch.colliders;
+      this.walls = null;
+      const dIn = site.dockIn || { x: 0, z: 0 };
+      this._dockLabel(dIn, site.dockInLabel || 'ENTRADA', '#4f8cff');
+      const dOut = site.dockOut;
+      if (dOut && Math.hypot(dOut.x - dIn.x, dOut.z - dIn.z) > 1) this._dockLabel(dOut, site.dockOutLabel || 'SALIDA', '#f1c40f');
+      this.applyWallCut();
+    } else {
+      // muros (se desvanecen cuando tapan la vista)
+      const wallMat = () => new THREE.MeshStandardMaterial({ color: '#d7dde2', roughness: 0.85, transparent: true, opacity: 1 });
+      const t = 0.25;
+      const mk = (w, d, x, z, normal) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), wallMat());
+        m.position.set(x, H / 2, z);
+        m.castShadow = false;
+        m.receiveShadow = true;
+        m.userData.normal = normal;
+        m.userData.center = new THREE.Vector3(x, H / 2, z);
+        this.siteGroup.add(m);
+        return m;
+      };
+      this.walls = [mk(W + t * 2, t, W / 2, -t / 2, new THREE.Vector3(0, 0, -1)), mk(W + t * 2, t, W / 2, D + t / 2, new THREE.Vector3(0, 0, 1)), mk(t, D, -t / 2, D / 2, new THREE.Vector3(-1, 0, 0)), mk(t, D, W + t / 2, D / 2, new THREE.Vector3(1, 0, 0))];
+      // franja inferior de los muros
+      const base = mat('#5f6b73', { rough: 0.8 });
+      for (const [w, d, x, z] of [[W, 0.05, W / 2, 0.03], [W, 0.05, W / 2, D - 0.03], [0.05, D, 0.03, D / 2], [0.05, D, W - 0.03, D / 2]]) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), base);
+        m.position.set(x, 0.15, z);
+        this.siteGroup.add(m);
+      }
+      // muelles
+      this._dock(site.dockIn || { x: 0, z: D / 2 }, 'RECEPCIÓN', '#4f8cff');
+      this._dock(site.dockOut || { x: W, z: D / 2 }, 'DESPACHO', '#f1c40f');
     }
-    // muelles
-    this._dock(site.dockIn || { x: 0, z: D / 2 }, 'RECEPCIÓN', '#4f8cff');
-    this._dock(site.dockOut || { x: W, z: D / 2 }, 'DESPACHO', '#f1c40f');
     // sol y sombras ajustadas al tamaño de la planta
     const s = this.sun.shadow.camera;
     const R = Math.max(W, D) * 0.75;
@@ -260,6 +288,34 @@ export class Viewer {
     s.updateProjectionMatrix();
     this.sun.position.set(W / 2 + 25, 60, D / 2 + 30);
     this.sun.target.position.set(W / 2, 0, D / 2);
+  }
+
+  _dockLabel(p, label, color) {
+    const el = document.createElement('div');
+    el.className = 'dock-label';
+    el.textContent = label;
+    el.style.borderColor = color;
+    const lab = new CSS2DObject(el);
+    lab.position.set(p.x, 3.4, p.z);
+    lab.userData.dock = true;
+    this.siteGroup.add(lab);
+    (this._walkLabels ||= []).push(lab);
+  }
+
+  /** Muros cortados a ~1,3 m en vista 3D/plano (se ve el interior); completos al caminar. */
+  applyWallCut() {
+    if (!this.arch) return;
+    const on = this.wallCut && !this.walkMode;
+    for (const m of this.arch.wallMaterials) {
+      m.clippingPlanes = on ? [this.cutPlane] : [];
+      m.needsUpdate = true;
+    }
+    this.arch.ceilings.visible = !!this.walkMode;
+  }
+
+  setWallCut(on) {
+    this.wallCut = on;
+    this.applyWallCut();
   }
 
   _dock(p, label, color) {
@@ -509,6 +565,7 @@ export class Viewer {
         el.style.color = z.color;
         const lab = new CSS2DObject(el);
         lab.position.set((z.x0 + z.x1) / 2, 0.05, z.z0 + 0.4);
+        lab.visible = !this.walkMode;
         this.zoneGroup.add(lab);
       }
     }
@@ -540,7 +597,8 @@ export class Viewer {
       this.flowGroup.remove(c);
       c.geometry?.dispose();
     }
-    this.flowGroup.visible = visible;
+    this._flowWanted = visible;
+    this.flowGroup.visible = visible && !this.walkMode;
     if (!path || path.length < 2) return;
     const pts = path.map((p) => new THREE.Vector3(p.x, 0.35, p.z));
     const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.2);
@@ -594,10 +652,25 @@ export class Viewer {
 
   _animateMarkers(t) {
     const walk = this.walkMode;
+    if (this._walkLabels?.length) {
+      const cam = this.camera.position;
+      const fwd = this._fwd || (this._fwd = new THREE.Vector3());
+      this.camera.getWorldDirection(fwd);
+      for (const l of this._walkLabels) {
+        if (!walk) {
+          l.visible = true;
+          continue;
+        }
+        const dx = l.position.x - cam.x;
+        const dz = l.position.z - cam.z;
+        const d = Math.hypot(dx, dz);
+        l.visible = !l.userData.dock && d < 7 && (dx * fwd.x + dz * fwd.z) / Math.max(d, 0.01) > 0.3;
+      }
+    }
     for (const g of this.markers) {
       const k = walk ? 0.45 : 1;
       g.children[0].scale.set(1.1 * k, 1.1 * k, 1);
-      g.visible = !walk || g.userData.marker.kind === 'pcc';
+      g.visible = !walk || ['pcc', 'photo', 'rec'].includes(g.userData.marker.kind);
       const s = 1 + Math.sin(t * 3 + g.userData.phase) * 0.25;
       g.userData.ring.scale.set(s, s, s);
       g.children[0].position.y = Math.sin(t * 2 + g.userData.phase) * 0.12;
@@ -700,6 +773,8 @@ export class Viewer {
 
   setWalkMode(on) {
     this.walkMode = on;
+    this.applyWallCut();
+    this.flowGroup.visible = !on && this._flowWanted !== false;
     for (const c of this.zoneGroup.children) if (c.isCSS2DObject) c.visible = !on;
     this.moveGroup.visible = !on && this._movesWanted !== false;
   }

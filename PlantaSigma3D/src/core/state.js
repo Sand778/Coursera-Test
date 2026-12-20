@@ -42,6 +42,8 @@ export const app = {
   showFlow: true,
   showZones: true,
   showMarkers: true,
+  showPhotoPins: false,
+  showRecPins: false,
   quality: 'auto'
 };
 

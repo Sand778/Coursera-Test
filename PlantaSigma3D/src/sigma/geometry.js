@@ -2,6 +2,20 @@
 // x = ancho (oeste→este), z = profundidad (norte→sur). Cada objeto tiene centro (x, z),
 // dimensiones (w a lo largo de x, d a lo largo de z) y rotación rotY en grados.
 
+import { getType } from '../core/catalog.js';
+
+// Recintos (cortina PVC, cuarto frío) que pueden contener otros equipos sin que cuente como solape.
+const isContainer = (o) => !!getType(o.type).container;
+function contains(outer, inner, tol = 0.05) {
+  return inner.x0 >= outer.x0 - tol && inner.x1 <= outer.x1 + tol && inner.z0 >= outer.z0 - tol && inner.z1 <= outer.z1 + tol;
+}
+// Elementos a ras de piso (mangueras, pediluvio) se pueden pisar: no cuentan como solape.
+const isFlat = (o) => (o.h ?? 1) <= 0.1;
+/** true si a y b se pueden superponer: uno es un recinto que contiene al otro o uno es plano. */
+export function nested(a, b, fa = footprint(a), fb = footprint(b)) {
+  return isFlat(a) || isFlat(b) || (isContainer(a) && contains(fa, fb)) || (isContainer(b) && contains(fb, fa));
+}
+
 export function footprint(o) {
   const a = ((((o.rotY || 0) % 360) + 360) % 360) * (Math.PI / 180);
   const c = Math.abs(Math.cos(a));
@@ -94,7 +108,7 @@ export function resolveOverlaps(objs, site, { gap = 0.4, iterations = 300, margi
         const fa = footprint(a);
         const fb = footprint(b);
         const ov = rectOverlap(fa, fb, gap / 2);
-        if (!ov) continue;
+        if (!ov || nested(a, b, fa, fb)) continue;
         const ma = movable(a);
         const mb = movable(b);
         if (!ma && !mb) continue;
@@ -125,9 +139,22 @@ export function resolveOverlaps(objs, site, { gap = 0.4, iterations = 300, margi
         if (zoneRect.axis === 'x') {
           const up = o.z < (zoneRect.z0 + zoneRect.z1) / 2;
           o.z += up ? -(f.z1 - zoneRect.z0 + 0.05) : zoneRect.z1 - f.z0 + 0.05;
-        } else {
+        } else if (zoneRect.axis === 'z') {
           const left = o.x < (zoneRect.x0 + zoneRect.x1) / 2;
           o.x += left ? -(f.x1 - zoneRect.x0 + 0.05) : zoneRect.x1 - f.x0 + 0.05;
+        } else {
+          // obstáculo genérico: salir por el lado más cercano que quede dentro de la planta
+          const W = site.width;
+          const D = site.depth;
+          const opts = [
+            { ax: 'x', d: -(f.x1 - zoneRect.x0 + 0.05) },
+            { ax: 'x', d: zoneRect.x1 - f.x0 + 0.05 },
+            { ax: 'z', d: -(f.z1 - zoneRect.z0 + 0.05) },
+            { ax: 'z', d: zoneRect.z1 - f.z0 + 0.05 }
+          ].filter((m) => (m.ax === 'x' ? f.x0 + m.d >= margin - 0.01 && f.x1 + m.d <= W - margin + 0.01 : f.z0 + m.d >= margin - 0.01 && f.z1 + m.d <= D - margin + 0.01));
+          const best = (opts.length ? opts : [{ ax: 'x', d: o.x < (zoneRect.x0 + zoneRect.x1) / 2 ? -(f.x1 - zoneRect.x0 + 0.05) : zoneRect.x1 - f.x0 + 0.05 }]).sort((a, b) => Math.abs(a.d) - Math.abs(b.d))[0];
+          if (best.ax === 'x') o.x += best.d;
+          else o.z += best.d;
         }
         clampInside(o, site, margin);
         moved = true;
@@ -146,8 +173,9 @@ export function countOverlaps(objs, pad = 0) {
     const fa = footprint(objs[i]);
     for (let j = i + 1; j < objs.length; j++) {
       if (objs[j].y > 0.05) continue;
-      const ov = rectOverlap(fa, footprint(objs[j]), pad);
-      if (ov && ov.area > 0.04) {
+      const fb = footprint(objs[j]);
+      const ov = rectOverlap(fa, fb, pad);
+      if (ov && ov.area > 0.04 && !nested(objs[i], objs[j], fa, fb)) {
         n++;
         pairs.push([objs[i], objs[j]]);
       }

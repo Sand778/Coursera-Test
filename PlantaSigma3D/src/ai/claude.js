@@ -126,6 +126,86 @@ export async function analyzePlantImages(apiKey, { images, description = '', sit
   return structured(client, { model, effort: effort || 'high', system: ANALYSIS_SYSTEM, content, schema: LAYOUT_SCHEMA });
 }
 
+const UPDATE_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['photos', 'updates', 'additions', 'removals', 'observations', 'summary'],
+  properties: {
+    photos: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['index', 'title', 'area', 'x', 'z', 'yaw'],
+        properties: { index: num, title: { type: 'string' }, area: { type: 'string' }, x: num, z: num, yaw: num }
+      }
+    },
+    updates: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['id', 'name', 'x', 'z', 'rotY', 'w', 'd', 'h', 'reason'],
+        properties: { id: { type: 'string' }, name: nstr, x: nnum, z: nnum, rotY: nnum, w: nnum, d: nnum, h: nnum, reason: { type: 'string' } }
+      }
+    },
+    additions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['type', 'name', 'x', 'z', 'rotY', 'w', 'd', 'h', 'confidence', 'evidence'],
+        properties: { type: { type: 'string', enum: TYPE_IDS }, name: { type: 'string' }, x: num, z: num, rotY: num, w: num, d: num, h: num, confidence: num, evidence: { type: 'string' } }
+      }
+    },
+    removals: {
+      type: 'array',
+      items: { type: 'object', additionalProperties: false, required: ['id', 'reason'], properties: { id: { type: 'string' }, reason: { type: 'string' } } }
+    },
+    observations: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['title', 'action', 'category', 'belt'],
+        properties: { title: { type: 'string' }, action: { type: 'string' }, category: { type: 'string' }, belt: { type: 'string', enum: ['white', 'yellow', 'green', 'black'] } }
+      }
+    },
+    summary: { type: 'string' }
+  }
+};
+
+const UPDATE_SYSTEM = `Eres un ingeniero industrial experto en plantas de café, BPM, seguridad industrial y Lean Six Sigma.
+Ya existe un modelo 3D de una planta real (lista de recintos y objetos con sus coordenadas). El usuario envía FOTOS NUEVAS de esa misma planta para actualizar el modelo.
+
+Coordenadas en metros: x crece de oeste a este, z de norte a sur; (x, z) es el centro de la huella; w = medida a lo largo de x, d = a lo largo de z, h = alto; rotY en grados. yaw de una foto: 0 = mirando al norte (−z), 90 = este (+x), 180 = sur, 270 = oeste.
+
+Tareas:
+1. photos: para cada foto, estima desde dónde se tomó (x, z, yaw), en qué recinto y un título corto.
+2. updates: corrige posición, giro o medidas de objetos EXISTENTES (usa su id) solo si la foto lo muestra con claridad. Usa null en los campos que no cambian.
+3. additions: agrega objetos que se ven en las fotos y NO están en el modelo (tipo del catálogo; "generico" si no hay uno adecuado). No dupliques objetos existentes.
+4. removals: elimina un objeto solo si la foto muestra con claridad que ya no está en ese lugar.
+5. observations: mejoras visibles (orden, BPM, SST, flujo) con la acción concreta y el nivel (white = 5S y seguridad básica, yellow = desperdicios y flujo, green = puntos de uso, control y BPM, black = cambios estructurales u optimización con datos).
+6. summary: resumen breve en español de lo que cambió.
+Sé conservador: es mejor no cambiar algo que cambiarlo sin evidencia. Mantén todo dentro de los recintos y sin superponer objetos.
+
+Catálogo de tipos:
+${CATALOG_TEXT}`;
+
+/** Compara fotos nuevas con el modelo actual y propone cambios { photos, updates, additions, removals, observations, summary }. */
+export async function updatePlantFromPhotos(apiKey, { images, site, objects, note = '', model, effort }) {
+  const client = makeClient(apiKey);
+  const rooms = (site.rooms || []).map((r) => `- ${r.name}: x ${r.x0}–${r.x1}, z ${r.z0}–${r.z1}`).join('\n');
+  const objs = objects.map((o) => `- ${o.id} | ${o.type} | ${o.name} | x ${o.x.toFixed(2)} z ${o.z.toFixed(2)} | ${o.w}×${o.d}×${o.h} m | rotY ${Math.round(o.rotY || 0)}${o.fixed ? ' | fijo' : ''}`).join('\n');
+  const content = [{ type: 'text', text: `Planta: ${site.width} m (x) × ${site.depth} m (z).\nRecintos:\n${rooms || '(sin recintos definidos)'}\n\nObjetos actuales:\n${objs}` }];
+  images.forEach((img, i) => {
+    content.push({ type: 'text', text: `Foto nueva ${i + 1}${img.label ? ` – ${img.label}` : ''}:` });
+    content.push({ type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.data } });
+  });
+  content.push({ type: 'text', text: `Nota del usuario: ${note || '(ninguna)'}\nDevuelve los cambios propuestos.` });
+  return structured(client, { model, effort: effort || 'high', system: UPDATE_SYSTEM, content, schema: UPDATE_SCHEMA, maxTokens: 20000 });
+}
+
 const ITEM_SCHEMA = {
   type: 'object',
   additionalProperties: false,

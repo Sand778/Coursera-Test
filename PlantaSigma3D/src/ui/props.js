@@ -67,7 +67,7 @@ export function renderProps(ctl, o, { live = false } = {}) {
       const patch = { [k]: v };
       if (k === 'type') {
         const nt = getType(v);
-        Object.assign(patch, { zone: nt.zone, rate: nt.rate, crewMin: nt.crew[0], crewMax: nt.crew[1], name: o.name.startsWith(t.name) || /detectad/i.test(o.name) ? nt.name : o.name, color: null, ...(['plano', 'ia', 'foto-ia'].includes(o.source) ? {} : { w: nt.w, d: nt.d, h: nt.h }) });
+        Object.assign(patch, { zone: nt.zone, rate: nt.rate, crewMin: nt.crew[0], crewMax: nt.crew[1], name: o.name.startsWith(t.name) || /detectad/i.test(o.name) ? nt.name : o.name, color: null, ...(['plano', 'ia', 'foto-ia', 'fotos'].includes(o.source) ? {} : { w: nt.w, d: nt.d, h: nt.h }) });
       }
       ctl.updateSelected(patch);
     };

@@ -3,7 +3,8 @@ import './styles.css';
 import * as THREE from 'three';
 import { app as S, bus, platform, deepClone, fmt } from './core/state.js';
 import { store, requestPersistence } from './core/store.js';
-import { getType, makeObject, zoneOf, BELTS, beltById, TYPES } from './core/catalog.js';
+import { getType, makeObject, zoneOf, BELTS, beltById, TYPES, applyStageOrder } from './core/catalog.js';
+import { seedBuiltinPlants, plantDef, plantRecommendations, plantPhotos, originalLayout, updatePhoto } from './plants/plantTools.js';
 import { demoSite, demoObjects } from './core/demo.js';
 import * as P from './core/projects.js';
 import { Viewer } from './three/scene3d.js';
@@ -27,6 +28,7 @@ import { $, $$, toast, modal, debounce, h, confirmDialog } from './ui/dom.js';
 import { renderPanel, TABS, renderWarehouseSide, showConversion } from './ui/panels.js';
 import { renderProps } from './ui/props.js';
 import { openAnalysisModal, openWelcome, openProjectsModal, openCatalog, openPhotoTypeModal } from './ui/dialogs.js';
+import { openPhoto } from './ui/plantPanel.js';
 
 const QUALITY_ORDER = ['low', 'medium', 'high', 'ultra'];
 
@@ -79,6 +81,15 @@ class Controller {
     this._buildChrome();
     this._bindKeys();
 
+    // Plantas reales incluidas (modeladas desde fotos): se crean una sola vez y se abren al instante
+    const seeded = await seedBuiltinPlants();
+    if (seeded) {
+      this.activeTab = 'plant';
+      await this.openProject(seeded);
+      $('#loading').classList.add('hidden');
+      openWelcome(this);
+      return;
+    }
     const lastId = await store.getSetting('lastProject', null);
     let project = lastId ? await P.loadProject(lastId) : null;
     if (!project) {
@@ -114,6 +125,9 @@ class Controller {
 
   async openProject(project) {
     this.project = project;
+    // cada planta tiene su propio orden de proceso (p. ej. Boquete: recepción → lavado → despulpado → fermentación)
+    applyStageOrder(project.site?.stageOrder || null);
+    this.plantPhotos = await plantPhotos(project);
     this.inventory = await P.loadInventory(project.id);
     this.production = await P.loadProduction(project.id);
     this.versions = await P.getVersions(project.id);
@@ -165,7 +179,7 @@ class Controller {
 
   getProposal(belt) {
     if (!this.proposals[belt]) {
-      this.proposals[belt] = optimizeBelt({ site: this.project.site, objects: this.project.base.objects, aisle: this.project.base.aisle }, belt, { staff: S.staff, production: this.production, inventory: this.inventory });
+      this.proposals[belt] = optimizeBelt({ site: this.project.site, objects: this.project.base.objects, aisle: this.project.base.aisle }, belt, { staff: S.staff, production: this.production, inventory: this.inventory, recommendations: plantRecommendations(this.project) });
       this.proposals[belt]._fresh = true;
     }
     return this.proposals[belt];
@@ -230,15 +244,24 @@ class Controller {
 
   _setMarkers(a) {
     const list = [];
-    for (const p of a.pcc) {
+    if (S.showMarkers) for (const p of a.pcc) {
       const at = pccAnchor(p, a.cur.objects);
       if (at) list.push({ kind: 'pcc', icon: p.kind, color: p.kind === 'PCC' ? '#e53935' : '#f9a825', pos: { x: at.x, z: at.z, y: Math.max(2.4, at.y + 0.4) }, data: p, title: `${p.kind}: ${p.title}` });
     }
-    for (const it of a.issues.slice(0, 20)) list.push({ kind: 'issue', icon: '!', color: it.severity === 'alta' ? '#ff5722' : it.severity === 'media' ? '#ffb300' : '#8bc34a', pos: { x: it.pos.x + 0.6, z: it.pos.z, y: Math.max(1.8, it.pos.y) }, data: it, title: it.title });
-    this.viewer.setMarkers(list, S.showMarkers);
+    if (S.showMarkers) for (const it of a.issues.slice(0, 20)) list.push({ kind: 'issue', icon: '!', color: it.severity === 'alta' ? '#ff5722' : it.severity === 'media' ? '#ffb300' : '#8bc34a', pos: { x: it.pos.x + 0.6, z: it.pos.z, y: Math.max(1.8, it.pos.y) }, data: it, title: it.title });
+    if (S.showPhotoPins) for (const ph of this.plantPhotos || []) if (ph.x != null && ph.z != null) list.push({ kind: 'photo', icon: '📷', color: '#29b6f6', pos: { x: ph.x, z: ph.z, y: 1.7 }, data: ph, title: ph.title });
+    if (S.showRecPins) for (const r of plantRecommendations(this.project)) if (!r.added) list.push({ kind: 'rec', icon: '＋', color: '#00e676', pos: { x: r.x, z: r.z, y: 2.1 }, data: r, title: r.name });
+    this.viewer.setMarkers(list, true);
+  }
+
+  async refreshMarkers() {
+    this.plantPhotos = await plantPhotos(this.project);
+    if (this.analytics) this._setMarkers(this.analytics);
   }
 
   showMarker(m) {
+    if (m.kind === 'photo') return openPhoto(this, m.data);
+    if (m.kind === 'rec') return this.showRecommendation(m.data);
     if (m.kind === 'pcc') {
       const p = m.data;
       modal({
@@ -258,6 +281,131 @@ class Controller {
         ]
       });
     }
+  }
+
+  // ======================= Planta real (fotos, recomendaciones, calibración) =======================
+  walkFromEntrance() {
+    this.select(null);
+    this.closeSheet();
+    this.setNavMode('walk');
+  }
+
+  overview() {
+    this.setNavMode('orbit');
+    this.viewer.frameSite(this.nav.orbit);
+  }
+
+  viewFromPhoto(ph) {
+    if (ph.x == null) return;
+    this.select(null);
+    this.closeSheet();
+    if (this.nav.mode !== 'walk') this.setNavMode('walk');
+    this.nav.setViewpoint(ph.x, ph.z, ph.yaw || 0);
+    toast(`📷 ${ph.title}: así se ve desde donde se tomó la foto.`, 'info', { timeout: 3500 });
+  }
+
+  /** Posición y orientación actuales en modo caminar (para ubicar una foto). */
+  currentViewpoint() {
+    if (this.nav.mode !== 'walk') return null;
+    const p = this.viewer.camera.position;
+    const yaw = (((-this.nav.yaw * 180) / Math.PI) % 360 + 360) % 360;
+    return { x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, yaw: Math.round(yaw) };
+  }
+
+  showRecommendation(r) {
+    if (!r) return;
+    const t = getType(r.type);
+    if (this.nav.mode === 'walk') this.overview();
+    this.viewer.flyTo(new THREE.Vector3(r.x, 0.5, r.z), this.nav.orbit, { distance: 6, height: 6 });
+    modal({
+      title: `${t.icon} ${r.name}`,
+      body: `<p>${h(r.reason)}</p><p class="small muted">${h(r.category)} · prioridad ${h(r.priority)}${r.belt ? ` · se incluye desde ${h(beltById[r.belt].name)}` : ''} · ubicación (${fmt(r.x)}; ${fmt(r.z)})</p>`,
+      footer: [
+        { label: 'Cerrar', run: (c) => c() },
+        ...(r.added ? [] : [{ label: '＋ Agregar a la planta', kind: 'primary', run: (c) => (c(), this.addRecommendation(r)) }])
+      ]
+    });
+  }
+
+  addRecommendation(r) {
+    if (!r || this.project.base.objects.some((o) => o.recId === r.id)) return toast('Ya está en la planta.', 'info');
+    if (this.view !== 'base') this.setView('base', { animate: false });
+    const o = this.addObject(r.type, { name: r.name, x: r.x, z: r.z, rotY: r.rotY || 0, w: r.w, d: r.d, h: r.h, y: r.y, notes: r.reason, source: 'recomendacion' });
+    if (o) {
+      o.recId = r.id;
+      const b = this.project.base.objects.find((x) => x.id === o.id);
+      if (b) b.recId = r.id;
+      this.invalidateProposals();
+      this.markDirty('project');
+    }
+    if (this.activeTab === 'plant') this.renderPanel();
+    this.refreshMarkers();
+  }
+
+  /** Reemplaza la planta base (calibración, restaurar, actualización por fotos) guardando versión. */
+  async replaceBase({ site, objects, kind, label }) {
+    this._pushUndo('base');
+    if (site) this.project.site = site;
+    this.project.base.objects = objects;
+    this.project.base.aisle = null;
+    this.project.base.zones = null;
+    applyStageOrder(this.project.site.stageOrder || null);
+    this.invalidateProposals();
+    this.view = 'base';
+    this.previewVersion = null;
+    this.viewer.setSite(this.project.site);
+    this.viewer.clearObjects();
+    this.refresh3D({ animate: false });
+    await this._version(kind, label);
+    this.markDirty('project');
+    await this._flush();
+    await this.refreshMarkers();
+    this.renderBeltBar();
+    this.renderPanel();
+    toast(label, 'ok');
+  }
+
+  async applyPhotoUpdate({ additions, updates, removals, observations, photos, chosen }) {
+    const objs = deepClone(this.project.base.objects);
+    const byId = Object.fromEntries(objs.map((o) => [o.id, o]));
+    for (const u of updates) {
+      const o = byId[u.id];
+      if (!o) continue;
+      for (const k of ['x', 'z', 'rotY', 'w', 'd', 'h']) if (u[k] != null && Number.isFinite(u[k])) o[k] = u[k];
+      if (u.name) o.name = u.name;
+      o.notes = [o.notes, `Actualizado con foto: ${u.reason}`].filter(Boolean).join(' · ');
+    }
+    const removeIds = new Set(removals.map((r) => r.id));
+    const kept = objs.filter((o) => !removeIds.has(o.id));
+    for (const a of additions) kept.push(makeObject(a.type, { name: a.name, x: a.x, z: a.z, rotY: a.rotY, w: a.w, d: a.d, h: a.h, source: 'foto-ia', confidence: a.confidence, notes: a.evidence, userAdded: true }));
+    if (observations.length) {
+      const nums = chosen.map((c) => c.title).join(', ');
+      this.project.observations = [...(this.project.observations || []), ...observations.map((o) => ({ ...o, id: `obs_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, source: `IA · fotos ${nums}` }))];
+    }
+    // ubicar y marcar las fotos analizadas
+    for (let i = 0; i < chosen.length; i++) {
+      const ph = chosen[i];
+      const loc = photos.find((x) => Math.round(x.index) === i + 1);
+      const { src, thumb, builtin, ...rec } = ph;
+      void src;
+      void thumb;
+      void builtin;
+      rec.analyzed = true;
+      if (loc && rec.x == null) Object.assign(rec, { x: loc.x, z: loc.z, yaw: loc.yaw, title: rec.title || loc.title, area: rec.area || loc.area });
+      await updatePhoto(rec);
+    }
+    const n = additions.length + updates.length + removals.length;
+    await this.replaceBase({ objects: kept, kind: 'fotos', label: `Actualizada con ${chosen.length} foto(s) nueva(s): ${n} cambio(s)` });
+  }
+
+  async upgradeBuiltin() {
+    const def = plantDef(this.project);
+    if (!def) return;
+    const r = originalLayout(this.project);
+    const mine = this.project.base.objects.filter((o) => o.source !== 'fotos');
+    this.project.builtinVersion = def.version;
+    this.project.description = def.description;
+    await this.replaceBase({ site: r.site, objects: [...r.objects, ...deepClone(mine)], kind: 'fotos', label: `Modelo actualizado a la versión ${def.version}` });
   }
 
   // ======================= Vistas / belts =======================
@@ -303,7 +451,13 @@ class Controller {
     const ok = await confirmDialog('Adoptar como planta real', `La distribución «${cur.kind === 'belt' ? beltById[cur.belt].name : cur.label}» pasará a ser la planta actual (base). El historial conserva la versión anterior.`, 'Adoptar');
     if (!ok) return;
     this._pushUndo('base');
-    this.project.base.objects = deepClone(cur.objects);
+    this.project.base.objects = deepClone(cur.objects).map((o) => {
+      if (o.proposed) {
+        delete o.proposed;
+        o.userAdded = true;
+      }
+      return o;
+    });
     this.project.base.aisle = cur.aisle ? deepClone(cur.aisle) : null;
     this.project.base.zones = cur.zones ? deepClone(cur.zones) : null;
     if (cur.site) this.project.site = deepClone(cur.site);
@@ -946,7 +1100,7 @@ class Controller {
     tg('#tglLabels', 'showLabels', () => this.viewer.showLabels(S.showLabels));
     tg('#tglFlow', 'showFlow', () => (this.viewer.flowGroup.visible = S.showFlow));
     tg('#tglZones', 'showZones', () => this.refresh3D());
-    tg('#tglMarkers', 'showMarkers', () => (this.viewer.markerGroup.visible = S.showMarkers));
+    tg('#tglMarkers', 'showMarkers', () => this.analytics && this._setMarkers(this.analytics));
     $('#tglCompare').onclick = () => this.toggleCompare();
     // herramientas
     this.toolMode = 'select';
@@ -1117,7 +1271,7 @@ class Controller {
       if (b) this.openTab(b.dataset.tab);
     };
     const mn = $('#mobileNav');
-    const mobileTabs = [{ id: '__3d', icon: '🧊', short: '3D' }, ...TABS.filter((t) => ['analysis', 'sigma', 'pcc', 'staff', 'inventory', 'production'].includes(t.id)), { id: '__more', icon: '☰', short: 'Más' }];
+    const mobileTabs = [{ id: '__3d', icon: '🧊', short: '3D' }, ...TABS.filter((t) => ['plant', 'sigma', 'pcc', 'staff', 'inventory', 'production'].includes(t.id)), { id: '__more', icon: '☰', short: 'Más' }];
     mn.innerHTML = mobileTabs.map((t) => `<button data-mtab="${t.id}"><span class="ic">${t.icon}</span>${h(t.short)}</button>`).join('');
     mn.onclick = (e) => {
       const b = e.target.closest('[data-mtab]');
@@ -1127,7 +1281,7 @@ class Controller {
       if (id === '__more') {
         const m = modal({
           title: 'Más opciones',
-          body: TABS.filter((t) => ['history', 'settings'].includes(t.id)).map((t) => `<button class="list-btn" data-go="${t.id}">${t.icon} ${h(t.name)}</button>`).join('') + '<button class="list-btn" data-go="__catalog">＋ Agregar objeto del catálogo</button><button class="list-btn" data-go="__projects">📁 Proyectos</button><button class="list-btn" data-go="__labels">🏷️ Mostrar/ocultar etiquetas</button>',
+          body: TABS.filter((t) => ['analysis', 'history', 'settings'].includes(t.id)).map((t) => `<button class="list-btn" data-go="${t.id}">${t.icon} ${h(t.name)}</button>`).join('') + '<button class="list-btn" data-go="__catalog">＋ Agregar objeto del catálogo</button><button class="list-btn" data-go="__projects">📁 Proyectos</button><button class="list-btn" data-go="__labels">🏷️ Mostrar/ocultar etiquetas</button>',
           footer: []
         });
         m.root.addEventListener('click', (ev) => {

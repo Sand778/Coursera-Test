@@ -5,9 +5,9 @@
 // se respetan y el resto se acomoda alrededor. Cada paso explica qué se hizo, por qué
 // genera beneficio y cuánto mejoran las métricas.
 
-import { STAGES, getType, zoneOf, stageById, zoneById } from '../core/catalog.js';
+import { STAGES, getType, zoneOf, stageById, zoneById, makeObject } from '../core/catalog.js';
 import { deepClone } from '../core/state.js';
-import { footprint, rectsIntersect, snap, snapAngle, clampInside, resolveOverlaps, countOverlaps, manhattan, centroid } from './geometry.js';
+import { footprint, rectsIntersect, rectOverlap, nested, snap, snapAngle, clampInside, resolveOverlaps, countOverlaps, manhattan, centroid } from './geometry.js';
 import { computeMetrics, diffMoves, describeMove, defaultDocks, stageGroups } from './metrics.js';
 import { staffingModel } from './staffing.js';
 import { applicablePCC } from './haccp.js';
@@ -64,7 +64,15 @@ function toCanonical(layout) {
     if (vertical) [x0, x1, z0, z1] = [z0, z1, x0, x1];
     return { ...r, x0, x1, z0, z1 };
   };
-  return { objs, site: { width: W, depth: D, height: site.height, dockIn: dIn, dockOut: dOut }, back, backRect };
+  const fwdRect = (r) => {
+    let { x0, x1, z0, z1 } = r;
+    if (vertical) [x0, x1, z0, z1] = [z0, z1, x0, x1];
+    if (mirror) [x0, x1] = [W - x1, W - x0];
+    return { ...r, x0, x1, z0, z1 };
+  };
+  // Zonas que deben quedar libres (puertas, laboratorio, accesos): obstáculos para el optimizador
+  const obstacles = (site.obstacles || []).map(fwdRect);
+  return { objs, site: { width: W, depth: D, height: site.height, dockIn: dIn, dockOut: dOut, obstacles }, back, backRect };
 }
 
 // Etapa efectiva (bandas transportadoras y equipos genéricos toman la etapa del vecino más cercano).
@@ -199,13 +207,40 @@ function rectOfObjs(objs, pad = 0.3) {
   return { x0: x0 - pad, x1: x1 + pad, z0: z0 - pad, z1: z1 + pad };
 }
 
+// Recorta el pasillo principal (franja a lo largo de x en el marco canónico) donde lo cortan
+// equipos fijos (p. ej. el recinto de fermentación): el pasillo termina antes del obstáculo.
+function clipAisle(aisle, objs) {
+  if (!aisle) return aisle;
+  const blocks = [];
+  for (const o of objs) {
+    if (!o.fixed || (o.y || 0) > 0.6) continue;
+    const f = footprint(o);
+    const ovz = Math.min(f.z1, aisle.z1) - Math.max(f.z0, aisle.z0);
+    if (ovz < 0.3 || f.x1 <= aisle.x0 || f.x0 >= aisle.x1) continue;
+    blocks.push([f.x0 - 0.05, f.x1 + 0.05]);
+  }
+  if (!blocks.length) return aisle;
+  // tramo libre más largo
+  blocks.sort((a, b) => a[0] - b[0]);
+  let best = [aisle.x0, aisle.x0];
+  let cur = aisle.x0;
+  for (const [b0, b1] of blocks) {
+    if (b0 - cur > best[1] - best[0]) best = [cur, b0];
+    cur = Math.max(cur, b1);
+  }
+  if (aisle.x1 - cur > best[1] - best[0]) best = [cur, aisle.x1];
+  aisle.x0 = Math.max(aisle.x0, best[0]);
+  aisle.x1 = Math.min(aisle.x1, best[1]);
+  return aisle;
+}
+
 // ---------- Layout en línea (o en U) a lo largo del flujo ----------
 function lineLayout(objs, site, P) {
   const W = site.width;
   const D = site.depth;
   const m = P.margin;
-  const fixed = objs.filter((o) => o.fixed);
-  const obstacles = fixed.map((o) => footprint(o));
+  const fixed = objs.filter((o) => o.fixed && (o.y || 0) < 0.6);
+  const obstacles = [...fixed.map((o) => footprint(o)), ...(site.obstacles || [])];
   const free = objs.filter((o) => !o.fixed);
   const clutter = free.filter(isClutter);
   const walls = free.filter(isWallItem);
@@ -295,6 +330,7 @@ function lineLayout(objs, site, P) {
   if (shape === 'line') {
     const bandP = prodLow ? { z0: m, z1: m + Sp, anchor: 'z1' } : { z0: D - m - Sp, z1: D - m, anchor: 'z0' };
     aisle = prodLow ? { x0: 0, x1: W, z0: m + Sp, z1: m + Sp + P.aisleW, axis: 'x' } : { x0: 0, x1: W, z0: D - m - Sp - P.aisleW, z1: D - m - Sp, axis: 'x' };
+    clipAisle(aisle, objs);
     let u = m + 1.0;
     for (const g of groups) {
       if (bufferBefore === g.stage.id) {
@@ -324,6 +360,7 @@ function lineLayout(objs, site, P) {
       aisle.z0 = c - P.aisleW / 2;
       aisle.z1 = c + P.aisleW / 2;
     }
+    clipAisle(aisle, objs);
     let u = m + 1.0;
     for (const g of first) {
       if (bufferBefore === g.stage.id) {
@@ -480,7 +517,10 @@ function placeExtinguishers(exts, objs, site, mode, aisle) {
     cands.push({ x: W - 0.3, z });
   }
   if (aisle) for (let x = 1; x < W - 0.5; x += 3) cands.push({ x, z: aisle.z0 + 0.25 });
-  const blocked = (p) => objs.some((o) => !isWallItem(o) && rectsIntersect({ x0: p.x - 0.3, x1: p.x + 0.3, z0: p.z - 0.3, z1: p.z + 0.3 }, footprint(o), 0));
+  const blocked = (p) => {
+    const r = { x0: p.x - 0.3, x1: p.x + 0.3, z0: p.z - 0.3, z1: p.z + 0.3 };
+    return objs.some((o) => !isWallItem(o) && (o.y || 0) < 0.6 && rectsIntersect(r, footprint(o), 0)) || (site.obstacles || []).some((ob) => rectsIntersect(r, ob, 0));
+  };
   const free = cands.filter((p) => !blocked(p));
   if (mode === 'cover' && proc.length) {
     // Cobertura voraz (set cover): cada extintor cubre equipos a ≤ 15 m de recorrido
@@ -570,24 +610,29 @@ function whiteLayout(objs, site) {
   const aisleW = 1.2;
   let bestZ = D / 2 - aisleW / 2;
   let bestCost = Infinity;
-  for (let z = 0.6; z <= D - 0.6 - aisleW; z += 0.25) {
+  // El pasillo deja al menos 1,2 m a cada muro (si no, lo que quede detrás no cabe)
+  const zMin = D > aisleW + 2.4 ? 1.2 : 0.6;
+  const zMax = D > aisleW + 2.4 ? D - 1.2 - aisleW : D - 0.6 - aisleW;
+  for (let z = zMin; z <= zMax + 1e-6; z += 0.25) {
     const band = { x0: 0, x1: W, z0: z, z1: z + aisleW };
     let c = 0;
     for (const o of objs) {
+      if ((o.y || 0) > 0.6) continue;
       const f = footprint(o);
       if (rectsIntersect(f, band)) c += (o.fixed ? 50 : 1) * (Math.min(f.x1, band.x1) - Math.max(f.x0, band.x0)) * (Math.min(f.z1, band.z1) - Math.max(f.z0, band.z0));
     }
+    for (const f of site.obstacles || []) if (rectsIntersect(f, band)) c += 20 * (Math.min(f.x1, band.x1) - Math.max(f.x0, band.x0)) * (Math.min(f.z1, band.z1) - Math.max(f.z0, band.z0));
     c += Math.abs(z + aisleW / 2 - D / 2) * 0.2; // preferir el centro
     if (c < bestCost) {
       bestCost = c;
       bestZ = z;
     }
   }
-  const aisle = { x0: 0, x1: W, z0: bestZ, z1: bestZ + aisleW, axis: 'x' };
+  const aisle = clipAisle({ x0: 0, x1: W, z0: bestZ, z1: bestZ + aisleW, axis: 'x' }, objs);
   const blockersBefore = objs.filter((o) => !o.fixed && rectsIntersect(footprint(o), aisle)).length;
   steps.aisleCleared = blockersBefore;
 
-  const remaining = resolveOverlaps(objs, site, { gap: 0.4, keepOut: [aisle], margin: 0.3 });
+  const remaining = resolveOverlaps(objs, site, { gap: 0.4, keepOut: [aisle, ...(site.obstacles || [])], margin: 0.3 });
   steps.remainingOverlaps = remaining;
 
   // Extintores a muros accesibles
@@ -613,17 +658,217 @@ function mkStep(belt, phase, tool, title, what, why, extra = {}) {
  * baseLayout = { site, objects }  ·  opts = { staff, production, inventory }
  */
 export function optimizeBelt(baseLayout, beltId, opts = {}) {
+  const wa = baseLayout.site?.workArea;
+  // Elementos nuevos recomendados hasta este nivel: el optimizador los respeta como obstáculos
+  const recObjs = recommendedObjects(baseLayout, beltId, opts.recommendations || []);
+  const res = wa ? optimizeInWorkArea(baseLayout, beltId, { ...opts, recObjs }, wa) : optimizeCore(baseLayout, beltId, opts);
+  if (recObjs.length) addRecommended(res, beltId, recObjs);
+  return res;
+}
+
+function recommendedObjects(baseLayout, beltId, recs) {
+  const idx = LEVELS.indexOf(beltId);
+  const have = new Set(baseLayout.objects.map((o) => o.recId).filter(Boolean));
+  return recs
+    .filter((r) => r.belt && LEVELS.indexOf(r.belt) >= 0 && LEVELS.indexOf(r.belt) <= idx && !have.has(r.id))
+    .map((r) => {
+      const o = makeObject(r.type, { id: `rec_${r.id}`, name: r.name, x: r.x, z: r.z, y: r.y, rotY: r.rotY || 0, w: r.w, d: r.d, h: r.h, source: 'recomendacion', notes: r.reason });
+      o.recId = r.id;
+      o.proposed = true;
+      o._rec = r;
+      return o;
+    });
+}
+
+const BELT_WHY = {
+  white: 'Son los elementos básicos de orden y seguridad (5S y SST) que faltan en las fotos: cada cosa con su lugar, extintores a menos de 15 m y primeros auxilios a mano.',
+  yellow: 'Los residuos son el primer desperdicio visible: sacarlos del área de proceso evita contaminación, olores y plagas, y libera espacio.',
+  green: 'Puntos de uso: el lavado de manos, el pediluvio, el EPP y las herramientas quedan donde se necesitan, así se cumplen las BPM sin caminar de más (desperdicio de movimiento).',
+  black: 'Cierra el ciclo sanitario de la línea húmeda: cada etapa con su punto de lavado, como lo pide un plan HACCP maduro.'
+};
+
+/** Agrega a la propuesta los elementos nuevos recomendados para la planta hasta el nivel del belt. */
+function addRecommended(res, beltId, recObjs) {
+  const idx = LEVELS.indexOf(beltId);
+  const list = recObjs.map((o) => o._rec);
+  const before = res.fullMetrics;
+  const added = recObjs.map((o) => {
+    const c = { ...o };
+    delete c._rec;
+    return c;
+  });
+  for (const o of res.objects) o._lock = true;
+  const all = [...res.objects, ...added];
+  resolveOverlaps(all, res.site, { gap: 0.1, margin: 0.1, iterations: 80 });
+  for (const o of res.objects) delete o._lock;
+  for (const o of added) {
+    o.x = Math.round(o.x * 100) / 100;
+    o.z = Math.round(o.z * 100) / 100;
+  }
+  res.objects = all;
+  res.added = added.map((o) => o.id);
+  const after = computeMetrics({ site: res.site, objects: all, aisle: res.aisle });
+  res.fullMetrics = after;
+  res.metricsAfter = summarize(after);
+  // Un paso explicado por cada nivel, al final de los pasos de ese nivel
+  for (const b of LEVELS.slice(0, idx + 1)) {
+    const mine = list.filter((r) => r.belt === b);
+    if (!mine.length) continue;
+    const lines = mine.map((r) => `${r.name}: ${r.reason}`);
+    const step = mkStep(b, 'Mejorar', 'Elementos nuevos para su planta', `Agregar ${mine.length} elemento(s) que hoy no existen`, lines.join('\n'), BELT_WHY[b], { list: lines, added: mine.map((r) => `rec_${r.id}`) });
+    step.metrics = { before: summarize(before), after: summarize(after) };
+    let at = -1;
+    res.steps.forEach((st, i) => {
+      if (st.belt === b) at = i;
+    });
+    res.steps.splice(at + 1, 0, step);
+  }
+}
+
+/**
+ * Optimiza solo dentro del área de trabajo (p. ej. la sala de proceso). Todo lo que está fuera
+ * (entrada, cuarto frío, pasillo, baño) no se mueve; las zonas keepOut (puertas, laboratorio,
+ * accesos) y los equipos fijos son obstáculos. Las métricas se calculan sobre la planta completa.
+ */
+function optimizeInWorkArea(baseLayout, beltId, opts, wa) {
+  const full = baseLayout.site;
+  const dx = wa.x0;
+  const dz = wa.z0;
+  const W = wa.x1 - wa.x0;
+  const D = wa.z1 - wa.z0;
+  const inside = (o) => o.x >= wa.x0 && o.x <= wa.x1 && o.z >= wa.z0 && o.z <= wa.z1;
+  const localObjs = [];
+  const outsideById = new Map();
+  const outsideAfter = new Map();
+  for (const o of baseLayout.objects) {
+    if (inside(o)) localObjs.push({ ...deepClone(o), x: o.x - dx, z: o.z - dz });
+    else {
+      outsideById.set(o.id, deepClone(o));
+      outsideAfter.set(o.id, deepClone(o));
+    }
+  }
+  // 5S Seiri fuera del área de trabajo: lo innecesario (estibas de madera, material en desuso)
+  // va a la zona de etiqueta roja exterior definida para la planta.
+  let redZone = null;
+  let extraSeiri = 0;
+  const rt = full.redTagArea;
+  if (rt) {
+    let x = rt.x0 + 0.2;
+    let z = rt.z0 + 0.2;
+    let rowD = 0;
+    for (const o of outsideAfter.values()) {
+      if (o.fixed || !isClutter(o)) continue;
+      o.rotY = 0;
+      o.rotX = 0;
+      o.rotZ = 0;
+      const f = footprint(o);
+      if (x + f.w > rt.x1 - 0.1) {
+        x = rt.x0 + 0.2;
+        z += rowD + 0.3;
+        rowD = 0;
+      }
+      o.x = x + f.w / 2;
+      o.z = z + f.d / 2;
+      o.zone = 'cuarentena';
+      x += f.w + 0.3;
+      rowD = Math.max(rowD, f.d);
+      extraSeiri++;
+    }
+    if (extraSeiri) redZone = { x0: rt.x0, x1: rt.x1, z0: rt.z0, z1: rt.z1, kind: 'redtag', label: rt.label || 'Zona de etiqueta roja (5S)', color: '#e53935' };
+  }
+  // BPM fuera del área de trabajo: lo que está pegado a los muros exteriores se separa 0,45 m
+  // (limpieza y control de plagas); los elementos nuevos recomendados se respetan.
+  {
+    const movable = [...outsideAfter.values()].filter((o) => !o.fixed && (o.y || 0) < 0.05 && !isWallItem(o) && !getType(o.type).room && o.zone !== 'cuarentena');
+    let shifted = 0;
+    for (const o of movable) {
+      const f = footprint(o);
+      let ddx = 0;
+      let ddz = 0;
+      if (f.x0 < 0.4) ddx = 0.45 - f.x0;
+      else if (f.x1 > full.width - 0.4) ddx = full.width - 0.45 - f.x1;
+      if (f.z0 < 0.4) ddz = 0.45 - f.z0;
+      else if (f.z1 > full.depth - 0.4) ddz = full.depth - 0.45 - f.z1;
+      if (ddx || ddz) {
+        o.x += ddx;
+        o.z += ddz;
+        shifted++;
+      }
+    }
+    // si al separarlo choca con otra cosa, se deja donde estaba
+    if (shifted) {
+      const others = [...outsideAfter.values(), ...(opts.recObjs || []).filter((o) => !inside(o))];
+      for (const o of movable) {
+        const b = outsideById.get(o.id);
+        if (!b || (b.x === o.x && b.z === o.z)) continue;
+        const f = footprint(o);
+        const clash = others.some((p) => {
+          if (p === o || (p.y || 0) > 0.05 || p.id === o.id) return false;
+          const ov = rectOverlap(f, footprint(p));
+          return ov && ov.area > 0.04 && !nested(o, p);
+        });
+        if (clash) {
+          o.x = b.x;
+          o.z = b.z;
+        }
+      }
+    }
+  }
+  const ids = baseLayout.objects.map((o) => o.id);
+  const rectL = (r) => ({ ...r, x0: r.x0 - dx, x1: r.x1 - dx, z0: r.z0 - dz, z1: r.z1 - dz });
+  const recRects = (opts.recObjs || []).filter((o) => inside(o) && (o.y || 0) < 0.6).map((o) => {
+    const f = footprint(o);
+    return { x0: f.x0 - 0.1, x1: f.x1 + 0.1, z0: f.z0 - 0.1, z1: f.z1 + 0.1, label: o.name };
+  });
+  const obstacles = [...(full.keepOut || []), ...recRects]
+    .map(rectL)
+    .map((r) => ({ ...r, x0: Math.max(0, r.x0), x1: Math.min(W, r.x1), z0: Math.max(0, r.z0), z1: Math.min(D, r.z1) }))
+    .filter((r) => r.x1 - r.x0 > 0.05 && r.z1 - r.z0 > 0.05);
+  const localSite = {
+    width: W,
+    depth: D,
+    height: full.height,
+    dockIn: { x: (wa.dockIn?.x ?? wa.x0) - dx, z: (wa.dockIn?.z ?? wa.z0) - dz },
+    dockOut: { x: (wa.dockOut?.x ?? wa.x1) - dx, z: (wa.dockOut?.z ?? wa.z1) - dz },
+    obstacles
+  };
+  const frame = {
+    site: full,
+    extraSeiri,
+    redZone,
+    objs: (local, base = false) => {
+      const m = new Map(local.map((o) => [o.id, { ...o, x: o.x + dx, z: o.z + dz }]));
+      const out = base ? outsideById : outsideAfter;
+      return ids.map((id) => m.get(id) || out.get(id)).filter(Boolean);
+    },
+    rect: (r) => (r ? { ...r, x0: r.x0 + dx, x1: r.x1 + dx, z0: r.z0 + dz, z1: r.z1 + dz } : null)
+  };
+  const res = optimizeCore({ site: localSite, objects: localObjs, aisle: baseLayout.aisle ? rectL(baseLayout.aisle) : null }, beltId, { ...opts, frame });
+  res.workArea = { ...wa };
+  return res;
+}
+
+function optimizeCore(baseLayout, beltId, opts = {}) {
   const levels = LEVELS.slice(0, LEVELS.indexOf(beltId) + 1);
+  const F = opts.frame || null;
+  const full = (w) => (F ? F.objs(w) : w);
+  const worldSite = F ? F.site : baseLayout.site;
+  const evalM = (w, aisleW, uDock) =>
+    F
+      ? computeMetrics({ site: F.site, objects: F.objs(w), aisle: aisleW ? F.rect(aisleW) : null })
+      : computeMetrics({ site: { ...baseLayout.site, ...(uDock ? { dockOut: uDock } : {}) }, objects: w, aisle: aisleW });
   const canon = toCanonical(baseLayout);
   const site = canon.site;
   let objs = canon.objs;
   const steps = [];
   const origDockOut = { ...site.dockOut };
   const baseWorld = deepClone(baseLayout.objects);
-  const m0 = computeMetrics({ site: baseLayout.site, objects: baseWorld, aisle: baseLayout.aisle || null });
+  const baseFull = F ? F.objs(baseWorld, true) : baseWorld;
+  const m0 = F ? computeMetrics({ site: F.site, objects: baseFull, aisle: baseLayout.aisle ? F.rect(baseLayout.aisle) : null }) : evalM(baseWorld, baseLayout.aisle || null);
   let aisle = null;
   let zones = [];
   let prevWorld = baseWorld;
+  let prevFull = baseFull;
   let prevMetrics = m0;
   let shape = 'line';
   const staff = opts.staff || 4;
@@ -631,8 +876,9 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
   const commit = (step, aisleNow) => {
     const world = snapshotWorld(canon, objs);
     const aisleW = aisleNow ? canon.backRect(aisleNow) : null;
-    const met = computeMetrics({ site: { ...baseLayout.site, ...(site._uDockWorld ? { dockOut: site._uDockWorld } : {}) }, objects: world, aisle: aisleW });
-    step.moves = diffMoves(prevWorld, world);
+    const met = evalM(world, aisleW, site._uDockWorld);
+    const worldFull = full(world);
+    step.moves = diffMoves(prevFull, worldFull);
     step.metrics = { before: summarize(prevMetrics), after: summarize(met) };
     if (step.moves.length && !step.what.includes('Movimientos:')) {
       const list = step.moves.slice(0, 8).map(describeMove);
@@ -640,6 +886,7 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
     }
     steps.push(step);
     prevWorld = world;
+    prevFull = worldFull;
     prevMetrics = met;
     return met;
   };
@@ -650,13 +897,18 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
 
   // ===== WHITE BELT =====
   if (levels.includes('white')) {
+    // Mangueras sobre el piso (riesgo de tropiezo en piso mojado): se enrollan en carretes
+    const hoses = objs.filter((o) => !o.fixed && getType(o.type).hazard);
+    const reel = getType('carrete_manguera');
+    for (const o of hoses) Object.assign(o, { type: reel.id, name: 'Carrete con manguera (recogida del piso)', w: reel.w, d: reel.d, h: reel.h, zone: reel.zone, rotX: 0, rotZ: 0, y: 0 });
     const w = whiteLayout(objs, site);
     aisle = w.aisle;
     zones = w.zones;
     const s = w.steps;
     const met = commit(
       mkStep('white', 'Fundamentos', '5S – Seiri (clasificar)', 'Retirar lo que no agrega valor',
-        s.seiri ? `Se identificaron ${s.seiri} elemento(s) innecesario(s) (estibas vacías, material en desuso) y se trasladaron a una Zona de Etiqueta Roja junto al despacho, donde se decidirá si se reubican, venden o desechan.` : 'No se encontraron elementos innecesarios visibles: se mantiene la condición y se deja la Zona de Etiqueta Roja definida para el futuro.',
+        (s.seiri + (F?.extraSeiri || 0) ? `Se identificaron ${s.seiri + (F?.extraSeiri || 0)} elemento(s) innecesario(s) (estibas vacías, material en desuso) y se trasladaron a una Zona de Etiqueta Roja junto al despacho, donde se decidirá si se reubican, venden o desechan.` : 'No se encontraron elementos innecesarios visibles: se mantiene la condición y se deja la Zona de Etiqueta Roja definida para el futuro.') +
+          (hoses.length ? ` Además, ${hoses.length} manguera(s) que estaban sobre el piso mojado se enrollaron en carretes (riesgo de tropiezo y de contaminación del café).` : ''),
         'Todo lo que no se usa ocupa espacio, obliga a rodearlo, esconde suciedad y plagas y genera tiempos de búsqueda. Liberar el área reduce el desperdicio de movimiento y los riesgos de tropiezo, y deja espacio para mejorar el flujo.'),
       aisle
     );
@@ -701,7 +953,7 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
     );
     site.dockOut = { ...origDockOut };
     const r = lineLayout(objs, site, { margin: 0.5, aisleW: 1.6, gapGroup: 1.0, gapItem: 0.5, orient: 'snap', supportMode: 'simple', prodSide: 'low' });
-    resolveOverlaps(objs, site, { gap: 0.3, keepOut: [{ ...r.aisle, x0: 0.5, x1: site.width - 0.5 }], margin: 0.3 });
+    resolveOverlaps(objs, site, { gap: 0.3, keepOut: [{ ...r.aisle, x0: 0.5, x1: site.width - 0.5 }, ...site.obstacles], margin: 0.3 });
     aisle = r.aisle;
     zones = r.zones;
     shape = r.shape;
@@ -714,11 +966,11 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
       aisle
     );
     steps[steps.length - 1].impact = `Recorrido ${f1(before.travel)} → ${f1(met.travel)} m (${pct(before.travel, met.travel)} %) · Retrocesos ${before.backtracks} → ${met.backtracks}`;
-    const sm = staffingModel({ site: baseLayout.site, objects: prevWorld, metrics: met });
+    const sm = staffingModel({ site: worldSite, objects: full(prevWorld), metrics: met });
     const bott = sm.bottleneck;
     const wastes = [
       `Transporte: ${f1(met.travel)} m por lote; cada saco se carga y descarga varias veces.`,
-      `Inventario: ${prevWorld.filter((o) => ['pallet_sacos', 'pallet_cajas'].includes(o.type)).length} estibas de producto en espera dentro de la planta.`,
+      `Inventario: ${full(prevWorld).filter((o) => ['pallet_sacos', 'pallet_cajas'].includes(o.type)).length} estibas de producto en espera dentro de la planta.`,
       'Movimiento: búsqueda de herramientas y EPP lejos del puesto de trabajo.',
       `Esperas: ${bott ? `la etapa de ${bott.name} (${Math.round(bott.C)} kg/h) frena a las demás` : 'sin datos de capacidad'}.`,
       'Sobreproceso: re-secado o re-selección por no controlar humedad y defectos en la fuente.',
@@ -737,7 +989,7 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
   // ===== GREEN BELT =====
   if (levels.includes('green')) {
     const worldNow = snapshotWorld(canon, objs);
-    const sm = staffingModel({ site: baseLayout.site, objects: worldNow, metrics: prevMetrics });
+    const sm = staffingModel({ site: worldSite, objects: full(worldNow), metrics: prevMetrics });
     const bott = sm.bottleneck;
     const prod = opts.production;
     const demandKgH = prod ? (prod.dailyTargetKg || 0) / (prod.shiftHours || 8) : null;
@@ -753,7 +1005,7 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
     const aisleW = hasForklift ? 3.0 : 2.4;
     site.dockOut = { ...origDockOut };
     const r = lineLayout(objs, site, { margin: 0.7, aisleW, gapGroup: 1.2, gapItem: 0.7, orient: 'flow', supportMode: 'affinity', buffer: true, bottleneckId: bott?.id, prodSide: 'low', extMode: 'cover' });
-    resolveOverlaps(objs, site, { gap: 0.3, keepOut: [{ ...r.aisle, x0: 0.7, x1: site.width - 0.7 }], margin: 0.3 });
+    resolveOverlaps(objs, site, { gap: 0.3, keepOut: [{ ...r.aisle, x0: 0.7, x1: site.width - 0.7 }, ...site.obstacles], margin: 0.3 });
     aisle = r.aisle;
     zones = r.zones;
     shape = r.shape;
@@ -773,7 +1025,7 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
         'Cada viaje a buscar una herramienta o un elemento de protección es desperdicio de movimiento. Asignar personas en proporción a la carga de cada etapa evita que unas esperen mientras otras se saturan.',
         { list: allocRows })
     );
-    const pccs = applicablePCC(prevWorld);
+    const pccs = applicablePCC(full(prevWorld));
     note(
       mkStep('green', 'Controlar', 'Puntos Críticos de Control (HACCP)', 'Controlar el proceso, no solo el producto',
         `Se definieron ${pccs.length} puntos de control: ${pccs.map((p) => `${p.kind} ${p.title}`).join(' · ')}. Cada uno tiene límite crítico, frecuencia de monitoreo, responsable y acción correctiva (pestaña PCC).`,
@@ -795,7 +1047,7 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
         'El método SLP de Muther convierte el conocimiento del proceso en una matriz de cercanía. Así la optimización matemática respeta lo que es obligatorio (inocuidad, seguridad) y no solo la distancia.')
     );
     const worldNow = snapshotWorld(canon, objs);
-    const sm = staffingModel({ site: baseLayout.site, objects: worldNow, metrics: prevMetrics });
+    const sm = staffingModel({ site: worldSite, objects: full(worldNow), metrics: prevMetrics });
     const hasForklift = objs.some((o) => o.type === 'montacargas');
     const aisleW = hasForklift ? 3.0 : 2.4;
     const variants = [];
@@ -814,10 +1066,10 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
           } catch {
             continue;
           }
-          resolveOverlaps(trial, s2, { gap: 0.3, keepOut: res.aisle ? [{ ...res.aisle, x0: 0.7, x1: s2.width - 0.7 }] : [], margin: 0.3 });
+          resolveOverlaps(trial, s2, { gap: 0.3, keepOut: [...(res.aisle ? [{ ...res.aisle, x0: 0.7, x1: s2.width - 0.7 }] : []), ...s2.obstacles], margin: 0.3 });
           const world = trial.map((o) => canon.back({ ...o }));
           const uDock = res.shape === 'U' ? canon.back({ ...s2.dockOut }) : null;
-          const met = computeMetrics({ site: { ...baseLayout.site, ...(uDock ? { dockOut: uDock } : {}) }, objects: world, aisle: canon.backRect(res.aisle) });
+          const met = evalM(world, canon.backRect(res.aisle), uDock);
           // costo: flujo × distancia + relaciones de apoyo + penalizaciones
           const stageX = {};
           for (const g of stageGroups(trial)) stageX[g.stage.id] = g.c.x;
@@ -844,7 +1096,7 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
       aisle
     );
     steps[steps.length - 1].impact = `Índice ${f1(before.score)} → ${f1(met.score)} · Recorrido ${f1(before.travel)} → ${f1(met.travel)} m`;
-    const pccs = applicablePCC(prevWorld).sort((a, b) => b.rpn - a.rpn);
+    const pccs = applicablePCC(full(prevWorld)).sort((a, b) => b.rpn - a.rpn);
     const fmea = pccs.slice(0, 5).map((p) => `${p.title}: S${p.S}×O${p.O}×D${p.D} = RPN ${p.rpn} → ${p.corrective}`);
     note(
       mkStep('black', 'Analizar', 'AMEF de los puntos críticos', 'Priorizar riesgos por número de prioridad (RPN)',
@@ -852,7 +1104,7 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
         'El Análisis de Modo y Efecto de Falla prioriza con números (Severidad × Ocurrencia × Detección). Atacar primero los RPN más altos da la mayor reducción de riesgo por cada peso invertido.',
         { list: fmea })
     );
-    const sm2 = staffingModel({ site: baseLayout.site, objects: prevWorld, metrics: met });
+    const sm2 = staffingModel({ site: worldSite, objects: full(prevWorld), metrics: met });
     const prod = opts.production;
     const demandKgH = prod ? (prod.dailyTargetKg || 0) / (prod.shiftHours || 8) : null;
     const minDemand = demandKgH ? sm2.curve.find((p) => p.x >= demandKgH)?.n : null;
@@ -873,21 +1125,25 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
     );
   }
 
-  // Resultado final
+  // Resultado final (último repaso de solapes respetando pasillo y zonas libres)
+  if (countOverlaps(objs, 0)) resolveOverlaps(objs, site, { gap: 0.1, keepOut: [...(aisle ? [aisle] : []), ...(site.obstacles || [])], margin: 0.3, iterations: 200 });
   const finalWorld = snapshotWorld(canon, objs);
   for (const o of finalWorld) {
     o.x = Math.round(o.x * 100) / 100;
     o.z = Math.round(o.z * 100) / 100;
   }
-  const outSite = { ...baseLayout.site };
-  if (site._uDockWorld) outSite.dockOut = site._uDockWorld;
-  const aisleWorld = aisle ? canon.backRect(aisle) : null;
-  const zonesWorld = zones.map((z) => canon.backRect(z));
-  const metricsAfter = computeMetrics({ site: outSite, objects: finalWorld, aisle: aisleWorld });
-  const moves = diffMoves(baseWorld, finalWorld);
+  const outSite = { ...worldSite };
+  if (site._uDockWorld && !F) outSite.dockOut = site._uDockWorld;
+  const aisleLocal = aisle ? canon.backRect(aisle) : null;
+  const aisleWorld = F ? F.rect(aisleLocal) : aisleLocal;
+  const zonesWorld = zones.map((z) => (F ? F.rect(canon.backRect(z)) : canon.backRect(z)));
+  const outObjects = full(finalWorld);
+  const metricsAfter = computeMetrics({ site: outSite, objects: outObjects, aisle: aisleWorld });
+  const moves = diffMoves(baseFull, outObjects);
+  if (F?.redZone) zonesWorld.push({ ...F.redZone });
   return {
     belt: beltId,
-    objects: finalWorld,
+    objects: outObjects,
     site: outSite,
     aisle: aisleWorld,
     zones: zonesWorld,

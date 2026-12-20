@@ -11,8 +11,10 @@ import { openAnalysisModal, openCatalog } from './dialogs.js';
 import { testKey, describeApiError, DEFAULT_MODEL } from '../ai/claude.js';
 import { exportProject, importProject, deleteVersion } from '../core/projects.js';
 import { voiceSupport } from '../ai/voice.js';
+import { panelPlant } from './plantPanel.js';
 
 export const TABS = [
+  { id: 'plant', icon: '🏠', short: 'Planta', name: 'Planta real: fotos, recomendaciones y mejoras' },
   { id: 'analysis', icon: '🧠', short: 'IA', name: 'Análisis con IA e imágenes' },
   { id: 'sigma', icon: '📈', short: 'Six Sigma', name: 'Optimización Six Sigma' },
   { id: 'pcc', icon: '🛡️', short: 'PCC', name: 'PCC, mejoras y faltantes' },
@@ -31,7 +33,7 @@ const BELT_INFO = {
 };
 
 export function renderPanel(ctl, el, tab) {
-  const fn = { analysis: panelAnalysis, sigma: panelSigma, pcc: panelPCC, staff: panelStaff, inventory: panelInventory, production: panelProduction, history: panelHistory, settings: panelSettings }[tab] || panelSigma;
+  const fn = { plant: panelPlant, analysis: panelAnalysis, sigma: panelSigma, pcc: panelPCC, staff: panelStaff, inventory: panelInventory, production: panelProduction, history: panelHistory, settings: panelSettings }[tab] || panelSigma;
   el.scrollTop = 0;
   fn(ctl, el);
 }
@@ -457,7 +459,7 @@ function panelProduction(ctl, el) {
 // ---------------------------------------------------------------- Historial
 function panelHistory(ctl, el) {
   const vs = [...ctl.versions].reverse();
-  const icons = { analysis: '🧠', demo: '🏭', belt: '📈', adopt: '✔', add: '➕', delete: '🗑️', edit: '✋', command: '💬', restore: '↺', manual: '💾' };
+  const icons = { analysis: '🧠', demo: '🏭', belt: '📈', adopt: '✔', add: '➕', delete: '🗑️', edit: '✋', command: '💬', restore: '↺', manual: '💾', fotos: '📸', calibracion: '📐' };
   el.innerHTML = `
     <h3>🕓 Historial de la planta</h3>
     <p class="small muted">Memoria interna: cada análisis, orden, edición y belt queda guardado para ver cómo cambió la planta con el tiempo.</p>
@@ -531,7 +533,7 @@ function panelSettings(ctl, el) {
     <h4>Datos</h4>
     <div class="row wrap"><button class="btn" id="dtExport">⬇ Exportar proyecto (JSON)</button><button class="btn" id="dtImport">⬆ Importar proyecto</button></div>
     <h4>Acerca de</h4>
-    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.0.1</dd></dl></div>`;
+    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.1.0</dd></dl></div>`;
   $('#siIn', el).value = sideOf(p.site.dockIn);
   $('#siOut', el).value = sideOf(p.site.dockOut);
   $('#stSaveKey', el).onclick = async () => {
