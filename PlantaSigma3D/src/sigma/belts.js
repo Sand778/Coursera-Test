@@ -5,7 +5,9 @@
 // se respetan y el resto se acomoda alrededor. Cada paso explica qué se hizo, por qué
 // genera beneficio y cuánto mejoran las métricas.
 
-import { STAGES, getType, zoneOf, stageById, zoneById, makeObject, inFlow } from '../core/catalog.js';
+import { STAGES, getType, zoneOf, stageById, zoneById, makeObject, inFlow, isPlumbing } from '../core/catalog.js';
+import { bestSlot } from './fixtures.js';
+import { planCrates } from './crates.js';
 import { deepClone } from '../core/state.js';
 import { footprint, rectsIntersect, rectOverlap, nested, snap, snapAngle, clampInside, resolveOverlaps, countOverlaps, manhattan, centroid } from './geometry.js';
 import { computeMetrics, diffMoves, describeMove, defaultDocks, stageGroups } from './metrics.js';
@@ -667,11 +669,16 @@ function mkStep(belt, phase, tool, title, what, why, extra = {}) {
  */
 export function optimizeBelt(baseLayout, beltId, opts = {}) {
   const wa = baseLayout.site?.workArea;
+  // Lavamanos y fuentes de agua llevan tubería: ningún belt los mueve y su espacio se reserva
+  const plumbIds = new Set(baseLayout.objects.filter((o) => isPlumbing(o) && !o.fixed).map((o) => o.id));
+  if (plumbIds.size) baseLayout = { ...baseLayout, objects: baseLayout.objects.map((o) => (plumbIds.has(o.id) ? { ...o, fixed: true } : o)) };
   // Elementos nuevos recomendados hasta este nivel: el optimizador los respeta como obstáculos
   const recObjs = recommendedObjects(baseLayout, beltId, opts.recommendations || []);
   const res = wa ? optimizeInWorkArea(baseLayout, beltId, { ...opts, recObjs }, wa) : optimizeCore(baseLayout, beltId, opts);
   if (recObjs.length) addRecommended(res, beltId, recObjs);
+  if (baseLayout.site?.crateFlow) planCrates(res, baseLayout, beltId, { ...opts, recObjs }, { summarize, mkStep });
   if (baseLayout.site?.beltNotes) addPlantNotes(res, beltId, baseLayout.site.beltNotes);
+  for (const o of res.objects) if (plumbIds.has(o.id)) o.fixed = false;
   return res;
 }
 
@@ -694,9 +701,22 @@ function addPlantNotes(res, beltId, notes) {
 function recommendedObjects(baseLayout, beltId, recs) {
   const idx = LEVELS.indexOf(beltId);
   const have = new Set(baseLayout.objects.map((o) => o.recId).filter(Boolean));
+  const fixed = baseLayout.objects.filter((o) => o.fixed);
   return recs
     .filter((r) => r.belt && LEVELS.indexOf(r.belt) >= 0 && LEVELS.indexOf(r.belt) <= idx && !have.has(r.id))
     .map((r) => {
+      // Elementos en pared con varias ubicaciones posibles: desde su nivel de optimización se elige
+      // la pared que deja el agua más cerca de los puestos que la usan
+      let pos = { x: r.x, z: r.z, rotY: r.rotY || 0 };
+      let slotNote = '';
+      if (r.slots?.length && idx >= LEVELS.indexOf(r.optimizeFrom || 'black')) {
+        const b = bestSlot(r, fixed);
+        if (b.x !== r.x || b.z !== r.z) {
+          pos = b;
+          slotNote = ` Se evaluaron ${b.tried} ubicaciones en pared: la elegida (${b.label}) deja el agua a ${f1(b.dist)} m en total de los puestos que la usan, en vez de ${f1(b.base)} m.`;
+        }
+      }
+      r = { ...r, ...pos, reason: r.reason + slotNote };
       const o = makeObject(r.type, { id: `rec_${r.id}`, name: r.name, x: r.x, z: r.z, y: r.y, rotY: r.rotY || 0, w: r.w, d: r.d, h: r.h, source: 'recomendacion', notes: r.reason });
       o.recId = r.id;
       o.proposed = true;
@@ -843,9 +863,12 @@ function optimizeInWorkArea(baseLayout, beltId, opts, wa) {
   }
   const ids = baseLayout.objects.map((o) => o.id);
   const rectL = (r) => ({ ...r, x0: r.x0 - dx, x1: r.x1 - dx, z0: r.z0 - dz, z1: r.z1 - dz });
-  const recRects = (opts.recObjs || []).filter((o) => inside(o) && (o.y || 0) < 0.6).map((o) => {
+  // obstáculos: elementos nuevos recomendados y espacio reservado de lavamanos/fuentes (tubería)
+  const padOf = (o) => (isPlumbing(o) ? 0.6 : 0.1);
+  const recRects = [...(opts.recObjs || []), ...baseLayout.objects.filter((o) => isPlumbing(o))].filter((o) => inside(o) && (o.y || 0) < 0.6).map((o) => {
     const f = footprint(o);
-    return { x0: f.x0 - 0.1, x1: f.x1 + 0.1, z0: f.z0 - 0.1, z1: f.z1 + 0.1, label: o.name };
+    const p = padOf(o);
+    return { x0: f.x0 - p, x1: f.x1 + p, z0: f.z0 - p, z1: f.z1 + p, label: o.name };
   });
   const obstacles = [...(full.keepOut || []), ...recRects]
     .map(rectL)

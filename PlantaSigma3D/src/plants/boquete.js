@@ -16,8 +16,12 @@
 // quitaron la hidrolavadora y las mangueras (solo están durante el lavado); el flujo es el real:
 // sacos en pallets → flotación con ozono → secador por aire pegado y perpendicular → llenado de
 // canastas → pesaje a 20 kg con cintillo por finca → pallet por finca → cuarto frío.
+//
+// Versión 3: plan de canastas por belt (los equipos no se mueven, las canastas sí), lavamanos y
+// fuentes de agua fijos en pared con su espacio reservado, y mejoras propias (bebedero, control
+// de plagas, tablero visual de producción).
 
-export const BOQUETE_VERSION = 2;
+export const BOQUETE_VERSION = 3;
 
 const W = 9.5; // ancho total del terreno modelado (incluye el exterior al este)
 const WP = 7.2; // ancho de la sala de proceso (de la pared de las canastas a la de las ventanas)
@@ -70,8 +74,26 @@ export const boqueteSite = {
   boxName: 'Canastas', // unidad de 20 kg de esta planta
   // Un lugar para cada cosa (5S Seiton): equipos que no son de la línea y dónde conviene dejarlos
   homes: [
-    { type: 'despulpadora_dph3', x: 2.05, z: 21.3, rotY: 270, reason: 'junto a la fermentación (cuando se use, la cereza despulpada va directo al tanque) y fuera del paso de los pallets al cuarto frío' }
+    { type: 'despulpadora_dph3', x: 2.1, z: 21.6, rotY: 0, reason: 'junto a la fermentación (cuando se use, la cereza despulpada va directo al tanque) y fuera del paso de los pallets al cuarto frío' }
   ],
+  // Canastas: los equipos no se mueven, las canastas sí. Reserva en carriles contra la pared oeste
+  // (máximo 6 de alto) y supermercado de canastas vacías junto a quien llena (salida del secador).
+  // Puestos fijos de la línea (para medir la distancia al lavamanos más cercano)
+  workstations: [
+    { x: 4.7, z: 12.3, label: 'Flotación' },
+    { x: 3.15, z: 16.45, label: 'Llenado de canastas' },
+    { x: 1.9, z: 15.6, label: 'Pesaje' }
+  ],
+  crateFlow: {
+    perHour: 30, // canastas de 20 kg por hora a plena capacidad (600 kg/h)
+    fillPoint: { x: 3.15, z: 16.45 },
+    maxLevels: 6,
+    supermarket: { x0: 2.4, x1: 3.6, z0: 17.25, z1: 18.5 },
+    lanes: [
+      { x0: 0.45, x1: 1.25, z0: 14.0, z1: 23.0, rows: 2, axis: 'z', label: 'Pared oeste' },
+      { x0: 1.25, x1: 1.65, z0: 16.0, z1: 23.0, rows: 1, axis: 'z', label: 'Segunda fila' }
+    ]
+  },
   keepOut: [
     { x0: 3.0, x1: 4.6, z0: 8.45, z1: 10.0, label: 'Salida del pasillo' },
     { x0: 0.0, x1: 1.6, z0: 8.45, z1: 9.9, label: 'Puerta del cuarto frío' },
@@ -223,7 +245,7 @@ export const boqueteObjects = [
   O('lavadora_burbujas', 'Flotación (lavadora de burbujas con ozono)', 5.75, 14.25, 90, { fixed: true, rate: 600, crewMin: 1, crewMax: 1, notes: 'Se vierte la cereza en agua con ozono para desinfectarla; los flotes se retiran; la banda sube la cereza al secador.' }),
   O('ozonizador', 'Generador de ozono', WP - 0.22, 14.1, 90, { y: 1.3, fixed: true }),
   O('secador_aire', 'Secador por aire (pegado a la flotación)', 5.0, 16.45, 180, { zone: 'secado', fixed: true, rate: 600, crewMin: 1, crewMax: 1, notes: 'Perpendicular a la flotación y pegado a ella. La cereza avanza hacia el oeste y al final una persona la recibe en canastas.' }),
-  O('canastas', 'Canastas vacías para el llenado', 2.95, 17.6, 0, { w: 0.6, d: 0.8, h: 1.25, zone: 'empaque', fixed: true }),
+  O('canastas', 'Canastas vacías para el llenado', 2.95, 17.6, 0, { w: 0.6, d: 0.8, h: 1.25, zone: 'envases', role: 'supermercado' }),
   O('pallet_canastas', 'Pallet de canastas llenas (por pesar)', 3.0, 15.05, 0, { h: 0.8, zone: 'empaque', fixed: true, notes: 'A la izquierda de quien llena: aquí se ponen las canastas llenas para pesarlas.' }),
   O('bascula_columna', 'Pesa de canastas (20 kg)', 1.9, 14.9, 0, { zone: 'empaque', fixed: true, rate: 900, crewMin: 1, crewMax: 1, notes: 'Cada canasta se pesa a 20 kg y se le pone el cintillo del color de la finca.' }),
   O('pallet_canastas', 'Pallet por finca (canastas de 20 kg)', 1.6, 13.4, 0, { h: 1.4, zone: 'almacen_pt', fixed: true, params: { tie: '#fdd835' }, notes: 'Canastas pesadas con cintillo de la finca. Lleno, va al cuarto frío.' }),
@@ -293,13 +315,19 @@ export const boquetePhotos = [
  * sanitaria en la línea).
  */
 export const boqueteRecommendations = [
-  { id: 'lavamanos-entrada', belt: 'green', type: 'lavamanos', name: 'Lavamanos de pedal (antes del pasillo)', x: 6.15, z: 2.95, rotY: 90, w: 0.6, d: 0.45, priority: 'alta', category: 'BPM', reason: 'Todo el personal pasa por la entrada antes de tomar el pasillo: lavado de manos obligatorio antes de tocar la cereza (hoy no hay lavamanos visible). Junto a la puerta del baño, donde ya llega el agua.' },
+  { id: 'lavamanos-entrada', belt: 'white', type: 'lavamanos', name: 'Lavamanos de pedal (antes del pasillo)', x: 6.15, z: 2.95, rotY: 90, w: 0.6, d: 0.45, priority: 'alta', category: 'BPM', reason: 'Todo el personal pasa por la entrada antes de tomar el pasillo: lavado de manos obligatorio antes de tocar la cereza (hoy no hay lavamanos visible). Junto a la puerta del baño, donde ya llega el agua.' },
   { id: 'pediluvio', belt: 'green', type: 'pediluvio', name: 'Pediluvio a la entrada del pasillo', x: 3.8, z: 4.6, rotY: 0, priority: 'alta', category: 'BPM', reason: 'Desinfecta las botas al pasar de la entrada (zona sucia) a la sala de proceso (zona limpia). Cabe en el pasillo y se puede pasar con el gato hidráulico.' },
   { id: 'perchero-epp', belt: 'green', type: 'perchero_epp', name: 'Perchero de EPP: fajas lumbares, arneses, delantales y botas', x: 5.18, z: 3.8, rotY: 180, w: 0.85, priority: 'alta', category: 'SST', reason: 'Se toma el EPP al entrar, antes del lavamanos y del pasillo. Las fajas lumbares quedan a mano para quienes llenan y pesan canastas de 20 kg y para mover sacos (~27 kg); el arnés, para usar la escalera en trabajos en altura.' },
   { id: 'cintillos', belt: 'green', type: 'cintillos', name: 'Mesa de cintillos por finca y planilla de lotes', x: 2.55, z: 14.25, rotY: 0, priority: 'alta', category: 'Trazabilidad', reason: 'Al lado de la pesa: cintillos de cada color (uno por finca) y la planilla del lote a la mano de quien pesa. Así ninguna canasta sale sin su finca.' },
   { id: 'lavamanos-oficina', belt: 'green', type: 'lavamanos', name: 'Lavamanos de la oficina', x: 6.88, z: 8.95, rotY: 90, w: 0.6, d: 0.45, priority: 'media', category: 'BPM / Calidad', reason: 'En el rincón de la oficina: para lavarse antes de tomar muestras y enjuagar electrodos y material (hoy solo hay agua destilada en el mesón).' },
   { id: 'herramientas', belt: 'green', type: 'almacen_herramientas', name: 'Panel de herramientas con siluetas', x: 6.68, z: 19.3, rotY: 90, priority: 'media', category: '5S – Seiton', reason: 'En la pared de las ventanas, junto al secador y al filtro de agua, que son los equipos con más ajustes. Cada herramienta con su silueta: se ve de inmediato si falta.' },
-  { id: 'lavamanos-linea', belt: 'black', type: 'lavamanos', name: 'Lavamanos de la línea', x: 6.88, z: 17.6, rotY: 90, w: 0.6, d: 0.45, priority: 'media', category: 'BPM', reason: 'En la pared de las ventanas, junto al secador: quienes trabajan en la flotación y el llenado se lavan sin cruzar la sala ni dejar la línea mucho tiempo.' },
+  { id: 'lavamanos-linea', belt: 'green', optimizeFrom: 'black', type: 'lavamanos', name: 'Lavamanos de la línea', x: 6.88, z: 17.6, rotY: 90, w: 0.6, d: 0.45, slotLabel: 'pared de las ventanas, junto al secador', slots: [{ x: 0.35, z: 15.7, rotY: 270, label: 'pared oeste, junto a la pesa y al llenado' }], serves: [{ x: 4.7, z: 12.3, label: 'flotación' }, { x: 3.15, z: 16.45, label: 'llenado' }, { x: 1.9, z: 15.6, label: 'pesaje' }], priority: 'alta', category: 'BPM', reason: 'Lavamanos para los 3 puestos de la línea, en una pared (tubería) y con su espacio reservado: las canastas y lo que se mueva nunca lo tapan.' },
+  { id: 'fuente-agua', belt: 'green', type: 'fuente_agua', name: 'Fuente de agua (bebedero) en la oficina', x: 4.8, z: 8.7, rotY: 270, priority: 'media', category: 'SST / BPM', reason: 'Agua potable (de la ósmosis) para el personal en una sala húmeda y caliente, en el rincón de la oficina: se hidratan sin salir de la planta y sin beber junto al producto.' },
+  { id: 'plagas-oeste', belt: 'green', type: 'control_plagas', name: 'Control de plagas – pared oeste', x: 0.17, z: 12.6, rotY: 270, priority: 'media', category: 'BPM', reason: 'Estaciones de cebo en el perímetro, contra la pared y numeradas en un plano: requisito de BPM para una planta de alimentos.' },
+  { id: 'plagas-fondo', belt: 'green', type: 'control_plagas', name: 'Control de plagas – esquina del fondo', x: 0.17, z: 23.25, rotY: 270, priority: 'media', category: 'BPM', reason: 'Esquina detrás de las canastas, donde suelen anidar roedores.' },
+  { id: 'plagas-este', belt: 'green', type: 'control_plagas', name: 'Control de plagas – pared de las ventanas', x: 7.03, z: 21.0, rotY: 90, priority: 'media', category: 'BPM', reason: 'Junto a la fermentación y al filtro de agua (zona húmeda).' },
+  { id: 'plagas-entrada', belt: 'green', type: 'control_plagas', name: 'Control de plagas – entrada', x: 3.85, z: 0.17, rotY: 0, priority: 'media', category: 'BPM', reason: 'Entre la puerta de vidrio y el portón, por donde entran los sacos.' },
+  { id: 'tablero-visual', belt: 'black', type: 'tablero_visual', name: 'Tablero de producción por finca', x: 7.06, z: 16.5, y: 1.1, rotY: 90, priority: 'media', category: 'Gestión visual', reason: 'Frente a la línea: kg por hora contra la meta, canastas pesadas por finca, cambios de lote y Cp/Cpk del peso. Todos ven cómo va el turno sin preguntar.' },
   { id: 'carrete', belt: 'white', type: 'carrete_manguera', name: 'Carrete de mangueras (guardado del lavado)', x: 6.95, z: 12.2, rotY: 90, priority: 'alta', category: 'SST / 5S', reason: 'Las mangueras y la hidrolavadora solo se usan al lavar la planta: al terminar, las mangueras se enrollan aquí, junto al agua de la ósmosis, y la hidrolavadora se guarda al lado. Durante la producción el piso queda libre.' },
   { id: 'casilleros', belt: 'white', type: 'casilleros', name: 'Casilleros para objetos personales', x: 6.15, z: 1.35, rotY: 90, priority: 'media', category: '5S / BPM', reason: 'En la oficina hay zapatos y cajas bajo el mesón: los objetos personales deben quedar fuera del área de proceso, en la entrada.' },
   { id: 'limpieza', belt: 'white', type: 'estacion_limpieza', name: 'Estación de limpieza con código de colores', x: 1.7, z: 23.23, rotY: 180, priority: 'media', category: '5S / BPM', reason: 'Jaladores, trapeadores y escobas colgados junto al área húmeda (no en el piso ni en la entrada), separados por color: producto / pisos / baños.' },

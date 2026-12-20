@@ -49,11 +49,13 @@ export async function panelPlant(ctl, el) {
       <p class="muted">Toque una foto para verla y saltar a ese punto de vista en el 3D. Las fotos nuevas se guardan en este dispositivo; con IA (Claude) se comparan con el modelo y se proponen cambios que usted revisa antes de aplicar.</p>
     </div>
 
-    ${recs.length ? `<h4>📍 Dónde colocar (recomendaciones)</h4>
-    <div class="card small"><p class="muted">Ubicaciones sugeridas para esta planta. Cada belt las incluye en su propuesta a partir del nivel indicado; también puede agregarlas ya a la planta actual.</p>
+    ${recs.length ? `<h4>📍 Mejoras propias: dónde colocar cada cosa</h4>
+    <div class="card small"><p class="muted">Lo que le falta a la planta (lavamanos, bebedero, extintores, botiquín, control de plagas, EPP…), ubicado según el espacio disponible. Cada belt las incluye en su propuesta a partir del nivel indicado.</p>
+      <p class="muted">🚰 <b>Lavamanos y fuentes de agua llevan tubería</b>: van siempre en una pared y su espacio queda reservado; ni los belts ni usted al mover equipos o canastas pueden invadirlo. Si los arrastra, se pegan a la pared más cercana.</p>
+      <div class="row wrap"><button class="btn primary" id="plAddAll" ${recs.every((r) => r.added) ? 'disabled' : ''}>＋ Agregar todas las mejoras a la planta (${recs.filter((r) => !r.added).length})</button></div>
       <label class="row"><input type="checkbox" id="plRecPins" ${S.showRecPins ? 'checked' : ''}/> Mostrar las recomendaciones en el 3D (＋)</label></div>
     ${recs.map((r) => `<div class="card small rec ${r.added ? 'done' : ''}"><div class="row"><span class="grow"><b>${getType(r.type).icon} ${h(r.name)}</b></span><span class="tag ${PRIO[r.priority] || ''}">${h(r.priority)}</span>${beltTag(r.belt)}</div>
-      <div class="muted">${h(r.category)}</div><p>${h(r.reason)}</p>
+      <div class="muted">${h(r.category)}${getType(r.type).plumbing ? ' · 🚰 en pared, espacio reservado' : ''}${r.bestLabel ? ` · ubicación elegida: ${h(r.bestLabel)}` : ''}</div><p>${h(r.reason)}</p>
       <div class="row"><button class="btn small" data-rv="${h(r.id)}">👁 Ver</button>${r.added ? '<span class="tag baja">✓ Agregado</span>' : `<button class="btn small primary" data-ra="${h(r.id)}">＋ Agregar a la planta</button>`}</div></div>`).join('')}` : ''}
 
     ${byBelt.length ? `<h4>🔧 Qué mejorar (observado en las fotos)</h4>
@@ -90,6 +92,7 @@ export async function panelPlant(ctl, el) {
       ctl.refreshMarkers();
     };
   $('#plAddPh', el).onclick = () => openAddPhotos(ctl);
+  if ($('#plAddAll', el)) $('#plAddAll', el).onclick = () => ctl.addAllRecommendations();
   $('#plAI', el).onclick = () => openAIUpdate(ctl);
   el.onclick = (e) => {
     const t = e.target.closest('button');

@@ -110,6 +110,55 @@ const beltGreen = () => mat('#2e9d4f', { rough: 0.55 });
 const panelBlueGrey = () => mat('#c6d4de', { rough: 0.4, metal: 0.2 });
 
 export const PLANT_BUILDERS = {
+  // Estación de control de plagas (cebadero) negra con tapa y etiqueta numerada
+  baitStation(o, b) {
+    const { w, d, h } = o;
+    b.box(w, h * 0.8, d, mat('#263238', { rough: 0.6 }), 0, 0, 0);
+    b.box(w * 1.02, h * 0.2, d * 1.02, mat('#37474f', { rough: 0.5 }), 0, h * 0.8, 0);
+    b.box(w * 0.5, h * 0.35, 0.005, mat('#ffeb3b', { rough: 0.5 }), 0, h * 0.25, d / 2 + 0.003);
+  },
+
+  // Tablero visual (pizarra blanca) con gráfico de producción y columnas por finca
+  whiteboard(o, b) {
+    const { w, d, h } = o;
+    b.box(w, h, d * 0.5, mat('#90a4ae', { rough: 0.4, metal: 0.4 }), 0, 0, -d * 0.25);
+    b.add(
+      new THREE.PlaneGeometry(w * 0.94, h * 0.9),
+      mat('#ffffff', {
+        rough: 0.3,
+        map: canvasTex('board-prod', 256, 180, (g, W, H) => {
+          g.fillStyle = '#ffffff';
+          g.fillRect(0, 0, W, H);
+          g.fillStyle = '#263238';
+          g.font = 'bold 18px system-ui, sans-serif';
+          g.fillText('PRODUCCIÓN POR FINCA', 10, 22);
+          g.strokeStyle = '#90a4ae';
+          g.beginPath();
+          g.moveTo(14, 160);
+          g.lineTo(240, 160);
+          g.moveTo(14, 160);
+          g.lineTo(14, 40);
+          g.stroke();
+          const cols = ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#8e24aa'];
+          cols.forEach((c, i) => {
+            g.fillStyle = c;
+            const hh = 30 + ((i * 37) % 90);
+            g.fillRect(28 + i * 42, 160 - hh, 26, hh);
+          });
+          g.strokeStyle = '#ff7043';
+          g.setLineDash([6, 4]);
+          g.beginPath();
+          g.moveTo(14, 80);
+          g.lineTo(240, 80);
+          g.stroke();
+        })
+      }),
+      0,
+      h / 2,
+      0.004
+    );
+  },
+
   // Generador de ozono en la pared: gabinete blanco con display y tubo hacia la flotación
   ozoneUnit(o, b) {
     const { w, d, h } = o;

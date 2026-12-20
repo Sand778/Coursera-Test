@@ -191,3 +191,95 @@ export function placeAt(o, x0, z0) {
   o.x = x0 + f.w / 2;
   o.z = z0 + f.d / 2;
 }
+
+// ---------- Elementos con tubería (lavamanos, fuentes de agua) ----------
+
+/** Segmentos de muro de la planta (muros reales o, si no hay, el perímetro). */
+function wallSegments(site) {
+  if (site.walls?.length) return site.walls.map((w) => ({ a: w.a, b: w.b, t: w.t || (w.kind === 'exterior' ? 0.2 : 0.15), openings: w.openings || [] }));
+  const W = site.width;
+  const D = site.depth;
+  return [
+    { a: [0, 0], b: [W, 0], t: 0, openings: [] },
+    { a: [W, 0], b: [W, D], t: 0, openings: [] },
+    { a: [W, D], b: [0, D], t: 0, openings: [] },
+    { a: [0, D], b: [0, 0], t: 0, openings: [] }
+  ];
+}
+
+/**
+ * Pega un objeto a la pared más cercana, con la espalda contra el muro y el frente hacia el
+ * local (no lo pone frente a puertas). Devuelve { x, z, rotY, dist } o null si no hay muro cerca.
+ */
+export function snapToWall(o, site, maxDist = 3) {
+  let best = null;
+  for (const sg of wallSegments(site)) {
+    const ax = sg.a[0];
+    const az = sg.a[1];
+    const dx = sg.b[0] - ax;
+    const dz = sg.b[1] - az;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.3) continue;
+    const ux = dx / len;
+    const uz = dz / len;
+    let s = (o.x - ax) * ux + (o.z - az) * uz;
+    const half = o.w / 2 + 0.02;
+    if (len < 2 * half) continue;
+    s = Math.min(Math.max(s, half), len - half);
+    // no tapar puertas ni vanos de paso
+    for (const op of sg.openings) {
+      if (op.sill > 0.5) continue;
+      const a0 = op.at - half;
+      const a1 = op.at + op.w + half;
+      if (s > a0 && s < a1) s = s - a0 < a1 - s ? a0 : a1;
+    }
+    if (s < half || s > len - half) continue;
+    const px = ax + ux * s;
+    const pz = az + uz * s;
+    let nx = -uz;
+    let nz = ux;
+    if ((o.x - px) * nx + (o.z - pz) * nz < 0) {
+      nx = -nx;
+      nz = -nz;
+    }
+    const dist = Math.abs((o.x - px) * nx + (o.z - pz) * nz) + Math.abs((o.x - px) * ux + (o.z - pz) * uz) * 0.5;
+    if (dist > maxDist) continue;
+    if (!best || dist < best.dist) {
+      const off = sg.t / 2 + o.d / 2 + 0.02;
+      const rot = (((Math.atan2(-nx, nz) * 180) / Math.PI) % 360 + 360) % 360;
+      best = { x: Math.round((px + nx * off) * 100) / 100, z: Math.round((pz + nz * off) * 100) / 100, rotY: Math.round(rot), dist };
+    }
+  }
+  return best;
+}
+
+/** Espacio reservado de un elemento con tubería: su huella más el espacio libre para usarlo. */
+export function reservedZone(o, clearance = 0.6) {
+  const f = footprint(o);
+  return { x0: f.x0 - clearance, x1: f.x1 + clearance, z0: f.z0 - clearance, z1: f.z1 + clearance, label: `Espacio de ${o.name}`, ownerId: o.id };
+}
+
+/** Saca un objeto de las zonas reservadas moviéndolo lo mínimo (sin salirse de bounds). */
+export function pushOutOfZones(o, zones, bounds = null) {
+  let moved = false;
+  for (let it = 0; it < 6; it++) {
+    const f = footprint(o);
+    const z = zones.find((r) => r.ownerId !== o.id && rectOverlap(f, r));
+    if (!z) break;
+    const opts = [
+      { ax: 'x', d: -(f.x1 - z.x0 + 0.05) },
+      { ax: 'x', d: z.x1 - f.x0 + 0.05 },
+      { ax: 'z', d: -(f.z1 - z.z0 + 0.05) },
+      { ax: 'z', d: z.z1 - f.z0 + 0.05 }
+    ].filter((m) => {
+      if (!bounds) return true;
+      return m.ax === 'x' ? f.x0 + m.d >= bounds.x0 && f.x1 + m.d <= bounds.x1 : f.z0 + m.d >= bounds.z0 && f.z1 + m.d <= bounds.z1;
+    });
+    if (!opts.length) break;
+    const m = opts.sort((a, b) => Math.abs(a.d) - Math.abs(b.d))[0];
+    if (m.ax === 'x') o.x += m.d;
+    else o.z += m.d;
+    moved = true;
+  }
+  return moved;
+}

@@ -5,6 +5,7 @@ import { store } from '../core/store.js';
 import * as P from '../core/projects.js';
 import { getType, uid } from '../core/catalog.js';
 import { applyPlantConfig } from './config.js';
+import { bestSlot } from '../sigma/fixtures.js';
 import { deepClone } from '../core/state.js';
 import { BUILTIN_PLANTS, builtinById, buildPlant } from './index.js';
 
@@ -60,7 +61,17 @@ export function plantRecommendations(project) {
   if (!def) return [];
   const c = cal(project);
   const have = new Set(project.base.objects.map((o) => o.recId).filter(Boolean));
-  return def.recommendations.map((r) => ({ ...sp(r, c), added: have.has(r.id) }));
+  const fixed = project.base.objects.filter((o) => o.fixed);
+  return def.recommendations.map((r) => {
+    const rr = sp(r, c);
+    // elementos en pared con varias ubicaciones posibles: se ofrece la mejor (la que eligió Black Belt)
+    if (r.slots?.length) {
+      const scaled = { ...rr, slots: r.slots.map((sl) => sp(sl, c)), serves: (r.serves || []).map((sv) => sp(sv, c)) };
+      const b = bestSlot(scaled, fixed);
+      Object.assign(rr, { x: b.x, z: b.z, rotY: b.rotY, bestLabel: b.label });
+    }
+    return { ...rr, added: have.has(r.id) };
+  });
 }
 
 export function plantObservations(project) {

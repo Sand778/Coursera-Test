@@ -66,8 +66,9 @@ test('cada belt agrega los elementos recomendados de su nivel (lavamanos, EPP, e
   const green = optimizeBelt({ site, objects }, 'green', { staff: 4, recommendations: def.recommendations });
   const types = (r) => r.objects.filter((o) => o.proposed).map((o) => o.type);
   assert.ok(types(white).includes('extintor'));
-  assert.ok(!types(white).includes('lavamanos'));
-  assert.ok(types(green).includes('lavamanos'));
+  assert.ok(white.objects.some((o) => o.recId === 'lavamanos-entrada'));
+  assert.ok(!white.objects.some((o) => o.recId === 'lavamanos-linea'));
+  assert.ok(green.objects.some((o) => o.recId === 'lavamanos-linea'));
   assert.ok(types(green).includes('perchero_epp'));
   assert.ok(green.steps.some((s) => s.tool === 'Elementos nuevos para su planta' && s.belt === 'green'));
   // si ya está en la planta, no se duplica
@@ -126,4 +127,46 @@ test('PCC propios de la planta (ozono, pesaje 20 kg con cintillo)', () => {
   assert.ok(pcc.some((p) => /20 kg/.test(p.title) && /cintillo/i.test(p.title)));
   reset();
   assert.ok(!applicablePCC(objects).some((p) => /ozon/i.test(p.title)));
+});
+
+test('lavamanos y fuentes: en pared, no los mueve ningún belt y Black elige la mejor pared', () => {
+  const { site, objects } = plant();
+  const green = optimizeBelt({ site, objects }, 'green', { staff: 4, recommendations: def.recommendations });
+  const black = optimizeBelt({ site, objects }, 'black', { staff: 4, recommendations: def.recommendations });
+  const g = green.objects.find((o) => o.recId === 'lavamanos-linea');
+  const b = black.objects.find((o) => o.recId === 'lavamanos-linea');
+  assert.ok(g.x > 6.5, 'Green: pared de las ventanas');
+  assert.ok(b.x < 1, 'Black: pared oeste, más cerca de los puestos');
+  assert.ok(black.fullMetrics.stationSinkDist < green.fullMetrics.stationSinkDist);
+  // un lavamanos que ya está en la planta no se mueve en ningún belt y nada lo invade
+  const sink = { ...objects[0], id: 'sink1', type: 'lavamanos', name: 'Lavamanos', x: 0.35, z: 18.5, rotY: 270, w: 0.6, d: 0.45, h: 1, fixed: false, zone: 'servicios', source: 'usuario' };
+  for (const belt of ['white', 'yellow', 'green', 'black']) {
+    const r = optimizeBelt({ site, objects: [...objects, sink] }, belt, { staff: 4, recommendations: def.recommendations });
+    const s2 = r.objects.find((o) => o.id === 'sink1');
+    assert.deepEqual([s2.x, s2.z, s2.fixed], [0.35, 18.5, false], belt);
+    const zone = { x0: 0.1 - 0.0, x1: 0.58 + 0.5, z0: 18.2 - 0.5, z1: 18.8 + 0.5 };
+    const intr = r.objects.filter((o) => o.id !== 'sink1' && (o.y || 0) < 0.6 && !(footprint(o).x1 <= zone.x0 || footprint(o).x0 >= zone.x1 || footprint(o).z1 <= zone.z0 || footprint(o).z0 >= zone.z1));
+    assert.deepEqual(intr.map((o) => o.name), [], `${belt}: nada invade el espacio del lavamanos`);
+  }
+  reset();
+});
+
+test('canastas: máximo 6 de alto, supermercado junto a quien llena y los equipos no se mueven', () => {
+  const { site, objects } = plant();
+  const m0 = computeMetrics({ site, objects });
+  let prev = m0.score;
+  for (const belt of ['white', 'yellow', 'green', 'black']) {
+    const r = optimizeBelt({ site, objects }, belt, { staff: 4, recommendations: def.recommendations });
+    const crates = r.objects.filter((o) => o.type === 'canastas' && o.z > 8.45);
+    assert.ok(crates.every((o) => Math.round(o.h / 0.31) <= 6), `${belt}: máximo 6 de alto`);
+    if (belt !== 'white') assert.ok(r.fullMetrics.cratesAtHand >= 15, `${belt}: canastas a la mano`);
+    assert.ok(r.metricsAfter.score >= prev - 0.5, `${belt}: el índice no baja`);
+    prev = r.metricsAfter.score;
+    for (const o of objects.filter((x) => x.fixed)) {
+      const a = r.objects.find((x) => x.id === o.id);
+      assert.ok(Math.abs(a.x - o.x) < 1e-6 && Math.abs(a.z - o.z) < 1e-6, `${belt}: ${o.name} no se mueve`);
+    }
+  }
+  assert.ok(m0.cratesAtHand < 15);
+  reset();
 });

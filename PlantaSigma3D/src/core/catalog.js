@@ -34,6 +34,7 @@ export const AREAS = [
 ];
 
 export const ALL_ZONES = [...STAGES, ...AREAS];
+
 const DEFAULT_STAGE_ORDER = STAGES.map((s) => s.id);
 const DEFAULT_STAGE_NAMES = Object.fromEntries(STAGES.map((s) => [s.id, s.name]));
 
@@ -102,11 +103,11 @@ export const TYPES = [
   { id: 'oficina', name: 'Oficina', zone: 'oficina', w: 4, d: 3, h: 2.8, color: '#f3e5f5', rate: 0, crew: [0, 0], model: 'office', icon: '🗂️', room: true, kw: ['oficina', 'administracion'] },
   { id: 'bano', name: 'Baño', zone: 'servicios', w: 2.5, d: 2, h: 2.6, color: '#e8f5e9', rate: 0, crew: [0, 0], model: 'bathroom', icon: '🚻', room: true, kw: ['bano', 'sanitario', 'inodoro', 'servicio sanitario'] },
   { id: 'vestier', name: 'Vestier / lockers', zone: 'servicios', w: 3, d: 2, h: 2.6, color: '#dcedc8', rate: 0, crew: [0, 0], model: 'lockers', icon: '🚪', room: true, kw: ['vestier', 'vestidor', 'lockers', 'casilleros'] },
-  { id: 'fuente_agua', name: 'Fuente de agua (bebedero)', zone: 'servicios', w: 0.6, d: 0.6, h: 1.1, color: '#4fc3f7', rate: 0, crew: [0, 0], model: 'fountain', icon: '🚰', kw: ['fuente de agua', 'fuente', 'bebedero', 'dispensador de agua', 'agua potable'] },
-  { id: 'lavamanos', name: 'Lavamanos / estación sanitaria', zone: 'servicios', w: 1.2, d: 0.6, h: 1, color: '#b3e5fc', rate: 0, crew: [0, 0], model: 'sink', icon: '🧼', kw: ['lavamanos', 'lavado de manos', 'estacion sanitaria', 'pediluvio'] },
+  { id: 'fuente_agua', name: 'Fuente de agua (bebedero)', zone: 'servicios', w: 0.6, d: 0.6, h: 1.1, color: '#4fc3f7', rate: 0, crew: [0, 0], model: 'fountain', icon: '🚰', plumbing: true, kw: ['fuente de agua', 'fuente', 'bebedero', 'dispensador de agua', 'agua potable'] },
+  { id: 'lavamanos', name: 'Lavamanos / estación sanitaria', zone: 'servicios', w: 1.2, d: 0.6, h: 1, color: '#b3e5fc', rate: 0, crew: [0, 0], model: 'sink', icon: '🧼', plumbing: true, kw: ['lavamanos', 'lavado de manos', 'estacion sanitaria', 'pediluvio'] },
   { id: 'extintor', name: 'Extintor', zone: 'seguridad', w: 0.4, d: 0.4, h: 1, color: '#e53935', rate: 0, crew: [0, 0], model: 'extinguisher', icon: '🧯', kw: ['extintor', 'extinguidor'] },
   { id: 'botiquin', name: 'Botiquín / estación de primeros auxilios', zone: 'seguridad', w: 0.8, d: 0.4, h: 1.6, color: '#ffffff', rate: 0, crew: [0, 0], model: 'firstAid', icon: '⛑️', kw: ['botiquin', 'primeros auxilios', 'camilla de emergencia'] },
-  { id: 'ducha_emergencia', name: 'Ducha y lavaojos de emergencia', zone: 'seguridad', w: 1, d: 1, h: 2.3, color: '#ffeb3b', rate: 0, crew: [0, 0], model: 'shower', icon: '🚿', kw: ['ducha de emergencia', 'lavaojos', 'ducha'] },
+  { id: 'ducha_emergencia', name: 'Ducha y lavaojos de emergencia', zone: 'seguridad', w: 1, d: 1, h: 2.3, color: '#ffeb3b', rate: 0, crew: [0, 0], model: 'shower', icon: '🚿', plumbing: true, kw: ['ducha de emergencia', 'lavaojos', 'ducha'] },
   { id: 'compresor', name: 'Compresor / tablero eléctrico', zone: 'mantenimiento', w: 1.2, d: 0.8, h: 1.4, color: '#607d8b', rate: 0, crew: [0, 0], model: 'compressor', icon: '🔌', kw: ['compresor', 'tablero', 'generador', 'planta electrica'] },
   { id: 'montacargas', name: 'Montacargas', zone: 'transporte', w: 2.4, d: 1.2, h: 2.2, color: '#ffb300', rate: 0, crew: [0, 1], model: 'forklift', icon: '🚜', vehicle: true, kw: ['montacargas', 'montacarga', 'elevador de carga'] },
   { id: 'estibador', name: 'Estibador manual (gato)', zone: 'transporte', w: 1.5, d: 0.7, h: 1.2, color: '#f57c00', rate: 0, crew: [0, 0], model: 'palletJack', icon: '🛒', kw: ['estibador', 'gato hidraulico', 'carretilla', 'transpaleta'] },
@@ -143,10 +144,14 @@ export const TYPES = [
   { id: 'ozonizador', name: 'Generador de ozono (agua de flotación)', zone: 'lavado', w: 0.4, d: 0.2, h: 0.5, color: '#e3f2fd', rate: 0, crew: [0, 0], model: 'ozoneUnit', icon: '🫧', kw: ['ozono', 'ozonizador', 'generador de ozono'] },
   { id: 'pallet_canastas', name: 'Pallet con canastas de cereza (20 kg c/u)', zone: 'almacen_pt', w: 1.2, d: 1.0, h: 1.4, color: '#2e7d32', rate: 0, crew: [0, 0], model: 'palletCrates', icon: '🧺', kw: ['pallet de canastas', 'canastas pesadas', 'pallet por finca', 'canastas llenas', 'pallet de cereza'] },
   { id: 'cintillos', name: 'Mesa de cintillos por finca (trazabilidad)', zone: 'empaque', w: 0.6, d: 0.4, h: 0.9, color: '#8d6e63', rate: 0, crew: [0, 0], model: 'tieStation', icon: '🏷️', kw: ['cintillos', 'cintillo', 'precintos', 'amarras', 'trazabilidad', 'colores por finca'] },
+  { id: 'control_plagas', name: 'Estación de control de plagas (cebadero)', zone: 'seguridad', w: 0.25, d: 0.2, h: 0.15, color: '#263238', rate: 0, crew: [0, 0], model: 'baitStation', icon: '🐀', kw: ['control de plagas', 'cebadero', 'trampa', 'roedores', 'plagas'] },
+  { id: 'tablero_visual', name: 'Tablero visual de producción', zone: 'general', w: 1.0, d: 0.06, h: 0.7, color: '#ffffff', rate: 0, crew: [0, 0], model: 'whiteboard', icon: '📋', kw: ['tablero', 'tablero visual', 'pizarra', 'gestion visual', 'indicadores'] },
   { id: 'casilleros', name: 'Casilleros para objetos personales', zone: 'servicios', w: 1.2, d: 0.45, h: 1.8, color: '#1e5fa8', rate: 0, crew: [0, 0], model: 'lockerBank', icon: '🔐', kw: ['casilleros', 'locker', 'objetos personales'] }
 ];
 
 export const typeById = Object.fromEntries(TYPES.map((t) => [t.id, t]));
+/** Lavamanos, fuentes de agua, duchas: llevan tubería, van contra una pared y su espacio se reserva. */
+export const isPlumbing = (o) => !!typeById[o?.type]?.plumbing;
 
 export function getType(id) {
   return typeById[id] || typeById.generico;
@@ -259,7 +264,8 @@ export function makeObject(typeId, props = {}) {
     notes: props.notes || '',
     photo: props.photo || null,
     confidence: props.confidence ?? null,
-    params: props.params || null
+    params: props.params || null,
+    role: props.role || null
   };
 }
 

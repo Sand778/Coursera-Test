@@ -6,7 +6,7 @@ import { STAGES, getType, zoneOf, stageById } from '../core/catalog.js';
 import { footprint, rectOverlap, centroid, manhattan, segmentsCross, countOverlaps, dist } from './geometry.js';
 
 // Elementos que van contra el muro por diseño (no cuentan como «pegados al muro» en BPM).
-const WALL_TYPES = new Set(['extintor', 'botiquin', 'almacen_herramientas', 'almacen_epp', 'almacen_reactivos', 'estanteria', 'fuente_agua', 'lavamanos', 'ducha_emergencia', 'caneca', 'compresor', 'perchero_epp', 'estacion_limpieza', 'casilleros', 'carrete_manguera', 'panel_alarma', 'tablero_control', 'osmosis', 'ablandador', 'aire_acondicionado', 'meson_lab', 'nicho_lab', 'pediluvio']);
+const WALL_TYPES = new Set(['extintor', 'botiquin', 'almacen_herramientas', 'almacen_epp', 'almacen_reactivos', 'estanteria', 'fuente_agua', 'lavamanos', 'ducha_emergencia', 'caneca', 'compresor', 'perchero_epp', 'estacion_limpieza', 'casilleros', 'carrete_manguera', 'panel_alarma', 'tablero_control', 'osmosis', 'ablandador', 'aire_acondicionado', 'meson_lab', 'nicho_lab', 'pediluvio', 'control_plagas', 'tablero_visual', 'cintillos']);
 
 export function defaultDocks(site) {
   // Planta con flujo propio (p. ej. Boquete: del portón al cuarto frío) o con área de trabajo:
@@ -125,6 +125,32 @@ export function computeMetrics(layout) {
   const groups = stageGroups(objects);
   const sinkDist = groups.length && sinks.length ? Math.min(...groups.map((g) => Math.min(...sinks.map((s) => manhattan(s, g.c))))) : null;
 
+  // Plantas con puestos definidos: distancia media de cada puesto al lavamanos más cercano
+  let stationSinkPenalty = 0;
+  let stationSinkDist = null;
+  if (site.workstations?.length && sinks.length) {
+    stationSinkDist = site.workstations.reduce((a, w) => a + Math.min(...sinks.map((s) => manhattan(s, w))), 0) / site.workstations.length;
+    stationSinkPenalty = Math.max(0, Math.min(4, (stationSinkDist - 4) * 0.5));
+  }
+  // Plantas con plan de canastas: altura máxima y canastas vacías a la mano de quien llena
+  let cratePenalty = 0;
+  let cratesAtHand = null;
+  const cf = site.crateFlow;
+  if (cf) {
+    const wa = site.workArea || { x0: 0, z0: 0, x1: site.width, z1: site.depth };
+    const cr = objects.filter((o) => o.type === 'canastas' && o.x >= wa.x0 && o.x <= wa.x1 && o.z >= wa.z0 && o.z <= wa.z1);
+    if (cr.some((o) => Math.round(o.h / 0.31) > cf.maxLevels)) cratePenalty += 3;
+    const fp = cf.fillPoint;
+    cratesAtHand = cr
+      .filter((o) => {
+        const f = footprint(o);
+        return Math.hypot(Math.max(f.x0 - fp.x, 0, fp.x - f.x1), Math.max(f.z0 - fp.z, 0, fp.z - f.z1)) <= 1.2;
+      })
+      .reduce((a, o) => a + Math.max(1, Math.round(o.w / 0.6)) * Math.max(1, Math.round(o.d / 0.4)) * Math.max(1, Math.round(o.h / 0.31)), 0);
+    const need = cf.perHour || 30;
+    cratePenalty += cratesAtHand >= need / 2 ? 0 : cratesAtHand >= need / 4 ? 2 : 4;
+  }
+
   // Equipos pegados a muros (< 0,4 m): dificultan limpieza y control de plagas (BPM)
   const nearWall = objects.filter((o) => {
     if (o.fixed || (o.y || 0) > 0.05 || WALL_TYPES.has(o.type) || getType(o.type).room) return false;
@@ -147,7 +173,8 @@ export function computeMetrics(layout) {
     pasillo: aisle ? aisleBlocked * 30 + Math.max(0, (site.aisleMin || 2.4) - Math.min(aisle.x1 - aisle.x0, aisle.z1 - aisle.z0)) * 4 : 8,
     desorden: Math.min(12, clutter.length * 3),
     extintores: (1 - extCoverage) * 12,
-    sanitario: sinks.length ? (sinkDist > 25 ? 4 : 0) : 6,
+    sanitario: sinks.length ? (sinkDist > 25 ? 4 : 0) + stationSinkPenalty : 6,
+    canastas: cratePenalty,
     muros: Math.min(6, nearWall.length * 0.8),
     alineacion: Math.min(6, misaligned.length * 0.7)
   };
@@ -171,6 +198,8 @@ export function computeMetrics(layout) {
     extCoverage,
     uncovered,
     sinkDist,
+    stationSinkDist,
+    cratesAtHand,
     nearWall,
     misaligned,
     utilization: used / area,

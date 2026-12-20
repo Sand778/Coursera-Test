@@ -3,7 +3,7 @@ import './styles.css';
 import * as THREE from 'three';
 import { app as S, bus, platform, deepClone, fmt } from './core/state.js';
 import { store, requestPersistence } from './core/store.js';
-import { getType, makeObject, zoneOf, BELTS, beltById, TYPES } from './core/catalog.js';
+import { getType, makeObject, zoneOf, BELTS, beltById, TYPES, isPlumbing } from './core/catalog.js';
 import { applyPlantConfig } from './plants/config.js';
 import { seedBuiltinPlants, plantDef, hasUpdate, plantRecommendations, plantPhotos, originalLayout, updatePhoto } from './plants/plantTools.js';
 import { demoSite, demoObjects } from './core/demo.js';
@@ -18,7 +18,7 @@ import { computeMetrics, stageGroups, diffMoves } from './sigma/metrics.js';
 import { staffingModel, assignWorkers } from './sigma/staffing.js';
 import { applicablePCC, pccAnchor } from './sigma/haccp.js';
 import { missingEquipment, improvementPoints, suggestPosition } from './sigma/gaps.js';
-import { footprint } from './sigma/geometry.js';
+import { footprint, snapToWall, reservedZone, pushOutOfZones } from './sigma/geometry.js';
 import { parseCommand, commandContext, exampleCommands } from './ai/commands.js';
 import { interpretCommand, describeApiError, analyzeItemPhoto, DEFAULT_MODEL } from './ai/claude.js';
 import { processImage } from './ai/images.js';
@@ -333,19 +333,53 @@ class Controller {
     });
   }
 
-  addRecommendation(r) {
-    if (!r || this.project.base.objects.some((o) => o.recId === r.id)) return toast('Ya está en la planta.', 'info');
+  addRecommendation(r, { silent = false, version = true } = {}) {
+    if (!r || this.project.base.objects.some((o) => o.recId === r.id)) return silent ? null : toast('Ya está en la planta.', 'info');
     if (this.view !== 'base') this.setView('base', { animate: false });
-    const o = this.addObject(r.type, { name: r.name, x: r.x, z: r.z, rotY: r.rotY || 0, w: r.w, d: r.d, h: r.h, y: r.y, notes: r.reason, source: 'recomendacion' });
+    const o = this.addObject(r.type, { name: r.name, x: r.x, z: r.z, rotY: r.rotY || 0, w: r.w, d: r.d, h: r.h, y: r.y, notes: r.reason, source: 'recomendacion' }, { silent, version });
     if (o) {
       o.recId = r.id;
       const b = this.project.base.objects.find((x) => x.id === o.id);
-      if (b) b.recId = r.id;
+      if (b) {
+        b.recId = r.id;
+        // un lavamanos o una fuente reserva su espacio: lo que estorbe se corre
+        if (isPlumbing(b)) {
+          this._applyPlumbingRules(this.project.base.objects, b, { snap: false, quiet: silent });
+          this.refresh3D({ animate: true });
+        }
+      }
       this.invalidateProposals();
       this.markDirty('project');
     }
+    if (!silent) {
+      if (this.activeTab === 'plant') this.renderPanel();
+      this.refreshMarkers();
+    }
+    return o;
+  }
+
+  /** Agrega a la planta actual todas las mejoras recomendadas que faltan (en su mejor ubicación). */
+  async addAllRecommendations() {
+    const recs = plantRecommendations(this.project).filter((r) => !r.added);
+    if (!recs.length) return toast('Todas las mejoras recomendadas ya están en la planta.', 'info');
+    if (this.view !== 'base') await this.setView('base', { animate: false });
+    this._pushUndo('base');
+    for (const r of recs) this.addRecommendation(r, { silent: true, version: false });
+    // lo que quede invadiendo el espacio de lavamanos/fuentes se corre
+    const zones = this.project.base.objects.filter((x) => isPlumbing(x)).map((x) => reservedZone(x, 0.5));
+    const wa = this.project.site.workArea;
+    for (const t of this.project.base.objects) {
+      if (t.fixed || isPlumbing(t) || (t.y || 0) > 0.6 || ['control_plagas', 'pediluvio'].includes(t.type)) continue;
+      const inWa = wa && t.x >= wa.x0 && t.x <= wa.x1 && t.z >= wa.z0 && t.z <= wa.z1;
+      pushOutOfZones(t, zones, inWa ? { x0: wa.x0 + 0.05, x1: wa.x1 - 0.05, z0: wa.z0 + 0.05, z1: wa.z1 - 0.05 } : null);
+    }
+    this.invalidateProposals();
+    this.refresh3D({ animate: true });
+    await this._version('add', `Mejoras recomendadas agregadas (${recs.length})`);
+    this.markDirty('project');
     if (this.activeTab === 'plant') this.renderPanel();
     this.refreshMarkers();
+    toast(`Se agregaron ${recs.length} mejoras a la planta actual. Puede deshacer con ↶.`, 'ok', { timeout: 5000 });
   }
 
   /** Reemplaza la planta base (calibración, restaurar, actualización por fotos) guardando versión. */
@@ -613,6 +647,7 @@ class Controller {
     if (i == null || i < 0) return;
     this._pushUndo();
     objs[i] = { ...objs[i], ...o };
+    this._applyPlumbingRules(objs, objs[i]);
     this.viewer.updateObject(objs[i]);
     this.editor.attach(o.id);
     if (this.view === 'base') {
@@ -624,6 +659,36 @@ class Controller {
     this.computeAnalytics();
     this.renderHUD();
     this._renderPropsLive(objs[i]);
+  }
+
+  /**
+   * Lavamanos y fuentes de agua llevan tubería: al moverlos se pegan a la pared más cercana, y
+   * cualquier otro objeto que caiga en su espacio reservado se corre lo mínimo para dejarlo libre.
+   */
+  _applyPlumbingRules(objs, moved, { snap = true, quiet = false } = {}) {
+    const site = this.current().site;
+    if (isPlumbing(moved) && snap) {
+      const snap = snapToWall(moved, site);
+      if (snap) {
+        Object.assign(moved, { x: snap.x, z: snap.z, rotY: snap.rotY, rotX: 0, rotZ: 0, y: 0 });
+        this.viewer.updateObject(moved);
+        toast(`${moved.name}: pegado a la pared (lleva tubería). Su espacio queda reservado.`, 'info', { timeout: 3500 });
+      } else toast(`${moved.name} lleva tubería: ubíquelo junto a una pared.`, 'warn', { timeout: 4000 });
+    }
+    const zones = objs.filter((x) => isPlumbing(x) && (x.y || 0) < 0.6).map((x) => reservedZone(x, 0.5));
+    const wa = site.workArea;
+    const bounds = wa ? { x0: wa.x0 + 0.05, x1: wa.x1 - 0.05, z0: wa.z0 + 0.05, z1: wa.z1 - 0.05 } : { x0: 0.05, x1: site.width - 0.05, z0: 0.05, z1: site.depth - 0.05 };
+    const targets = isPlumbing(moved) ? objs.filter((x) => !x.fixed && !isPlumbing(x) && (x.y || 0) < 0.6 && !['control_plagas', 'pediluvio'].includes(x.type)) : [moved];
+    const pushed = [];
+    for (const t of targets) {
+      if (isPlumbing(t) || t.fixed) continue;
+      const inB = (x) => x.x >= bounds.x0 && x.x <= bounds.x1 && x.z >= bounds.z0 && x.z <= bounds.z1;
+      if (pushOutOfZones(t, zones, inB(t) ? bounds : null)) {
+        this.viewer.updateObject(t);
+        pushed.push(t.name);
+      }
+    }
+    if (pushed.length && !quiet) toast(`Espacio reservado para lavamanos/fuentes: se corrió ${pushed.slice(0, 3).join(', ')}${pushed.length > 3 ? '…' : ''}.`, 'info', { timeout: 4000 });
   }
 
   updateSelected(patch, { rebuild = true } = {}) {
