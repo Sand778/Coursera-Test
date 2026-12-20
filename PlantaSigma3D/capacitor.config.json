@@ -1,0 +1,12 @@
+{
+  "appId": "com.plantasigma.app3d",
+  "appName": "PlantaSigma 3D",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0f1419"
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": false }
+  }
+}

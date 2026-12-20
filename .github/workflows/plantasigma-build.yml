@@ -1,0 +1,54 @@
+# Compila PlantaSigma 3D: instalador de Windows (.exe) y APK de Android.
+# Se ejecuta manualmente (pestaña Actions → "PlantaSigma 3D – compilación" → Run workflow)
+# o al crear una etiqueta plantasigma-v*. Los archivos quedan en "Artifacts" de la ejecución.
+name: PlantaSigma 3D – compilación
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['plantasigma-v*']
+
+defaults:
+  run:
+    working-directory: PlantaSigma3D
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npx vite build
+      - run: npx electron-builder --win --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlantaSigma3D-Windows
+          path: |
+            PlantaSigma3D/release/*.exe
+            PlantaSigma3D/release/*.zip
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npx vite build
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: PlantaSigma3D/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlantaSigma3D-Android
+          path: PlantaSigma3D/android/app/build/outputs/apk/debug/*.apk

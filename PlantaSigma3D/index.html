@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f1419" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; connect-src 'self' https://api.anthropic.com ws://localhost:* http://localhost:*; media-src 'self' blob:; worker-src 'self' blob:" />
+    <title>PlantaSigma 3D</title>
+    <link rel="icon" href="./icon.svg" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="topbar">
+        <div class="brand" title="PlantaSigma 3D"><span class="logo">◆</span><span class="brand-text">PlantaSigma <b>3D</b></span></div>
+        <button id="btnProject" class="proj-btn" title="Proyectos"><span id="projName">Proyecto</span> ▾</button>
+        <div id="beltBar" class="belt-bar" role="tablist" aria-label="Nivel Six Sigma"></div>
+        <div class="spacer"></div>
+        <div id="viewModes" class="seg" role="group" aria-label="Modo de vista">
+          <button data-mode="orbit" class="on" title="Vista 3D (orbital)">🛰️<span>3D</span></button>
+          <button data-mode="walk" title="Caminar dentro de la planta">🚶<span>Caminar</span></button>
+          <button data-mode="top" title="Vista de plano (desde arriba)">🗺️<span>Plano</span></button>
+        </div>
+        <div class="seg toggles desktop-only">
+          <button id="tglLabels" title="Etiquetas">🏷️</button>
+          <button id="tglFlow" class="on" title="Flujo de material">➰</button>
+          <button id="tglZones" class="on" title="Zonas">▦</button>
+          <button id="tglMarkers" class="on" title="PCC y puntos de mejora">🛡️</button>
+          <button id="tglCompare" title="Comparar lado a lado (antes / después)">⇆</button>
+        </div>
+      </header>
+
+      <main id="main">
+        <aside id="toolbar" aria-label="Herramientas de edición">
+          <button data-tool="select" class="on" title="Seleccionar (V)">🖱️</button>
+          <button data-tool="translate" title="Mover (G)">✥</button>
+          <button data-tool="rotate" title="Rotar (R)">⟳</button>
+          <button data-tool="scale" title="Cambiar tamaño (S)">⤡</button>
+          <hr />
+          <button id="btnAdd" title="Agregar objeto del catálogo">＋</button>
+          <button id="btnAddPhoto" title="Agregar objeto desde una foto">📷</button>
+          <button id="btnDuplicate" title="Duplicar (Ctrl+D)">⧉</button>
+          <button id="btnDelete" title="Eliminar (Supr)">🗑️</button>
+          <hr />
+          <button id="btnUndo" title="Deshacer (Ctrl+Z)">↶</button>
+          <button id="btnRedo" title="Rehacer (Ctrl+Y)">↷</button>
+          <button id="btnSnap" class="on" title="Ajustar a retícula">#</button>
+          <button id="btn3D" title="Rotación en 3 ejes">3D</button>
+          <hr />
+          <button id="btnSaveVersion" title="Guardar versión en el historial">💾</button>
+          <button id="btnShot" title="Captura de pantalla">🖼️</button>
+          <button id="btnFrame" title="Encuadrar la planta">⌖</button>
+        </aside>
+
+        <section id="viewport">
+          <div id="canvasHost"></div>
+          <div id="hud" class="hud"></div>
+          <div id="compareLabels" class="compare-labels hidden"><span id="cmpLeft">Antes</span><span id="cmpRight">Después</span></div>
+          <div id="hint" class="hint hidden"></div>
+          <div id="joystick" class="joystick hidden"><div class="knob"></div></div>
+          <div id="walkActions" class="walk-actions hidden">
+            <button id="btnInteract">Entrar / ver</button>
+          </div>
+          <div id="loading" class="loading"><div class="spinner"></div><p>Cargando PlantaSigma 3D…</p></div>
+          <div id="fpsBadge" class="fps desktop-only"></div>
+        </section>
+
+        <aside id="sidepanel">
+          <nav id="tabs" class="tabs" role="tablist"></nav>
+          <div id="panel" class="panel"></div>
+        </aside>
+      </main>
+
+      <footer id="cmdbar">
+        <button id="btnMic" class="mic" title="Dictar por voz">🎤</button>
+        <input id="cmdInput" type="text" autocomplete="off" placeholder="Escriba o dicte: «coloca una fuente de agua de 1x1 m en recepción», «entraron 5 sacos», «green belt»…" />
+        <button id="btnSend" class="send" title="Ejecutar">➤</button>
+        <button id="btnExamples" class="ghost desktop-only" title="Ejemplos de órdenes">?</button>
+      </footer>
+
+      <nav id="mobileNav" class="mobile-nav"></nav>
+      <div id="props" class="props hidden"></div>
+      <div id="sheetBackdrop" class="sheet-backdrop hidden"></div>
+      <div id="modalRoot"></div>
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+      <div id="whOverlay" class="wh-overlay hidden">
+        <div class="wh-bar">
+          <button id="whBack" class="ghost">← Volver a la planta</button>
+          <h2 id="whTitle">Almacén</h2>
+          <div id="whInfo" class="wh-info"></div>
+        </div>
+        <div id="whCanvas" class="wh-canvas"></div>
+        <aside id="whSide" class="wh-side"></aside>
+      </div>
+      <input id="filePhoto" type="file" accept="image/*" capture="environment" hidden />
+      <input id="fileImport" type="file" accept=".json,application/json" hidden />
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
