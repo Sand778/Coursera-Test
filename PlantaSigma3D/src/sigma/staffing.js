@@ -48,7 +48,11 @@ export function staffingModel(layout, { demandKgH = null } = {}) {
 
   const Xmax = stages.length ? Math.min(...stages.map((s) => s.C)) : 0;
   const bottleneck = stages.length ? stages.reduce((a, b) => (b.C < a.C ? b : a)) : null;
-  const totalLabor = (X) => stages.reduce((a, s) => a + labor(s, X), 0) + X * transportPerKg;
+  // Cuadrilla definida por la planta (p. ej. 3 puestos fijos + 1 ayudante general): el ayudante
+  // cubre pallets, reposición de canastas, viajes al cuarto frío y relevos (carga «support»).
+  const crew = layout.site?.crew || null;
+  const supportPerKg = crew?.supportLoad && Xmax > 0 ? crew.supportLoad / Xmax : 0;
+  const totalLabor = (X) => stages.reduce((a, s) => a + labor(s, X), 0) + X * (transportPerKg + supportPerKg);
 
   const throughputFor = (n) => {
     if (!stages.length || n <= 0) return 0;
@@ -65,7 +69,7 @@ export function staffingModel(layout, { demandKgH = null } = {}) {
   const prodArea = layout.objects.filter((o) => groups.some((g) => g.objs.includes(o))).reduce((a, o) => a + o.w * o.d, 0);
   const areaCap = Math.max(2, Math.floor((prodArea * 2.2) / AREA_PER_PERSON));
   const laborAtMax = Number.isFinite(totalLabor(Xmax)) ? Math.ceil(totalLabor(Xmax) - 1e-6) : 1;
-  const maxUseful = Math.max(1, Math.min(areaCap, laborAtMax));
+  const maxUseful = Math.max(1, Math.min(areaCap, laborAtMax), crew?.recommended || 0);
 
   const curve = [];
   for (let n = 1; n <= Math.max(maxUseful, 1); n++) curve.push({ n, x: throughputFor(n) });
@@ -76,11 +80,11 @@ export function staffingModel(layout, { demandKgH = null } = {}) {
   function allocation(n) {
     const X = throughputFor(n);
     const rows = stages.map((s) => ({ ...s, people: labor(s, X), util: s.C > 0 ? X / s.C : 0 }));
-    const transport = X * transportPerKg;
+    const transport = X * (transportPerKg + supportPerKg);
     return { X, rows, transport, bottleneck: X >= Xmax * 0.999 ? bottleneck : { id: 'mano_obra', name: 'Mano de obra (personal insuficiente)' } };
   }
 
-  return { stages, Xmax, bottleneck, transportPerKg, maxUseful, areaCap, optimal, minForDemand: takt, curve, throughputFor, allocation, load };
+  return { stages, Xmax, bottleneck, transportPerKg, maxUseful, areaCap, optimal, minForDemand: takt, curve, throughputFor, allocation, load, crew };
 }
 
 /**

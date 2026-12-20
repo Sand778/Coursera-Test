@@ -3,8 +3,9 @@ import './styles.css';
 import * as THREE from 'three';
 import { app as S, bus, platform, deepClone, fmt } from './core/state.js';
 import { store, requestPersistence } from './core/store.js';
-import { getType, makeObject, zoneOf, BELTS, beltById, TYPES, applyStageOrder } from './core/catalog.js';
-import { seedBuiltinPlants, plantDef, plantRecommendations, plantPhotos, originalLayout, updatePhoto } from './plants/plantTools.js';
+import { getType, makeObject, zoneOf, BELTS, beltById, TYPES } from './core/catalog.js';
+import { applyPlantConfig } from './plants/config.js';
+import { seedBuiltinPlants, plantDef, hasUpdate, plantRecommendations, plantPhotos, originalLayout, updatePhoto } from './plants/plantTools.js';
 import { demoSite, demoObjects } from './core/demo.js';
 import * as P from './core/projects.js';
 import { Viewer } from './three/scene3d.js';
@@ -126,7 +127,7 @@ class Controller {
   async openProject(project) {
     this.project = project;
     // cada planta tiene su propio orden de proceso (p. ej. Boquete: recepción → lavado → despulpado → fermentación)
-    applyStageOrder(project.site?.stageOrder || null);
+    applyPlantConfig(project.site);
     this.plantPhotos = await plantPhotos(project);
     this.inventory = await P.loadInventory(project.id);
     this.production = await P.loadProduction(project.id);
@@ -150,6 +151,11 @@ class Controller {
     this.renderBeltBar();
     this.renderTabs();
     this.renderPanel();
+    // Planta incluida con un modelo más nuevo: se actualiza sola (el anterior queda en el Historial)
+    if (hasUpdate(project)) {
+      await this.upgradeBuiltin();
+      toast(`Se actualizó el modelo de «${project.name}» a la versión ${project.builtinVersion}. La versión anterior queda en el Historial.`, 'ok', { timeout: 7000 });
+    }
   }
 
   // ======================= Datos de la vista actual =======================
@@ -349,7 +355,7 @@ class Controller {
     this.project.base.objects = objects;
     this.project.base.aisle = null;
     this.project.base.zones = null;
-    applyStageOrder(this.project.site.stageOrder || null);
+    applyPlantConfig(this.project.site);
     this.invalidateProposals();
     this.view = 'base';
     this.previewVersion = null;
@@ -402,10 +408,28 @@ class Controller {
     const def = plantDef(this.project);
     if (!def) return;
     const r = originalLayout(this.project);
-    const mine = this.project.base.objects.filter((o) => o.source !== 'fotos');
+    // se conserva lo que agregó el usuario; las recomendaciones agregadas pasan a su nueva ubicación
+    const recs = Object.fromEntries(plantRecommendations(this.project).map((x) => [x.id, x]));
+    const inVoid = (o) => (r.site.voids || []).some((v) => o.x > v.x0 && o.x < v.x1 && o.z > v.z0 && o.z < v.z1);
+    const mine = deepClone(this.project.base.objects.filter((o) => o.source !== 'fotos' && !['hidrolavadora', 'manguera'].includes(o.type)));
+    for (const o of mine) {
+      const rec = o.recId && recs[o.recId];
+      if (rec) Object.assign(o, { x: rec.x, z: rec.z, rotY: rec.rotY || 0 });
+      else if (inVoid(o)) {
+        // quedó afuera (p. ej. la sala ahora es más angosta): se trae al borde más cercano del área de trabajo
+        const wa = r.site.workArea || { x0: 0, z0: 0, x1: r.site.width, z1: r.site.depth };
+        const cl = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
+        o.x = cl(o.x, wa.x0 + o.w / 2 + 0.45, wa.x1 - o.w / 2 - 0.45);
+        o.z = cl(o.z, wa.z0 + o.d / 2 + 0.45, wa.z1 - o.d / 2 - 0.45);
+      }
+    }
     this.project.builtinVersion = def.version;
     this.project.description = def.description;
-    await this.replaceBase({ site: r.site, objects: [...r.objects, ...deepClone(mine)], kind: 'fotos', label: `Modelo actualizado a la versión ${def.version}` });
+    if (r.site.crew) {
+      S.staff = r.site.crew.recommended;
+      this.project.staff = S.staff;
+    }
+    await this.replaceBase({ site: r.site, objects: [...r.objects, ...mine], kind: 'fotos', label: `Modelo actualizado a la versión ${def.version}` });
   }
 
   // ======================= Vistas / belts =======================

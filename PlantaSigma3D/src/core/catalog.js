@@ -35,16 +35,26 @@ export const AREAS = [
 
 export const ALL_ZONES = [...STAGES, ...AREAS];
 const DEFAULT_STAGE_ORDER = STAGES.map((s) => s.id);
+const DEFAULT_STAGE_NAMES = Object.fromEntries(STAGES.map((s) => [s.id, s.name]));
 
 /**
- * Cambia el orden del flujo de proceso para la planta abierta (cada planta tiene su propia
- * secuencia; p. ej. en Boquete el lavado/flotación va antes del despulpado). null = orden estándar.
+ * Configura las etapas del flujo para la planta abierta (cada planta tiene su propia secuencia).
+ * order: ids en el orden del proceso (null = orden estándar) · names: nombres propios de la planta
+ * · only: true = solo las etapas de `order` forman el flujo de material (el resto de equipos,
+ * p. ej. una despulpadora que no se usa en esa línea, quedan fuera del recorrido).
  */
-export function applyStageOrder(order) {
+export function applyStageOrder(order, { names = null, only = false } = {}) {
   const ids = order && order.length ? [...order, ...DEFAULT_STAGE_ORDER.filter((id) => !order.includes(id))] : DEFAULT_STAGE_ORDER;
   STAGES.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-  STAGES.forEach((s, i) => (s.order = i + 1));
+  STAGES.forEach((s, i) => {
+    s.order = i + 1;
+    s.name = names?.[s.id] || DEFAULT_STAGE_NAMES[s.id];
+    s.inFlow = !(only && order?.length) || order.includes(s.id);
+  });
 }
+
+/** Etapas del flujo de material de la planta abierta. */
+export const inFlow = (stageId) => !!stageById[stageId] && stageById[stageId].inFlow !== false;
 export const stageById = Object.fromEntries(STAGES.map((s) => [s.id, s]));
 export const zoneById = Object.fromEntries(ALL_ZONES.map((z) => [z.id, z]));
 
@@ -130,6 +140,9 @@ export const TYPES = [
   { id: 'pediluvio', name: 'Pediluvio (desinfección de botas)', zone: 'servicios', w: 1.0, d: 0.6, h: 0.08, color: '#26c6da', rate: 0, crew: [0, 0], model: 'footbath', icon: '🥾', kw: ['pediluvio', 'tapete sanitizante', 'lava botas', 'desinfeccion de botas'] },
   { id: 'perchero_epp', name: 'Perchero de EPP (fajas lumbares, arneses, delantales)', zone: 'almacenes', w: 1.2, d: 0.35, h: 1.8, color: '#fdd835', rate: 0, crew: [0, 0], model: 'eppRack', icon: '🦺', warehouse: 'seguridad', kw: ['perchero', 'fajas', 'faja lumbar', 'fajas lumbares', 'arneses', 'arnes', 'delantales', 'perchero de epp'] },
   { id: 'estacion_limpieza', name: 'Estación de limpieza (panel de aseo)', zone: 'servicios', w: 1.2, d: 0.3, h: 1.8, color: '#90caf9', rate: 0, crew: [0, 0], model: 'cleaningBoard', icon: '🧹', kw: ['estacion de limpieza', 'trapeadores', 'escobas', 'panel de aseo', 'jaladores'] },
+  { id: 'ozonizador', name: 'Generador de ozono (agua de flotación)', zone: 'lavado', w: 0.4, d: 0.2, h: 0.5, color: '#e3f2fd', rate: 0, crew: [0, 0], model: 'ozoneUnit', icon: '🫧', kw: ['ozono', 'ozonizador', 'generador de ozono'] },
+  { id: 'pallet_canastas', name: 'Pallet con canastas de cereza (20 kg c/u)', zone: 'almacen_pt', w: 1.2, d: 1.0, h: 1.4, color: '#2e7d32', rate: 0, crew: [0, 0], model: 'palletCrates', icon: '🧺', kw: ['pallet de canastas', 'canastas pesadas', 'pallet por finca', 'canastas llenas', 'pallet de cereza'] },
+  { id: 'cintillos', name: 'Mesa de cintillos por finca (trazabilidad)', zone: 'empaque', w: 0.6, d: 0.4, h: 0.9, color: '#8d6e63', rate: 0, crew: [0, 0], model: 'tieStation', icon: '🏷️', kw: ['cintillos', 'cintillo', 'precintos', 'amarras', 'trazabilidad', 'colores por finca'] },
   { id: 'casilleros', name: 'Casilleros para objetos personales', zone: 'servicios', w: 1.2, d: 0.45, h: 1.8, color: '#1e5fa8', rate: 0, crew: [0, 0], model: 'lockerBank', icon: '🔐', kw: ['casilleros', 'locker', 'objetos personales'] }
 ];
 

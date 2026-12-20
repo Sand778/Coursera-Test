@@ -14,7 +14,7 @@ export function openWelcome(ctl) {
   const m = modal({
     title: 'Bienvenido a PlantaSigma 3D',
     body: real
-      ? `<p>Se abrió el <b>modelo 3D de su planta de café (Boquete)</b>, construido a partir de sus fotos: entrada con portón, cuarto frío, pasillo, laboratorio y sala de proceso con sus equipos.</p>
+      ? `<p>Se abrió el <b>modelo 3D de su planta de café (Boquete)</b>, construido a partir de sus fotos y de su flujo: sacos en pallets → flotación con ozono → secador por aire → llenado y pesaje de canastas a 20 kg con cintillo por finca → cuarto frío.</p>
       <p class="small muted">Las medidas son estimadas desde las fotos. Mida con cinta el ancho y el largo y use «📐 Calibrar» en la pestaña Planta.</p>
       <button class="list-btn" data-w="walk">🚶 <span class="grow"><b>Recorrer la planta caminando</b><br/><span class="small muted">Desde el portón de entrada hasta la fermentación</span></span></button>
       <button class="list-btn" data-w="plant">📸 <span class="grow"><b>Fotos, recomendaciones y mejoras</b><br/><span class="small muted">Dónde poner lavamanos, EPP (fajas, arneses), herramientas… y qué mejorar</span></span></button>

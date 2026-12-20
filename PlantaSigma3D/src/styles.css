@@ -268,3 +268,6 @@ body.walking .room-label { display: none; }
 .chip-btn { font-size: 11px; padding: 2px 6px; border-radius: 10px; border: 1px solid #29b6f655; background: #29b6f61a; color: #b3e5fc; cursor: pointer; margin: 3px 4px 0 0; }
 .tag.belt-tag { margin-left: 4px; }
 label.chk { align-items: flex-start; gap: 8px; padding: 4px 0; }
+ul.crew { margin: 6px 0 0; padding-left: 18px; }
+ul.crew li { opacity: 0.55; margin: 2px 0; }
+ul.crew li.on { opacity: 1; }

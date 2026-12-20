@@ -9,8 +9,9 @@ import { footprint, rectOverlap, centroid, manhattan, segmentsCross, countOverla
 const WALL_TYPES = new Set(['extintor', 'botiquin', 'almacen_herramientas', 'almacen_epp', 'almacen_reactivos', 'estanteria', 'fuente_agua', 'lavamanos', 'ducha_emergencia', 'caneca', 'compresor', 'perchero_epp', 'estacion_limpieza', 'casilleros', 'carrete_manguera', 'panel_alarma', 'tablero_control', 'osmosis', 'ablandador', 'aire_acondicionado', 'meson_lab', 'nicho_lab', 'pediluvio']);
 
 export function defaultDocks(site) {
-  // En plantas con área de trabajo (p. ej. la sala de proceso de Boquete) el flujo de material se
-  // mide entre la entrada y la salida de esa área, no entre las puertas del edificio.
+  // Planta con flujo propio (p. ej. Boquete: del portón al cuarto frío) o con área de trabajo:
+  // el flujo de material se mide entre esos puntos, no entre las puertas del edificio.
+  if (site.flowDocks?.dockIn && site.flowDocks?.dockOut) return { dockIn: { ...site.flowDocks.dockIn }, dockOut: { ...site.flowDocks.dockOut } };
   const wa = site.workArea;
   if (wa?.dockIn && wa?.dockOut) return { dockIn: { ...wa.dockIn }, dockOut: { ...wa.dockOut } };
   return {
@@ -23,6 +24,7 @@ export function defaultDocks(site) {
 export function stageGroups(objects) {
   const groups = [];
   for (const st of STAGES) {
+    if (st.inFlow === false) continue;
     const objs = objects.filter((o) => zoneOf(o) === st.id && !getType(o.type).clutter);
     if (!objs.length) continue;
     groups.push({ stage: st, objs, c: centroid(objs) });
@@ -50,7 +52,8 @@ export function computeMetrics(layout) {
   // Distancia de transporte (rectilínea) a lo largo del flujo
   let travel = 0;
   for (let i = 1; i < path.length; i++) travel += manhattan(path[i - 1], path[i]);
-  const lowerBound = Math.max(1, manhattan(dockIn, dockOut));
+  // recorrido mínimo posible (si la planta lo define: p. ej. una línea fija en U)
+  const lowerBound = Math.max(1, site.minTravel || manhattan(dockIn, dockOut));
 
   // Retrocesos: el flujo se devuelve (giro > 120° entre tramos consecutivos de más de 1 m)
   let backtracks = 0;
@@ -141,7 +144,7 @@ export function computeMetrics(layout) {
     fuera: Math.min(20, outside.length * 6),
     retrocesos: Math.min(20, backtracks * 5),
     cruces: Math.min(15, crossings * 3),
-    pasillo: aisle ? aisleBlocked * 30 + Math.max(0, 2.4 - Math.min(aisle.x1 - aisle.x0, aisle.z1 - aisle.z0)) * 4 : 8,
+    pasillo: aisle ? aisleBlocked * 30 + Math.max(0, (site.aisleMin || 2.4) - Math.min(aisle.x1 - aisle.x0, aisle.z1 - aisle.z0)) * 4 : 8,
     desorden: Math.min(12, clutter.length * 3),
     extintores: (1 - extCoverage) * 12,
     sanitario: sinks.length ? (sinkDist > 25 ? 4 : 0) : 6,
@@ -173,7 +176,7 @@ export function computeMetrics(layout) {
     utilization: used / area,
     penalties,
     score,
-    level: maturity({ overlaps, outside, clutter, aisleBlocked, misaligned, backtracks, crossings, travelRatio, extCoverage, nearWall, score, aisle, sinks: sinks.length }),
+    level: maturity({ overlaps, outside, clutter, aisleBlocked, misaligned, backtracks, crossings, travelRatio, extCoverage, nearWall, score, aisle, sinks: sinks.length, aisleMin: site.aisleMin || 2.4 }),
     path
   };
 }
@@ -187,7 +190,8 @@ export function maturity(m) {
   const aisleW = m.aisle ? Math.min(m.aisle.x1 - m.aisle.x0, m.aisle.z1 - m.aisle.z0) : 0;
   const white = m.clutter.length === 0 && m.overlaps === 0 && m.outside.length === 0 && m.aisle && m.aisleBlocked < 0.05 && m.misaligned.length === 0;
   const yellow = white && m.backtracks === 0 && m.crossings === 0 && m.travelRatio >= 0.45;
-  const green = yellow && aisleW >= 2.3 && m.nearWall.length === 0 && m.extCoverage >= 0.5 && m.sinks > 0;
+  const aisleMin = m.aisleMin || 2.4;
+  const green = yellow && aisleW >= aisleMin - 0.1 && m.nearWall.length === 0 && m.extCoverage >= 0.5 && m.sinks > 0;
   const black = green && m.extCoverage >= 0.9 && m.score >= 85;
   const need = [];
   if (!white) {
@@ -201,7 +205,7 @@ export function maturity(m) {
     if (m.crossings) need.push(`eliminar ${m.crossings} cruce(s) de flujo`);
     if (m.travelRatio < 0.45) need.push('reducir la distancia de transporte');
   } else if (!green) {
-    if (aisleW < 2.3) need.push('pasillo principal ≥ 2,4 m');
+    if (aisleW < aisleMin - 0.1) need.push(`pasillo principal ≥ ${String(aisleMin).replace('.', ',')} m`);
     if (m.nearWall.length) need.push(`separar ${m.nearWall.length} equipo(s) de los muros`);
     if (m.extCoverage < 0.5) need.push('mejorar la cobertura de extintores');
     if (!m.sinks) need.push('agregar un lavamanos (estación sanitaria)');

@@ -5,7 +5,7 @@
 // se respetan y el resto se acomoda alrededor. Cada paso explica qué se hizo, por qué
 // genera beneficio y cuánto mejoran las métricas.
 
-import { STAGES, getType, zoneOf, stageById, zoneById, makeObject } from '../core/catalog.js';
+import { STAGES, getType, zoneOf, stageById, zoneById, makeObject, inFlow } from '../core/catalog.js';
 import { deepClone } from '../core/state.js';
 import { footprint, rectsIntersect, rectOverlap, nested, snap, snapAngle, clampInside, resolveOverlaps, countOverlaps, manhattan, centroid } from './geometry.js';
 import { computeMetrics, diffMoves, describeMove, defaultDocks, stageGroups } from './metrics.js';
@@ -58,6 +58,11 @@ function toCanonical(layout) {
     if (vertical) swap(o);
     return o;
   };
+  const fwd = (o) => {
+    if (vertical) swap(o);
+    if (mirror) mir(o);
+    return o;
+  };
   const backRect = (r) => {
     let { x0, x1, z0, z1 } = r;
     if (mirror) [x0, x1] = [W - x1, W - x0];
@@ -72,18 +77,20 @@ function toCanonical(layout) {
   };
   // Zonas que deben quedar libres (puertas, laboratorio, accesos): obstáculos para el optimizador
   const obstacles = (site.obstacles || []).map(fwdRect);
-  return { objs, site: { width: W, depth: D, height: site.height, dockIn: dIn, dockOut: dOut, obstacles }, back, backRect };
+  const withAxis = (r) => ({ ...r, axis: r.x1 - r.x0 >= r.z1 - r.z0 ? 'x' : 'z' });
+  const mainAisle = site.mainAisle ? withAxis(fwdRect(site.mainAisle)) : null;
+  return { objs, site: { width: W, depth: D, height: site.height, dockIn: dIn, dockOut: dOut, obstacles, mainAisle }, back, fwd, backRect };
 }
 
 // Etapa efectiva (bandas transportadoras y equipos genéricos toman la etapa del vecino más cercano).
 function effectiveStage(o, all) {
   const z = zoneOf(o);
-  if (stageById[z]) return z;
+  if (stageById[z]) return inFlow(z) ? z : null;
   if (o.type === 'banda' || o.type === 'generico' || z === 'general') {
     let best = null;
     let bd = Infinity;
     for (const p of all) {
-      if (p === o || !stageById[zoneOf(p)]) continue;
+      if (p === o || !inFlow(zoneOf(p))) continue;
       const d = manhattan(o, p);
       if (d < bd) {
         bd = d;
@@ -251,6 +258,7 @@ function lineLayout(objs, site, P) {
   const vehicles = rest.filter(isVehicle);
   const groups = [];
   for (const st of STAGES) {
+    if (st.inFlow === false) continue;
     const g = rest.filter((o) => !isVehicle(o) && stageOf.get(o) === st.id);
     if (g.length) groups.push({ stage: st, objs: g });
   }
@@ -558,14 +566,14 @@ function placeExtinguishers(exts, objs, site, mode, aisle) {
 }
 
 // ---------- White Belt: mejoras locales (5S, alineación, pasillo, seguridad) ----------
-function whiteLayout(objs, site) {
+function whiteLayout(objs, site, { aisleW = 1.2, seiri = true } = {}) {
   const W = site.width;
   const D = site.depth;
   const steps = {};
   const free = objs.filter((o) => !o.fixed);
 
   // Seiri: elementos innecesarios a la zona de etiqueta roja (esquina del despacho)
-  const clutter = free.filter(isClutter);
+  const clutter = seiri ? free.filter(isClutter) : [];
   const zones = [];
   if (clutter.length) {
     let x = W - 0.6;
@@ -602,12 +610,11 @@ function whiteLayout(objs, site) {
     }
     o.x = snap(o.x, 0.25);
     o.z = snap(o.z, 0.25);
-    clampInside(o, site, 0.3);
+    clampInside(o, site, 0.45);
   }
   steps.realigned = realigned;
 
   // Pasillo principal: franja de 1,2 m con menor ocupación
-  const aisleW = 1.2;
   let bestZ = D / 2 - aisleW / 2;
   let bestCost = Infinity;
   // El pasillo deja al menos 1,2 m a cada muro (si no, lo que quede detrás no cabe)
@@ -628,11 +635,12 @@ function whiteLayout(objs, site) {
       bestZ = z;
     }
   }
-  const aisle = clipAisle({ x0: 0, x1: W, z0: bestZ, z1: bestZ + aisleW, axis: 'x' }, objs);
+  // Si la planta define su pasillo principal (p. ej. el paso de los pallets), se usa ese.
+  const aisle = site.mainAisle ? { ...site.mainAisle } : clipAisle({ x0: 0, x1: W, z0: bestZ, z1: bestZ + aisleW, axis: 'x' }, objs);
   const blockersBefore = objs.filter((o) => !o.fixed && rectsIntersect(footprint(o), aisle)).length;
   steps.aisleCleared = blockersBefore;
 
-  const remaining = resolveOverlaps(objs, site, { gap: 0.4, keepOut: [aisle, ...(site.obstacles || [])], margin: 0.3 });
+  const remaining = resolveOverlaps(objs, site, { gap: 0.4, keepOut: [aisle, ...(site.obstacles || [])], margin: 0.45 });
   steps.remainingOverlaps = remaining;
 
   // Extintores a muros accesibles
@@ -663,7 +671,24 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
   const recObjs = recommendedObjects(baseLayout, beltId, opts.recommendations || []);
   const res = wa ? optimizeInWorkArea(baseLayout, beltId, { ...opts, recObjs }, wa) : optimizeCore(baseLayout, beltId, opts);
   if (recObjs.length) addRecommended(res, beltId, recObjs);
+  if (baseLayout.site?.beltNotes) addPlantNotes(res, beltId, baseLayout.site.beltNotes);
   return res;
+}
+
+/** Pasos propios de la planta (su proceso real) explicados en cada nivel. */
+function addPlantNotes(res, beltId, notes) {
+  const idx = LEVELS.indexOf(beltId);
+  const m = summarize(res.fullMetrics);
+  for (const b of LEVELS.slice(0, idx + 1)) {
+    const list = notes[b] || [];
+    if (!list.length) continue;
+    let at = -1;
+    res.steps.forEach((st, i) => {
+      if (st.belt === b) at = i;
+    });
+    const steps = list.map((n) => ({ ...mkStep(b, n.phase || 'Mejorar', n.tool, n.title, n.what, n.why, n.list ? { list: n.list } : {}), metrics: { before: m, after: m }, plant: true }));
+    res.steps.splice(at + 1, 0, ...steps);
+  }
 }
 
 function recommendedObjects(baseLayout, beltId, recs) {
@@ -740,8 +765,10 @@ function optimizeInWorkArea(baseLayout, beltId, opts, wa) {
   const localObjs = [];
   const outsideById = new Map();
   const outsideAfter = new Map();
+  const homes = full.homes || [];
   for (const o of baseLayout.objects) {
-    if (inside(o)) localObjs.push({ ...deepClone(o), x: o.x - dx, z: o.z - dz });
+    const home = !o.fixed && homes.find((hm) => hm.type === o.type);
+    if (inside(o)) localObjs.push({ ...deepClone(o), x: o.x - dx, z: o.z - dz, ...(home ? { _home: { x: home.x - dx, z: home.z - dz, rotY: home.rotY ?? o.rotY, reason: home.reason } } : {}) });
     else {
       outsideById.set(o.id, deepClone(o));
       outsideAfter.set(o.id, deepClone(o));
@@ -830,14 +857,16 @@ function optimizeInWorkArea(baseLayout, beltId, opts, wa) {
     height: full.height,
     dockIn: { x: (wa.dockIn?.x ?? wa.x0) - dx, z: (wa.dockIn?.z ?? wa.z0) - dz },
     dockOut: { x: (wa.dockOut?.x ?? wa.x1) - dx, z: (wa.dockOut?.z ?? wa.z1) - dz },
-    obstacles
+    obstacles,
+    mainAisle: full.mainAisle ? rectL(full.mainAisle) : null
   };
   const frame = {
     site: full,
     extraSeiri,
     redZone,
     objs: (local, base = false) => {
-      const m = new Map(local.map((o) => [o.id, { ...o, x: o.x + dx, z: o.z + dz }]));
+      const r6 = (v) => Math.round(v * 1e6) / 1e6;
+      const m = new Map(local.map((o) => [o.id, { ...o, x: r6(o.x + dx), z: r6(o.z + dz) }]));
       const out = base ? outsideById : outsideAfter;
       return ids.map((id) => m.get(id) || out.get(id)).filter(Boolean);
     },
@@ -872,6 +901,26 @@ function optimizeCore(baseLayout, beltId, opts = {}) {
   let prevMetrics = m0;
   let shape = 'line';
   const staff = opts.staff || 4;
+  // ¿La línea de proceso es fija? (todos los equipos de las etapas del flujo están marcados como fijos)
+  const lineFixedNow = () => !objs.some((o) => !o.fixed && inFlow(zoneOf(o)) && !isClutter(o));
+  // Distribución alrededor de una línea fija: se ordena lo demás sin estorbar los puestos, con el
+  // pasillo más ancho posible (se prueban varios anchos y gana el que no deja solapes).
+  const aroundLine = (widths) => {
+    if (site.mainAisle) widths = [Math.round(Math.min(site.mainAisle.x1 - site.mainAisle.x0, site.mainAisle.z1 - site.mainAisle.z0) * 100) / 100];
+    const tried = [];
+    for (const aw of widths) {
+      const trial = deepClone(objs);
+      const w = whiteLayout(trial, site, { aisleW: aw, seiri: false });
+      const ov = countOverlaps(trial, 0);
+      const world = trial.map((o) => canon.back({ ...o }));
+      const met = evalM(world, w.aisle ? canon.backRect(w.aisle) : null);
+      tried.push({ trial, w, aw, ov, met, cost: ov * 50 + (100 - met.score) * 4 - aw * 3 });
+    }
+    tried.sort((a, b) => a.cost - b.cost);
+    const best = tried[0];
+    objs.splice(0, objs.length, ...best.trial);
+    return { aisle: best.w.aisle, zones: best.w.zones, aw: best.aw, tried, shape: 'line', orientUsed: 'flow' };
+  };
 
   const commit = (step, aisleNow) => {
     const world = snapshotWorld(canon, objs);
@@ -901,6 +950,14 @@ function optimizeCore(baseLayout, beltId, opts = {}) {
     const hoses = objs.filter((o) => !o.fixed && getType(o.type).hazard);
     const reel = getType('carrete_manguera');
     for (const o of hoses) Object.assign(o, { type: reel.id, name: 'Carrete con manguera (recogida del piso)', w: reel.w, d: reel.d, h: reel.h, zone: reel.zone, rotX: 0, rotZ: 0, y: 0 });
+    // Seiton: los equipos que tienen un lugar definido por la planta van a ese lugar
+    const homed = [];
+    for (const o of objs) {
+      if (!o._home || o.fixed) continue;
+      const p = canon.fwd({ x: o._home.x, z: o._home.z, rotY: o._home.rotY });
+      Object.assign(o, { x: p.x, z: p.z, rotY: p.rotY, _lock: true });
+      homed.push(`${o.name}: ${o._home.reason}`);
+    }
     const w = whiteLayout(objs, site);
     aisle = w.aisle;
     zones = w.zones;
@@ -914,7 +971,7 @@ function optimizeCore(baseLayout, beltId, opts = {}) {
     );
     commit(
       mkStep('white', 'Fundamentos', '5S – Seiton (ordenar)', 'Un lugar para cada cosa',
-        `Se alinearon los equipos a una retícula de 0,25 m y a ángulos de 90° (${s.realigned} corregidos), se ubicaron dentro de los límites de la planta y se separaron los equipos que se superponían (solapes: ${prevMetrics.overlaps} → ${s.remainingOverlaps}).`,
+        `Se alinearon los equipos a una retícula de 0,25 m y a ángulos de 90° (${s.realigned} corregidos), se ubicaron dentro de los límites de la planta, a 0,45 m de los muros, y se separaron los equipos que se superponían (solapes: ${prevMetrics.overlaps} → ${s.remainingOverlaps}).${homed.length ? `\nUn lugar para cada cosa: ${homed.join(' · ')}` : ''}`,
         'Los equipos alineados forman pasillos rectos y predecibles, facilitan la señalización y permiten medir distancias reales: es la base de todas las mejoras siguientes. Separar equipos superpuestos permite operarlos, limpiarlos y darles mantenimiento.'),
       aisle
     );
@@ -952,17 +1009,26 @@ function optimizeCore(baseLayout, beltId, opts = {}) {
         'Cada metro que recorre un saco cuesta tiempo, energía y riesgo ergonómico sin agregar valor. Medirlo convierte la sensación de "se camina mucho" en un número que se puede reducir y verificar.')
     );
     site.dockOut = { ...origDockOut };
-    const r = lineLayout(objs, site, { margin: 0.5, aisleW: 1.6, gapGroup: 1.0, gapItem: 0.5, orient: 'snap', supportMode: 'simple', prodSide: 'low' });
-    resolveOverlaps(objs, site, { gap: 0.3, keepOut: [{ ...r.aisle, x0: 0.5, x1: site.width - 0.5 }, ...site.obstacles], margin: 0.3 });
+    const lineFixed = lineFixedNow();
+    let r;
+    if (lineFixed) r = aroundLine([1.6, 1.4, 1.2]);
+    else {
+      r = lineLayout(objs, site, { margin: 0.5, aisleW: 1.6, gapGroup: 1.0, gapItem: 0.5, orient: 'snap', supportMode: 'simple', prodSide: 'low' });
+      resolveOverlaps(objs, site, { gap: 0.3, keepOut: [{ ...r.aisle, x0: 0.5, x1: site.width - 0.5 }, ...site.obstacles], margin: 0.3 });
+    }
     aisle = r.aisle;
     zones = r.zones;
     shape = r.shape;
     if (r.shape === 'U') site._uDockWorld = canon.back({ ...site.dockOut });
     const before = prevMetrics;
     const met = commit(
-      mkStep('yellow', 'Mejorar', 'Distribución por flujo de proceso', 'Ordenar las etapas en la secuencia del proceso',
-        `Se ubicaron las ${seq.length} etapas en secuencia ${r.shape === 'U' ? 'en forma de U (el espacio no alcanza para una línea recta)' : 'en línea'} desde la recepción hasta el despacho, con un pasillo central de 1,6 m; servicios, almacenes y apoyo quedaron en la franja paralela.`,
-        'El material avanza siempre hacia adelante: se elimina el desperdicio de transporte, se reducen esperas entre etapas y se separan las zonas húmedas (despulpado, fermentación, lavado) de las secas (trilla, empaque), lo que disminuye el riesgo de contaminación cruzada y de re-humectación del grano.'),
+      lineFixed
+        ? mkStep('yellow', 'Mejorar', 'Distribución alrededor de la línea', 'Ordenar todo alrededor de la línea de proceso',
+            `La línea (${seq.join(' → ')}) ya sigue la secuencia del proceso y sus puestos se respetan como fijos. Alrededor de ella se ordenó lo demás: canastas vacías, estibas, equipos que no son de la línea y apoyo, dejando un pasillo de ${f1(r.aw || 1.6)} m para el gato hidráulico y libres los puestos de trabajo, las puertas y los accesos.`,
+            'Cuando la línea ya fluye en un solo sentido, la mejora está en no estorbarla: nada en los puestos ni en el paso de los pallets, y lo que se usa seguido a la mano. Así se elimina el transporte y la búsqueda sin mover los equipos instalados.')
+        : mkStep('yellow', 'Mejorar', 'Distribución por flujo de proceso', 'Ordenar las etapas en la secuencia del proceso',
+            `Se ubicaron las ${seq.length} etapas en secuencia ${r.shape === 'U' ? 'en forma de U (el espacio no alcanza para una línea recta)' : 'en línea'} desde la recepción hasta el despacho, con un pasillo central de 1,6 m; servicios, almacenes y apoyo quedaron en la franja paralela.`,
+            'El material avanza siempre hacia adelante: se elimina el desperdicio de transporte, se reducen esperas entre etapas y se separan las zonas húmedas (despulpado, fermentación, lavado) de las secas (trilla, empaque), lo que disminuye el riesgo de contaminación cruzada y de re-humectación del grano.'),
       aisle
     );
     steps[steps.length - 1].impact = `Recorrido ${f1(before.travel)} → ${f1(met.travel)} m (${pct(before.travel, met.travel)} %) · Retrocesos ${before.backtracks} → ${met.backtracks}`;
@@ -1004,15 +1070,24 @@ function optimizeCore(baseLayout, beltId, opts = {}) {
     const hasForklift = objs.some((o) => o.type === 'montacargas');
     const aisleW = hasForklift ? 3.0 : 2.4;
     site.dockOut = { ...origDockOut };
-    const r = lineLayout(objs, site, { margin: 0.7, aisleW, gapGroup: 1.2, gapItem: 0.7, orient: 'flow', supportMode: 'affinity', buffer: true, bottleneckId: bott?.id, prodSide: 'low', extMode: 'cover' });
-    resolveOverlaps(objs, site, { gap: 0.3, keepOut: [{ ...r.aisle, x0: 0.7, x1: site.width - 0.7 }, ...site.obstacles], margin: 0.3 });
+    const lineFixedG = lineFixedNow();
+    let r;
+    if (lineFixedG) r = aroundLine([aisleW, 2.0, 1.8, 1.6, 1.4, 1.2]);
+    else {
+      r = lineLayout(objs, site, { margin: 0.7, aisleW, gapGroup: 1.2, gapItem: 0.7, orient: 'flow', supportMode: 'affinity', buffer: true, bottleneckId: bott?.id, prodSide: 'low', extMode: 'cover' });
+      resolveOverlaps(objs, site, { gap: 0.3, keepOut: [{ ...r.aisle, x0: 0.7, x1: site.width - 0.7 }, ...site.obstacles], margin: 0.3 });
+    }
     aisle = r.aisle;
     zones = r.zones;
     shape = r.shape;
     if (r.shape === 'U') site._uDockWorld = canon.back({ ...site.dockOut });
     const before = prevMetrics;
     const met = commit(
-      mkStep('green', 'Mejorar', 'Balanceo de línea, buffer y pasillos estándar', 'Proteger el cuello de botella y estandarizar la circulación',
+      lineFixedG
+        ? mkStep('green', 'Mejorar', 'Pasillos estándar y puestos protegidos', 'Circulación segura alrededor de la línea',
+            `Con la línea fija, se probaron pasillos de ${r.tried.map((t) => f1(t.aw)).join(', ')} m y se dejó el más ancho que cabe sin estorbar: ${f1(r.aw)} m para el gato hidráulico y las personas. Los puestos de ${bott ? bott.name : 'la línea'} y los demás quedan libres; lo que no es de la línea se separa de los muros para limpiar y controlar plagas.`,
+            'Un pasillo libre y del ancho correcto evita choques con pallets de 20 kg por canasta y permite mover los pallets sin cargar a mano. El espacio junto a los muros es un requisito de BPM.')
+        : mkStep('green', 'Mejorar', 'Balanceo de línea, buffer y pasillos estándar', 'Proteger el cuello de botella y estandarizar la circulación',
         `Se reservó un buffer de producto en proceso (WIP) antes de ${bott ? bott.name : 'la etapa más lenta'} para que nunca se detenga por falta de material. Pasillo principal de ${aisleW} m (${hasForklift ? 'montacargas en doble sentido' : 'estibador y personas en doble sentido'}), pasillos de 1,2 m entre etapas y 0,7 m perimetrales para limpieza y control de plagas. ${r.orientUsed === 'across' ? 'Los equipos se orientaron con su frente hacia el pasillo (lado largo perpendicular al flujo) para que la línea quepa sin retrocesos.' : 'Los equipos se orientaron con su lado largo en la dirección del flujo.'}${r.shape === 'U' ? ' Como la línea recta no cabe con estos anchos, el flujo se dispuso en U (el despacho queda junto a la recepción).' : ''}`,
         'Una hora perdida en el cuello de botella es una hora perdida para toda la planta: el buffer lo protege de las variaciones de las etapas anteriores. Los anchos de pasillo estándar evitan choques y permiten mover estibas sin manipular sacos a mano; el espacio perimetral es un requisito de BPM.'),
       aisle
@@ -1053,6 +1128,12 @@ function optimizeCore(baseLayout, beltId, opts = {}) {
     const variants = [];
     const baseCanon = deepClone(objs);
     const siteCopy = () => ({ ...site, dockOut: { ...origDockOut }, _uDockWorld: undefined });
+    const fixedLine = lineFixedNow();
+    if (fixedLine) {
+      const rr = aroundLine([aisleW, 2.2, 2.0, 1.8, 1.6, 1.4, 1.2]);
+      for (const t of rr.tried) variants.push({ trial: t.trial, res: { aisle: t.w.aisle, zones: t.w.zones, shape: 'line' }, met: t.met, cost: t.cost, label: `Línea fija · pasillo de ${f1(t.aw)} m${t.ov ? ` · ${t.ov} solape(s)` : ''}`, s2: siteCopy() });
+    }
+    if (!fixedLine)
     for (const prodSide of ['low', 'high'])
       for (const shp of ['line', 'U'])
         for (const orient of shp === 'U' ? ['flow'] : ['flow', 'across'])
@@ -1129,6 +1210,8 @@ function optimizeCore(baseLayout, beltId, opts = {}) {
   if (countOverlaps(objs, 0)) resolveOverlaps(objs, site, { gap: 0.1, keepOut: [...(aisle ? [aisle] : []), ...(site.obstacles || [])], margin: 0.3, iterations: 200 });
   const finalWorld = snapshotWorld(canon, objs);
   for (const o of finalWorld) {
+    delete o._home;
+    delete o._lock;
     o.x = Math.round(o.x * 100) / 100;
     o.z = Math.round(o.z * 100) / 100;
   }

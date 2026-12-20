@@ -110,6 +110,52 @@ const beltGreen = () => mat('#2e9d4f', { rough: 0.55 });
 const panelBlueGrey = () => mat('#c6d4de', { rough: 0.4, metal: 0.2 });
 
 export const PLANT_BUILDERS = {
+  // Generador de ozono en la pared: gabinete blanco con display y tubo hacia la flotación
+  ozoneUnit(o, b) {
+    const { w, d, h } = o;
+    b.box(w, h, d, mat('#f5f7f8', { rough: 0.35 }), 0, 0, 0);
+    b.add(new THREE.PlaneGeometry(w * 0.8, h * 0.35), mat('#ffffff', { rough: 0.5, map: labelTex('O₃', 'OZONO', '#1e88e5', '#ffffff') }), 0, h * 0.68, d / 2 + 0.002);
+    b.box(w * 0.4, h * 0.12, 0.01, mat('#00e5ff', { rough: 0.3, emissive: '#00838f' }), 0, h * 0.3, d / 2);
+    b.cyl(0.015, 0.015, 1.2, mat('#e0f7fa', { rough: 0.3, opacity: 0.8 }), w * 0.3, -0.6, 0.05);
+  },
+
+  // Pallet plástico con canastas de cereza (20 kg c/u); cintillo de color por finca en cada canasta
+  palletCrates(o, b) {
+    const { w, d, h } = o;
+    const pm = mat('#1d1f21', { rough: 0.6 });
+    b.box(w, 0.04, d, pm, 0, 0.11, 0);
+    for (const sx of [-1, 0, 1]) for (const sz of [-1, 0, 1]) b.box(0.14, 0.11, 0.14, pm, sx * (w / 2 - 0.1), 0, sz * (d / 2 - 0.1));
+    const levels = Math.max(0, Math.round((h - 0.15) / 0.31));
+    const palette = o.params?.palette || ['#2f3a40', '#1f6b3a', '#2f3a40', '#c62828'];
+    const mats = palette.map((c) => mat('#ffffff', { rough: 0.7, map: crateTex(c) }));
+    const cherry = mat('#8e1b1b', { rough: 0.6 });
+    const tie = o.params?.tie ? mat(o.params.tie, { rough: 0.4, emissive: o.params.tie, emissiveIntensity: 0.25 }) : null;
+    const nx = Math.max(1, Math.floor(w / 0.6));
+    const nz = Math.max(1, Math.floor(d / 0.4));
+    let k = 0;
+    for (let l = 0; l < levels; l++)
+      for (let i = 0; i < nx; i++)
+        for (let j = 0; j < nz; j++) {
+          const x = -w / 2 + 0.3 + i * 0.6 + (w - nx * 0.6) / 2;
+          const z = -d / 2 + 0.2 + j * 0.4 + (d - nz * 0.4) / 2;
+          const y = 0.15 + l * 0.31;
+          b.box(0.58, 0.3, 0.39, mats[k++ % mats.length], x, y, z);
+          if (l === levels - 1) b.box(0.52, 0.02, 0.33, cherry, x, y + 0.27, z);
+          if (tie) b.box(0.08, 0.04, 0.41, tie, x + 0.2, y + 0.24, z);
+        }
+  },
+
+  // Mesa de cintillos por finca: carretes de colores y registro de lotes
+  tieStation(o, b) {
+    const { w, d, h } = o;
+    b.legs(w, d, h - 0.04, M.darkSteel(), 0.04, 0.04);
+    b.box(w, 0.04, d, mat('#b0bec5', { rough: 0.4, metal: 0.5 }), 0, h - 0.04, 0);
+    const colors = ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00'];
+    colors.forEach((c, i) => b.cyl(0.04, 0.04, 0.05, mat(c, { rough: 0.5 }), -w / 2 + 0.07 + i * ((w - 0.14) / (colors.length - 1)), h + 0.025, -d * 0.25));
+    b.box(0.22, 0.01, 0.3, M.white(), w * 0.2, h, d * 0.12);
+    b.box(0.2, 0.02, 0.05, M.black(), w * 0.2, h + 0.01, d * 0.12 - 0.13);
+  },
+
   // Lavadora de burbujas: tina inox con banda azul que sube al final y caja de control
   bubbleWasher(o, b) {
     const { w, d, h } = o;

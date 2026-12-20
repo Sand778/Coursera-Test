@@ -197,7 +197,9 @@ export class People {
     }
     const fi = this.flowItems;
     const curve = this.viewer.flowCurve;
-    if (fi && curve) {
+    // los paquetes que recorren el flujo solo se ven con el flujo visible (no al caminar: atravesarían muros)
+    if (fi) fi.visible = !this.viewer.walkMode && this.viewer.flowGroup.visible;
+    if (fi && curve && fi.visible) {
       const m = new THREE.Matrix4();
       const q = new THREE.Quaternion();
       const up = new THREE.Vector3(0, 1, 0);

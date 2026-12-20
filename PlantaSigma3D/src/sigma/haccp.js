@@ -119,11 +119,19 @@ export const PCC_LIBRARY = [
 ];
 
 /** PCC aplicables a la planta (según las zonas presentes). */
+// PCC propios de la planta abierta (reemplazan a los de la biblioteca con el mismo id).
+let plantPCC = {};
+export function setPlantPCC(list) {
+  plantPCC = Object.fromEntries((list || []).map((p) => [p.id, p]));
+}
+
 export function applicablePCC(objects) {
   const zones = new Set(objects.map(zoneOf));
   // empaque también aplica si hay producto terminado con cajas
   if (zones.has('almacen_pt')) zones.add('empaque');
-  return PCC_LIBRARY.filter((p) => zones.has(p.zone)).map((p) => ({ ...p, rpn: p.S * p.O * p.D }));
+  return PCC_LIBRARY.map((p) => (plantPCC[p.id] ? { ...p, ...plantPCC[p.id] } : p))
+    .filter((p) => zones.has(p.zone))
+    .map((p) => ({ ...p, rpn: p.S * p.O * p.D }));
 }
 
 /** Posición en la planta del marcador de un PCC (centroide de los equipos de su zona). */

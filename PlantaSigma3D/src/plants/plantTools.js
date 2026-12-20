@@ -3,7 +3,8 @@
 
 import { store } from '../core/store.js';
 import * as P from '../core/projects.js';
-import { applyStageOrder, getType, uid } from '../core/catalog.js';
+import { getType, uid } from '../core/catalog.js';
+import { applyPlantConfig } from './config.js';
 import { deepClone } from '../core/state.js';
 import { BUILTIN_PLANTS, builtinById, buildPlant } from './index.js';
 
@@ -13,7 +14,7 @@ export async function seedBuiltinPlants() {
   let created = null;
   for (const def of BUILTIN_PLANTS) {
     if (seeded[def.id]) continue;
-    applyStageOrder(def.site.stageOrder || null);
+    applyPlantConfig(def.site);
     const { site, objects } = buildPlant(def);
     created = await P.createProject({
       name: def.name,
@@ -32,7 +33,7 @@ export async function seedBuiltinPlants() {
 /** Crea una copia nueva del modelo original (por si el usuario borró o modificó mucho la suya). */
 export async function createBuiltinCopy(id) {
   const def = builtinById[id];
-  applyStageOrder(def.site.stageOrder || null);
+  applyPlantConfig(def.site);
   const { site, objects } = buildPlant(def);
   return P.createProject({
     name: `${def.name} – copia original`,
@@ -127,7 +128,7 @@ export function scaleLayout(site, objects, sx, sz) {
 /** Restablece la planta base al modelo original de las fotos (conserva historial). */
 export function originalLayout(project) {
   const def = plantDef(project);
-  applyStageOrder(def.site.stageOrder || null);
+  applyPlantConfig(def.site);
   const { site, objects } = buildPlant(def);
   const c = cal(project);
   return c.sx !== 1 || c.sz !== 1 ? scaleLayout(site, objects, c.sx, c.sz) : { site, objects };

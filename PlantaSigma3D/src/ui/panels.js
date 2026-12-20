@@ -200,16 +200,17 @@ function panelStaff(ctl, el) {
       <div class="row"><b class="grow">Personas en la simulación</b><b style="font-size:22px">${S.staff}</b></div>
       <input type="range" id="stSlider" min="1" max="${sm.maxUseful}" value="${S.staff}" step="1"/>
       <div class="row small muted"><span class="grow">Mínimo: 1</span><span>Máximo útil: ${sm.maxUseful}</span></div>
+      ${sm.crew ? `<div class="small" style="margin-top:6px">Para operar la línea de forma constante: <b>${sm.crew.min} personas</b>; recomendado <b>${sm.crew.recommended}</b>.${S.staff < sm.crew.min ? ' <span style="color:#ff8a80">Con menos de ' + sm.crew.min + ' personas los puestos se turnan y la línea se detiene a ratos.</span>' : ''}</div><ul class="small crew">${sm.crew.roles.map((r, i) => `<li class="${i < S.staff ? 'on' : ''}"><b>${i + 1}. ${h(r.name)}</b>: ${h(r.text)}</li>`).join('')}</ul>` : ''}
       <div class="row wrap" style="margin-top:6px"><button class="btn small" id="stOpt">Óptimo (${sm.optimal})</button>${sm.minForDemand ? `<button class="btn small" id="stDem">Para la meta (${sm.minForDemand})</button>` : ''}<label class="check"><input type="checkbox" id="stAnim" ${S.animateStaff ? 'checked' : ''}/> Animar personal</label></div>
     </div>
-    <div class="metric-grid"><div class="metric"><small>Producción</small><b>${fmt(alloc.X, 0)}</b> kg/h</div><div class="metric"><small>Por turno (${prod.shiftHours} h)</small><b>${fmt(alloc.X * prod.shiftHours, 0)}</b> kg</div><div class="metric"><small>Cajas / turno</small><b>${fmt((alloc.X * prod.shiftHours) / prod.units.kgPerCaja, 0)}</b></div><div class="metric"><small>kg/h por persona</small><b>${fmt(alloc.X / S.staff, 0)}</b></div><div class="metric"><small>Capacidad máx.</small><b>${fmt(sm.Xmax, 0)}</b> kg/h</div><div class="metric"><small>Meta</small><b>${fmt(demand, 0)}</b> kg/h</div></div>
+    <div class="metric-grid"><div class="metric"><small>Producción</small><b>${fmt(alloc.X, 0)}</b> kg/h</div><div class="metric"><small>Por turno (${prod.shiftHours} h)</small><b>${fmt(alloc.X * prod.shiftHours, 0)}</b> kg</div><div class="metric"><small>${h(ctl.project.site.boxName || 'Cajas')} de 20 kg / turno</small><b>${fmt((alloc.X * prod.shiftHours) / prod.units.kgPerCaja, 0)}</b></div><div class="metric"><small>kg/h por persona</small><b>${fmt(alloc.X / S.staff, 0)}</b></div><div class="metric"><small>Capacidad máx.</small><b>${fmt(sm.Xmax, 0)}</b> kg/h</div><div class="metric"><small>Meta</small><b>${fmt(demand, 0)}</b> kg/h</div></div>
     <div class="card small" style="margin-top:8px"><b>Restricción actual:</b> ${h(alloc.bottleneck?.name || '—')}. ${alloc.bottleneck?.id === 'mano_obra' ? 'Agregar personal aumenta la producción.' : 'Más personal ya no aumenta la producción: hay que mejorar esa etapa.'}</div>
     <h4>Curva producción vs. personal</h4>
     <canvas class="chart" id="stChart"></canvas>
     <h4>Asignación sugerida</h4>
     <table class="tbl"><thead><tr><th>Etapa</th><th class="num">Capacidad kg/h</th><th class="num">Personas</th><th class="num">Uso</th></tr></thead><tbody>
     ${alloc.rows.map((r) => `<tr><td>${h(r.name)}</td><td class="num">${fmt(r.C, 0)}</td><td class="num">${r.people.toFixed(1)}</td><td class="num">${Math.round(r.util * 100)}%</td></tr>`).join('')}
-    <tr><td>Transporte de material</td><td class="num">—</td><td class="num">${alloc.transport.toFixed(1)}</td><td class="num"></td></tr></tbody></table>
+    <tr><td>${sm.crew ? 'Ayudante: pallets, canastas vacías, cuarto frío y relevos' : 'Transporte de material'}</td><td class="num">—</td><td class="num">${alloc.transport.toFixed(1)}</td><td class="num"></td></tr></tbody></table>
     <p class="small muted">Valores fraccionarios = personas polivalentes que rotan entre puestos. El transporte depende del recorrido del layout (${fmt(a.metrics.travel, 0)} m) y de si hay estibador, montacargas o bandas. Optimizar con los belts reduce el personal de transporte.</p>
     <h4>Velocidad de la animación</h4><input type="range" id="stSpeed" min="0.25" max="3" step="0.25" value="${ctl.people.speedFactor}"/>`;
   const sl = $('#stSlider', el);
@@ -533,7 +534,7 @@ function panelSettings(ctl, el) {
     <h4>Datos</h4>
     <div class="row wrap"><button class="btn" id="dtExport">⬇ Exportar proyecto (JSON)</button><button class="btn" id="dtImport">⬆ Importar proyecto</button></div>
     <h4>Acerca de</h4>
-    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.1.0</dd></dl></div>`;
+    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.2.0</dd></dl></div>`;
   $('#siIn', el).value = sideOf(p.site.dockIn);
   $('#siOut', el).value = sideOf(p.site.dockOut);
   $('#stSaveKey', el).onclick = async () => {
