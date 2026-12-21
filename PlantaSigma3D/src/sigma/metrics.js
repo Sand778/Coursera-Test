@@ -6,7 +6,7 @@ import { STAGES, getType, zoneOf, stageById } from '../core/catalog.js';
 import { footprint, rectOverlap, centroid, manhattan, segmentsCross, countOverlaps, dist } from './geometry.js';
 
 // Elementos que van contra el muro por diseño (no cuentan como «pegados al muro» en BPM).
-const WALL_TYPES = new Set(['extintor', 'botiquin', 'almacen_herramientas', 'almacen_epp', 'almacen_reactivos', 'estanteria', 'fuente_agua', 'lavamanos', 'ducha_emergencia', 'caneca', 'compresor', 'perchero_epp', 'estacion_limpieza', 'casilleros', 'carrete_manguera', 'panel_alarma', 'tablero_control', 'osmosis', 'ablandador', 'aire_acondicionado', 'meson_lab', 'nicho_lab', 'pediluvio', 'control_plagas', 'tablero_visual', 'cintillos']);
+const WALL_TYPES = new Set(['extintor', 'botiquin', 'almacen_herramientas', 'almacen_epp', 'almacen_reactivos', 'estanteria', 'fuente_agua', 'lavamanos', 'ducha_emergencia', 'caneca', 'compresor', 'perchero_epp', 'estacion_limpieza', 'casilleros', 'carrete_manguera', 'panel_alarma', 'tablero_control', 'osmosis', 'ablandador', 'aire_acondicionado', 'meson_lab', 'nicho_lab', 'pediluvio', 'control_plagas', 'tablero_visual', 'cintillos', 'lavamanos_bano', 'inodoro', 'repisa_pared', 'estanteria_alambre', 'lavavajillas', 'lavadero']);
 
 export function defaultDocks(site) {
   // Planta con flujo propio (p. ej. Boquete: del portón al cuarto frío) o con área de trabajo:

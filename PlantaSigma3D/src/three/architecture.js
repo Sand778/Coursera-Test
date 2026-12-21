@@ -127,6 +127,9 @@ export function buildArchitecture(site, { labels = true } = {}) {
   wallMaterials.push(glass);
   const mWood = wallMat('#4a3122');
   const mCurtain = wallMat('#7a6e5c');
+  const mBlack = wallMat('#1f2326');
+  const pvcMat = new THREE.MeshStandardMaterial({ color: '#cfe8f3', roughness: 0.15, metalness: 0.05, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false });
+  wallMaterials.push(pvcMat);
   const rollerMats = [];
 
   const piece = (len, h, t, m, cx, cy, cz, ang) => {
@@ -207,6 +210,21 @@ export function buildArchitecture(site, { labels = true } = {}) {
           const off = (t / 2 + 0.08) * (op.curtainSide || 1);
           piece(op.w * 0.55, oh, 0.05, mCurtain, cx + nx * off + ux * op.w * 0.22, oh / 2, cz + nz * off + uz * op.w * 0.22, ang);
         }
+      } else if (kind === 'pvc') {
+        // cortina de tiras de PVC transparentes colgadas de un riel
+        const n = Math.max(3, Math.round(op.w / 0.2));
+        for (let i = 0; i < n; i++) {
+          const [fx, fz] = at(s0 + ((i + 0.5) * op.w) / n);
+          piece(op.w / n - 0.012, oh - 0.05, 0.004, pvcMat, fx, (oh - 0.05) / 2 + 0.03, fz, ang);
+        }
+        piece(op.w, 0.06, t + 0.04, mBlack, cx, oh - 0.03, cz, ang);
+      } else if (kind === 'frame') {
+        // vano abierto con marco negro (paso de personas y del gato)
+        for (const sgn of [-1, 1]) {
+          const [fx, fz] = at((s0 + s1) / 2 + (sgn * op.w) / 2);
+          piece(0.07, oh, t + 0.04, mBlack, fx, oh / 2, fz, ang);
+        }
+        piece(op.w + 0.14, 0.07, t + 0.04, mBlack, cx, oh, cz, ang);
       } else if (kind === 'roller') {
         const rm = new THREE.MeshStandardMaterial({ map: rollerTexture(op.w, oh), roughness: 0.5, metalness: 0.5, side: THREE.DoubleSide });
         rollerMats.push(rm);
@@ -217,7 +235,7 @@ export function buildArchitecture(site, { labels = true } = {}) {
       cur = s1;
     }
     solid(cur, L);
-    colliders.push({ ax, az, bx, bz, t, openings: ops.filter((o) => ['door', 'glassdoor', 'opening'].includes(o.kind || 'opening') && !(o.sill > 0)).map((o) => [o.at, o.at + o.w]) });
+    colliders.push({ ax, az, bx, bz, t, openings: ops.filter((o) => ['door', 'glassdoor', 'opening', 'pvc', 'frame'].includes(o.kind || 'opening') && !(o.sill > 0)).map((o) => [o.at, o.at + o.w]) });
   }
 
   // zonas exteriores (fuera del edificio)
@@ -232,7 +250,7 @@ export function buildArchitecture(site, { labels = true } = {}) {
   for (const p of site.patches || []) {
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(p.x1 - p.x0, p.z1 - p.z0), mat(p.color || '#8c8f8f', { rough: 0.95 }));
     pl.rotation.x = -Math.PI / 2;
-    pl.position.set((p.x0 + p.x1) / 2, 0.005, (p.z0 + p.z1) / 2);
+    pl.position.set((p.x0 + p.x1) / 2, p.y ?? 0.005, (p.z0 + p.z1) / 2);
     pl.receiveShadow = true;
     group.add(pl);
   }
@@ -259,6 +277,17 @@ export function buildArchitecture(site, { labels = true } = {}) {
       m.position.set((dc.a[0] + dc.b[0]) / 2, (dc.y0 + dc.y1) / 2, (dc.a[1] + dc.b[1]) / 2);
       m.rotation.y = -Math.atan2(dc.b[1] - dc.a[1], dc.b[0] - dc.a[0]);
       group.add(m);
+    } else if (dc.kind === 'pvc') {
+      // cortina de tiras de PVC sin muro (encierra una zona); se puede atravesar
+      const len = Math.hypot(dc.b[0] - dc.a[0], dc.b[1] - dc.a[1]);
+      const ang = -Math.atan2(dc.b[1] - dc.a[1], dc.b[0] - dc.a[0]);
+      const hh = dc.h || 2.6;
+      const n = Math.max(3, Math.round(len / 0.2));
+      for (let i = 0; i < n; i++) {
+        const f = (i + 0.5) / n;
+        piece(len / n - 0.012, hh, 0.004, pvcMat, dc.a[0] + (dc.b[0] - dc.a[0]) * f, hh / 2 + 0.05, dc.a[1] + (dc.b[1] - dc.a[1]) * f, ang);
+      }
+      piece(len, 0.05, 0.05, mBlack, (dc.a[0] + dc.b[0]) / 2, hh + 0.08, (dc.a[1] + dc.b[1]) / 2, ang);
     } else if (dc.kind === 'sign') {
       const el = document.createElement('div');
       el.className = 'sign-label';

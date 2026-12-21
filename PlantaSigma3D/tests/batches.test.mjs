@@ -76,3 +76,11 @@ test('inventario detallado: sólidos, líquidos, lote y vencimiento', () => {
   assert.ok(expiringSoon(inv, 30).some((e) => e.item.id === it.id));
   assert.match(inventoryCSV(inv), /Jugo finca A/);
 });
+
+test('inventario: almacén de la bodega con lo que se ve en las fotos (también en inventarios viejos)', () => {
+  const inv = defaultInventory();
+  assert.ok(inv.warehouses.bodega.some((i) => /Canastas/.test(i.name)));
+  const old = { warehouses: { seguridad: [] }, log: [] };
+  ensureInventory(old);
+  assert.ok(old.warehouses.bodega.length > 5);
+});

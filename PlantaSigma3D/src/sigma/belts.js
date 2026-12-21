@@ -678,8 +678,48 @@ export function optimizeBelt(baseLayout, beltId, opts = {}) {
   if (recObjs.length) addRecommended(res, beltId, recObjs);
   if (baseLayout.site?.crateFlow) planCrates(res, baseLayout, beltId, { ...opts, recObjs }, { summarize, mkStep });
   if (baseLayout.site?.beltNotes) addPlantNotes(res, beltId, baseLayout.site.beltNotes);
+  if (baseLayout.site?.areaPlans) applyAreaPlans(res, baseLayout, beltId, baseLayout.site.areaPlans);
   for (const o of res.objects) if (plumbIds.has(o.id)) o.fixed = false;
   return res;
+}
+
+/**
+ * Áreas fuera de la sala que se ordenan por niveles (p. ej. la bodega): en cada belt se aplican
+ * los movimientos y las zonas de ese nivel y de los anteriores, con su paso explicado.
+ */
+function applyAreaPlans(res, baseLayout, beltId, plans) {
+  const idx = LEVELS.indexOf(beltId);
+  if (idx < 0) return;
+  let changed = false;
+  for (const plan of plans) {
+    for (const lv of LEVELS.slice(0, idx + 1)) {
+      const p = plan.levels?.[lv];
+      if (!p) continue;
+      const before = res.objects.map((o) => ({ ...o }));
+      const lines = [];
+      for (const mv of p.moves || []) {
+        const o = res.objects.find((x) => x.role === mv.role && !x.userAdded);
+        if (!o) continue;
+        for (const k of ['x', 'z', 'rotY', 'w', 'd', 'h', 'y']) if (mv[k] != null) o[k] = mv[k];
+        lines.push(mv.label);
+        changed = true;
+      }
+      for (const z of p.zones || []) res.zones.push({ x0: z.x0, x1: z.x1, z0: z.z0, z1: z.z1, kind: z.kind || 'support', label: z.label, color: z.color || '#ffb300' });
+      const m = summarize(res.fullMetrics);
+      const step = { ...mkStep(lv, p.phase || 'Mejorar', p.tool, p.title, p.what, p.why, lines.length ? { list: lines } : {}), metrics: { before: m, after: m }, plant: true, area: plan.id };
+      step.moves = diffMoves(before, res.objects);
+      let at = -1;
+      res.steps.forEach((st, i) => {
+        if (st.belt === lv) at = i;
+      });
+      res.steps.splice(at + 1, 0, step);
+    }
+  }
+  if (changed) {
+    res.fullMetrics = computeMetrics({ site: res.site, objects: res.objects, aisle: res.aisle });
+    res.metricsAfter = summarize(res.fullMetrics);
+    res.moves = diffMoves(baseLayout.objects, res.objects);
+  }
 }
 
 /** Pasos propios de la planta (su proceso real) explicados en cada nivel. */

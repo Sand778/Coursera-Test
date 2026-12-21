@@ -146,7 +146,21 @@ export const TYPES = [
   { id: 'cintillos', name: 'Mesa de cintillos por finca (trazabilidad)', zone: 'empaque', w: 0.6, d: 0.4, h: 0.9, color: '#8d6e63', rate: 0, crew: [0, 0], model: 'tieStation', icon: '🏷️', kw: ['cintillos', 'cintillo', 'precintos', 'amarras', 'trazabilidad', 'colores por finca'] },
   { id: 'control_plagas', name: 'Estación de control de plagas (cebadero)', zone: 'seguridad', w: 0.25, d: 0.2, h: 0.15, color: '#263238', rate: 0, crew: [0, 0], model: 'baitStation', icon: '🐀', kw: ['control de plagas', 'cebadero', 'trampa', 'roedores', 'plagas'] },
   { id: 'tablero_visual', name: 'Tablero visual de producción', zone: 'general', w: 1.0, d: 0.06, h: 0.7, color: '#ffffff', rate: 0, crew: [0, 0], model: 'whiteboard', icon: '📋', kw: ['tablero', 'tablero visual', 'pizarra', 'gestion visual', 'indicadores'] },
-  { id: 'casilleros', name: 'Casilleros para objetos personales', zone: 'servicios', w: 1.2, d: 0.45, h: 1.8, color: '#1e5fa8', rate: 0, crew: [0, 0], model: 'lockerBank', icon: '🔐', kw: ['casilleros', 'locker', 'objetos personales'] }
+  { id: 'casilleros', name: 'Casilleros para objetos personales', zone: 'servicios', w: 1.2, d: 0.45, h: 1.8, color: '#1e5fa8', rate: 0, crew: [0, 0], model: 'lockerBank', icon: '🔐', kw: ['casilleros', 'locker', 'objetos personales'] },
+  // Baño (aparatos sueltos dentro de un baño ya construido)
+  { id: 'inodoro', name: 'Inodoro', zone: 'servicios', w: 0.42, d: 0.68, h: 0.8, color: '#fafafa', rate: 0, crew: [0, 0], model: 'toilet', icon: '🚽', kw: ['inodoro', 'sanitario', 'taza', 'excusado'] },
+  { id: 'lavamanos_bano', name: 'Lavamanos de pedestal con espejo', zone: 'servicios', w: 0.55, d: 0.45, h: 1.75, color: '#fafafa', rate: 0, crew: [0, 0], model: 'pedestalSink', icon: '🪞', kw: ['lavamanos del baño', 'lavamanos de pedestal', 'espejo'] },
+  { id: 'ducha_bano', name: 'Ducha con puerta de vidrio', zone: 'servicios', w: 1.1, d: 0.9, h: 2.05, color: '#4db6ac', rate: 0, crew: [0, 0], model: 'showerStall', icon: '🚿', kw: ['ducha del baño', 'regadera', 'cabina de ducha'] },
+  { id: 'balde_trapeador', name: 'Balde con escurridor y trapeador', zone: 'servicios', w: 0.5, d: 0.45, h: 0.9, color: '#fdd835', rate: 0, crew: [0, 0], model: 'mopBucket', icon: '🪣', kw: ['balde', 'trapeador', 'mopa', 'escurridor'] },
+  // Bodega (atrás de la sala de proceso)
+  { id: 'bidones', name: 'Bidones plásticos', zone: 'almacenes', w: 1.0, d: 0.7, h: 1.1, color: '#8d969b', rate: 0, crew: [0, 0], model: 'drums', icon: '🛢️', passable: true, kw: ['bidones', 'bidon', 'pomas', 'garrafones', 'canecas plasticas'] },
+  { id: 'barril', name: 'Barriles plásticos de 200 L', zone: 'almacenes', w: 1.2, d: 0.62, h: 0.95, color: '#1565c0', rate: 0, crew: [0, 0], model: 'barrels', icon: '🛢️', kw: ['barril', 'barriles', 'tambor', 'tanque azul'] },
+  { id: 'calentador', name: 'Calentador de agua con quemador', zone: 'mantenimiento', w: 0.8, d: 0.8, h: 1.45, color: '#37474f', rate: 0, crew: [0, 0], model: 'boiler', icon: '🔥', kw: ['calentador', 'caldera', 'quemador', 'boiler'] },
+  { id: 'lavavajillas', name: 'Lavavajillas industrial', zone: 'mantenimiento', w: 0.62, d: 0.65, h: 1.35, color: '#b0bec5', rate: 0, crew: [0, 0], model: 'dishwasher', icon: '🍽️', kw: ['lavavajillas', 'lavaplatos industrial', 'lavadora de utensilios'] },
+  { id: 'repisa_pared', name: 'Repisa de pared (alta)', zone: 'almacenes', w: 1.6, d: 0.45, h: 0.45, color: '#263238', rate: 0, crew: [0, 0], model: 'wallShelf', icon: '🗃️', kw: ['repisa', 'repisa de pared', 'entrepaño', 'anaquel de pared'] },
+  { id: 'estanteria_alambre', name: 'Estantería de alambre (repuestos y mangueras)', zone: 'almacenes', w: 1.2, d: 0.45, h: 1.8, color: '#b0bec5', rate: 0, crew: [0, 0], model: 'wireRack', icon: '🗄️', warehouse: 'bodega', kw: ['estanteria de alambre', 'repuestos', 'accesorios inox', 'mangueras de grado alimenticio'] },
+  { id: 'pinturas', name: 'Galones de pintura y solventes', zone: 'almacenes', w: 0.7, d: 0.45, h: 0.4, color: '#1a237e', rate: 0, crew: [0, 0], model: 'paintCans', icon: '🎨', kw: ['pintura', 'pinturas', 'solventes', 'galones'] },
+  { id: 'lavadero', name: 'Lavadero (pileta inox)', zone: 'mantenimiento', w: 0.8, d: 0.6, h: 0.95, color: '#1976d2', rate: 0, crew: [0, 0], model: 'utilitySink', icon: '🚰', kw: ['lavadero', 'pileta', 'fregadero', 'poceta'] }
 ];
 
 export const typeById = Object.fromEntries(TYPES.map((t) => [t.id, t]));

@@ -118,7 +118,8 @@ test('flujo real de la cereza: recepción → flotación → secado → pesaje �
       assert.ok(!forbidden.some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1), `tramo ${a.label} → ${b.label} pasa por (${x.toFixed(1)}, ${z.toFixed(1)})`);
     }
   }
-  assert.ok(!objects.some((o) => ['hidrolavadora', 'manguera'].includes(o.type)), 'sin hidrolavadora ni mangueras en producción');
+  const inRoom = (o) => o.z > 8.45 && o.z < 23.5;
+  assert.ok(!objects.some((o) => ['hidrolavadora', 'manguera'].includes(o.type) && inRoom(o)), 'sin hidrolavadora ni mangueras en la sala durante la producción');
   assert.equal(m.backtracks, 0);
   // el secador está pegado y perpendicular a la flotación
   const washer = objects.find((o) => o.type === 'lavadora_burbujas');
@@ -158,7 +159,7 @@ test('lavamanos y fuentes: en pared, no los mueve ningún belt y Black elige la 
   const g = green.objects.find((o) => o.recId === 'lavamanos-linea');
   const b = black.objects.find((o) => o.recId === 'lavamanos-linea');
   assert.ok(g.x > 6.5, 'Green: pared de las ventanas');
-  assert.ok(b.x < 1, 'Black: pared oeste, más cerca de los puestos');
+  assert.ok(b.z > 23, 'Black: pared del fondo, detrás de quien llena');
   assert.ok(black.fullMetrics.stationSinkDist < green.fullMetrics.stationSinkDist);
   // un lavamanos que ya está en la planta no se mueve en ningún belt y nada lo invade
   const sink = { ...objects[0], id: 'sink1', type: 'lavamanos', name: 'Lavamanos', x: 0.35, z: 18.5, rotY: 270, w: 0.6, d: 0.45, h: 1, fixed: false, zone: 'servicios', source: 'usuario' };
@@ -179,7 +180,7 @@ test('canastas: máximo 6 de alto, supermercado junto a quien llena y los equipo
   let prev = m0.score;
   for (const belt of ['white', 'yellow', 'green', 'black']) {
     const r = optimizeBelt({ site, objects }, belt, { staff: 4, recommendations: def.recommendations });
-    const crates = r.objects.filter((o) => o.type === 'canastas' && o.z > 8.45);
+    const crates = r.objects.filter((o) => o.type === 'canastas' && o.z > 8.45 && o.z < 23.5);
     assert.ok(crates.every((o) => Math.round(o.h / 0.31) <= 6), `${belt}: máximo 6 de alto`);
     if (belt !== 'white') assert.ok(r.fullMetrics.cratesAtHand >= 15, `${belt}: canastas a la mano`);
     assert.ok(r.metricsAfter.score >= prev - 0.5, `${belt}: el índice no baja`);
@@ -193,9 +194,10 @@ test('canastas: máximo 6 de alto, supermercado junto a quien llena y los equipo
   reset();
 });
 
-test('no hay zona de fermentación: ni recinto PVC, ni tanque, ni chiller, ni PCC de fermentación', () => {
+test('no hay zona de fermentación: el tanque y los chillers solo están guardados en la bodega', () => {
   const { site, objects } = plant();
-  assert.ok(!objects.some((o) => ['recinto_pvc', 'fermentador_inox', 'chiller'].includes(o.type) || o.zone === 'fermentacion'));
+  assert.ok(!objects.some((o) => o.type === 'recinto_pvc' || o.zone === 'fermentacion'));
+  assert.ok(objects.filter((o) => ['fermentador_inox', 'chiller'].includes(o.type)).every((o) => o.z > 23.5), 'tanque y chillers en la bodega');
   assert.ok(!site.rooms.some((r) => /ferment/i.test(r.name)));
   assert.ok(!applicablePCC(objects).some((p) => /ferment/i.test(p.title) && p.zone === 'fermentacion'));
   for (const belt of ['white', 'black']) {
@@ -210,10 +212,68 @@ test('pared del pasillo termina en el quiebre; oficina mirando a la pared; canas
   const { site, objects } = plant();
   const corridorWall = site.walls.find((w) => w.a[0] === 4.4 && w.b[0] === 4.4);
   assert.equal(Math.max(corridorWall.a[1], corridorWall.b[1]), 8.45);
-  const chair = objects.find((o) => /Silla de la oficina/.test(o.name));
+  const chair = objects.find((o) => /Silla .*oficina/.test(o.name));
   assert.equal(chair.rotY, 180); // mira al norte (a la pared)
   const bench = objects.find((o) => o.type === 'meson_lab');
   assert.ok(Math.abs(footprint(bench).z0 - 8.45) < 0.02, 'mesón contra la pared del quiebre');
-  for (const c of objects.filter((o) => o.type === 'canastas' && o.z > 8.45)) assert.ok(c.z > 14 && c.z < 21, `${c.name} junto al secado o al pesaje`);
+  for (const c of objects.filter((o) => o.type === 'canastas' && o.z > 8.45 && o.z < 23.5)) assert.ok(c.z > 16 && c.z < 23.5, `${c.name} junto al secado o al pesaje`);
+  reset();
+});
+
+test('la línea está al fondo de la sala, casi pegada a la pared, junto a la bodega', () => {
+  const { objects } = plant();
+  const fw = footprint(objects.find((o) => o.type === 'lavadora_burbujas'));
+  const fd = footprint(objects.find((o) => o.type === 'secador_aire'));
+  assert.ok(fw.z0 > 16.5 && fd.z1 > 21, 'flotación y secador al fondo');
+  assert.ok(7.2 - fw.x1 < 0.8, 'flotación a menos de 0,8 m de la pared de las ventanas');
+  assert.ok(23.5 - fd.z1 < 2.2, 'secador a ~2 m de la pared del fondo');
+  reset();
+});
+
+test('bodega detrás de la sala: cortina de PVC, paso con marco, salida de emergencia y lo guardado', () => {
+  const { site, objects } = plant();
+  assert.ok(site.rooms.some((r) => /Bodega/.test(r.name) && r.z0 === 23.5 && r.z1 > 27));
+  const back = site.walls.find((w) => w.a[1] === 23.5 && w.b[1] === 23.5);
+  assert.deepEqual(back.openings.map((o) => o.kind), ['pvc', 'frame']);
+  assert.ok(site.walls.some((w) => w.a[1] === 29 && w.b[1] === 29 && w.openings?.some((o) => o.kind === 'door')), 'salida de emergencia');
+  const inBod = objects.filter((o) => o.z > 23.5);
+  for (const t of ['canastas', 'fermentador_inox', 'chiller', 'hidrolavadora', 'estanteria_alambre', 'calentador', 'lavavajillas', 'barril', 'bidones', 'mesa']) assert.ok(inBod.some((o) => o.type === t), t);
+  const m = computeMetrics({ site, objects });
+  assert.equal(m.overlaps, 0);
+  assert.equal(m.outside.length, 0);
+  reset();
+});
+
+test('la bodega se ordena por belt: canastas a 7 de alto, salida libre, zonas y kanban', () => {
+  const { site, objects } = plant();
+  const levels = ['white', 'yellow', 'green', 'black'];
+  levels.forEach((belt, i) => {
+    const r = optimizeBelt({ site, objects }, belt, { staff: 4, recommendations: def.recommendations });
+    const areaSteps = r.steps.filter((s) => s.area === 'bodega');
+    assert.equal(areaSteps.length, i + 1, `${belt}: un paso de bodega por nivel`);
+    const bc = r.objects.find((o) => o.role === 'bod_canastas');
+    assert.ok(Math.round(bc.h / 0.31) <= 7, `${belt}: canastas de la bodega a máximo 7 de alto`);
+    const lad = r.objects.find((o) => o.role === 'escalera');
+    assert.ok(lad.z > 23.5, `${belt}: la escalera de la sala se guarda en la bodega`);
+    assert.ok(r.zones.some((z) => /salida de emergencia/i.test(z.label || '')));
+    if (i >= 1) assert.ok(r.zones.some((z) => /Canastas limpias/.test(z.label || '')));
+    assert.equal(r.fullMetrics.overlaps, 0);
+  });
+  reset();
+});
+
+test('baño con vestíbulo, lavamanos, inodoro, ducha y ventanita; cuarto frío vacío', () => {
+  const { site, objects } = plant();
+  for (const t of ['lavamanos_bano', 'inodoro', 'ducha_bano']) {
+    const f = footprint(objects.find((o) => o.type === t));
+    assert.ok(f.x0 >= 4.4 && f.x1 <= 6.5 && f.z0 >= 5.1 && f.z1 <= 7.75, `${t} dentro del baño`);
+  }
+  const east = site.walls.find((w) => w.a[0] === 6.5 && w.b[0] === 6.5 && w.kind === 'exterior');
+  assert.ok(east.openings.some((o) => o.kind === 'window' && o.at > 5.1 && o.at < 7.7), 'ventanita del baño');
+  assert.ok(site.rooms.some((r) => r.name === 'Vestíbulo') && site.rooms.some((r) => r.name === 'Baño'));
+  const cold = objects.find((o) => o.type === 'cuarto_frio');
+  assert.ok(cold.params.empty && cold.params.floor === 'diamond');
+  assert.equal(def.photos.length, 52);
+  assert.equal(new Set(def.photos.map((p) => p.n)).size, 52);
   reset();
 });

@@ -580,5 +580,163 @@ export const PLANT_BUILDERS = {
       b.box(w / n - 0.01, h, d, mat(i % 2 ? '#1e5fa8' : '#2a6bb5', { rough: 0.5, metal: 0.3 }), x, 0, 0);
       b.box(0.02, 0.1, 0.01, M.black(), x + w / n / 3, h * 0.55, d / 2 + 0.005);
     }
+  },
+
+  // ---------- Baño ----------
+  toilet(o, b) {
+    const { w, d } = o;
+    const wh = mat('#fafafa', { rough: 0.25, metal: 0.05 });
+    b.box(w * 0.95, 0.38, 0.18, wh, 0, 0.42, -d / 2 + 0.09); // tanque
+    b.box(w, 0.04, 0.2, wh, 0, 0.8, -d / 2 + 0.1);
+    b.box(0.07, 0.025, 0.02, M.steel(), w * 0.3, 0.72, -d / 2 + 0.19);
+    b.cyl(0.11, 0.14, 0.38, wh, 0, 0.19, d * 0.08);
+    const bowl = b.cyl(w * 0.5, w * 0.4, 0.06, wh, 0, 0.41, d * 0.12);
+    bowl.scale.set(1, 1, 1.25);
+    const seat = b.cyl(w * 0.52, w * 0.52, 0.025, mat('#f5f5f5', { rough: 0.4 }), 0, 0.45, d * 0.12);
+    seat.scale.set(1, 1, 1.25);
+    b.box(w * 0.9, 0.4, 0.02, mat('#f5f5f5', { rough: 0.4 }), 0, 0.46, -d / 2 + 0.22, { rx: -0.25 }); // tapa levantada
+    if (b.notLow()) b.cyl(0.06, 0.06, 0.1, mat('#ffffff', { rough: 0.9 }), -w * 0.3, 0.87, -d / 2 + 0.08, { rz: Math.PI / 2 }); // papel
+  },
+
+  pedestalSink(o, b) {
+    const { w, d, h } = o;
+    const wh = mat('#fafafa', { rough: 0.25, metal: 0.05 });
+    b.cyl(0.08, 0.11, 0.68, wh, 0, 0.34, -d * 0.1);
+    const basin = b.cyl(w / 2, w * 0.38, 0.17, wh, 0, 0.76, 0);
+    basin.scale.set(1, 1, (d / w) * 1.05);
+    b.cyl(w * 0.4, w * 0.4, 0.02, mat('#e0e0e0', { rough: 0.3 }), 0, 0.85, 0.02);
+    b.cyl(0.015, 0.015, 0.18, M.steel(), 0, 0.92, -d / 2 + 0.06);
+    b.box(0.03, 0.03, 0.12, M.steel(), 0, 0.98, -d / 2 + 0.11);
+    // espejo con marco blanco
+    b.box(w * 0.95, 0.6, 0.03, mat('#f2efe6', { rough: 0.6 }), 0, h - 0.62, -d / 2 + 0.015);
+    b.box(w * 0.75, 0.46, 0.01, mat('#cfe3ee', { rough: 0.05, metal: 0.9 }), 0, h - 0.55, -d / 2 + 0.035);
+  },
+
+  showerStall(o, b) {
+    const { w, d, h } = o;
+    // plato con bordillo de cemento y azulejo beige hasta media altura
+    b.box(w, 0.1, d, mat('#9e9e9e', { rough: 0.9 }), 0, 0, 0);
+    b.box(w, 1.25, 0.02, mat('#e8dcc0', { map: tileTex('#e6d8bb', '#f5efe2', 4), rough: 0.4 }), 0, 0.1, -d / 2 + 0.01);
+    b.box(w, 0.08, 0.021, mat('#5b8fd1', { rough: 0.4 }), 0, 1.35, -d / 2 + 0.012); // cenefa de flores
+    // puertas corredizas de vidrio verde con marco bronce
+    const glass = mat('#3fbfa0', { rough: 0.25, metal: 0.1, opacity: 0.6 });
+    const frame = mat('#6d5a3e', { rough: 0.4, metal: 0.6 });
+    b.box(w * 0.52, h - 0.15, 0.02, glass, -w * 0.24, 0.12, d / 2 - 0.03);
+    b.box(w * 0.52, h - 0.15, 0.02, glass, w * 0.2, 0.12, d / 2 - 0.07);
+    b.box(w, 0.04, 0.08, frame, 0, h - 0.04, d / 2 - 0.05);
+    for (const sx of [-1, 1]) b.box(0.04, h, 0.08, frame, sx * (w / 2 - 0.02), 0, d / 2 - 0.05);
+    b.cyl(0.05, 0.05, 0.02, M.steel(), 0, 1.9, -d / 2 + 0.12, { rx: Math.PI / 2 });
+  },
+
+  mopBucket(o, b) {
+    const { w, d } = o;
+    b.box(w, 0.32, d, M.yellow(), 0, 0.06, 0);
+    b.box(w * 0.4, 0.22, d * 0.9, mat('#f9a825', { rough: 0.5 }), w * 0.28, 0.38, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.03, 0.03, 0.05, M.black(), sx * w * 0.4, 0.03, sz * d * 0.4);
+    // manguera roja enrollada encima
+    for (let i = 0; i < 4; i++) {
+      const t = b.add(new THREE.TorusGeometry(0.17 - i * 0.012, 0.014, 6, 24), mat('#c62828', { rough: 0.6 }), -w * 0.05, 0.4 + i * 0.03, 0, { rx: Math.PI / 2 });
+      t.rotation.z = i * 0.4;
+    }
+    b.cyl(0.012, 0.012, 1.3, mat('#90a4ae', { rough: 0.3, metal: 0.6 }), -w * 0.2, 0.75, 0, { rz: 0.5 });
+    b.box(0.5, 0.02, 0.12, mat('#1565c0', { rough: 0.6 }), -w * 0.55, 0.01, 0);
+  },
+
+  // ---------- Bodega ----------
+  drums(o, b) {
+    const { w, d, h } = o;
+    const gm = mat('#8d969b', { rough: 0.55 });
+    const nx = Math.max(1, Math.round(w / 0.38));
+    const nz = Math.max(1, Math.round(d / 0.38));
+    const lv = h > 0.8 ? 2 : 1;
+    for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) for (let l = 0; l < lv; l++) {
+      if (l === 1 && (i + k) % 2) continue;
+      const x = -w / 2 + (i + 0.5) * (w / nx);
+      const z = -d / 2 + (k + 0.5) * (d / nz);
+      const y0 = l * 0.55;
+      b.cyl(0.17, 0.17, 0.48, gm, x, y0 + 0.24, z);
+      b.cyl(0.11, 0.11, 0.06, M.black(), x, y0 + 0.51, z);
+    }
+  },
+
+  barrels(o, b) {
+    const { w, d, h } = o;
+    const n = Math.max(1, Math.round(w / 0.6));
+    for (let i = 0; i < n; i++) {
+      const x = -w / 2 + (i + 0.5) * (w / n);
+      b.cyl(0.29, 0.29, h, mat(i % 2 ? '#1565c0' : '#1e88e5', { rough: 0.45 }), x, h / 2, 0);
+      b.cyl(0.3, 0.3, 0.03, mat('#0d47a1', { rough: 0.5 }), x, h * 0.35, 0);
+      b.cyl(0.3, 0.3, 0.03, mat('#0d47a1', { rough: 0.5 }), x, h * 0.7, 0);
+    }
+    void d;
+  },
+
+  boiler(o, b) {
+    const { w, d, h } = o;
+    b.cyl(w * 0.45, w * 0.45, h * 0.72, mat('#37474f', { rough: 0.5, metal: 0.2 }), 0, h * 0.36, 0);
+    b.cyl(w * 0.46, w * 0.46, 0.04, mat('#90a4ae', { rough: 0.4, metal: 0.5 }), 0, h * 0.72, 0);
+    b.box(w * 0.42, h * 0.2, d * 0.4, mat('#e64a19', { rough: 0.4 }), -w * 0.08, h * 0.74, 0); // quemador
+    b.box(w * 0.42, 0.06, d * 0.4, mat('#bdbdbd', { rough: 0.4, metal: 0.5 }), -w * 0.08, h * 0.74, 0);
+    b.cyl(0.035, 0.035, 0.4, steel(), w * 0.25, h * 0.8, d * 0.2, { rz: Math.PI / 2 });
+    if (b.notLow()) b.cyl(0.16, 0.16, 0.85, mat('#9e9e9e', { rough: 0.4, metal: 0.4 }), -w * 0.62, 0.43, -d * 0.2); // cilindro de gas
+  },
+
+  dishwasher(o, b) {
+    const { w, d, h } = o;
+    b.box(w, h * 0.68, d, steel(), 0, 0.12, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(0.04, 0.12, 0.04, steelDark(), sx * (w / 2 - 0.04), 0, sz * (d / 2 - 0.04));
+    b.box(w * 0.9, 0.06, 0.01, mat('#29b6f6', { rough: 0.3 }), 0, h * 0.72, d / 2 + 0.005);
+    b.box(w * 0.85, h * 0.25, 0.01, steelDark(), 0, h * 0.4, d / 2 + 0.006);
+    b.cyl(0.2, 0.2, h * 0.28, mat('#fdd835', { rough: 0.4 }), 0.04, h * 0.8 + h * 0.14, 0); // tanque dosificador amarillo
+    b.cyl(0.05, 0.05, 0.03, M.red(), 0.04, h * 1.09, 0);
+  },
+
+  wallShelf(o, b) {
+    const { w, d, h } = o;
+    const fm = mat('#263238', { rough: 0.6, metal: 0.4 });
+    b.box(w, 0.04, d, fm, 0, 0, 0);
+    for (const sx of [-1, 1]) b.boxc(0.04, 0.4, 0.04, fm, sx * (w / 2 - 0.1), -0.18, -d / 2 + 0.03);
+    if (!b.notLow()) return;
+    const n = Math.max(1, Math.floor(w / 0.6));
+    const cols = ['#37474f', '#2e7d32', '#37474f', '#1b5e20'];
+    for (let i = 0; i < n; i++) b.box(0.52, Math.min(h, 0.32), Math.min(d, 0.38), mat(cols[i % 4], { rough: 0.7, map: crateTex(cols[i % 4]) }), -w / 2 + 0.3 + i * (w / n), 0.04, 0);
+  },
+
+  wireRack(o, b) {
+    const { w, d, h } = o;
+    const ch = mat('#c9d1d6', { rough: 0.25, metal: 0.9 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.013, 0.013, h, ch, sx * (w / 2 - 0.02), h / 2, sz * (d / 2 - 0.02));
+    const lv = [0.12, 0.6, 1.08, h - 0.04];
+    for (const y of lv) b.box(w, 0.02, d, mat('#b0bec5', { rough: 0.35, metal: 0.8, opacity: 0.85 }), 0, y, 0);
+    if (!b.notLow()) return;
+    // mangueras azules de grado alimenticio, caja de membranas y accesorios inox
+    for (let i = 0; i < 3; i++) b.add(new THREE.TorusGeometry(0.26, 0.03, 8, 24), mat('#1e88e5', { rough: 0.5 }), -w * 0.12, 0.68 + i * 0.06, 0, { rx: Math.PI / 2 });
+    b.box(w * 0.8, 0.12, 0.18, M.cardboard(), w * 0.05, 1.1, 0);
+    for (let i = 0; i < 5; i++) b.cyl(0.025, 0.025, w * 0.7, steel(), 0, h + 0.02 + (i % 2) * 0.05, -d * 0.3 + i * 0.12, { rz: Math.PI / 2 });
+    b.box(w * 0.55, 0.28, d * 0.85, mat('#263238', { rough: 0.6 }), w * 0.18, 0.14, 0);
+    b.box(0.25, 0.25, 0.25, mat('#cfd8dc', { rough: 0.5, metal: 0.3 }), -w * 0.3, 0.14, 0);
+  },
+
+  paintCans(o, b) {
+    const { w, d } = o;
+    const cols = ['#1a237e', '#c62828', '#eceff1', '#1a237e', '#455a64'];
+    for (let i = 0; i < 5; i++) {
+      const x = -w / 2 + 0.12 + (i % 3) * ((w - 0.24) / 2);
+      const z = i < 3 ? -d * 0.2 : d * 0.25;
+      b.cyl(0.09, 0.09, 0.19, mat(cols[i], { rough: 0.5, metal: 0.3 }), x, 0.095, z);
+      b.cyl(0.092, 0.092, 0.015, M.steel(), x, 0.19, z);
+    }
+    b.cyl(0.16, 0.15, 0.36, M.white(), w * 0.35, 0.18, d * 0.15);
+  },
+
+  utilitySink(o, b) {
+    const { w, d, h } = o;
+    b.cyl(Math.min(w, d) * 0.42, Math.min(w, d) * 0.42, h * 0.8, mat('#1976d2', { rough: 0.45 }), -w * 0.15, h * 0.4, 0);
+    b.box(w * 0.75, 0.2, d * 0.85, steel(), w * 0.05, h * 0.8, 0);
+    b.box(w * 0.6, 0.02, d * 0.65, steelDark(), w * 0.05, h * 0.995, 0);
+    for (const sx of [-1, 1]) b.box(0.03, h * 0.8, 0.03, steel(), w * 0.05 + sx * w * 0.35, 0, d * 0.35);
+    b.cyl(0.015, 0.015, 0.25, M.steel(), w * 0.05, h + 0.12, -d * 0.35);
+    b.box(0.06, 0.18, 0.04, mat('#c62828', { rough: 0.8 }), w * 0.4, h * 0.6, d * 0.4);
   }
 };
+

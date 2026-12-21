@@ -11,7 +11,8 @@ export const WAREHOUSES = [
   { id: 'cuarto_frio', name: 'Cuarto frío', icon: '❄️', type: 'cuarto_frio', color: '#4fc3f7', shape: 'box', cold: true },
   { id: 'materia_prima', name: 'Materia prima (sacos)', icon: '🎒', type: 'almacen_mp', color: '#a1887f', shape: 'sack' },
   { id: 'producto_terminado', name: 'Producto terminado (cajas 20 kg)', icon: '📦', type: 'almacen_pt', color: '#ffca28', shape: 'box' },
-  { id: 'muestras', name: 'Muestras (cereza, jugo, café)', icon: '🧫', type: 'meson_lab', color: '#ab47bc', shape: 'bottle' }
+  { id: 'muestras', name: 'Muestras (cereza, jugo, café)', icon: '🧫', type: 'meson_lab', color: '#ab47bc', shape: 'bottle' },
+  { id: 'bodega', name: 'Bodega (repuestos, lavado y canastas)', icon: '🏚️', type: 'estanteria_alambre', color: '#607d8b', shape: 'box' }
 ];
 export const warehouseById = Object.fromEntries(WAREHOUSES.map((w) => [w.id, w]));
 
@@ -103,16 +104,36 @@ export function defaultInventory(projectId) {
         item('Cajas café tostado', 10, 'cajas', 5),
         item('Cajas vacías de cartón', 120, 'und', 60)
       ],
-      muestras: []
+      muestras: [],
+      bodega: bodegaItems()
     },
     log: []
   };
 }
 
+/** Lo que se ve guardado en la bodega de atrás (cantidades estimadas de las fotos: ajústelas). */
+function bodegaItems() {
+  const loc = (location) => ({ location });
+  return [
+    item('Canastas cosecheras vacías (limpias)', 120, 'canastas', 60, { ...loc('Rincón junto a la puerta de la sala'), notes: 'Reponen el supermercado de quien llena.' }),
+    item('Bidones plásticos grises', 10, 'und', 0, loc('Junto a las canastas')),
+    item('Barriles plásticos de 200 L', 2, 'und', 0, loc('Junto al calentador')),
+    item('Mangueras de grado alimenticio (rollos)', 3, 'rollos', 1, loc('Estantería de alambre')),
+    item('Accesorios inox (válvulas, codos, abrazaderas clamp)', 20, 'und', 5, loc('Estantería de alambre')),
+    item('Membranas / cartuchos de ósmosis (SURO)', 2, 'und', 1, loc('Estantería de alambre')),
+    item('Cartuchos de sedimento', 4, 'und', 2, loc('Estantería de alambre')),
+    item('Hidrolavadora INGCO', 1, 'und', 1, loc('Junto a la estantería')),
+    item('Escaleras (fibra de vidrio y aluminio)', 2, 'und', 1, loc('Pared este')),
+    item('Pintura y selladores', 6, 'gal', 0, { ...loc('Repisa de químicos'), notes: 'Guardar aparte de lo que toca la cereza.' }),
+    item('Tanque inox (guardado)', 1, 'und', 0, loc('Tras la cortina de PVC')),
+    item('Chillers (guardados)', 2, 'und', 0, loc('Tras la cortina de PVC'))
+  ];
+}
+
 /** Completa un inventario guardado con lo que agregaron versiones nuevas (almacenes, campos). */
 export function ensureInventory(inv) {
   inv.warehouses ||= {};
-  for (const w of WAREHOUSES) inv.warehouses[w.id] ||= [];
+  for (const w of WAREHOUSES) inv.warehouses[w.id] ||= w.id === 'bodega' ? bodegaItems() : [];
   for (const items of Object.values(inv.warehouses)) for (const it of items) if (!it.kind) it.kind = inferKind(it.unit);
   inv.log ||= [];
   return inv;
@@ -153,7 +174,8 @@ export function findWarehouseInText(text) {
     ['cuarto_frio', ['cuarto frio', 'frio', 'camara fria']],
     ['materia_prima', ['materia prima', 'pergamino', 'bodega de materia']],
     ['producto_terminado', ['producto terminado', 'terminado']],
-    ['muestras', ['muestra', 'muestras']]
+    ['muestras', ['muestra', 'muestras']],
+    ['bodega', ['bodega', 'repuesto', 'repuestos']]
   ];
   for (const [id, words] of map) if (words.some((w) => t.includes(w))) return id;
   return null;

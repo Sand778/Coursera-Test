@@ -47,6 +47,30 @@ class Builder {
   }
 }
 
+let _diamondTex = null;
+/** Lámina de aluminio con relieve de diamante (piso del cuarto frío). */
+function diamondTexture() {
+  if (_diamondTex) return _diamondTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#c9cfd3';
+  g.fillRect(0, 0, 64, 64);
+  g.strokeStyle = '#eef2f4';
+  g.lineWidth = 3;
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) {
+    const x = i * 16 + (k % 2) * 8;
+    const y = k * 16;
+    g.beginPath();
+    if ((i + k) % 2) { g.moveTo(x + 2, y + 10); g.lineTo(x + 10, y + 4); } else { g.moveTo(x + 2, y + 4); g.lineTo(x + 10, y + 10); }
+    g.stroke();
+  }
+  _diamondTex = new THREE.CanvasTexture(c);
+  _diamondTex.wrapS = _diamondTex.wrapT = THREE.RepeatWrapping;
+  _diamondTex.repeat.set(10, 14);
+  return _diamondTex;
+}
+
 const tint = (o, fallback) => o.color || getType(o.type).color || fallback;
 
 const BUILDERS = {
@@ -303,7 +327,16 @@ const BUILDERS = {
     b.box(0.14, 0.06, 0.01, mat('#d50000', { rough: 0.3, emissive: '#ff1744' }), doorX + 0.75, 2.4, d / 2 + 0.125);
     b.box(0.12, 0.2, 0.05, M.darkSteel(), doorX + 0.35, 1.0, d / 2 + 0.06);
     if (p.rearDoorX != null) b.box(0.2, 0.05, 0.05, M.darkSteel(), p.rearDoorX + 0.3, 1.05, -d / 2 - 0.06);
-    if (b.notLow()) {
+    // piso de aluminio antideslizante (lámina de diamante), luz de techo y luz de emergencia
+    if (p.floor === 'diamond') b.box(w - 0.16, 0.015, d - 0.16, mat('#c9cfd3', { rough: 0.3, metal: 0.85, map: diamondTexture() }), 0, 0.004, 0);
+    if (p.lights) {
+      b.box(0.22, 0.06, 0.22, M.light(), 0, h - 0.08, 0);
+      if (p.rearDoorX != null) {
+        b.box(0.36, 0.12, 0.09, M.white(), p.rearDoorX, 2.2, -d / 2 + 0.1);
+        for (const sx of [-1, 1]) b.box(0.08, 0.06, 0.03, M.light(), p.rearDoorX + sx * 0.1, 2.24, -d / 2 + 0.16);
+      }
+    }
+    if (b.notLow() && !p.empty) {
       b.box(0.9, 1.8, 0.5, M.steel(), -w / 2 + 0.6, 0.05, -d / 2 + 0.4);
       b.box(1.2, 0.8, 0.9, M.cardboard(), w / 2 - 0.8, 0.05, -d / 2 + 0.6);
     }
