@@ -273,7 +273,31 @@ test('baño con vestíbulo, lavamanos, inodoro, ducha y ventanita; cuarto frío 
   assert.ok(site.rooms.some((r) => r.name === 'Vestíbulo') && site.rooms.some((r) => r.name === 'Baño'));
   const cold = objects.find((o) => o.type === 'cuarto_frio');
   assert.ok(cold.params.empty && cold.params.floor === 'diamond');
-  assert.equal(def.photos.length, 52);
-  assert.equal(new Set(def.photos.map((p) => p.n)).size, 52);
+  assert.equal(def.photos.length, 60);
+  assert.equal(new Set(def.photos.map((p) => p.n)).size, 60);
+  reset();
+});
+
+test('datos de placa: flotación TS-X200E y secador TS-ZD15, 5,1 kW, capacidad de referencia y energía por lote', async () => {
+  const { linePower, batchEnergy } = await import('../src/prod/energy.js');
+  const { objects } = plant();
+  const washer = objects.find((o) => o.type === 'lavadora_burbujas');
+  const dryer = objects.find((o) => o.type === 'secador_aire');
+  assert.equal(washer.specs.model, 'TS-X200E');
+  assert.equal(washer.specs.powerKw, 2.6);
+  assert.equal(dryer.specs.model, 'TS-ZD15');
+  assert.equal(dryer.specs.powerKw, 2.5);
+  assert.ok(washer.specs.components.some((c) => /PXG-0\.75/.test(c.model) && c.amps === '6,0'));
+  assert.ok(dryer.specs.components.some((c) => /PT-MVE 200\/1-40/.test(c.model) && c.count === 2));
+  assert.equal(washer.rate, 1000);
+  const pw = linePower(objects);
+  assert.ok(Math.abs(pw.kw - 5.1) < 1e-9);
+  assert.ok(Math.abs(pw.amps - 23.18) < 0.01);
+  const e = batchEnergy(1360, 900, pw.kw);
+  assert.ok(Math.abs(e.hours - 1360 / 900) < 1e-9);
+  assert.ok(Math.abs(e.kwh - (1360 / 900) * 5.1) < 1e-9);
+  // con el pesaje a 900 kg/h la línea queda en ~900 kg/h con 4 personas
+  const sm = staffingModel({ site: def.site, objects }, 4);
+  assert.ok(sm.throughputFor(4) >= 850 && sm.throughputFor(4) <= 1000, `línea ${sm.throughputFor(4)} kg/h`);
   reset();
 });

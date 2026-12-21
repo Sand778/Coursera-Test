@@ -7,6 +7,8 @@ import { beltById, getType } from '../core/catalog.js';
 import { $, $$, h, modal, toast, confirmDialog } from './dom.js';
 import { processImage, looksLikeImage } from '../ai/images.js';
 import { updatePlantFromPhotos, describeApiError } from '../ai/claude.js';
+import { specsHtml } from './specs.js';
+import { linePower, batchEnergy } from '../prod/energy.js';
 import { plantDef, hasUpdate, plantRecommendations, plantObservations, plantPhotos, savePhoto, updatePhoto, deletePhoto, scaleLayout, originalLayout } from '../plants/plantTools.js';
 
 const PRIO = { alta: 'alta', media: 'media', baja: 'baja' };
@@ -22,6 +24,11 @@ export async function panelPlant(ctl, el) {
   const obs = plantObservations(p);
   const c = p.calib || { sx: 1, sz: 1 };
   const calibrated = Math.abs(c.sx - 1) > 0.001 || Math.abs(c.sz - 1) > 0.001;
+  const objs = ctl.current().objects;
+  const equip = objs.filter((o) => o.specs);
+  const pw = linePower(objs);
+  const kgH = ctl.analytics?.throughput || 0;
+  const en = batchEnergy(1000, kgH, pw.kw, ctl.production?.units?.kwhPrice || 0);
   const byBelt = ['white', 'yellow', 'green', 'black'].map((b) => ({ b, list: obs.filter((o) => o.belt === b) })).filter((g) => g.list.length);
   el.innerHTML = `
     <h3>🏠 ${h(p.name)}</h3>
@@ -37,6 +44,13 @@ export async function panelPlant(ctl, el) {
       </div>
       ${hasUpdate(p) ? `<div class="card" style="margin-top:8px;border-color:#ffb300"><b>Hay una versión nueva del modelo (v${def.version}).</b><p class="muted">Se actualizan muros y equipos de las fotos; lo que usted agregó se conserva.</p><button class="btn primary small" id="plUpgrade">⬆ Actualizar al modelo nuevo</button></div>` : ''}
     </div>
+
+    ${equip.length ? `<h4>⚙️ Equipos de la línea (datos de placa)</h4>
+    <div class="card small">
+      <div class="metric-grid"><div class="metric"><small>Potencia instalada</small><b>${fmt(pw.kw, 1)} kW</b></div><div class="metric"><small>Corriente a ${pw.voltage} V${pw.single ? ' (1 fase)' : ''}</small><b>${fmt(pw.amps, 0)}–${fmt(pw.ampsPF, 0)} A</b></div><div class="metric"><small>Línea</small><b>${fmt(kgH, 0)} kg/h</b></div><div class="metric"><small>Energía por canasta</small><b>${fmt(en.kwhPerCrate, 2)} kWh</b></div><div class="metric"><small>Energía por tonelada</small><b>${fmt(en.kwh, 1)} kWh</b></div>${en.costPerCrate != null ? `<div class="metric"><small>Costo por canasta</small><b>${fmt(en.costPerCrate, 3)} USD</b></div>` : ''}</div>
+      <p class="muted">Con los dos equipos a plena potencia. La corriente va de ${fmt(pw.amps, 0)} A (carga resistiva) a ${fmt(pw.ampsPF, 0)} A (motores con factor de potencia 0,8): conviene que un electricista confirme que el circuito y el breaker la soportan. La capacidad de la línea es la del equipo o puesto más lento (pestaña Personal); el costo por canasta aparece al poner el precio del kWh en Producción.</p>
+      ${equip.map((o) => `<details class="card small"><summary><b>${getType(o.type).icon} ${h(o.name)}</b> <span class="muted">· ${h(o.specs.model || '')} · ${fmt(o.specs.powerKw || 0, 1)} kW · capacidad usada ${fmt(o.rate || 0, 0)} kg/h</span></summary>${specsHtml(o.specs)}<button class="btn small" data-eq="${h(o.id)}">⌖ Ver en 3D</button></details>`).join('')}
+    </div>` : ''}
 
     <h4>📸 Fotos de la planta (${photos.length})</h4>
     <div class="card small">
@@ -99,7 +113,10 @@ export async function panelPlant(ctl, el) {
     if (!t) return;
     if (t.dataset.ph) openPhoto(ctl, photos.find((x) => x.id === t.dataset.ph));
     else if (t.dataset.pn) openPhoto(ctl, photos.find((x) => x.builtin && String(x.n) === t.dataset.pn));
-    else if (t.dataset.rv) ctl.showRecommendation(recs.find((r) => r.id === t.dataset.rv));
+    else if (t.dataset.eq) {
+      const o = objs.find((x) => x.id === t.dataset.eq);
+      if (o) ctl.select(o.id);
+    } else if (t.dataset.rv) ctl.showRecommendation(recs.find((r) => r.id === t.dataset.rv));
     else if (t.dataset.ra) ctl.addRecommendation(recs.find((r) => r.id === t.dataset.ra));
     else if (t.dataset.belt) ctl.applyBelt(t.dataset.belt);
   };

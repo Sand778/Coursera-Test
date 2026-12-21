@@ -3,6 +3,9 @@
 import { TYPES, getType, ALL_ZONES } from '../core/catalog.js';
 import { warehouseById } from '../prod/inventory.js';
 import { $, $$, h } from './dom.js';
+import { specsHtml } from './specs.js';
+import { openPhoto } from './plantPanel.js';
+import { plantPhotos } from '../plants/plantTools.js';
 import { Vector3 } from 'three';
 
 export function renderProps(ctl, o, { live = false } = {}) {
@@ -48,6 +51,7 @@ export function renderProps(ctl, o, { live = false } = {}) {
     <div class="grid2" style="margin-top:6px"><label class="field">Color<input type="color" data-k="color" value="${o.color || t.color}" ${editable ? '' : 'disabled'} style="height:34px;padding:2px"/></label>
     <label class="check" style="margin-top:16px"><input type="checkbox" data-k="fixed" ${o.fixed ? 'checked' : ''} ${editable ? '' : 'disabled'}/> 📌 Fijo (los belts no lo mueven)</label></div>
     <label class="field" style="margin-top:6px">Notas<textarea data-k="notes" ${editable ? '' : 'disabled'}>${h(o.notes || '')}</textarea></label>
+    ${o.specs ? `<details class="card small" style="margin-top:6px" open><summary><b>⚙️ Ficha técnica (datos de placa)</b></summary>${specsHtml(o.specs)}</details>` : ''}
     ${o.photo ? `<img class="photo" src="${o.photo}" alt="Foto de referencia"/>` : ''}
     <p class="small muted">${o.userAdded ? 'Agregado por usted · ' : ''}Origen: ${h(o.source || 'manual')}${o.confidence != null ? ` · confianza IA ${Math.round(o.confidence * 100)} %` : ''}</p>
     <div class="row wrap"><button class="btn small" id="ppDup">⧉ Duplicar</button><button class="btn small danger" id="ppDel">🗑️ Eliminar</button></div>`;
@@ -58,6 +62,14 @@ export function renderProps(ctl, o, { live = false } = {}) {
   $('#ppRot90', box).onclick = () => editable && ctl.updateSelected({ rotY: ((o.rotY || 0) + 90) % 360 });
   $('#ppDup', box).onclick = () => ctl.duplicateSelected();
   $('#ppDel', box).onclick = () => ctl.deleteSelected();
+  $$('[data-pn]', box).forEach(
+    (b) =>
+      (b.onclick = async () => {
+        const list = ctl.plantPhotos || (await plantPhotos(ctl.project));
+        const ph = list.find((x) => x.builtin && String(x.n) === b.dataset.pn);
+        if (ph) openPhoto(ctl, ph);
+      })
+  );
   $$('[data-k]', box).forEach((inp) => {
     inp.onchange = () => {
       const k = inp.dataset.k;

@@ -34,8 +34,12 @@
 // inox con su chiller, la hidrolavadora, repuestos y herramientas. El baño tiene vestíbulo
 // (puerta de madera), lavamanos, inodoro, ducha y ventanita; el cuarto frío está vacío, con piso
 // de aluminio, y su puerta gris queda al centro.
+//
+// Versión 7: datos de placa de la flotación (Tengsheng TS-X200E, 2,6 kW) y del secador
+// (Tengsheng TS-ZD15, 2,5 kW) con sus motores (soplador de burbujas PXG-0.75 de 0,75 kW y dos
+// vibradores PT-MVE 200/1-40). Capacidad de referencia del fabricante: 1000 kg/h.
 
-export const BOQUETE_VERSION = 6;
+export const BOQUETE_VERSION = 7;
 
 const W = 9.5; // ancho total del terreno modelado (incluye el exterior al este)
 const WP = 7.2; // ancho de la sala de proceso (de la pared de las canastas a la de las ventanas)
@@ -123,7 +127,7 @@ export const boqueteSite = {
     { x: 2.05, z: 19.55, label: 'Pesaje' }
   ],
   crateFlow: {
-    perHour: 30, // canastas de 20 kg por hora a plena capacidad (600 kg/h)
+    perHour: 45, // canastas de 20 kg por hora con la línea a 900 kg/h (el pesaje es el puesto más lento)
     fillPoint: { x: 3.2, z: 20.95 },
     maxLevels: 6,
     supermarket: { x0: 1.85, x1: 3.05, z0: 21.6, z1: 22.9 },
@@ -288,11 +292,13 @@ export const boqueteSite = {
     ],
     green: [
       { tool: 'Trabajo estandarizado por lote', title: 'Un lote = una finca', what: 'Cada finca se procesa por separado: un color de cintillo por finca, registro del lote (finca, fecha, sacos, canastas y kg) y, al cambiar de finca, se vacía la flotación, se cambia el agua y se termina el pallet antes de empezar el siguiente.', why: 'Sin mezcla de fincas se puede pagar y vender cada café por su calidad y rastrear cualquier reclamo hasta la finca y el día.' },
+      { tool: 'Mantenimiento autónomo (TPM) con los datos de placa', title: 'Revisar los equipos contra su placa', what: 'Lista diaria y semanal: corriente del soplador de burbujas (placa 6,0 A) y de los vibradores (0,83 A), pernos de los vibradores apretados, toma de aire del soplador limpia y seca, tubo de ozono sin humedad, banda elevadora centrada y horas de trabajo de cada equipo.', why: 'Un motor que consume más corriente que su placa avisa antes de quemarse: se detecta la falla a tiempo y la línea no se detiene en plena cosecha.', list: ['Soplador PXG-0.75: ≤ 6,0 A, 220 V', 'Vibradores PT-MVE: ≤ 0,83 A (Δ 220 V), pernos apretados', 'Flotación 2,6 kW + secador 2,5 kW = 5,1 kW', 'Registrar horas de operación por equipo'] },
       { tool: 'Balanceo de puestos', title: '3 puestos fijos + 1 ayudante general', what: '1) Flotación: abre los sacos y vigila el agua con ozono. 2) Llenado: recibe la cereza al final del secador y cambia la canasta llena. 3) Pesaje: pesa a 20 kg, pone el cintillo y arma el pallet. 4) Ayudante: mueve pallets (portón → flotación, pallets → cuarto frío), repone canastas vacías y cubre relevos.', why: 'Con menos de 3 personas los puestos se turnan y la línea se detiene a ratos; el ayudante evita que los puestos fijos dejen la línea para mover pallets o ir al baño.' }
     ],
     black: [
       { tool: 'SMED (cambio rápido)', title: 'Cambio de finca en minutos', what: 'Lista de pasos para el cambio de lote: cerrar el pallet de la finca anterior, vaciar flotes, cambiar el agua y verificar el ozono, limpiar la salida del secador, cambiar el color de cintillo y abrir la planilla del nuevo lote. Lo que se puede preparar antes (canastas, cintillos, pallet vacío) se prepara mientras la línea corre.', why: 'Cada minuto de cambio es un minuto sin producir; estandarizarlo reduce la parada y el riesgo de mezclar fincas.' },
-      { tool: 'Ergonomía (NIOSH)', title: 'Canastas de 20 kg', what: 'Rotar los puestos de llenado y pesaje cada 2 horas, apilar las canastas entre la rodilla y el hombro, usar el gato para mover los pallets y la faja lumbar solo como recordatorio de postura.', why: 'Levantar unas 30 canastas por hora es una carga alta para la espalda: rotar y no apilar por encima del hombro previene lesiones y ausencias.' }
+      { tool: 'OEE de la línea', title: 'Eficiencia contra la capacidad de placa', what: 'OEE = disponibilidad × rendimiento × calidad. Disponibilidad: horas que la línea corre ÷ horas del turno. Rendimiento: kg/h reales (Producción) ÷ capacidad de referencia (1000 kg/h). Calidad: canastas dentro de 20 ± 0,2 kg ÷ canastas pesadas.', why: 'Separa las pérdidas: paradas (cambios de finca, fallas), velocidad (alimentación irregular) y calidad (canastas fuera de peso). Así se ataca la que más pesa.' },
+      { tool: 'Ergonomía (NIOSH)', title: 'Canastas de 20 kg', what: 'Rotar los puestos de llenado y pesaje cada 2 horas, apilar las canastas entre la rodilla y el hombro, usar el gato para mover los pallets y la faja lumbar solo como recordatorio de postura.', why: 'Con la línea a su capacidad se levantan unas 45 canastas por hora: es una carga alta para la espalda. Rotar y no apilar por encima del hombro previene lesiones y ausencias.' }
     ]
   },
   // Orden de la bodega por belt (5S): la optimización de la sala no la toca; cada nivel la ordena un
@@ -355,6 +361,49 @@ export const boqueteSite = {
 // [tipo, nombre, x, z, rotY, extra]
 const O = (type, name, x, z, rotY = 0, extra = {}) => ({ type, name, x, z, rotY, ...extra });
 
+// Datos de placa (fotos 53–60). La capacidad en kg/h no está en las placas: la de referencia es
+// la que publica el fabricante para el modelo TS-X200 (verduras); hay que confirmarla con cereza.
+const FLOTACION = {
+  name: 'Bubble washer (lavadora de burbujas con ozono)',
+  maker: 'Zhaoqing Tengsheng Machinery Co., Ltd (China)',
+  model: 'TS-X200E',
+  serial: 'TS2730',
+  date: '2026-05-26',
+  powerKw: 2.6,
+  voltage: 220,
+  hz: 60,
+  phases: 1,
+  capacityKgH: 1000,
+  size: '≈ 2,25 × 0,94 × 1,28 m (TS-X200 de catálogo; la versión E trae banda elevadora)',
+  capacityNote: 'La placa no indica la capacidad. El fabricante publica 1000 kg/h para el TS-X200 con verduras; con cereza de café hay que confirmarla cronometrando un lote (kg ÷ horas de línea).',
+  components: [
+    { name: 'Soplador de anillo «bomba gris» (hace las burbujas)', model: 'POPULA PXG-0.75 · motor YY801-2', powerKw: 0.75, voltage: 220, hz: 60, phases: 1, amps: '6,0', rpm: 3360, extra: 'Caudal 40–70 m³/h · presión 11,9–7,4 kPa · vacío 8 kPa · IP44 · aislamiento B · eficiencia IE2 75 % · servicio continuo S1 · fabricado 2026-04' },
+    { name: 'Bomba de agua «bomba azul» (recircula y rocía el agua)', model: 'sin placa en las fotos' },
+    { name: 'Generador de ozono (tubo y fuente de alto voltaje)', model: 'sin placa en las fotos' },
+    { name: 'Motor de la banda elevadora', model: 'sin placa en las fotos' }
+  ],
+  photos: [54, 55, 56, 57, 58]
+};
+const SECADOR = {
+  name: 'Vibrator air dryer (secador vibratorio por aire)',
+  maker: 'Zhaoqing Tengsheng Machinery Co., Ltd (China)',
+  model: 'TS-ZD15',
+  serial: 'TS2729',
+  date: '2026-05-26',
+  powerKw: 2.5,
+  voltage: 220,
+  hz: 60,
+  phases: 1,
+  capacityKgH: null,
+  size: '≈ 2,5 × 1,05 × 1,45 m (TS-ZD15 de catálogo, versión de 380 V)',
+  capacityNote: 'El fabricante no publica la capacidad del TS-ZD15. Se compró junto con la flotación (series consecutivas TS2729 y TS2730, misma fecha), así que se toma la misma capacidad de la línea: 1000 kg/h. Confirmar con un lote cronometrado.',
+  components: [
+    { name: 'Vibradores (motores naranja: sacuden la malla)', count: 2, model: 'PUTIAN PT-MVE 200/1-40', powerKw: 0.05, powerLabel: 'potencia de vibración', voltage: 'Δ 220 / Y 380', hz: 50, phases: 3, amps: '0,83 (Δ) / 0,48 (Y)', rpm: 960, extra: 'Fuerza de vibración 1,8 kN · 6 polos · IP66 · aislamiento H · S1 · 19,5 kg cada uno · fabricados 2026-04. Son trifásicos de 50 Hz: confirmar cómo los alimenta el tablero del secador (variador).' },
+    { name: 'Sopladores (ventiladores negros con motor gris: soplan aire sobre la cereza)', count: 4, model: 'sin placa en las fotos', extra: 'Se llevan casi toda la potencia del secador (≈ 0,5 kW cada uno, estimado).' }
+  ],
+  photos: [53, 59, 60]
+};
+
 export const boqueteObjects = [
   // ---------- Estructura y equipos fijos ----------
   O('cuarto_frio', 'Cuarto frío', 1.6, 6.25, 0, { w: CX, d: 4.4, h: 2.75, fixed: true, params: { doorX: -0.95, rearDoorX: 0.15, panelColor: '#eef1f3', empty: true, floor: 'diamond', lights: true }, notes: 'Panel aislado, vacío y limpio, con piso de aluminio antideslizante. Puerta principal hacia la sala (controlador de temperatura: marcaba 6,4 °C) y puerta gris al centro del fondo, hacia la entrada. Aquí terminan las canastas pesadas, por finca.' }),
@@ -371,9 +420,9 @@ export const boqueteObjects = [
   O('pallet_sacos', 'Pallet con sacos recibidos (finca en proceso)', 5.0, 1.75, 0, { h: 1.0, zone: 'recepcion', fixed: true, notes: 'Los sacos llegan por el portón y se bajan en pallets. 1 saco = 2 latas ≈ 27,2 kg.' }),
   O('pallet_sacos', 'Pallet con sacos en espera', 5.0, 2.95, 0, { h: 0.75, zone: 'recepcion', fixed: true }),
   O('pallet_sacos', 'Pallet de sacos en la flotación (se abren aquí)', 5.8, 16.3, 0, { h: 0.75, zone: 'lavado', fixed: true, notes: 'El ayudante trae el pallet con el gato; en la cabecera de la flotación se abren los sacos y la cereza se vierte al agua.' }),
-  O('lavadora_burbujas', 'Flotación (lavadora de burbujas con ozono)', 5.8, 18.75, 90, { fixed: true, rate: 600, crewMin: 1, crewMax: 1, notes: 'Al fondo de la sala, a lo largo de la pared de las ventanas (con el gabinete de agua entre ella y la pared). La banda azul sube la cereza al secador.' }),
-  O('ozonizador', 'Generador de ozono', WP - 0.22, 19.3, 90, { y: 1.3, fixed: true }),
-  O('secador_aire', 'Secador por aire (pegado a la flotación)', 5.05, 20.95, 180, { zone: 'secado', fixed: true, rate: 600, crewMin: 1, crewMax: 1, notes: 'Perpendicular a la flotación y pegado a ella, a unos 2 m de la pared del fondo. La cereza avanza hacia el oeste y al final una persona la recibe en canastas.' }),
+  O('lavadora_burbujas', 'Flotación (lavadora de burbujas con ozono)', 5.8, 18.75, 90, { fixed: true, rate: 1000, crewMin: 1, crewMax: 1, notes: 'Tengsheng TS-X200E · 2,6 kW · 220 V 60 Hz monofásico. Al fondo de la sala, a lo largo de la pared de las ventanas (con el gabinete de agua entre ella y la pared). El soplador gris hace las burbujas, la bomba azul recircula el agua y la banda sube la cereza al secador.', specs: FLOTACION }),
+  O('ozonizador', 'Generador de ozono (integrado en la flotación)', 5.1, 19.7, 270, { y: 0.35, fixed: true, notes: 'Tubo de ozono y fuente de alto voltaje montados en el costado de la flotación, sobre la bomba azul.' }),
+  O('secador_aire', 'Secador por aire (pegado a la flotación)', 5.05, 20.95, 180, { zone: 'secado', fixed: true, rate: 1000, crewMin: 1, crewMax: 1, notes: 'Tengsheng TS-ZD15 · 2,5 kW · 220 V 60 Hz monofásico. Perpendicular a la flotación y pegado a ella, a unos 2 m de la pared del fondo. Cuatro sopladores negros soplan aire sobre la malla y dos vibradores naranja la sacuden; la cereza avanza hacia el oeste y al final una persona la recibe en canastas.', specs: SECADOR }),
   O('canastas', 'Canastas vacías para el llenado', 2.7, 22.25, 0, { w: 0.6, d: 0.8, h: 1.25, zone: 'envases', role: 'supermercado' }),
   O('pallet_canastas', 'Pallet de canastas llenas (por pesar)', 3.2, 19.55, 0, { h: 0.8, zone: 'empaque', fixed: true, notes: 'A la izquierda de quien llena: aquí se ponen las canastas llenas para pesarlas.' }),
   O('bascula_columna', 'Pesa de canastas (20 kg)', 2.0, 20.6, 0, { zone: 'empaque', fixed: true, rate: 900, crewMin: 1, crewMax: 1, notes: 'Cada canasta se pesa a 20 kg y se le pone el cintillo del color de la finca.' }),
@@ -478,7 +527,16 @@ export const boquetePhotos = [
   { n: 49, title: 'Bodega: repisas altas con canastas', area: 'Bodega', x: 2.2, z: 26.9, yaw: 240 },
   { n: 50, title: 'Bodega: vista general', area: 'Bodega', x: 3.2, z: 28.0, yaw: 40 },
   { n: 51, title: 'Bodega: canastas, estantería y calentador', area: 'Bodega', x: 4.0, z: 27.2, yaw: 50 },
-  { n: 52, title: 'Bodega: barriles, lavavajillas y escaleras', area: 'Bodega', x: 4.6, z: 27.0, yaw: 90 }
+  { n: 52, title: 'Bodega: barriles, lavavajillas y escaleras', area: 'Bodega', x: 4.6, z: 27.0, yaw: 90 },
+  // Placas de los equipos (versión 7)
+  { n: 53, title: 'Placa del secador: Tengsheng TS-ZD15, 2,5 kW, 220 V 60 Hz monofásico', area: 'Equipos (placas)', x: 4.4, z: 19.9, yaw: 160 },
+  { n: 54, title: 'Placa de la flotación: Tengsheng TS-X200E, 2,6 kW, 220 V 60 Hz monofásico', area: 'Equipos (placas)', x: 4.6, z: 18.2, yaw: 95 },
+  { n: 55, title: 'Soplador de burbujas («bomba gris») bajo la flotación', area: 'Equipos (placas)', x: 4.6, z: 19.4, yaw: 100 },
+  { n: 56, title: 'Placa del motor del soplador: 750 W, 220 V, 6,0 A, 3360 rpm, IP44', area: 'Equipos (placas)', x: 4.6, z: 19.4, yaw: 100 },
+  { n: 57, title: 'Etiqueta del soplador PXG-0.75: 40–70 m³/h, 11,9–7,4 kPa', area: 'Equipos (placas)', x: 4.6, z: 19.4, yaw: 100 },
+  { n: 58, title: 'Bomba azul y generador de ozono en el costado de la flotación', area: 'Equipos (placas)', x: 4.5, z: 19.6, yaw: 90 },
+  { n: 59, title: 'Placa de un vibrador del secador: PT-MVE 200/1-40, 1,8 kN, Δ 220 V 0,83 A, 50 Hz', area: 'Equipos (placas)', x: 4.4, z: 19.9, yaw: 150 },
+  { n: 60, title: 'Secador: sopladores negros y vibrador naranja', area: 'Equipos (placas)', x: 3.4, z: 19.8, yaw: 95 }
 ].map((p) => ({ ...p, src: `plantas/boquete/${String(p.n).padStart(2, '0')}.jpg` }));
 
 /**
@@ -549,7 +607,12 @@ export const boqueteObservations = [
   { id: 'bodega-mangueras', title: 'Mangueras de grado alimenticio en el piso y accesorios inox sueltos', belt: 'yellow', category: '5S / BPM', photos: [44, 38, 51], action: 'Mangueras en carrete o colgadas, con los extremos tapados; accesorios inox en cajas rotuladas por tipo.' },
   { id: 'bodega-equipos', title: 'Tanque inox y chillers guardados sin uso tras la cortina de PVC', belt: 'yellow', category: '5S – Seiri', photos: [37, 47], action: 'Etiqueta roja: decidir si se usan, se venden o se guardan cubiertos; mientras tanto, no apoyar cosas encima.' },
   { id: 'bodega-gas', title: 'Calentador con quemador y cilindro de gas junto a canastas y bidones', belt: 'green', category: 'SST', photos: [40, 41, 50], action: 'Cilindro de gas asegurado con cadena, ventilación, nada combustible alrededor y extintor ABC cerca de la salida.' },
-  { id: 'rampa', title: 'Rampa de concreto entre la sala y la bodega', belt: 'green', category: 'SST', photos: [46], action: 'Señalizar el borde y el cambio de nivel; pasar despacio con el gato cargado.' }
+  { id: 'rampa', title: 'Rampa de concreto entre la sala y la bodega', belt: 'green', category: 'SST', photos: [46], action: 'Señalizar el borde y el cambio de nivel; pasar despacio con el gato cargado.' },
+  // Datos de placa (versión 7)
+  { id: 'soplador-ip44', title: 'El soplador gris de la flotación es IP44 y está en el piso mojado, bajo el tanque', belt: 'white', category: 'SST / Mantenimiento', photos: [55, 56], action: 'IP44 aguanta salpicaduras, no chorros: al lavar no dirigir la hidrolavadora hacia el soplador ni la bomba; cubrirlos y revisar que la toma de aire del soplador no chupe agua.' },
+  { id: 'capacidad-placa', title: 'Las placas no dicen cuántos kg/h procesa la línea', belt: 'green', category: 'Calidad (Medir)', photos: [53, 54], action: 'El fabricante publica 1000 kg/h para la flotación TS-X200 (verduras). Cronometrar un lote de cereza (kg recibidos ÷ horas de línea), registrarlo en Producción y ajustar la capacidad (kg/h) de cada equipo en Propiedades.' },
+  { id: 'carga-electrica', title: 'La línea consume hasta 5,1 kW a 220 V monofásico (≈ 23–29 A)', belt: 'green', category: 'SST', photos: [53, 54], action: 'Confirmar con un electricista que el circuito y el breaker soportan los dos equipos funcionando juntos, y que tienen conexión a tierra y protección diferencial (zona húmeda).' },
+  { id: 'vibradores-50hz', title: 'Los vibradores del secador son trifásicos de 50 Hz y la planta es monofásica de 60 Hz', belt: 'green', category: 'Mantenimiento', photos: [59, 60], action: 'Preguntar al proveedor o al electricista cómo se alimentan (variador) y a qué frecuencia trabajan; revisar cada semana el apriete de los pernos de los vibradores, que se aflojan con la vibración.' }
 ];
 
 export const boquetePlant = {

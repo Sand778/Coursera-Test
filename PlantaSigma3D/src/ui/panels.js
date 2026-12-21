@@ -383,6 +383,7 @@ function panelProduction(ctl, el) {
       <label class="field">kg por carga<input type="number" step="1" id="uG" value="${u.kgPerCarga}"/></label>
       <label class="field">Meta diaria (kg)<input type="number" step="10" id="mD" value="${prod.dailyTargetKg}"/></label>
       <label class="field">Horas por turno<input type="number" step="0.5" id="mH" value="${prod.shiftHours}"/></label>
+      <label class="field">Precio de la energía (USD/kWh)<input type="number" step="0.01" min="0" id="uE" value="${u.kwhPrice || 0}"/></label>
     </div>
     <button class="btn small" id="uReset" style="margin-top:6px">Restaurar equivalencias (saco = 2 latas, lata = 13,6 kg, caja = 20 kg)</button>`;
   bindBatchCard(ctl, el);
@@ -437,6 +438,11 @@ function panelProduction(ctl, el) {
   num('uT', 'boxTolerance');
   num('uA', 'kgPerArroba');
   num('uG', 'kgPerCarga');
+  $('#uE', el).onchange = (e) => {
+    u.kwhPrice = Math.max(0, parseFloat(e.target.value) || 0);
+    ctl.markDirty('production');
+    ctl.renderPanel();
+  };
   num('mD', 'dailyTargetKg', prod);
   num('mH', 'shiftHours', prod);
   $('#dfU', el).onchange = (e) => {
@@ -538,7 +544,7 @@ function panelSettings(ctl, el) {
     <h4>Datos</h4>
     <div class="row wrap"><button class="btn" id="dtExport">⬇ Exportar proyecto (JSON)</button><button class="btn" id="dtImport">⬆ Importar proyecto</button></div>
     <h4>Acerca de</h4>
-    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.5.0</dd></dl></div>`;
+    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.6.0</dd></dl></div>`;
   $('#siIn', el).value = sideOf(p.site.dockIn);
   $('#siOut', el).value = sideOf(p.site.dockOut);
   $('#stSaveKey', el).onclick = async () => {

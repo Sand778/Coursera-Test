@@ -8,6 +8,7 @@ import { unitLabel, makeEntry } from '../prod/production.js';
 import { makeBatch, sampleFor, expectedCrates, describeExpected, batchSummary, observedYield, SAMPLING_DEFAULTS } from '../prod/batches.js';
 import { convert } from '../prod/production.js';
 import { addNewItem, updateItem } from '../prod/inventory.js';
+import { linePower, batchEnergy, describeEnergy } from '../prod/energy.js';
 
 const COLORS = [
   ['#fdd835', 'Amarillo'],
@@ -30,6 +31,9 @@ export function batchCardHtml(ctl) {
   const sp = prod.sampling;
   const obs = observedYield(prod.batches);
   const list = [...prod.batches].reverse().slice(0, 20);
+  const pw = linePower(ctl.current().objects);
+  const kgH = ctl.analytics?.throughput || 0;
+  const energyOf = (kg) => (pw.kw > 0 && kgH > 0 ? batchEnergy(kg, kgH, pw.kw, u.kwhPrice || 0) : null);
   return `
     <h4>🧺 Lotes por finca (canastas esperadas y muestreo)</h4>
     <div class="card small">
@@ -56,6 +60,10 @@ export function batchCardHtml(ctl) {
           <div class="row"><b class="grow">${dot(b.color)} ${h(b.finca)}</b><span class="muted">${fmtDate(b.ts)}</span></div>
           <div>${fmt(b.qty, 2)} ${h(unitLabel(b.unit, b.qty))} = ${fmt(b.latas, 1)} latas = ${fmt(b.kg, 1)} kg · cintillo ${h(colorName(b.color))}</div>
           <div>Canastas esperadas: <b>≈ ${fmt(b.expected.mean, 1)}</b> (${fmt(b.expected.min, 1)}–${fmt(b.expected.max, 1)}) · descarte ≈ ${fmt(b.expected.discardKg, 1)} kg</div>
+          ${(() => {
+            const e = energyOf(b.kg);
+            return e ? `<div>Línea: ≈ ${fmt(e.hours, 1)} h · ${fmt(e.kwh, 1)} kWh${e.cost != null ? ` · ${fmt(e.cost, 2)} USD` : ''}</div>` : '';
+          })()}
           <div>Muestra: <b>${fmt(b.sample.total, 0)} g</b> en ${b.sample.increments} porciones de ~${fmt(b.sample.perIncrement, 0)} g (${b.sample.increments} sacos distintos) → ~${fmt(b.sample.juiceMl, 0)} mL de jugo</div>
           ${b.note ? `<div class="muted">${h(b.note)}</div>` : ''}
           <div class="grid2" style="margin-top:6px">
@@ -98,7 +106,10 @@ export function bindBatchCard(ctl, el) {
     const c = convert(qty, unit, u);
     const e = expectedCrates(c.latas, u);
     const s = sampleFor({ units: Math.max(1, Math.round(c.sacos)), unitName: 'sacos' }, sp);
-    $('#btPreview', el).innerHTML = `<div>${unit === 'saco' ? '' : `${fmt(qty, 2)} ${h(unitLabel(unit, qty))} = `}<b>${fmt(c.sacos, 1)} sacos = ${fmt(c.latas, 1)} latas = ${fmt(c.kg, 1)} kg</b></div><div>${h(describeExpected(e))}</div><div style="margin-top:4px"><b>Muestra:</b> ${h(s.text)}</div><div class="muted" style="margin-top:4px">${h(s.why)}</div>`;
+    const pw = linePower(ctl.current().objects);
+    const kgH = ctl.analytics?.throughput || 0;
+    const en = pw.kw > 0 && kgH > 0 ? describeEnergy(batchEnergy(c.kg, kgH, pw.kw, u.kwhPrice || 0), pw, kgH, u.kwhPrice || 0) : '';
+    $('#btPreview', el).innerHTML = `<div>${unit === 'saco' ? '' : `${fmt(qty, 2)} ${h(unitLabel(unit, qty))} = `}<b>${fmt(c.sacos, 1)} sacos = ${fmt(c.latas, 1)} latas = ${fmt(c.kg, 1)} kg</b></div><div>${h(describeExpected(e))}</div>${en ? `<div>${h(en)}</div>` : ''}<div style="margin-top:4px"><b>Muestra:</b> ${h(s.text)}</div><div class="muted" style="margin-top:4px">${h(s.why)}</div>`;
   };
   ['#btQty', '#btUnit'].forEach((id) => ($(id, el).oninput = preview));
   $('#btUnit', el).onchange = preview;

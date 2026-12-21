@@ -279,7 +279,8 @@ export function makeObject(typeId, props = {}) {
     photo: props.photo || null,
     confidence: props.confidence ?? null,
     params: props.params || null,
-    role: props.role || null
+    role: props.role || null,
+    specs: props.specs || null
   };
 }
 

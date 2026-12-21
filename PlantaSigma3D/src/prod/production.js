@@ -13,7 +13,8 @@ export const DEFAULT_UNITS = {
   boxTolerance: 0.2, // ± kg aceptados por caja (control estadístico)
   // Rendimiento de cereza aprovechable tras el flote: 100 latas ≈ 65–68 canastas de 20 kg (por rectificar)
   canastasPor100LatasMin: 65,
-  canastasPor100LatasMax: 68
+  canastasPor100LatasMax: 68,
+  kwhPrice: 0 // precio de la energía (USD por kWh); 0 = no calcular el costo
 };
 
 export const UNIT_ALIASES = [
