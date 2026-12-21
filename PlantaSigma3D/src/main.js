@@ -25,7 +25,10 @@ import { processImage } from './ai/images.js';
 import { dictate, stopDictation, voiceHelp } from './ai/voice.js';
 import { WAREHOUSES, warehouseById, adjustItem, findItem } from './prod/inventory.js';
 import { convert, describeConversion, makeEntry, unitLabel, kgPerUnit } from './prod/production.js';
-import { $, $$, toast, modal, debounce, h, confirmDialog } from './ui/dom.js';
+import { $, $$, toast, modal, debounce, h, confirmDialog, promptDialog } from './ui/dom.js';
+import { dayKey, shortDay, cratesFor, daySummary, findPendingOrder, receiveOrder, suggestColor } from './prod/orders.js';
+import { addOrder } from './ui/ordersPanel.js';
+import { registerBatch } from './ui/batchPanel.js';
 import { renderPanel, TABS, renderWarehouseSide, showConversion } from './ui/panels.js';
 import { renderProps } from './ui/props.js';
 import { openAnalysisModal, openWelcome, openProjectsModal, openCatalog, openPhotoTypeModal } from './ui/dialogs.js';
@@ -962,12 +965,49 @@ class Controller {
         }
         return this.openWarehouse(a.warehouse);
       }
+      case 'production_order': {
+        const finca = a.finca || (await promptDialog('¿De qué finca son las latas?', 'Finca', ''))?.trim();
+        if (!finca) return toast('Sin finca no se agregó a la lista.', 'warn');
+        addOrder(this, { finca, variety: a.variety || '', qty: a.qty, unit: a.unit || 'lata', date: a.date || dayKey(), time: a.time || '' });
+        if (this.activeTab !== 'production') this.openTab('production', false);
+        return;
+      }
+      case 'orders_query': {
+        const d = a.date || dayKey();
+        const list = (this.production.orders || []).filter((o) => o.date === d);
+        if (!list.length) return toast(`No hay latas solicitadas para el ${shortDay(d)}.`, 'info', { action: { label: 'Ver lista', run: () => this.openTab('production') } });
+        const sm = daySummary(list, this.production.units, this.analytics.throughput);
+        return toast(`${shortDay(d)}: ${fmt(sm.latas, 1)} latas de ${list.length} finca(s) → ≈ ${fmt(sm.mean, 1)} canastas de ${fmt(this.production.units.kgPerCaja)} kg. Prepare ${sm.prep}.${sm.hours != null ? ` Línea ≈ ${fmt(sm.hours, 1)} h.` : ''}`, 'info', { timeout: 9000, action: { label: 'Ver lista', run: () => this.openTab('production') } });
+      }
+      case 'crates_for': {
+        const u = this.production.units;
+        const cv = convert(a.qty, a.unit || 'lata', u);
+        const c = cratesFor(cv.latas, u);
+        return toast(`${fmt(a.qty, 2)} ${unitLabel(a.unit || 'lata', a.qty)} = ${fmt(cv.latas, 1)} latas = ${fmt(cv.kg, 0)} kg → ≈ ${fmt(c.mean, 1)} canastas de ${fmt(u.kgPerCaja)} kg (${fmt(c.min, 1)}–${fmt(c.max, 1)}): ${c.full} llenas${c.partialKg ? ` + 1 de ~${fmt(c.partialKg, 0)} kg` : ''}. Prepare ${c.prep}.`, 'info', { timeout: 9000 });
+      }
       case 'production_register': {
         const u = this.production.units;
+        const c = convert(a.qty, a.unit, u);
+        if (a.kind === 'recepcion' && a.finca) {
+          // llegada de una finca: lote (con su recepción) y, si estaba en la lista, el pedido queda recibido
+          const prod = this.production;
+          prod.orders ||= [];
+          const o = findPendingOrder(prod.orders, a.finca);
+          const finca = o?.finca || a.finca;
+          const b = registerBatch(this, { finca, color: o?.color || suggestColor(finca, dayKey(), prod.orders, prod.batches || []), qty: a.qty, unit: a.unit, note: o?.variety || '' });
+          if (o) receiveOrder(o, b);
+          this.markDirty('production');
+          this._invAddCoffee('materia_prima', /pergamino|sacos de cafe/i, c.sacos);
+          this._boxesArrival(c, a.kind);
+          const d = o ? b.latas - o.latas : 0;
+          toast(o ? `${finca}: llegaron ${fmt(b.latas, 1)} de ${fmt(o.latas, 1)} latas solicitadas (${d >= 0 ? '+' : ''}${fmt(d, 1)}) → ≈ ${fmt(b.expected.mean, 1)} canastas.` : `${finca} no estaba en la lista de latas solicitadas: quedó como lote sin pedido (≈ ${fmt(b.expected.mean, 1)} canastas).`, o ? 'ok' : 'warn', { timeout: 8000 });
+          showConversion(this, c, a.kind);
+          if (this.activeTab === 'production') this.renderPanel();
+          return;
+        }
         const e = makeEntry(a.kind, a.qty, a.unit, u);
         this.production.entries.push(e);
         this.markDirty('production');
-        const c = convert(a.qty, a.unit, u);
         // reflejar en inventario
         if (a.kind === 'recepcion') this._invAddCoffee('materia_prima', /pergamino|sacos de cafe/i, c.sacos);
         if (a.kind === 'produccion') this._invAddCoffee('producto_terminado', /20 kg/i, c.totalCajas);

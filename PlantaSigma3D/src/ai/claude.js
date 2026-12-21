@@ -234,9 +234,9 @@ const ACTION_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['action', 'type', 'count', 'target', 'name', 'zone', 'x', 'z', 'dx', 'dz', 'angle', 'axis', 'w', 'd', 'h', 'fixed', 'qty', 'unit', 'warehouse', 'item', 'kind', 'belt', 'staff', 'mode', 'text'],
+        required: ['action', 'type', 'count', 'target', 'name', 'zone', 'x', 'z', 'dx', 'dz', 'angle', 'axis', 'w', 'd', 'h', 'fixed', 'qty', 'unit', 'warehouse', 'item', 'kind', 'belt', 'staff', 'mode', 'text', 'finca', 'variety', 'date', 'time'],
         properties: {
-          action: { type: 'string', enum: ['add', 'move', 'rotate', 'delete', 'resize', 'inventory_adjust', 'inventory_query', 'production_register', 'convert', 'set_staff', 'apply_belt', 'navigate', 'open_warehouse', 'answer'] },
+          action: { type: 'string', enum: ['add', 'move', 'rotate', 'delete', 'resize', 'inventory_adjust', 'inventory_query', 'production_register', 'production_order', 'orders_query', 'crates_for', 'convert', 'set_staff', 'apply_belt', 'navigate', 'open_warehouse', 'answer'] },
           type: { enum: [...TYPE_IDS, null] },
           count: nnum,
           target: nstr,
@@ -260,7 +260,11 @@ const ACTION_SCHEMA = {
           belt: { enum: ['base', 'white', 'yellow', 'green', 'black', null] },
           staff: nnum,
           mode: { enum: ['walk', 'orbit', 'top', null] },
-          text: nstr
+          text: nstr,
+          finca: nstr,
+          variety: nstr,
+          date: nstr,
+          time: nstr
         }
       }
     }
@@ -274,8 +278,11 @@ export async function interpretCommand(apiKey, { text, context, model }) {
 Coordenadas en metros: x hacia el este, z hacia el sur, origen en la esquina noroeste. dx/dz son desplazamientos relativos (este = +dx, sur = +dz).
 Conversión de café: 1 saco ≈ 2 latas; 1 lata ≈ 13,6 kg; cada caja = 20 kg (el usuario puede cambiarlo).
 Si el usuario pide colocar algo en un lugar concreto, pon fixed=true para que las optimizaciones lo respeten.
+Latas solicitadas a una finca (lo que se espera recibir): action=production_order con finca, variety, qty, unit, date (AAAA-MM-DD) y time (HH:MM, 24 h) si se dice. Llegada real de café: production_register con kind=recepcion (y finca si se dice). Canastas de 20 kg para una cantidad: crates_for con qty y unit. Canastas o latas esperadas para un día: orders_query con date.
 "target" es el nombre de un objeto existente. Rellena con null todo campo que no aplique. Responde en "reply" con una frase breve en español.`;
-  const content = [{ type: 'text', text: `Estado actual (JSON):\n${JSON.stringify(context)}\n\nOrden del usuario: "${text}"` }];
+  const now = new Date();
+  const hoy = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} (${now.toLocaleDateString('es-CO', { weekday: 'long' })})`;
+  const content = [{ type: 'text', text: `Hoy es ${hoy}.\nEstado actual (JSON):\n${JSON.stringify(context)}\n\nOrden del usuario: "${text}"` }];
   return structured(client, { model, effort: 'low', system, content, schema: ACTION_SCHEMA, maxTokens: 8000 });
 }
 

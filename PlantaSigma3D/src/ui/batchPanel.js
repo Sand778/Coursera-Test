@@ -10,7 +10,7 @@ import { convert } from '../prod/production.js';
 import { addNewItem, updateItem } from '../prod/inventory.js';
 import { linePower, batchEnergy, describeEnergy } from '../prod/energy.js';
 
-const COLORS = [
+export const COLORS = [
   ['#fdd835', 'Amarillo'],
   ['#e53935', 'Rojo'],
   ['#1e88e5', 'Azul'],
@@ -20,8 +20,23 @@ const COLORS = [
   ['#ffffff', 'Blanco'],
   ['#212121', 'Negro']
 ];
-const colorName = (c) => (COLORS.find((x) => x[0] === c) || [c, c])[1];
-const dot = (c) => `<span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};border:1px solid #fff5;vertical-align:-1px"></span>`;
+export const colorName = (c) => (COLORS.find((x) => x[0] === c) || [c, c])[1];
+export const dot = (c) => `<span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};border:1px solid #fff5;vertical-align:-1px"></span>`;
+
+/**
+ * Registra la llegada de un lote de una finca (también como recepción en los registros).
+ * Devuelve el lote creado.
+ */
+export function registerBatch(ctl, { finca, color, qty, unit, note = '' }) {
+  const prod = ctl.production;
+  prod.batches ||= [];
+  prod.sampling = { ...SAMPLING_DEFAULTS, ...(prod.sampling || {}) };
+  const b = makeBatch({ finca, color, qty, unit, note }, prod.units, prod.sampling);
+  prod.batches.push(b);
+  prod.entries.push(makeEntry('recepcion', qty, unit, prod.units, { note: `Lote ${finca} (cintillo ${colorName(b.color).toLowerCase()})` }));
+  ctl.markDirty('production');
+  return b;
+}
 
 export function batchCardHtml(ctl) {
   const prod = ctl.production;
@@ -39,7 +54,7 @@ export function batchCardHtml(ctl) {
     <div class="card small">
       <p class="muted">Cada finca es un lote. Al registrar la llegada se calcula cuántas canastas de ${fmt(u.kgPerCaja)} kg de cereza aprovechable deberían salir (100 latas ≈ ${fmt(u.canastasPor100LatasMin)}–${fmt(u.canastasPor100LatasMax)} canastas) y cuántos gramos de cereza tomar para prensar y medir °Brix y pH.</p>
       <div class="grid2">
-        <label class="field">Finca<input type="text" id="btFinca" placeholder="Nombre de la finca"/></label>
+        <label class="field">Finca<input type="text" id="btFinca" list="fincaList" placeholder="Nombre de la finca"/></label>
         <label class="field">Color de cintillo<select id="btColor">${COLORS.map(([c, n]) => `<option value="${c}">${n}</option>`).join('')}</select></label>
         <label class="field">Cantidad<input type="number" id="btQty" value="5" min="0" step="any"/></label>
         <label class="field">Unidad<select id="btUnit"><option value="saco">sacos</option><option value="lata">latas</option><option value="kg">kg</option></select></label>
@@ -120,10 +135,7 @@ export function bindBatchCard(ctl, el) {
     const finca = $('#btFinca', el).value.trim();
     if (!finca) return toast('Escriba el nombre de la finca.', 'warn');
     const unit = $('#btUnit', el).value;
-    const b = makeBatch({ finca, color: $('#btColor', el).value, qty, unit, note: $('#btNote', el).value.trim() }, u, sp);
-    prod.batches.push(b);
-    prod.entries.push(makeEntry('recepcion', qty, unit, u, { note: `Lote ${finca} (cintillo ${colorName(b.color).toLowerCase()})` }));
-    ctl.markDirty('production');
+    const b = registerBatch(ctl, { finca, color: $('#btColor', el).value, qty, unit, note: $('#btNote', el).value.trim() });
     toast(`Lote ${finca}: ≈ ${fmt(b.expected.mean, 1)} canastas esperadas · muestra de ${fmt(b.sample.total, 0)} g.`, 'ok', { timeout: 5000 });
     ctl.renderPanel();
   };

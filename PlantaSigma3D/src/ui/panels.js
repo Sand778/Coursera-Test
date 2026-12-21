@@ -13,6 +13,7 @@ import { exportProject, importProject, deleteVersion } from '../core/projects.js
 import { voiceSupport } from '../ai/voice.js';
 import { panelPlant } from './plantPanel.js';
 import { batchCardHtml, bindBatchCard } from './batchPanel.js';
+import { ordersCardHtml, bindOrdersCard } from './ordersPanel.js';
 import { inventoryDetailHtml, bindInventoryDetail, openItemModal } from './inventoryDetail.js';
 import { exportHaccpWord } from './haccpExport.js';
 
@@ -350,6 +351,7 @@ function panelProduction(ctl, el) {
   const unitOpts = ['saco', 'lata', 'kg', 'caja', 'arroba', 'carga', 'ton'].map((x) => `<option value="${x}">${unitLabel(x, 2)}</option>`).join('');
   el.innerHTML = `
     <h3>☕ Producción de café</h3>
+    ${ordersCardHtml(ctl)}
     <div class="card"><b>Conversor rápido</b>
       <div class="row" style="margin-top:6px"><input type="number" id="cvQty" value="5" min="0" step="any" style="width:110px"/><select id="cvUnit">${unitOpts}</select><button class="btn" id="cvGo">Convertir</button></div>
       <div id="cvOut" class="small" style="margin-top:6px"></div>
@@ -389,6 +391,7 @@ function panelProduction(ctl, el) {
       <label class="field">Precio de la energía (USD/kWh)<input type="number" step="0.01" min="0" id="uE" value="${u.kwhPrice || 0}"/></label>
     </div>
     <button class="btn small" id="uReset" style="margin-top:6px">Restaurar equivalencias (saco = 2 latas, lata = 13,6 kg, caja = 20 kg)</button>`;
+  bindOrdersCard(ctl, el);
   bindBatchCard(ctl, el);
   const cv = () => {
     const c = convert(+$('#cvQty', el).value || 0, $('#cvUnit', el).value, u);
@@ -547,7 +550,7 @@ function panelSettings(ctl, el) {
     <h4>Datos</h4>
     <div class="row wrap"><button class="btn" id="dtExport">⬇ Exportar proyecto (JSON)</button><button class="btn" id="dtImport">⬆ Importar proyecto</button></div>
     <h4>Acerca de</h4>
-    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.7.0</dd></dl></div>`;
+    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.8.0</dd></dl></div>`;
   $('#siIn', el).value = sideOf(p.site.dockIn);
   $('#siOut', el).value = sideOf(p.site.dockOut);
   $('#stSaveKey', el).onclick = async () => {

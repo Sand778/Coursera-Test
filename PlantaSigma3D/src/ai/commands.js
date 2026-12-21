@@ -7,6 +7,7 @@
 import { norm, findTypeInText, findZoneInText, getType, TYPES } from '../core/catalog.js';
 import { parseQuantity, wordsToNumbers, parseNumber } from '../prod/production.js';
 import { findItem, findWarehouseInText } from '../prod/inventory.js';
+import { ORDER_RX, parseOrderText, orderQuantity, parseDateText, parseFincaText } from '../prod/orders.js';
 
 const RX = {
   add: /\b(coloca|colocar|coloque|agrega|agregar|agregue|anade|anadir|pon|poner|ponga|instala|instalar|ubica|ubicar|crea|crear|construye|construir|me gustaria (colocar|poner|tener|agregar|instalar)|quiero (colocar|poner|agregar|instalar|un|una|que haya)|necesito (un|una|colocar|poner)|falta (un|una)|incluye|incluir)\b/,
@@ -143,6 +144,20 @@ export function parseCommand(text, ctx) {
   const qty = parseQuantity(t);
   const coffeeUnit = qty && ['saco', 'lata', 'kg', 'arroba', 'carga', 'ton', 'caja', 'lb'].includes(qty.unit);
 
+  // Canastas: «¿cuántas canastas son 80 latas?», «¿cuántas canastas necesito mañana?»
+  if (/\bcanastas?\b/.test(t) && /\b(cuant[oa]s?|necesit[a-z]*|prepar[a-z]*|usar[a-z]*|usan|usaria[a-z]*|salen|saldr[a-z]*|alcanz[a-z]*)\b/.test(t)) {
+    const oq = orderQuantity(text);
+    if (oq) return { understood: true, actions: [{ action: 'crates_for', qty: oq.qty, unit: oq.unit }] };
+    const day = parseDateText(text);
+    if (day || /\b(necesit[a-z]*|prepar[a-z]*|usar[a-z]*|usaria[a-z]*|alcanz[a-z]*)\b/.test(t)) return { understood: true, actions: [{ action: 'orders_query', date: day || null }] };
+  }
+
+  // Latas solicitadas (lo que se espera recibir): «esperamos 20 latas de X el miércoles»
+  if (ORDER_RX.test(t) && !RX.recep.test(t)) {
+    const o = parseOrderText(text);
+    if (o) return { understood: true, actions: [{ action: 'production_order', ...o }] };
+  }
+
   // Conversión
   if (RX.convert.test(t) && qty) return { understood: true, actions: [{ action: 'convert', qty: qty.qty, unit: qty.unit }] };
 
@@ -153,7 +168,10 @@ export function parseCommand(text, ctx) {
     if (RX.envio.test(t)) return { understood: true, actions: [{ action: 'production_register', kind: 'envio', qty: qty.qty, unit: qty.unit }] };
     if (RX.prod.test(t)) return { understood: true, actions: [{ action: 'production_register', kind: 'produccion', qty: qty.qty, unit: qty.unit }] };
     if (RX.desp.test(t)) return { understood: true, actions: [{ action: 'production_register', kind: 'despacho', qty: qty.qty, unit: qty.unit }] };
-    if (!strongItem && RX.recep.test(t)) return { understood: true, actions: [{ action: 'production_register', kind: 'recepcion', qty: qty.qty, unit: qty.unit }] };
+    if (!strongItem && RX.recep.test(t)) {
+      const finca = parseFincaText(text);
+      return { understood: true, actions: [{ action: 'production_register', kind: 'recepcion', qty: qty.qty, unit: qty.unit, ...(finca ? { finca } : {}) }] };
+    }
   }
 
   // Abrir almacén
@@ -239,7 +257,8 @@ export function commandContext(project, inventory, production) {
     objetos: project.base.objects.map((o) => ({ nombre: o.name, tipo: o.type, x: +o.x.toFixed(1), z: +o.z.toFixed(1), w: o.w, d: o.d })),
     tipos_disponibles: TYPES.map((t) => t.id),
     almacenes: inventory ? Object.fromEntries(Object.entries(inventory.warehouses).map(([k, v]) => [k, v.map((i) => `${i.name} (${i.qty} ${i.unit})`)])) : {},
-    unidades: production?.units
+    unidades: production?.units,
+    latas_solicitadas_pendientes: (production?.orders || []).filter((o) => !o.received).map((o) => `${o.finca}: ${o.latas} latas el ${o.date}`)
   };
 }
 
@@ -250,6 +269,9 @@ export function exampleCommands() {
     'Mueve la secadora 1 3 metros al este',
     'Rota la despulpadora 2 90 grados',
     'Entraron 5 sacos de café',
+    'Esperamos 20 latas de Finca La Esperanza el miércoles a las 3:30 pm',
+    '¿Cuántas canastas necesito mañana?',
+    '¿Cuántas canastas son 80 latas?',
     'Envié 12 cajas a producción',
     '¿Cuántas latas son 400 kg?',
     'Saca 2 cascos del almacén de seguridad',

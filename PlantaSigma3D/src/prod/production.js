@@ -190,7 +190,7 @@ export function describeConversion(c, u = DEFAULT_UNITS) {
 
 /** Estado de producción vacío para un proyecto. */
 export function emptyProduction(projectId) {
-  return { id: projectId, units: { ...DEFAULT_UNITS }, entries: [], batches: [], dailyTargetKg: 2000, shiftHours: 8, defects: { units: 0, opportunities: 1 } };
+  return { id: projectId, units: { ...DEFAULT_UNITS }, entries: [], batches: [], orders: [], cratesOwned: null, dailyTargetKg: 2000, shiftHours: 8, defects: { units: 0, opportunities: 1 } };
 }
 
 const TYPE_LABEL = { recepcion: 'Recepción', envio: 'Envío a producción', produccion: 'Producción terminada', despacho: 'Despacho', merma: 'Merma / rechazo' };
