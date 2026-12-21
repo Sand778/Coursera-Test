@@ -1,7 +1,7 @@
 {
   "name": "planta-sigma-3d",
   "productName": "PlantaSigma 3D",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Modelado 3D de plantas a partir de imágenes analizadas por IA, optimización Six Sigma (White a Black Belt), PCC, inventario 3D y producción de café.",
   "author": "PlantaSigma 3D",
   "license": "UNLICENSED",
@@ -66,6 +66,9 @@
     "@capacitor/app": "^9.0.2",
     "@capacitor/cli": "^9.2.0",
     "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "docx": "^9.5.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "three": "^0.187.0",

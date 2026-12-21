@@ -121,16 +121,25 @@ export const PCC_LIBRARY = [
 /** PCC aplicables a la planta (según las zonas presentes). */
 // PCC propios de la planta abierta (reemplazan a los de la biblioteca con el mismo id).
 let plantPCC = {};
-export function setPlantPCC(list) {
+let plantOnly = false;
+export function setPlantPCC(list, { only = false } = {}) {
   plantPCC = Object.fromEntries((list || []).map((p) => [p.id, p]));
+  plantOnly = !!only && !!list?.length;
 }
 
 export function applicablePCC(objects) {
   const zones = new Set(objects.map(zoneOf));
   // empaque también aplica si hay producto terminado con cajas
   if (zones.has('almacen_pt')) zones.add('empaque');
-  return PCC_LIBRARY.map((p) => (plantPCC[p.id] ? { ...p, ...plantPCC[p.id] } : p))
-    .filter((p) => zones.has(p.zone))
+  const lib = plantOnly ? [] : PCC_LIBRARY.map((p) => (plantPCC[p.id] ? { ...p, ...plantPCC[p.id] } : p));
+  // puntos propios de la planta (los que no reemplazan a uno de la biblioteca, o todos si la planta
+  // define su propio plan)
+  const own = Object.values(plantPCC)
+    .filter((p) => plantOnly || !PCC_LIBRARY.some((l) => l.id === p.id))
+    .map((p) => ({ S: 5, O: 3, D: 3, ...(PCC_LIBRARY.find((l) => l.id === p.id) || {}), ...p }));
+  return [...lib, ...own]
+    .filter((p) => p.always || zones.has(p.zone))
+    .sort((a, b) => (a.order ?? 99) - (b.order ?? 99))
     .map((p) => ({ ...p, rpn: p.S * p.O * p.D }));
 }
 

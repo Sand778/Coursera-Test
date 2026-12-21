@@ -14,6 +14,7 @@ import { voiceSupport } from '../ai/voice.js';
 import { panelPlant } from './plantPanel.js';
 import { batchCardHtml, bindBatchCard } from './batchPanel.js';
 import { inventoryDetailHtml, bindInventoryDetail, openItemModal } from './inventoryDetail.js';
+import { exportHaccpWord } from './haccpExport.js';
 
 export const TABS = [
   { id: 'plant', icon: '🏠', short: 'Planta', name: 'Planta real: fotos, recomendaciones y mejoras' },
@@ -142,11 +143,12 @@ function panelPCC(ctl, el) {
   el.innerHTML = `
     <h3>🛡️ Puntos Críticos de Control</h3>
     <p class="small muted">Según los equipos presentes (HACCP). Los marcadores <span class="tag pcc">PCC</span> y <span class="tag pc">PC</span> aparecen en 3D sobre cada etapa.</p>
+    <div class="card small"><b>📄 Plan de PCC y PC en Word</b><p class="muted">Documento para imprimir y capacitar: cada PCC y PC con su peligro, límite, qué se mide, paso a paso, qué hacer si falla, verificación, programas prerrequisito y formatos de registro listos para llenar. ${ctl.analytics.pcc.filter((p) => p.kind === 'PCC').length} PCC · ${ctl.analytics.pcc.filter((p) => p.kind !== 'PCC').length} PC.</p><button class="btn primary" id="pccWord">📄 Descargar plan de PCC y PC (Word)</button></div>
     <div class="card"><div class="row"><b class="grow">Lista de chequeo de hoy (${today})</b><span>${done}/${a.pcc.length}</span></div><div class="progress" style="margin-top:6px"><i style="width:${a.pcc.length ? (done / a.pcc.length) * 100 : 0}%"></i></div></div>
     ${a.pcc
       .map(
         (p) => `<details class="card"><summary class="row"><input type="checkbox" data-chk="${p.id}" ${chk[p.id] ? 'checked' : ''} title="Verificado hoy"/><span class="tag ${p.kind === 'PCC' ? 'pcc' : 'pc'}">${p.kind}</span><b class="grow">${h(p.title)}</b><span class="small muted">RPN ${p.rpn}</span></summary>
-      <dl class="kv small" style="margin-top:8px"><dt>Peligro</dt><dd>${h(p.hazard)}</dd><dt>Límite</dt><dd><b>${h(p.limit)}</b></dd><dt>Monitoreo</dt><dd>${h(p.monitoring)} (${h(p.frequency)})</dd><dt>Responsable</dt><dd>${h(p.responsible)}</dd><dt>Corrección</dt><dd>${h(p.corrective)}</dd><dt>Verificación</dt><dd>${h(p.verification)}</dd><dt>Registro</dt><dd>${h(p.record)}</dd></dl></details>`
+      <dl class="kv small" style="margin-top:8px"><dt>Peligro</dt><dd>${h(p.hazard)}</dd><dt>Límite</dt><dd><b>${h(p.limit)}</b></dd><dt>Monitoreo</dt><dd>${h(p.monitoring)} (${h(p.frequency)})</dd><dt>Responsable</dt><dd>${h(p.responsible)}</dd><dt>Corrección</dt><dd>${h(p.corrective)}</dd><dt>Verificación</dt><dd>${h(p.verification)}</dd><dt>Registro</dt><dd>${h(p.record)}</dd></dl>${p.why ? `<p class="small muted">${h(p.why)}</p>` : ''}${p.steps?.length ? `<b class="small">Paso a paso</b><ol class="small">${p.steps.map((st) => `<li>${h(st)}</li>`).join('')}</ol>` : ''}</details>`
       )
       .join('')}
     <h4>Puntos de mejora detectados (${a.issues.length})</h4>
@@ -154,6 +156,7 @@ function panelPCC(ctl, el) {
     <h4>Equipos o elementos faltantes (${a.missing.length})</h4>
     <p class="small muted">No se agregan solos: usted decide. Al agregarlos quedan en la memoria y los belts los tendrán en cuenta.</p>
     ${a.missing.map((mi, i) => `<div class="card"><div class="row"><span style="font-size:20px">${getType(mi.type).icon}</span><div class="grow"><b>${h(mi.name)}</b>${mi.count ? ` × ${mi.count}` : ''} <span class="tag ${mi.priority}">${mi.priority}</span><div class="small muted">${h(mi.why)}</div><div class="small muted">Referencia: ${h(mi.norm)}</div></div></div><div class="row" style="margin-top:6px"><button class="btn small primary" data-addmiss="${i}">Agregar automáticamente</button><button class="btn small" data-placemiss="${i}">Ubicar yo mismo</button></div></div>`).join('') || '<div class="card small">No falta nada esencial. ✅</div>'}`;
+  $('#pccWord', el).onclick = () => exportHaccpWord(ctl);
   $$('[data-chk]', el).forEach((c) =>
     (c.onclick = (e) => {
       e.stopPropagation();
@@ -544,7 +547,7 @@ function panelSettings(ctl, el) {
     <h4>Datos</h4>
     <div class="row wrap"><button class="btn" id="dtExport">⬇ Exportar proyecto (JSON)</button><button class="btn" id="dtImport">⬆ Importar proyecto</button></div>
     <h4>Acerca de</h4>
-    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.6.0</dd></dl></div>`;
+    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.7.0</dd></dl></div>`;
   $('#siIn', el).value = sideOf(p.site.dockIn);
   $('#siOut', el).value = sideOf(p.site.dockOut);
   $('#stSaveKey', el).onclick = async () => {

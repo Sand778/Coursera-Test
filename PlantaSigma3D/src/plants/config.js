@@ -5,5 +5,5 @@ import { setPlantPCC } from '../sigma/haccp.js';
 
 export function applyPlantConfig(site) {
   applyStageOrder(site?.stageOrder || null, { names: site?.stageNames || null, only: !!site?.stageOnly });
-  setPlantPCC(site?.pcc || null);
+  setPlantPCC(site?.pcc || null, { only: !!site?.pccOnly });
 }

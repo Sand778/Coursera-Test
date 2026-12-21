@@ -38,8 +38,14 @@
 // Versión 7: datos de placa de la flotación (Tengsheng TS-X200E, 2,6 kW) y del secador
 // (Tengsheng TS-ZD15, 2,5 kW) con sus motores (soplador de burbujas PXG-0.75 de 0,75 kW y dos
 // vibradores PT-MVE 200/1-40). Capacidad de referencia del fabricante: 1000 kg/h.
+//
+// Versión 8: plan HACCP completo (boqueteHaccp.js): PCC-1 flotación con agua ozonizada, PCC-2
+// cuarto frío y PC de recepción, secado, pesaje con cintillo, calidad por lote y despacho, con su
+// paso a paso, programas prerrequisito y formatos; se descarga en Word desde la pestaña PCC.
 
-export const BOQUETE_VERSION = 7;
+import { boqueteHaccp, haccpForApp } from './boqueteHaccp.js';
+
+export const BOQUETE_VERSION = 8;
 
 const W = 9.5; // ancho total del terreno modelado (incluye el exterior al este)
 const WP = 7.2; // ancho de la sala de proceso (de la pared de las canastas a la de las ventanas)
@@ -224,59 +230,10 @@ export const boqueteSite = {
     { kind: 'tiles', a: [HALL - 0.11, BATH + 0.05], b: [HALL - 0.11, 7.7], y0: 0.05, y1: 1.25, color: '#e6d8bb' },
     { kind: 'tiles', a: [HALL - 0.115, BATH + 0.05], b: [HALL - 0.115, 7.7], y0: 1.25, y1: 1.33, color: '#5b8fd1' }
   ],
-  // Puntos de control adaptados a este proceso (cereza fresca a cuarto frío)
-  pcc: [
-    {
-      id: 'pcc_recepcion', title: 'Recepción de cereza en sacos (lote por finca)',
-      hazard: 'Cereza sobremadura, fermentada o con materias extrañas; mezcla de fincas en un mismo lote.',
-      limit: 'Cereza madura ≥ 90 %, sin olor a fermento ni moho; cada pallet identificado con su finca.',
-      monitoring: 'Revisión visual y de olor de los sacos; registro de finca, fecha y número de sacos.',
-      frequency: 'Cada entrega', responsible: 'Recepción / ayudante general',
-      corrective: 'Separar los sacos dudosos y procesarlos aparte o rechazarlos; registrar la causa.',
-      verification: 'Revisión semanal de los registros de recepción.',
-      record: 'Formato de recepción por finca (sacos, latas, kg estimados)', S: 7, O: 4, D: 4
-    },
-    {
-      id: 'pcc_lavado', kind: 'PCC', title: 'Flotación con agua ozonizada',
-      hazard: 'Contaminación microbiológica de la cereza si el agua no está desinfectada o se reutiliza demasiado.',
-      limit: 'Ozono disuelto dentro del rango del fabricante del generador; agua cambiada en cada cambio de finca; flotes retirados.',
-      monitoring: 'Indicador del generador de ozono (o kit de ozono disuelto) y aspecto del agua.',
-      frequency: 'Al iniciar cada lote y cada hora', responsible: 'Operario de flotación',
-      corrective: 'Detener la alimentación de cereza hasta restablecer el ozono; cambiar el agua; volver a lavar lo afectado.',
-      verification: 'Mantenimiento del generador según el fabricante y análisis de agua periódico.',
-      record: 'Registro de ozono y cambios de agua por lote', S: 7, O: 4, D: 5
-    },
-    {
-      id: 'pcc_secado', kind: 'PC', title: 'Secado por aire (escurrido)',
-      hazard: 'Cereza con agua libre en la canasta: fermentación y pérdida de calidad en el cuarto frío.',
-      limit: 'Sin agua libre visible al llenar la canasta; sopladores funcionando.',
-      monitoring: 'Revisión visual de cada canasta al llenarla.',
-      frequency: 'Cada canasta', responsible: 'Operario de llenado',
-      corrective: 'Reducir la alimentación o repasar la cereza por el secador.',
-      verification: 'Revisión diaria del secador y sus sopladores.',
-      record: 'Lista de chequeo diaria del secador', S: 5, O: 4, D: 3
-    },
-    {
-      id: 'pcc_empaque', kind: 'PCC', title: 'Pesaje a 20 kg y cintillo por finca',
-      hazard: 'Canastas fuera de peso y pérdida de trazabilidad (cintillo equivocado o faltante).',
-      limit: '20 kg ± 0,2 kg por canasta; cintillo del color de la finca en todas las canastas del lote.',
-      monitoring: 'Pesaje de cada canasta en la pesa verificada; revisión del cintillo antes de apilar.',
-      frequency: 'Cada canasta', responsible: 'Operario de pesaje',
-      corrective: 'Ajustar el peso de la canasta; reetiquetar y separar si hay mezcla de fincas.',
-      verification: 'Verificación diaria de la pesa con una pesa patrón; Cp/Cpk semanal de los pesos registrados.',
-      record: 'Planilla de pesaje por finca (canastas, kg, color de cintillo)', S: 6, O: 4, D: 3
-    },
-    {
-      id: 'pc_cuartofrio', kind: 'PC', title: 'Cuarto frío (canastas por finca)',
-      hazard: 'Calentamiento o fermentación de la cereza si la temperatura sube o la puerta queda abierta; mezcla de fincas.',
-      limit: 'Temperatura dentro del rango definido para la cereza (el controlador marcaba 6,4 °C en la foto); puerta cerrada; canastas sobre pallets y separadas por finca.',
-      monitoring: 'Lectura del controlador de temperatura y revisión del orden por finca.',
-      frequency: 'Al cargar cada pallet y cada 4 horas', responsible: 'Ayudante general',
-      corrective: 'Cerrar la puerta y revisar el equipo; si la temperatura estuvo fuera de rango, evaluar el lote antes de despacharlo.',
-      verification: 'Revisión semanal del registro y verificación del termómetro.',
-      record: 'Registro de temperatura del cuarto frío', S: 6, O: 3, D: 3
-    }
-  ],
+  // Puntos de control (PCC y PC) del plan HACCP de la planta (detalle en boqueteHaccp.js); solo se
+  // muestran estos, no los de la biblioteca general
+  pcc: haccpForApp(boqueteHaccp),
+  pccOnly: true,
   // Pasos propios de esta planta en cada belt (además de los generales)
   beltNotes: {
     white: [
@@ -624,5 +581,6 @@ export const boquetePlant = {
   photos: boquetePhotos,
   recommendations: boqueteRecommendations,
   observations: boqueteObservations,
+  haccp: boqueteHaccp,
   description: 'Beneficio de cereza de café a cuarto frío: los sacos llegan por el portón y se bajan en pallets; en la flotación con ozono se abren y la cereza se lava; sube por la banda al secador por aire (pegado y perpendicular); al final se recibe en canastas, se pesa cada canasta a 20 kg, se le pone el cintillo de color de la finca y los pallets por finca van al cuarto frío. La flotación y el secador están al fondo de la sala, casi pegados a la pared; detrás está la bodega (canastas, repuestos, equipo de lavado y equipos guardados) con salida de emergencia. Incluye la oficina (rincón con pHmetro y refractómetro, el escritorio mira a la pared), el baño con su vestíbulo y la despulpadora Bendig, que no es parte de esta línea.'
 };
