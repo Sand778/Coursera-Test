@@ -3,11 +3,13 @@
 // y medir °Brix y pH, y guarda los resultados (también en el almacén de Muestras).
 
 import { fmt } from '../core/state.js';
-import { $, $$, h, toast, fmtDate } from './dom.js';
+import { $, $$, h, toast, fmtDate, confirmDialog } from './dom.js';
 import { unitLabel, makeEntry } from '../prod/production.js';
 import { makeBatch, sampleFor, expectedCrates, describeExpected, batchSummary, observedYield, SAMPLING_DEFAULTS } from '../prod/batches.js';
 import { convert } from '../prod/production.js';
 import { addNewItem, updateItem } from '../prod/inventory.js';
+import { cherrySacks, storeBatch } from '../prod/stockLinks.js';
+import { openReagentUse } from './inventoryPanel.js';
 import { linePower, batchEnergy, describeEnergy } from '../prod/energy.js';
 
 export const COLORS = [
@@ -34,9 +36,18 @@ export function registerBatch(ctl, { finca, color, qty, unit, note = '' }) {
   const b = makeBatch({ finca, color, qty, unit, note }, prod.units, prod.sampling);
   prod.batches.push(b);
   prod.entries.push(makeEntry('recepcion', qty, unit, prod.units, { note: `Lote ${finca} (cintillo ${colorName(b.color).toLowerCase()})` }));
+  // los sacos quedan «por procesar» en el inventario hasta guardar las canastas que salieron
+  if (ctl.inventory) {
+    b.sacksIn = Math.round(b.sacos * 100) / 100;
+    cherrySacks(ctl.inventory, b.sacksIn, `llegó ${finca}`);
+    ctl.markDirty('inventory');
+  }
   ctl.markDirty('production');
   return b;
 }
+
+/** Canastas de un lote que siguen en el cuarto frío. */
+const coldLeft = (ctl, b) => (ctl.inventory?.warehouses.cuarto_frio || []).find((i) => i.batchId === b.id)?.qty || 0;
 
 export function batchCardHtml(ctl) {
   const prod = ctl.production;
@@ -87,7 +98,9 @@ export function batchCardHtml(ctl) {
             <label class="field">Canastas de 20 kg que salieron<input type="number" step="0.5" data-k="crates" value="${r.crates ?? ''}"/></label>
             <label class="field">Gramos de muestra tomados<input type="number" step="1" data-k="sampleG" value="${r.sampleG ?? ''}"/></label>
           </div>
-          <div class="row wrap"><button class="btn small primary" data-save="${b.id}">Guardar resultados</button><button class="btn small" data-delb="${b.id}">✕</button>
+          <label class="check small"><input type="checkbox" data-k="cold" ${b.stored != null || r.crates == null ? 'checked' : ''}/> ❄️ Las canastas entran al cuarto frío con su cintillo</label>
+          ${b.stored ? `<div class="small"><button class="chip-btn" data-cold="${b.id}">❄️ ${fmt(coldLeft(ctl, b), 1)} de ${fmt(b.stored, 1)} canastas siguen en el cuarto frío · ver</button></div>` : ''}
+          <div class="row wrap"><button class="btn small primary" data-save="${b.id}">Guardar resultados</button><button class="btn small" data-reag="${b.id}">🧪 Descontar reactivos</button><button class="btn small" data-delb="${b.id}">✕</button>
           ${sm.brix != null || sm.ph != null || sm.realCrates != null ? `<span class="muted">${sm.brix != null ? `°Brix ${fmt(sm.brix, 1)} · ` : ''}${sm.ph != null ? `pH ${fmt(sm.ph, 2)} · ` : ''}${sm.realCrates != null ? `${fmt(sm.realCrates, 1)} canastas (${sm.diff >= 0 ? '+' : ''}${fmt(sm.diff, 1)} vs. esperado · ${fmt(sm.yieldPer100, 1)} por 100 latas)` : ''}</span>` : ''}</div>
         </div>`;
             })
@@ -171,21 +184,52 @@ export function bindBatchCard(ctl, el) {
           const existing = (inv.warehouses.muestras || []).find((i) => i.batchId === b.id);
           if (existing) updateItem(inv, 'muestras', existing.id, { qty: b.results.sampleG, notes });
           else addNewItem(inv, 'muestras', name, b.results.sampleG, 'g', 0, { kind: 'solido', lot: b.finca, notes, location: 'Cuarto frío / oficina', batchId: b.id });
-          ctl.markDirty('inventory');
         }
+        // las canastas entran al cuarto frío; si se corrige el número, solo se mueve la diferencia
+        let moved = 0;
+        if ($('[data-k="cold"]', card).checked && b.results.crates != null) moved = storeBatch(ctl.inventory, b, b.results.crates).delta;
         ctl.markDirty('production');
-        toast(`Resultados de ${b.finca} guardados${b.results.sampleG ? ' (la muestra quedó en el almacén de Muestras)' : ''}.`, 'ok');
-        ctl.renderPanel();
+        ctl.inventoryChanged({ item: null, reason: 'entrada', delta: moved });
+        toast(`Resultados de ${b.finca} guardados.${moved > 0 ? ` ❄️ ${fmt(moved, 1)} canastas entraron al cuarto frío.` : moved < 0 ? ` ❄️ Se corrigieron ${fmt(-moved, 1)} canastas en el cuarto frío.` : ''}${b.results.sampleG ? ' La muestra quedó en la gaveta de Muestras.' : ''}`, 'ok', {
+          timeout: 7000,
+          action: b.results.ph.length || b.results.brix.length ? { label: 'Descontar reactivos', run: () => openReagentUse(ctl, `medición de ${b.finca}`) } : null
+        });
       })
   );
   $$('[data-delb]', el).forEach(
     (btn) =>
-      (btn.onclick = () => {
-        prod.batches = prod.batches.filter((x) => x.id !== btn.dataset.delb);
+      (btn.onclick = async () => {
+        const b = prod.batches.find((x) => x.id === btn.dataset.delb);
+        const cold = coldLeft(ctl, b);
+        if (cold > 0 && !(await confirmDialog('Borrar el lote', `Se borra el registro de ${b.finca}. Sus ${fmt(cold, 1)} canastas siguen en el cuarto frío; si ya salieron, anótelo allá.`, 'Borrar', 'danger'))) return;
+        const at = prod.batches.indexOf(b);
+        const order = (prod.orders || []).find((o) => o.received?.batchId === b.id);
+        const received = order?.received;
+        prod.batches.splice(at, 1);
+        if (order) delete order.received; // el pedido vuelve a la lista de lo que se espera
+        const back = b.sacksIn && !b.sacksOut ? b.sacksIn : 0;
+        if (back) cherrySacks(ctl.inventory, -back, `se borró el lote ${b.finca}`);
         ctl.markDirty('production');
+        ctl.inventoryChanged({ item: null, reason: 'produccion', delta: -back });
         ctl.renderPanel();
+        toast(`Lote de ${b.finca} borrado.`, 'info', {
+          timeout: 6000,
+          action: {
+            label: 'Deshacer',
+            run: () => {
+              prod.batches.splice(at, 0, b);
+              if (order) order.received = received;
+              if (back) cherrySacks(ctl.inventory, back, `se recuperó el lote ${b.finca}`);
+              ctl.markDirty('production');
+              ctl.inventoryChanged({ item: null, reason: 'produccion', delta: back });
+              ctl.renderPanel();
+            }
+          }
+        });
       })
   );
+  $$('[data-reag]', el).forEach((btn) => (btn.onclick = () => openReagentUse(ctl, `medición de ${prod.batches.find((x) => x.id === btn.dataset.reag)?.finca || ''}`)));
+  $$('[data-cold]', el).forEach((btn) => (btn.onclick = () => ctl.openPlace('cuarto_frio', 'cf_canastas', (ctl.inventory.warehouses.cuarto_frio || []).find((i) => i.batchId === btn.dataset.cold)?.id)));
   const num = (id, obj, key) =>
     ($(id, el).onchange = (e) => {
       const v = parseFloat(e.target.value);

@@ -7,7 +7,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { buildModel, disposeModel } from './models.js';
 import { concreteTexture, mat, iconTexture } from './materials.js';
 import { getType } from '../core/catalog.js';
-import { buildArchitecture, tileFloorTexture } from './architecture.js';
+import { buildArchitecture, hitsWall, tileFloorTexture } from './architecture.js';
 
 export const QUALITY = {
   low: { pixelRatio: 1, shadows: false, shadowSize: 0, detail: 'low', antialias: false, env: false, maxWorkers: 12 },
@@ -17,6 +17,9 @@ export const QUALITY = {
 };
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+// Qué rótulo gana cuando dos se enciman
+const LABEL_PRIORITY = [['scale-tag', 9], ['place-chip', 8], ['obj-label', 6], ['dock-label', 5], ['redtag', 4], ['sign-label', 3], ['room-label', 2], ['zone-label', 1]];
 
 export class Viewer {
   constructor(container, { quality = 'medium', isMobile = false } = {}) {
@@ -149,7 +152,9 @@ export class Viewer {
     const h = this.container.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h);
-    this.labelRenderer.setSize(w, h);
+    // al comparar, los rótulos son de la mitad derecha (la planta que se está viendo)
+    this.labelRenderer.setSize(this.compare ? w / 2 : w, h);
+    this.labelRenderer.domElement.style.left = this.compare ? '50%' : '0';
     this.camera.aspect = (this.compare ? w / 2 : w) / h;
     this.camera.updateProjectionMatrix();
   }
@@ -191,6 +196,10 @@ export class Viewer {
       this.renderer.render(this.scene, this.camera);
     }
     this.labelRenderer.render(this.scene, this.camera);
+    if (t - (this._declT || 0) > 0.18) {
+      this._declT = t;
+      this._declutter();
+    }
     // FPS / calidad adaptativa
     this._frames++;
     this._fpsTime += dt;
@@ -394,6 +403,8 @@ export class Viewer {
       }
     }
     this.transitions = [];
+    let moved = 0;
+    let grown = 0;
     for (const o of objects) {
       const e = this.objects.get(o.id);
       if (!e) {
@@ -401,7 +412,7 @@ export class Viewer {
         this.objects.set(o.id, ne);
         if (animate) {
           ne.group.scale.setScalar(0.01);
-          this.transitions.push({ entry: ne, kind: 'grow', t: 0, duration: 0.8 });
+          this.transitions.push({ entry: ne, kind: 'grow', t: 0, delay: duration * 0.8 + (grown++ % 14) * 0.07, duration: 0.7 });
         }
         continue;
       }
@@ -415,7 +426,7 @@ export class Viewer {
       const from = { x: e.group.position.x, y: e.group.position.y, z: e.group.position.z, ry: e.group.rotation.y, rx: e.group.rotation.x, rz: e.group.rotation.z };
       e.data = { ...o };
       if (animate && (Math.abs(from.x - o.x) > 0.01 || Math.abs(from.z - o.z) > 0.01 || Math.abs(from.ry + THREE.MathUtils.degToRad(o.rotY || 0)) > 0.01)) {
-        this.transitions.push({ entry: e, kind: 'move', from, t: 0, duration });
+        this.transitions.push({ entry: e, kind: 'move', from, t: 0, delay: Math.min(1.1, moved++ * 0.06), duration });
       } else this._applyTransform(e.group, o);
     }
     this.refreshSelection();
@@ -448,16 +459,22 @@ export class Viewer {
     if (!this.transitions.length) return;
     let done = true;
     for (const tr of this.transitions) {
+      // salen escalonados: se entiende qué va primero y qué llega después
+      if (tr.delay > 0) {
+        tr.delay -= dt;
+        done = false;
+        continue;
+      }
       tr.t = Math.min(1, tr.t + dt / tr.duration);
       const k = ease(tr.t);
       const g = tr.entry.group;
       const o = tr.entry.data;
-      if (tr.kind === 'grow') g.scale.setScalar(Math.max(0.01, k));
+      if (tr.kind === 'grow') g.scale.setScalar(Math.max(0.01, 1 + 2.4 * (tr.t - 1) ** 3 + 1.4 * (tr.t - 1) ** 2));
       else {
         const toRy = THREE.MathUtils.degToRad(-(o.rotY || 0));
         let dRy = toRy - tr.from.ry;
         dRy = Math.atan2(Math.sin(dRy), Math.cos(dRy));
-        g.position.set(tr.from.x + (o.x - tr.from.x) * k, (o.y || 0) + Math.sin(k * Math.PI) * 0.6, tr.from.z + (o.z - tr.from.z) * k);
+        g.position.set(tr.from.x + (o.x - tr.from.x) * k, (o.y || 0) + Math.sin(k * Math.PI) * 0.45, tr.from.z + (o.z - tr.from.z) * k);
         g.rotation.set(tr.from.rx + (THREE.MathUtils.degToRad(o.rotX || 0) - tr.from.rx) * k, tr.from.ry + dRy * k, tr.from.rz + (THREE.MathUtils.degToRad(o.rotZ || 0) - tr.from.rz) * k, 'YXZ');
       }
       if (tr.t < 1) done = false;
@@ -533,6 +550,28 @@ export class Viewer {
     const p = new THREE.Vector3();
     const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     return this.raycaster.ray.intersectPlane(plane, p) ? p : null;
+  }
+
+  /** ¿Hay un muro entre la cámara y el punto del piso que se tocó? */
+  wallInFront(ev, reach) {
+    if (!this.wallColliders) return false;
+    this.raycaster.setFromCamera(this._ndc(ev), this.camera);
+    const { origin: o, direction: d } = this.raycaster.ray;
+    for (let s = 0.3; s < reach; s += 0.12) if (hitsWall(this.wallColliders, o.x + d.x * s, o.z + d.z * s, 0.02)) return true;
+    return false;
+  }
+
+  /** ¿Hay un muro entre un punto del piso y un objeto? (se para justo antes de tocar el objeto) */
+  wallBetween(x, z, gx, gz, f) {
+    if (!this.wallColliders) return false;
+    const n = Math.ceil(Math.hypot(gx - x, gz - z) / 0.1);
+    for (let i = 1; i <= n; i++) {
+      const px = x + ((gx - x) * i) / n;
+      const pz = z + ((gz - z) * i) / n;
+      if (px > f.x0 && px < f.x1 && pz > f.z0 && pz < f.z1) return false;
+      if (hitsWall(this.wallColliders, px, pz, 0.01)) return true;
+    }
+    return false;
   }
 
   groupOf(id) {
@@ -650,6 +689,47 @@ export class Viewer {
     }
   }
 
+  /**
+   * Cuando varios rótulos caen uno encima de otro deja el más importante: los de inventario se
+   * encogen al ícono y los demás se apagan hasta que haya espacio.
+   */
+  _declutter() {
+    const rows = [];
+    for (const el of this.labelRenderer.domElement.children) {
+      if (el.style.display === 'none') continue;
+      const m = /translate\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(el.style.transform);
+      if (!m) continue;
+      const cls = el.classList;
+      const key = el.textContent;
+      if (el._key !== key) {
+        // el tamaño solo se mide cuando cambia el texto
+        cls.remove('mini');
+        el._key = key;
+        el._w = el.offsetWidth;
+        el._h = el.offsetHeight;
+      }
+      const chip = cls.contains('place-chip');
+      let p = LABEL_PRIORITY.find(([c]) => cls.contains(c))?.[1] ?? 3;
+      if (!cls.contains('lbl-off') && !cls.contains('mini')) p += 0.5; // evita el parpadeo
+      rows.push({ el, chip, p, x: +m[1], y: +m[2], w: el._w, h: el._h });
+    }
+    rows.sort((a, b) => b.p - a.p);
+    const placed = [];
+    const hits = (r, w) => placed.some((q) => Math.abs(q.x - r.x) < (q.w + w) / 2 && Math.abs(q.y - r.y) < (q.h + r.h) / 2 - 1);
+    for (const r of rows) {
+      let w = r.w;
+      const hit = hits(r, w);
+      if (r.chip) {
+        r.el.classList.toggle('mini', hit);
+        if (hit) w = 52;
+      } else {
+        r.el.classList.toggle('lbl-off', hit);
+        if (hit) continue;
+      }
+      placed.push({ x: r.x, y: r.y, w, h: r.h });
+    }
+  }
+
   _animateMarkers(t) {
     const walk = this.walkMode;
     if (this._walkLabels?.length) {
@@ -668,7 +748,8 @@ export class Viewer {
       }
     }
     for (const g of this.markers) {
-      const k = walk ? 0.45 : 1;
+      // de cerca se achican para no tapar lo que señalan
+      const k = walk ? 0.45 : Math.max(0.28, Math.min(1, this.camera.position.distanceTo(g.position) / 15));
       g.children[0].scale.set(1.1 * k, 1.1 * k, 1);
       g.visible = !walk || ['pcc', 'photo', 'rec'].includes(g.userData.marker.kind);
       const s = 1 + Math.sin(t * 3 + g.userData.phase) * 0.25;
@@ -752,7 +833,7 @@ export class Viewer {
   }
 
   // ---------------- Cámara ----------------
-  frameSite(controls) {
+  frameSite(controls, { animate = false } = {}) {
     if (!this.site) return;
     const { width: W, depth: D } = this.site;
     const c = new THREE.Vector3(W / 2, 0, D / 2);
@@ -764,7 +845,10 @@ export class Viewer {
     // en vertical (celular) se mira a lo largo del eje largo para aprovechar la pantalla
     const dir = aspect < 1 ? new THREE.Vector3(W >= D ? -0.55 : 0.35, 0.95, W >= D ? 0.3 : 0.75) : new THREE.Vector3(-0.28, 0.85, 0.75);
     dir.normalize();
-    this.camera.position.copy(c).addScaledVector(dir, dist);
+    const pos = c.clone().addScaledVector(dir, dist);
+    if (animate) return this.moveCamera(pos, c, controls, 0.9);
+    this.stopCamera();
+    this.camera.position.copy(pos);
     if (controls) {
       controls.target.copy(c);
       controls.update();
@@ -779,23 +863,42 @@ export class Viewer {
     this.moveGroup.visible = !on && this._movesWanted !== false;
   }
 
-  flyTo(target, controls, { distance = 9, height = 6, duration = 1.0 } = {}) {
+  /** Lleva la cámara a una posición mirando a un punto. Un movimiento nuevo reemplaza al anterior. */
+  moveCamera(pos, target, controls, duration = 0.8, done = null) {
+    this._camOff?.();
     const from = this.camera.position.clone();
     const fromT = controls ? controls.target.clone() : target.clone();
-    const dir = new THREE.Vector3().subVectors(from, fromT).setY(0).normalize();
-    if (dir.lengthSq() < 0.01) dir.set(0, 0, 1);
-    const to = new THREE.Vector3(target.x + dir.x * distance, height, target.z + dir.z * distance);
+    const to = pos.clone();
+    const toT = target.clone();
     let t = 0;
     const off = this.onUpdate((dt) => {
-      t = Math.min(1, t + dt / duration);
+      t = Math.min(1, t + dt / Math.max(0.01, duration));
       const k = ease(t);
       this.camera.position.lerpVectors(from, to, k);
       if (controls) {
-        controls.target.lerpVectors(fromT, target, k);
+        controls.target.lerpVectors(fromT, toT, k);
         controls.update();
-      } else this.camera.lookAt(target);
-      if (t >= 1) off();
+      } else this.camera.lookAt(toT);
+      if (t >= 1) {
+        off();
+        if (this._camOff === off) this._camOff = null;
+        done?.();
+      }
     });
+    this._camOff = off;
+  }
+
+  /** Detiene el movimiento automático de la cámara (al tocar la pantalla manda la persona). */
+  stopCamera() {
+    this._camOff?.();
+    this._camOff = null;
+  }
+
+  flyTo(target, controls, { distance = 9, height = 6, duration = 1.0 } = {}) {
+    const fromT = controls ? controls.target : target;
+    const dir = new THREE.Vector3().subVectors(this.camera.position, fromT).setY(0).normalize();
+    if (dir.lengthSq() < 0.01) dir.set(0, 0, 1);
+    this.moveCamera(new THREE.Vector3(target.x + dir.x * distance, height, target.z + dir.z * distance), target, controls, duration);
   }
 
   screenshot() {

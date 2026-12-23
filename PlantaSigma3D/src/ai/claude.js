@@ -223,7 +223,16 @@ export async function analyzeItemPhoto(apiKey, { image, hint = '', model }) {
   return structured(client, { model, effort: 'medium', system: `Eres un ingeniero industrial. Clasifica el objeto en uno de estos tipos y estima sus medidas reales.\n${CATALOG_TEXT}`, content, schema: ITEM_SCHEMA, maxTokens: 4000 });
 }
 
-const ACTION_SCHEMA = {
+// Campos posibles de una acción y su tipo. Se piden como lista {campo, valor} porque la API limita
+// los campos «texto o nulo» de un esquema (máximo 16): así una acción solo trae lo que necesita.
+const ACTION_FIELDS = {
+  type: 'id', count: 'num', target: 'str', name: 'str', zone: 'id', x: 'num', z: 'num', dx: 'num', dz: 'num', angle: 'num', axis: 'str', w: 'num', d: 'num', h: 'num',
+  fixed: 'bool', qty: 'num', unit: 'str', warehouse: 'id', item: 'str', reason: 'str', place: 'str', kind: 'str', belt: 'str', staff: 'num', mode: 'str', text: 'str',
+  finca: 'str', variety: 'str', date: 'str', time: 'str'
+};
+const ACTIONS = ['add', 'move', 'rotate', 'delete', 'resize', 'inventory_adjust', 'inventory_query', 'crates_in', 'crates_out', 'crates_query', 'low_query', 'production_register', 'production_order', 'orders_query', 'crates_for', 'convert', 'set_staff', 'apply_belt', 'navigate', 'go_to', 'open_place', 'open_warehouse', 'answer'];
+
+export const ACTION_SCHEMA = {
   type: 'object',
   additionalProperties: false,
   required: ['actions', 'reply'],
@@ -234,42 +243,39 @@ const ACTION_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['action', 'type', 'count', 'target', 'name', 'zone', 'x', 'z', 'dx', 'dz', 'angle', 'axis', 'w', 'd', 'h', 'fixed', 'qty', 'unit', 'warehouse', 'item', 'kind', 'belt', 'staff', 'mode', 'text', 'finca', 'variety', 'date', 'time'],
+        required: ['action', 'fields'],
         properties: {
-          action: { type: 'string', enum: ['add', 'move', 'rotate', 'delete', 'resize', 'inventory_adjust', 'inventory_query', 'production_register', 'production_order', 'orders_query', 'crates_for', 'convert', 'set_staff', 'apply_belt', 'navigate', 'open_warehouse', 'answer'] },
-          type: { enum: [...TYPE_IDS, null] },
-          count: nnum,
-          target: nstr,
-          name: nstr,
-          zone: { enum: [...ZONE_IDS, null] },
-          x: nnum,
-          z: nnum,
-          dx: nnum,
-          dz: nnum,
-          angle: nnum,
-          axis: { enum: ['x', 'y', 'z', null] },
-          w: nnum,
-          d: nnum,
-          h: nnum,
-          fixed: { anyOf: [{ type: 'boolean' }, { type: 'null' }] },
-          qty: nnum,
-          unit: { enum: ['saco', 'lata', 'kg', 'caja', 'arroba', 'carga', 'ton', 'g', 'lb', 'und', null] },
-          warehouse: { enum: [...WAREHOUSES.map((w) => w.id), null] },
-          item: nstr,
-          kind: { enum: ['recepcion', 'envio', 'produccion', 'despacho', 'merma', null] },
-          belt: { enum: ['base', 'white', 'yellow', 'green', 'black', null] },
-          staff: nnum,
-          mode: { enum: ['walk', 'orbit', 'top', null] },
-          text: nstr,
-          finca: nstr,
-          variety: nstr,
-          date: nstr,
-          time: nstr
+          action: { type: 'string', enum: ACTIONS },
+          fields: {
+            type: 'array',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['field', 'value'],
+              properties: { field: { type: 'string', enum: Object.keys(ACTION_FIELDS) }, value: { type: 'string' } }
+            }
+          }
         }
       }
     }
   }
 };
+
+/** Convierte la lista {campo, valor} en una acción normal con números y sí/no de verdad. */
+export function decodeAction({ action, fields = [] }) {
+  const out = { action };
+  for (const { field, value } of fields) {
+    const kind = ACTION_FIELDS[field];
+    const v = String(value ?? '').trim();
+    if (!kind || v === '' || v === 'null') continue;
+    if (kind === 'num') {
+      const n = Number(v.replace(',', '.'));
+      if (Number.isFinite(n)) out[field] = n;
+    } else if (kind === 'bool') out[field] = /^(true|si|sí|1)$/i.test(v);
+    else out[field] = v;
+  }
+  return out;
+}
 
 /** Interpreta una orden en lenguaje natural y devuelve acciones estructuradas. */
 export async function interpretCommand(apiKey, { text, context, model }) {
@@ -279,11 +285,18 @@ Coordenadas en metros: x hacia el este, z hacia el sur, origen en la esquina nor
 Conversión de café: 1 saco ≈ 2 latas; 1 lata ≈ 13,6 kg; cada caja = 20 kg (el usuario puede cambiarlo).
 Si el usuario pide colocar algo en un lugar concreto, pon fixed=true para que las optimizaciones lo respeten.
 Latas solicitadas a una finca (lo que se espera recibir): action=production_order con finca, variety, qty, unit, date (AAAA-MM-DD) y time (HH:MM, 24 h) si se dice. Llegada real de café: production_register con kind=recepcion (y finca si se dice). Canastas de 20 kg para una cantidad: crates_for con qty y unit. Canastas o latas esperadas para un día: orders_query con date.
-"target" es el nombre de un objeto existente. Rellena con null todo campo que no aplique. Responde en "reply" con una frase breve en español.`;
+Inventario: inventory_adjust con item (nombre del ítem), qty y reason: compra (se compró o llegó), uso, dano (se dañó), descarte (se botó o venció), reparado, conteo (qty = lo que hay en total). qty va positivo y en la unidad del ítem. Canastas de 20 kg del cuarto frío: crates_in y crates_out con qty y finca; crates_query para preguntar. low_query dice qué falta o qué hay que comprar (place opcional). open_place abre las gavetas de un lugar y go_to camina hasta él: place = oficina, bodega, cuarto_frio, epp o empaque.
+Cada acción lleva en "fields" solo los campos que aplican, con el valor como texto (números con punto decimal; fixed = true o false).
+type es uno de: ${TYPE_IDS.join(', ')}.
+zone es uno de: ${ZONE_IDS.join(', ')}.
+warehouse es uno de: ${WAREHOUSES.map((w) => w.id).join(', ')}.
+axis: x, y o z. unit de café: saco, lata, kg, caja, arroba, carga, ton, g, lb o und. kind: recepcion, envio, produccion, despacho o merma. belt: base, white, yellow, green o black. mode: walk, orbit o top.
+"target" es el nombre de un objeto existente. Responde en "reply" con una frase breve en español.`;
   const now = new Date();
   const hoy = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} (${now.toLocaleDateString('es-CO', { weekday: 'long' })})`;
   const content = [{ type: 'text', text: `Hoy es ${hoy}.\nEstado actual (JSON):\n${JSON.stringify(context)}\n\nOrden del usuario: "${text}"` }];
-  return structured(client, { model, effort: 'low', system, content, schema: ACTION_SCHEMA, maxTokens: 8000 });
+  const res = await structured(client, { model, effort: 'low', system, content, schema: ACTION_SCHEMA, maxTokens: 8000 });
+  return { reply: res.reply, actions: res.actions.map(decodeAction) };
 }
 
 /** Verifica que la clave funcione con una solicitud mínima. */

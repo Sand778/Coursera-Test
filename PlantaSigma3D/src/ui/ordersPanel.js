@@ -5,6 +5,7 @@ import { app as S, fmt } from '../core/state.js';
 import { $, $$, h, toast, modal } from './dom.js';
 import { unitLabel, convert } from '../prod/production.js';
 import { dayKey, shortDay, niceTime, cratesFor, upsertOrder, receiveOrder, daySummary, groupOrders, weekRange, expectedVsReceived, cratesInModel, suggestColor, VARIETIES } from '../prod/orders.js';
+import { coldStock } from '../prod/stockLinks.js';
 import { COLORS, colorName, dot, registerBatch } from './batchPanel.js';
 
 const UNITS = [
@@ -15,11 +16,14 @@ const UNITS = [
 const unitOpts = (sel) => UNITS.map(([v, l]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${l}</option>`).join('');
 const colorOpts = (sel) => COLORS.map(([c, n]) => `<option value="${c}" ${c === sel ? 'selected' : ''}>${n}</option>`).join('');
 
-/** Canastas disponibles: el conteo real si se escribió, si no lo que hay en el modelo 3D. */
+/** Canastas libres: el conteo real (o lo que hay en el modelo 3D) menos las llenas en el cuarto frío. */
 function cratesOwned(ctl) {
   const model = cratesInModel(ctl.current().objects);
   const own = ctl.production.cratesOwned;
-  return { model, total: Number.isFinite(own) && own > 0 ? own : model.total, real: Number.isFinite(own) && own > 0 };
+  const real = Number.isFinite(own) && own > 0;
+  const all = real ? own : model.total;
+  const cold = ctl.inventory ? Math.ceil(coldStock(ctl.inventory).crates) : 0;
+  return { model, all, cold, total: Math.max(0, all - cold), real };
 }
 
 /** Texto corto de las canastas de un pedido. */
@@ -110,8 +114,8 @@ export function ordersCardHtml(ctl) {
       }
     </details>
     <details class="card small"><summary>Canastas disponibles en la planta</summary>
-      <label class="field" style="margin-top:6px">Canastas que tiene la planta (conteo real)<input type="number" id="orOwned" min="0" step="1" value="${owned.real ? owned.total : ''}" placeholder="${owned.model.total}"/></label>
-      <p class="muted">${owned.real ? `Se usa su conteo: ${owned.total} canastas.` : `Sin conteo real se usa lo que hay en el modelo 3D: ≈ ${owned.model.total} (${owned.model.empty} vacías en columnas y ${owned.model.full} llenas en pallets).`} Las canastas que sigan en el cuarto frío de días anteriores no están libres: réstelas o despache antes.</p>
+      <label class="field" style="margin-top:6px">Canastas que tiene la planta (conteo real)<input type="number" id="orOwned" min="0" step="1" value="${owned.real ? owned.all : ''}" placeholder="${owned.model.total}"/></label>
+      <p class="muted">${owned.real ? `Se usa su conteo: ${owned.all} canastas.` : `Sin conteo real se usa lo que hay en el modelo 3D: ≈ ${owned.model.total} (${owned.model.empty} vacías en columnas y ${owned.model.full} llenas en pallets).`} ${owned.cold ? `❄️ ${owned.cold} están llenas en el cuarto frío, así que quedan <b>${owned.total} libres</b>.` : 'Las que entren al cuarto frío se restan solas.'}</p>
     </details>`;
 }
 

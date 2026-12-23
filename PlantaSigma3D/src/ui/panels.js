@@ -2,7 +2,6 @@
 import { Vector3 } from 'three';
 import { app as S, fmt, deepClone } from '../core/state.js';
 import { BELTS, beltById, getType, STAGES, zoneOf } from '../core/catalog.js';
-import { WAREHOUSES, warehouseById, lowStock, adjustItem, inventoryCSV, addNewItem } from '../prod/inventory.js';
 import { convert, describeConversion, makeEntry, productionStats, boxCapability, entryLabel, unitLabel, sigmaFromDPMO, DEFAULT_UNITS } from '../prod/production.js';
 import { describeMove } from '../sigma/metrics.js';
 import { suggestPosition } from '../sigma/gaps.js';
@@ -14,7 +13,7 @@ import { voiceSupport } from '../ai/voice.js';
 import { panelPlant } from './plantPanel.js';
 import { batchCardHtml, bindBatchCard } from './batchPanel.js';
 import { ordersCardHtml, bindOrdersCard } from './ordersPanel.js';
-import { inventoryDetailHtml, bindInventoryDetail, openItemModal } from './inventoryDetail.js';
+import { panelInventory } from './inventoryPanel.js';
 import { exportHaccpWord } from './haccpExport.js';
 
 export const TABS = [
@@ -23,7 +22,7 @@ export const TABS = [
   { id: 'sigma', icon: '📈', short: 'Six Sigma', name: 'Optimización Six Sigma' },
   { id: 'pcc', icon: '🛡️', short: 'PCC', name: 'PCC, mejoras y faltantes' },
   { id: 'staff', icon: '👷', short: 'Personal', name: 'Personal y capacidad' },
-  { id: 'inventory', icon: '📦', short: 'Inventario', name: 'Inventario y almacenes 3D' },
+  { id: 'inventory', icon: '📦', short: 'Inventario', name: 'Inventario por gavetas, estantes y cuarto frío' },
   { id: 'production', icon: '☕', short: 'Producción', name: 'Producción de café' },
   { id: 'history', icon: '🕓', short: 'Historial', name: 'Historial (memoria)' },
   { id: 'settings', icon: '⚙️', short: 'Ajustes', name: 'Ajustes' }
@@ -240,81 +239,6 @@ function panelStaff(ctl, el) {
   requestAnimationFrame(() =>
     drawChart($('#stChart', el), { series: [{ data: sm.curve.map((p) => p.x), color: '#00bcd4' }, ...(demand ? [{ data: sm.curve.map(() => demand), color: '#ff7043' }] : [])], labels: sm.curve.map((p) => p.n), highlight: S.staff - 1, yLabel: 'kg/h (azul) · meta (naranja)' })
   );
-}
-
-// ---------------------------------------------------------------- Inventario
-function panelInventory(ctl, el) {
-  const inv = ctl.inventory;
-  const low = lowStock(inv);
-  const present = new Set(ctl.current().objects.map((o) => getType(o.type).warehouse).filter(Boolean));
-  el.innerHTML = `
-    <h3>📦 Inventario virtual</h3>
-    <p class="small muted">Entre a cada almacén en 3D (o camine por la planta y acérquese). También por texto/voz: «saca 2 cascos», «agrega 10 tazas de catación», «¿cuántos guantes hay?».</p>
-    ${WAREHOUSES.map((w) => {
-      const items = inv.warehouses[w.id] || [];
-      const nLow = items.filter((i) => i.qty <= i.min).length;
-      return `<button class="list-btn" data-wh="${w.id}"><span style="font-size:22px">${w.icon}</span><span class="grow"><b>${h(w.name)}</b><br/><span class="small muted">${items.length} ítems · ${nLow ? `<span style="color:#ff8a80">${nLow} por reponer</span>` : 'OK'}${present.has(w.id) ? ' · en la planta' : ' · <span style="color:#ffe082">no ubicado en 3D</span>'}</span></span>🧊</button>`;
-    }).join('')}
-    ${inventoryDetailHtml(ctl, ctl._invDetailWh || 'reactivos')}
-    <h4>Por reponer (${low.length})</h4>
-    ${low.length ? `<table class="tbl"><tbody>${low.map((l) => `<tr><td>${warehouseById[l.warehouseId].icon} ${h(l.item.name)}</td><td class="num">${l.item.qty} / mín ${l.item.min} ${h(l.item.unit)}</td></tr>`).join('')}</tbody></table>` : '<div class="card small">Todo con existencias suficientes. ✅</div>'}
-    <h4>Cuarto frío</h4>
-    <div class="grid2"><label class="field">Temperatura objetivo (°C)<input type="number" id="cfT" value="${inv.coldRoom.setpointC}" step="0.5"/></label><label class="field">Humedad relativa (%)<input type="number" id="cfH" value="${inv.coldRoom.humidity}" step="1"/></label></div>
-    <h4>Movimientos recientes</h4>
-    ${inv.log.length ? `<table class="tbl"><tbody>${inv.log.slice(0, 12).map((l) => `<tr><td class="small muted">${fmtDate(l.ts)}</td><td>${h(l.name)}</td><td class="num" style="color:${l.delta >= 0 ? '#69f0ae' : '#ff8a80'}">${l.delta > 0 ? '+' : ''}${l.delta}</td></tr>`).join('')}</tbody></table>` : '<p class="small muted">Sin movimientos.</p>'}
-    <div class="row wrap" style="margin-top:10px"><button class="btn" id="invCsv">⬇ Exportar inventario (CSV)</button></div>`;
-  $$('[data-wh]', el).forEach((b) => (b.onclick = () => ctl.openWarehouse(b.dataset.wh)));
-  bindInventoryDetail(ctl, el, () => {
-    const y = el.scrollTop;
-    ctl.renderPanel();
-    el.scrollTop = y;
-  });
-  $('#cfT', el).onchange = (e) => {
-    inv.coldRoom.setpointC = +e.target.value;
-    ctl.markDirty('inventory');
-  };
-  $('#cfH', el).onchange = (e) => {
-    inv.coldRoom.humidity = +e.target.value;
-    ctl.markDirty('inventory');
-  };
-  $('#invCsv', el).onclick = () => download(`inventario-${ctl.project.name}.csv`, '\ufeff' + inventoryCSV(inv), 'text/csv;charset=utf-8');
-}
-
-/** Panel lateral dentro de la vista 3D del almacén. */
-export function renderWarehouseSide(ctl, whId, itemId = null) {
-  const side = $('#whSide');
-  const items = ctl.inventory.warehouses[whId] || [];
-  const w = warehouseById[whId];
-  side.innerHTML = `<h3>${w.icon} ${h(w.name)}</h3>
-    <p class="small muted">Toque una caja o etiqueta en 3D para seleccionar el ítem. Al sumar o restar, las unidades entran o salen por la puerta.</p>
-    <table class="tbl"><thead><tr><th>Ítem</th><th class="num">Cant.</th><th></th></tr></thead><tbody>
-    ${items.map((it) => `<tr class="${it.id === itemId ? 'sel' : ''}" style="${it.id === itemId ? 'background:#00bcd41a' : ''}"><td><a href="#" data-focus="${it.id}" style="color:${it.qty <= it.min ? '#ff8a80' : 'inherit'}">${h(it.name)}</a><div class="small muted">${h(it.unit)} · mín ${it.min}${it.lot ? ` · lote ${h(it.lot)}` : ''}${it.expires ? ` · vence ${h(it.expires)}` : ''}</div></td><td class="num">${it.qty}</td><td><div class="qty-ctl"><button data-d="-1" data-it="${it.id}">−</button><button data-d="1" data-it="${it.id}">+</button></div></td></tr>`).join('')}
-    </tbody></table>
-    <h4>Ajuste rápido</h4>
-    <div class="row"><select id="whItem" class="grow">${items.map((it) => `<option value="${it.id}" ${it.id === itemId ? 'selected' : ''}>${h(it.name)}</option>`).join('')}</select><input type="number" id="whQty" value="1" style="width:80px"/></div>
-    <div class="row" style="margin-top:6px"><button class="btn" id="whOut">− Retirar</button><button class="btn primary" id="whIn">+ Ingresar</button></div>
-    <h4>Nuevo ítem o detalles</h4>
-    <div class="row wrap"><button class="btn" id="niAdd">＋ Agregar ítem detallado</button>${itemId ? '<button class="btn" id="niEdit">✎ Editar el seleccionado</button>' : ''}</div>
-    <p class="small muted">Sólidos (g, kg), líquidos (mL, L) o unidades, con lote, vencimiento, concentración y ubicación.</p>`;
-  const apply = (id, d) => {
-    const it = adjustItem(ctl.inventory, whId, id, d, 'manual');
-    ctl.markDirty('inventory');
-    ctl._whRefresh();
-    renderWarehouseSide(ctl, whId, id);
-    if (it.qty <= it.min) toast(`⚠️ ${it.name}: quedan ${it.qty} ${it.unit} (mínimo ${it.min}). Reponer.`, 'warn', { timeout: 3500 });
-  };
-  $$('[data-it]', side).forEach((b) => (b.onclick = () => apply(b.dataset.it, +b.dataset.d)));
-  $$('[data-focus]', side).forEach((a) =>
-    (a.onclick = (e) => {
-      e.preventDefault();
-      ctl.whView?.focusItem(a.dataset.focus);
-      renderWarehouseSide(ctl, whId, a.dataset.focus);
-    })
-  );
-  $('#whIn', side).onclick = () => apply($('#whItem', side).value, Math.abs(+$('#whQty', side).value || 1));
-  $('#whOut', side).onclick = () => apply($('#whItem', side).value, -Math.abs(+$('#whQty', side).value || 1));
-  $('#niAdd', side).onclick = () => openItemModal(ctl, whId, null, () => renderWarehouseSide(ctl, whId));
-  $('#niEdit', side)?.addEventListener('click', () => openItemModal(ctl, whId, itemId, () => renderWarehouseSide(ctl, whId, itemId)));
 }
 
 // ---------------------------------------------------------------- Producción
@@ -550,7 +474,7 @@ function panelSettings(ctl, el) {
     <h4>Datos</h4>
     <div class="row wrap"><button class="btn" id="dtExport">⬇ Exportar proyecto (JSON)</button><button class="btn" id="dtImport">⬆ Importar proyecto</button></div>
     <h4>Acerca de</h4>
-    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.8.0</dd></dl></div>`;
+    <div class="card small"><dl class="kv"><dt>Edición</dt><dd>${ctl.platform.isElectron ? 'Windows (escritorio)' : ctl.platform.isCapacitor ? 'Android (APK)' : ctl.platform.isMobile ? 'Navegador móvil' : 'Navegador de escritorio'}</dd><dt>Voz</dt><dd>${{ native: 'Reconocimiento nativo del teléfono', web: 'Web Speech API', none: 'Dictado del sistema (Windows + H)' }[voiceSupport()]}</dd><dt>Memoria</dt><dd>Local (IndexedDB) ${navigator.storage ? '· persistente' : ''}</dd><dt>Versión</dt><dd>PlantaSigma 3D 1.9.0</dd></dl></div>`;
   $('#siIn', el).value = sideOf(p.site.dockIn);
   $('#siOut', el).value = sideOf(p.site.dockOut);
   $('#stSaveKey', el).onclick = async () => {

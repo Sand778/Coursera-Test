@@ -130,10 +130,15 @@ export class Editor {
       if (this.placing) return this._confirmPlacement(e);
       const marker = this.viewer.pickMarker(e);
       if (marker) return this.onMarker?.(marker);
-      if (this.nav.mode === 'walk' && !this.isMobile) {
-        // en recorrido de escritorio, el clic selecciona lo que está al centro de la vista
-      }
       const hit = this.viewer.pickObject(e);
+      // caminando: tocar el piso lleva hasta ese punto
+      if (this.nav.mode === 'walk') {
+        const f = this.viewer.pickFloor(e);
+        const cam = this.viewer.camera.position;
+        const reach = f ? f.distanceTo(cam) : Infinity;
+        const solid = hit && !getType(this.viewer.objects.get(hit.id)?.data.type).room ? hit.point.distanceTo(cam) : Infinity;
+        if (reach < 25 && reach < solid + 0.05 && !this.viewer.wallInFront(e, reach) && this.nav.walkTo({ x: f.x, z: f.z })) return;
+      }
       this.onSelect?.(hit?.id || null, hit);
     });
   }

@@ -1,7 +1,8 @@
 // Panel de propiedades del objeto seleccionado (posición, rotación 3D, medidas, tipo,
 // capacidad, personal, fijo, foto, notas) con acciones rápidas.
 import { TYPES, getType, ALL_ZONES } from '../core/catalog.js';
-import { warehouseById } from '../prod/inventory.js';
+import { storageOf } from '../prod/places.js';
+import { storageSummaryHtml } from './inventoryPanel.js';
 import { $, $$, h } from './dom.js';
 import { specsHtml } from './specs.js';
 import { openPhoto } from './plantPanel.js';
@@ -26,7 +27,6 @@ export function renderProps(ctl, o, { live = false } = {}) {
   }
   const t = getType(o.type);
   const editable = ctl.isEditable();
-  const wh = t.warehouse ? warehouseById[t.warehouse] : null;
   box.dataset.id = o.id;
   box.classList.remove('hidden');
   const num = (k, label, step = 0.25) => `<label class="field">${label}<input type="number" step="${step}" data-k="${k}" value="${o[k] ?? 0}" ${editable ? '' : 'disabled'}/></label>`;
@@ -37,8 +37,8 @@ export function renderProps(ctl, o, { live = false } = {}) {
     <div class="row wrap" style="margin-bottom:8px">
       <button class="btn small" data-tool="translate">✥ Mover</button><button class="btn small" data-tool="rotate">⟳ Rotar</button><button class="btn small" data-tool="scale">⤡ Tamaño</button>
       <button class="btn small" id="ppRot90">↻ 90°</button><button class="btn small" id="ppFocus">⌖ Ver</button>
-      ${wh ? `<button class="btn small primary" id="ppWh">${wh.icon} Entrar al almacén</button>` : ''}
     </div>
+    ${storageSummaryHtml(ctl, o)}
     <label class="field">Nombre<input type="text" data-k="name" value="${h(o.name)}" ${editable ? '' : 'disabled'}/></label>
     <div class="grid2" style="margin-top:6px">
       <label class="field">Tipo<select data-k="type" ${editable ? '' : 'disabled'}>${TYPES.map((x) => `<option value="${x.id}" ${x.id === o.type ? 'selected' : ''}>${x.icon} ${h(x.name)}</option>`).join('')}</select></label>
@@ -58,7 +58,10 @@ export function renderProps(ctl, o, { live = false } = {}) {
   $('#ppClose', box).onclick = () => ctl.select(null);
   $$('[data-tool]', box).forEach((b) => (b.onclick = () => ctl.setTool(b.dataset.tool)));
   $('#ppFocus', box).onclick = () => ctl.viewer.flyTo(new Vector3(o.x, 0, o.z), ctl.nav.mode === 'walk' ? null : ctl.nav.orbit);
-  $('#ppWh', box)?.addEventListener('click', () => ctl.openWarehouse(t.warehouse));
+  $('#ppStore', box)?.addEventListener('click', () => {
+    const st = storageOf(o);
+    ctl.openPlace(st.place, st.drawer, null, o);
+  });
   $('#ppRot90', box).onclick = () => editable && ctl.updateSelected({ rotY: ((o.rotY || 0) + 90) % 360 });
   $('#ppDup', box).onclick = () => ctl.duplicateSelected();
   $('#ppDel', box).onclick = () => ctl.deleteSelected();

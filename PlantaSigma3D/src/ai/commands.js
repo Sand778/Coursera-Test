@@ -6,7 +6,9 @@
 
 import { norm, findTypeInText, findZoneInText, getType, TYPES } from '../core/catalog.js';
 import { parseQuantity, wordsToNumbers, parseNumber } from '../prod/production.js';
-import { findItem, findWarehouseInText } from '../prod/inventory.js';
+import { findItem, findWarehouseInText, withoutLots } from '../prod/inventory.js';
+import { parseStockText } from '../prod/stockText.js';
+import { placeInText } from '../prod/places.js';
 import { ORDER_RX, parseOrderText, orderQuantity, parseDateText, parseFincaText } from '../prod/orders.js';
 
 const RX = {
@@ -132,6 +134,12 @@ export function parseCommand(text, ctx) {
   }
   if (BELT_WORDS[4][1].test(t) && /\b(muestra|ver|vuelve|regresa|volver)\b/.test(t)) return { understood: true, actions: [{ action: 'apply_belt', belt: 'base' }] };
 
+  // Ir caminando a un lugar: «llévame a la oficina», «vamos al cuarto frío»
+  if (/\b(llevame|vamos|camina|caminar|caminemos)\b/.test(t) && /\b(a|al|hasta)\b/.test(t)) {
+    const pl = placeInText(t);
+    if (pl) return { understood: true, actions: [{ action: 'go_to', place: pl.place }] };
+  }
+
   // Navegación
   if (RX.walk.test(t)) return { understood: true, actions: [{ action: 'navigate', mode: 'walk' }] };
   if (RX.top.test(t)) return { understood: true, actions: [{ action: 'navigate', mode: 'top' }] };
@@ -140,6 +148,10 @@ export function parseCommand(text, ctx) {
   // Personal
   const st = t.match(RX.staff);
   if (st && /\b(con|usa|usar|pon|poner|asigna|asignar|trabajan|tenemos|hay|simula|simular|anima|animar)\b/.test(t) && !findItem(ctx.inventory || { warehouses: {} }, t)) return { understood: true, actions: [{ action: 'set_staff', staff: parseInt(st[1], 10) }] };
+
+  // Inventario con motivo: «se dañó…», «compramos…», «botamos…», «quedan…», canastas del cuarto frío
+  const stock = parseStockText(text, ctx.inventory);
+  if (stock) return { understood: true, actions: [stock] };
 
   const qty = parseQuantity(t);
   const coffeeUnit = qty && ['saco', 'lata', 'kg', 'arroba', 'carga', 'ton', 'caja', 'lb'].includes(qty.unit);
@@ -163,7 +175,7 @@ export function parseCommand(text, ctx) {
 
   // Producción (café)
   if (qty && coffeeUnit && /\b(cafe|sacos?|latas?|kg|kilos?|kilogramos?|cajas?|arrobas?|cargas?|toneladas?)\b/.test(t)) {
-    const invHit = ctx.inventory ? findItem(ctx.inventory, t) : null;
+    const invHit = ctx.inventory ? findItem(withoutLots(ctx.inventory), t) : null;
     const strongItem = invHit && !/\b(cafe|sacos? de cafe|latas?)\b/.test(t) && !['saco', 'lata', 'kg'].includes(qty.unit);
     if (RX.envio.test(t)) return { understood: true, actions: [{ action: 'production_register', kind: 'envio', qty: qty.qty, unit: qty.unit }] };
     if (RX.prod.test(t)) return { understood: true, actions: [{ action: 'production_register', kind: 'produccion', qty: qty.qty, unit: qty.unit }] };
@@ -178,9 +190,15 @@ export function parseCommand(text, ctx) {
   const wh = findWarehouseInText(t);
   if (RX.open.test(t) && wh && !RX.invIn.test(t) && !RX.invOut.test(t)) return { understood: true, actions: [{ action: 'open_warehouse', warehouse: wh }] };
 
+  // Abrir gavetas: «abre las gavetas de la oficina», «muéstrame los reactivos»
+  if (/\b(abre|abrir|entra|entrar|ver|veamos|muestra|muestrame|mostrar|revisar|revisa)\b/.test(t) && !qty) {
+    const pl = placeInText(t);
+    if (pl) return { understood: true, actions: [{ action: 'open_place', ...pl }] };
+  }
+
   // Inventario
   if (ctx.inventory) {
-    const hit = findItem(ctx.inventory, t, wh);
+    const hit = findItem(withoutLots(ctx.inventory), t, wh);
     if (hit) {
       const n = qty ? qty.qty : 1;
       if (RX.invOut.test(t) && qty) return { understood: true, actions: [{ action: 'inventory_adjust', warehouse: hit.warehouseId, item: hit.item.id, qty: -n }] };
@@ -274,6 +292,14 @@ export function exampleCommands() {
     '¿Cuántas canastas son 80 latas?',
     'Envié 12 cajas a producción',
     '¿Cuántas latas son 400 kg?',
+    'Compramos 2 frascos de buffer pH 7',
+    'Se dañó el refractómetro',
+    'Botamos 100 mL de KCl',
+    'Quedan 3 escobas',
+    'Metimos 14 canastas de Finca La Esperanza al cuarto frío',
+    '¿Cuántas canastas hay en el cuarto frío?',
+    'Abre las gavetas de la oficina',
+    'Llévame a la bodega',
     'Saca 2 cascos del almacén de seguridad',
     '¿Cuántos guantes hay?',
     'Muéstrame la planta Green Belt',

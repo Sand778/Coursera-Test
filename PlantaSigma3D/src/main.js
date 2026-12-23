@@ -12,7 +12,8 @@ import { Viewer } from './three/scene3d.js';
 import { Navigation } from './three/navigation.js';
 import { Editor } from './three/editor.js';
 import { People } from './three/people.js';
-import { WarehouseView } from './three/warehouse3d.js';
+import { PlaceView } from './three/placeView.js';
+import { PlaceChips } from './three/placeChips.js';
 import { optimizeBelt } from './sigma/belts.js';
 import { computeMetrics, stageGroups, diffMoves } from './sigma/metrics.js';
 import { staffingModel, assignWorkers } from './sigma/staffing.js';
@@ -23,13 +24,16 @@ import { parseCommand, commandContext, exampleCommands } from './ai/commands.js'
 import { interpretCommand, describeApiError, analyzeItemPhoto, DEFAULT_MODEL } from './ai/claude.js';
 import { processImage } from './ai/images.js';
 import { dictate, stopDictation, voiceHelp } from './ai/voice.js';
-import { WAREHOUSES, warehouseById, adjustItem, findItem } from './prod/inventory.js';
+import { WAREHOUSES, adjustItem, findItem, itemById, lowStock, withoutLots, STATE_LABEL, stockState } from './prod/inventory.js';
+import { placeById, drawerById, drawerOfWarehouse, storageOf, placeAnchor } from './prod/places.js';
+import { cherrySacks, coldStock } from './prod/stockLinks.js';
 import { convert, describeConversion, makeEntry, unitLabel, kgPerUnit } from './prod/production.js';
 import { $, $$, toast, modal, debounce, h, confirmDialog, promptDialog } from './ui/dom.js';
 import { dayKey, shortDay, cratesFor, daySummary, findPendingOrder, receiveOrder, suggestColor } from './prod/orders.js';
 import { addOrder } from './ui/ordersPanel.js';
 import { registerBatch } from './ui/batchPanel.js';
-import { renderPanel, TABS, renderWarehouseSide, showConversion } from './ui/panels.js';
+import { renderPanel, TABS, showConversion } from './ui/panels.js';
+import { renderPlaceSide, applyMove, addCrates, sendCrates, inventoryUI, COLD_HOURS } from './ui/inventoryPanel.js';
 import { renderProps } from './ui/props.js';
 import { openAnalysisModal, openWelcome, openProjectsModal, openCatalog, openPhotoTypeModal } from './ui/dialogs.js';
 import { openPhoto } from './ui/plantPanel.js';
@@ -80,7 +84,8 @@ class Controller {
       onMarker: (m) => this.showMarker(m)
     });
     this.nav.onInteract = () => this.interact();
-    this.people = new People(this.viewer);
+    this.people = new People(this.viewer, this.nav);
+    this.placeChips = new PlaceChips(this.viewer, (id) => this.openPlace(id));
     this.viewer.onUpdate(() => this._walkProbe());
     this._buildChrome();
     this._bindKeys();
@@ -238,6 +243,7 @@ class Controller {
     this.viewer.setMoves(cur.kind === 'belt' && this.showMoves ? cur.moves || [] : [], true);
     if (this.viewer.labelsVisible) this.viewer.showLabels(true);
     this._setupPeople(a);
+    this._syncStock3D();
     this.renderHUD();
     if (this.selection && !cur.objects.some((o) => o.id === this.selection)) this.select(null);
     else if (this.selection && this.isEditable() && this.toolMode !== 'select') this.editor.attach(this.selection);
@@ -248,7 +254,17 @@ class Controller {
     this.people.enabled = S.animateStaff;
     if (!S.animateStaff) return this.people.clear();
     const { slots } = assignWorkers(a.staff, S.staff);
-    this.people.setup(slots, a.layout, a.throughput, this.viewer.q.maxWorkers);
+    // el cintillo de la animación es el de la finca que se está procesando hoy
+    const lot = (this.production?.batches || []).reduce((n, b) => (b.color && (!n || b.ts > n.ts) ? b : n), null);
+    this.people.setup(slots, a.layout, a.throughput, this.viewer.q.maxWorkers, { tie: lot?.color || null });
+  }
+
+  /** Rótulos de los lugares con inventario y canastas por finca dentro del cuarto frío. */
+  _syncStock3D() {
+    if (!this.inventory || !this.analytics) return;
+    const objs = this.analytics.cur.objects;
+    this.placeChips.sync(this.inventory, objs, S.showMarkers);
+    this.people.setColdLots?.(coldStock(this.inventory).lots.map((l) => ({ crates: l.crates, tie: l.tie })), objs);
   }
 
   _setMarkers(a) {
@@ -836,7 +852,7 @@ class Controller {
       out.target = t?.id;
     }
     if (a.action === 'inventory_adjust' || a.action === 'inventory_query') {
-      const hit = a.item ? findItem(this.inventory, a.item, a.warehouse || null) : null;
+      const hit = a.item ? findItem(withoutLots(this.inventory), a.item, a.warehouse || null) || findItem(withoutLots(this.inventory), a.item) : null;
       out.item = hit?.item.id || null;
       out.warehouse = hit?.warehouseId || a.warehouse;
     }
@@ -952,19 +968,55 @@ class Controller {
       }
       case 'inventory_adjust': {
         if (!a.item) return toast('No encontré ese ítem en el inventario.', 'warn');
-        const it = adjustItem(this.inventory, a.warehouse, a.item, a.qty, 'comando');
-        this.markDirty('inventory');
-        this._whRefresh();
-        if (this.activeTab === 'inventory') this.renderPanel();
-        return toast(`${warehouseById[a.warehouse].icon} ${it.name}: ${a.qty > 0 ? '+' : ''}${a.qty} → quedan ${it.qty} ${it.unit}${it.qty <= it.min ? ' ⚠️ reponer' : ''}.`, it.qty <= it.min ? 'warn' : 'ok');
+        const hit = itemById(this.inventory, a.item);
+        if (!hit) return toast('No encontré ese ítem en el inventario.', 'warn');
+        let qty = a.qty;
+        if (qty == null) {
+          // «botamos el KCl» sin decir cuánto: se pregunta
+          const ans = await promptDialog(hit.item.name, `¿Cuánto? (${hit.item.unit}; hay ${fmt(hit.item.qty, 2)})`, String(hit.item.qty));
+          qty = ans == null ? NaN : parseFloat(ans.replace(',', '.'));
+          if (!Number.isFinite(qty)) return;
+        }
+        applyMove(this, a.item, a.reason || (qty >= 0 ? 'compra' : 'uso'), Math.abs(qty), { note: 'por texto o voz' });
+        return;
       }
       case 'inventory_query': {
         if (a.item) {
-          const it = this.inventory.warehouses[a.warehouse].find((i) => i.id === a.item);
-          return toast(`${warehouseById[a.warehouse].icon} ${it.name}: ${it.qty} ${it.unit} (mínimo ${it.min})${it.qty <= it.min ? ' ⚠️ reponer' : ''}.`, 'info', { action: { label: 'Ver en 3D', run: () => this.openWarehouse(a.warehouse, a.item) } });
+          const it = itemById(this.inventory, a.item)?.item;
+          if (!it) return toast('No encontré ese ítem en el inventario.', 'warn');
+          const d = drawerById[it.drawer];
+          const st = stockState(it);
+          return toast(`${d.icon} ${it.name}: ${fmt(it.qty, 2)} ${it.unit} en ${placeById[d.place].name} › ${d.name}${it.min ? ` (mínimo ${fmt(it.min, 2)})` : ''}${st !== 'ok' ? ` ⚠️ ${STATE_LABEL[st].toLowerCase()}` : ''}.`, 'info', { timeout: 7000, action: { label: 'Ver', run: () => this.openPlace(d.place, d.id, it.id) } });
         }
         return this.openWarehouse(a.warehouse);
       }
+      case 'crates_in': {
+        const finca = a.finca || (await promptDialog('¿De qué finca son las canastas?', 'Finca', ''))?.trim();
+        if (!finca) return toast('Sin finca no se guardaron las canastas.', 'warn');
+        return addCrates(this, finca, a.qty);
+      }
+      case 'crates_out':
+        return sendCrates(this, a.qty, a.finca || null);
+      case 'low_query': {
+        const low = lowStock(this.inventory).filter((l) => {
+          const d = drawerById[l.item.drawer];
+          return (!a.place || d?.place === a.place) && (!a.drawer || d?.id === a.drawer);
+        });
+        const where = a.place ? ` en ${a.drawer ? drawerById[a.drawer].name.toLowerCase() : placeById[a.place].name.toLowerCase()}` : '';
+        const see = { label: 'Ver', run: () => (a.place ? this.openPlace(a.place, a.drawer || drawerById[low[0]?.item.drawer]?.id || null) : this.openTab('inventory')) };
+        if (!low.length) return toast(`✅ No falta nada${where} según lo anotado.`, 'ok', { action: see });
+        return toast(`🛒 Hay que reponer${where} (${low.length}): ${low.slice(0, 6).map((l) => `${l.item.name} (${l.item.qty > 0 ? `${l.item.qty === 1 ? 'queda' : 'quedan'} ${fmt(l.item.qty, 1)} ${l.item.unit}` : 'no hay'})`).join(', ')}${low.length > 6 ? '…' : ''}`, 'warn', { timeout: 10000, action: see });
+      }
+      case 'crates_query': {
+        const c = coldStock(this.inventory);
+        if (!c.crates) return toast('No hay canastas anotadas en el cuarto frío.', 'info', { action: { label: 'Ver', run: () => this.openPlace('cuarto_frio') } });
+        const old = c.lots.filter((l) => l.hours > COLD_HOURS);
+        return toast(`❄️ En el cuarto frío hay ${fmt(c.crates, 1)} canastas (${fmt(c.kg, 0)} kg): ${c.lots.slice(0, 5).map((l) => `${l.finca} ${fmt(l.crates, 1)}`).join(', ')}${c.lots.length > 5 ? '…' : ''}.${old.length ? ` ⚠️ ${old.map((l) => l.finca).join(', ')}: más de ${COLD_HOURS} h.` : ''}`, old.length ? 'warn' : 'info', { timeout: 9000, action: { label: 'Ver', run: () => this.openPlace('cuarto_frio') } });
+      }
+      case 'open_place':
+        return this.openPlace(a.place, a.drawer || null);
+      case 'go_to':
+        return this.goTo(a.place);
       case 'production_order': {
         const finca = a.finca || (await promptDialog('¿De qué finca son las latas?', 'Finca', ''))?.trim();
         if (!finca) return toast('Sin finca no se agregó a la lista.', 'warn');
@@ -997,7 +1049,6 @@ class Controller {
           const b = registerBatch(this, { finca, color: o?.color || suggestColor(finca, dayKey(), prod.orders, prod.batches || []), qty: a.qty, unit: a.unit, note: o?.variety || '' });
           if (o) receiveOrder(o, b);
           this.markDirty('production');
-          this._invAddCoffee('materia_prima', /pergamino|sacos de cafe/i, c.sacos);
           this._boxesArrival(c, a.kind);
           const d = o ? b.latas - o.latas : 0;
           toast(o ? `${finca}: llegaron ${fmt(b.latas, 1)} de ${fmt(o.latas, 1)} latas solicitadas (${d >= 0 ? '+' : ''}${fmt(d, 1)}) → ≈ ${fmt(b.expected.mean, 1)} canastas.` : `${finca} no estaba en la lista de latas solicitadas: quedó como lote sin pedido (≈ ${fmt(b.expected.mean, 1)} canastas).`, o ? 'ok' : 'warn', { timeout: 8000 });
@@ -1009,7 +1060,13 @@ class Controller {
         this.production.entries.push(e);
         this.markDirty('production');
         // reflejar en inventario
-        if (a.kind === 'recepcion') this._invAddCoffee('materia_prima', /pergamino|sacos de cafe/i, c.sacos);
+        if (a.kind === 'recepcion') {
+          // en una planta de cereza lo que llega son sacos por procesar; en las demás, café en saco
+          if (this.current().site.crateFlow) {
+            cherrySacks(this.inventory, Math.round(c.sacos * 100) / 100, 'recepción');
+            this.inventoryChanged({ item: null, reason: 'produccion', delta: c.sacos });
+          } else this._invAddCoffee('materia_prima', /pergamino|sacos de cafe/i, c.sacos);
+        }
         if (a.kind === 'produccion') this._invAddCoffee('producto_terminado', /20 kg/i, c.totalCajas);
         if (a.kind === 'despacho') this._invAddCoffee('producto_terminado', /20 kg/i, -c.totalCajas);
         this._boxesArrival(c, a.kind);
@@ -1046,7 +1103,7 @@ class Controller {
     const it = (this.inventory.warehouses[whId] || []).find((i) => rx.test(i.name));
     if (!it || !qty) return;
     adjustItem(this.inventory, whId, it.id, Math.round(qty * 100) / 100, 'producción');
-    this.markDirty('inventory');
+    this.inventoryChanged({ item: it, reason: 'produccion', delta: qty });
   }
 
   /** Animación 3D: las cajas de 20 kg aparecen en el muelle de recepción. */
@@ -1115,69 +1172,159 @@ class Controller {
     }
   }
 
-  // ======================= Almacenes 3D =======================
-  openWarehouse(whId, focusItemId = null) {
-    const wh = warehouseById[whId];
-    if (!wh) return;
-    this.closeWarehouse();
-    const ov = $('#whOverlay');
-    ov.classList.remove('hidden');
-    $('#whTitle').textContent = `${wh.icon} ${wh.name}`;
-    const cold = whId === 'cuarto_frio' ? this.inventory.coldRoom : null;
-    this.viewer.renderer.setAnimationLoop(null);
-    this.whView = new WarehouseView($('#whCanvas'), {
-      warehouse: wh,
-      items: this.inventory.warehouses[whId] || [],
-      cold,
-      quality: this.viewer.qualityName === 'low' ? 'low' : 'medium',
-      onItemClick: (it) => renderWarehouseSide(this, whId, it.id)
-    });
-    this.whId = whId;
-    renderWarehouseSide(this, whId, focusItemId);
-    if (focusItemId) setTimeout(() => this.whView?.focusItem(focusItemId), 300);
-    this._whInfo();
+  // ======================= Lugares con inventario (gavetas, estantes, cuarto frío) =======================
+  /** Abre un lugar en 3D. from = mueble de la planta desde el que se entra (para acercar la cámara). */
+  openPlace(placeId, drawerId = null, itemId = null, from = null) {
+    const p = placeById[placeId];
+    if (!p) return;
+    const drawer = drawerId && drawerById[drawerId]?.place === placeId ? drawerId : p.drawers[0].id;
+    inventoryUI.open = itemId;
+    inventoryUI.reason = null;
+    if (this.placeState?.place === placeId && this.placeView) {
+      this.placeState = { place: placeId, drawer };
+      this.placeView.setDrawer(drawer);
+      renderPlaceSide(this);
+      if (itemId) this.placeView.focusItem(itemId);
+      return;
+    }
+    this.closePlace({ back: false });
+    this.closeSheet();
+    this.placeState = { place: placeId, drawer };
+    const show = () => {
+      if (this.placeState?.place !== placeId || this.placeView) return;
+      const ov = $('#whOverlay');
+      ov.classList.remove('hidden');
+      ov.style.setProperty('--pc', p.color);
+      $('#whTitle').textContent = `${p.icon} ${p.name}`;
+      this.viewer.renderer.setAnimationLoop(null);
+      this.placeView = new PlaceView($('#whCanvas'), {
+        place: p,
+        inventory: this.inventory,
+        drawer: this.placeState.drawer,
+        quality: this.viewer.qualityName === 'low' ? 'low' : 'medium',
+        onDrawer: (id) => this.openPlace(placeId, id),
+        onItem: (id) => {
+          const it = itemById(this.inventory, id)?.item;
+          if (it) this.openPlace(placeId, it.drawer, id);
+        }
+      });
+      renderPlaceSide(this);
+      this._placeInfo();
+      if (itemId) this.placeView.focusItem(itemId);
+    };
+    // desde la vista 3D la cámara se acerca al mueble y después se abre
+    const anchor = from || placeAnchor(placeId, this.current().objects);
+    if (anchor && this.nav.mode === 'orbit' && !this.compareOn) {
+      const cam = this.viewer.camera.position.clone();
+      this._beforePlace = { cam, target: this.nav.orbit.target.clone() };
+      this.viewer.flyTo(new THREE.Vector3(anchor.x, 0.8, anchor.z), this.nav.orbit, { distance: 2.6, height: 2.8, duration: 0.55 });
+      setTimeout(show, 480);
+    } else show();
   }
 
-  _whInfo() {
-    if (!this.whId) return;
-    const items = this.inventory.warehouses[this.whId] || [];
-    const low = items.filter((i) => i.qty <= i.min).length;
-    let s = `${items.length} ítems · ${low ? `⚠️ ${low} por reponer` : '✅ existencias OK'}`;
-    if (this.whId === 'cuarto_frio') {
-      const c = this.inventory.coldRoom;
-      c.currentC = Math.round((c.setpointC + (Math.random() - 0.5) * 1.2) * 10) / 10;
-      s += ` · 🌡️ ${c.currentC} °C (ajuste ${c.setpointC} °C) · 💧 ${c.humidity} % HR`;
+  /** Compatibilidad: abrir por almacén («abre el almacén de seguridad»). */
+  openWarehouse(whId, itemId = null) {
+    const it = itemId ? itemById(this.inventory, itemId)?.item : null;
+    const d = it ? drawerById[it.drawer] : drawerOfWarehouse(whId);
+    if (d) this.openPlace(d.place, d.id, itemId);
+  }
+
+  closePlace({ back = true } = {}) {
+    if (this.placeView) {
+      this.placeView.dispose();
+      this.placeView = null;
+      this.viewer.renderer.setAnimationLoop(this.viewer._loop);
+    }
+    const had = !!this.placeState;
+    this.placeState = null;
+    $('#whOverlay').classList.add('hidden');
+    $('#whSide').innerHTML = '';
+    if (back && this._beforePlace) this.viewer.moveCamera(this._beforePlace.cam, this._beforePlace.target, this.nav.orbit, 0.6);
+    this._beforePlace = null;
+    if (had && this.activeTab === 'inventory') this._renderPanelKeepScroll();
+  }
+
+  _placeInfo() {
+    const st = this.placeState;
+    if (!st) return;
+    const low = lowStock(this.inventory).filter((l) => drawerById[l.item.drawer]?.place === st.place).length;
+    let s = low ? `⚠️ ${low} por reponer` : '✅ Nada por reponer';
+    if (st.place === 'cuarto_frio') {
+      const r = this.inventory.coldRoom.readings?.[0];
+      const c = coldStock(this.inventory);
+      s = `${fmt(c.crates, 1)} canastas · ${fmt(c.kg, 0)} kg${r ? ` · 🌡️ ${fmt(r.c, 1)} °C` : ''}`;
     }
     $('#whInfo').textContent = s;
   }
 
-  _whRefresh() {
-    if (!this.whView) return;
-    this.whView.setItems(this.inventory.warehouses[this.whId] || [], true);
-    this._whInfo();
+  /** Todo cambio del inventario pasa por aquí: guardar, animar el lugar abierto y refrescar rótulos y paneles. */
+  inventoryChanged(change = {}) {
+    this.markDirty('inventory');
+    this._syncStock3D();
+    if (this.placeState) {
+      const it = change.item && itemById(this.inventory, change.item.id)?.item;
+      if (it && drawerById[it.drawer].place === this.placeState.place && it.drawer !== this.placeState.drawer) {
+        this.placeState.drawer = it.drawer;
+        this.placeView?.setDrawer(it.drawer);
+      }
+      this.placeView?.sync(change);
+      renderPlaceSide(this);
+      this._placeInfo();
+    } else if (['inventory', 'production'].includes(this.activeTab)) this._renderPanelKeepScroll();
+    if (this.selection) renderProps(this, this.current().objects.find((o) => o.id === this.selection));
   }
 
-  closeWarehouse() {
-    if (this.whView) {
-      this.whView.dispose();
-      this.whView = null;
-    }
-    this.whId = null;
-    $('#whOverlay').classList.add('hidden');
-    this.viewer.renderer.setAnimationLoop(this.viewer._loop);
+  _renderPanelKeepScroll() {
+    const el = $('#panel');
+    const y = el.scrollTop;
+    this.renderPanel();
+    el.scrollTop = y;
+  }
+
+  /** Lista de lugares a los que se puede ir caminando. */
+  openGoMenu() {
+    const objs = this.current().objects;
+    const list = Object.values(placeById).filter((p) => placeAnchor(p.id, objs));
+    const extra = [['entrada', '🚪', 'Entrada'], ['linea', '🍒', 'Línea de flotación y secado'], ['bano', '🚻', 'Baño']].filter(([id]) => this._goTarget(id));
+    const m = modal({ title: '🚶 Ir a…', body: [...extra.map(([id, ic, n]) => [id, ic, n]), ...list.map((p) => [p.id, p.icon, p.name])].map(([id, ic, n]) => `<button class="list-btn" data-to="${id}">${ic} ${h(n)}</button>`).join(''), footer: null });
+    $$('[data-to]', m.root).forEach((b) => (b.onclick = () => {
+      m.close();
+      this.goTo(b.dataset.to);
+    }));
+  }
+
+  _goTarget(id) {
+    const objs = this.current().objects;
+    const site = this.current().site;
+    if (id === 'entrada') return site.dockIn ? { x: site.dockIn.x, z: site.dockIn.z, w: 0.1, d: 0.1 } : null;
+    if (id === 'linea') return objs.find((o) => o.type === 'lavadora_burbujas') || null;
+    if (id === 'bano') return objs.find((o) => ['bano', 'inodoro', 'sanitario'].includes(o.type)) || null;
+    return placeAnchor(id, objs);
+  }
+
+  /** Camina hasta un lugar por el camino libre más corto (sin atravesar muros ni equipos). */
+  goTo(id) {
+    const o = this._goTarget(id);
+    if (!o) return toast('Ese lugar no está en esta planta.', 'warn');
+    this.select(null);
+    this.closeSheet();
+    if (this.placeState) this.closePlace({ back: false });
+    if (this.nav.mode !== 'walk') this.setNavMode('walk', { quiet: true });
+    if (!this.nav.walkTo(o)) toast('No encontré un camino libre hasta allá.', 'warn');
   }
 
   // ======================= Navegación =======================
-  setNavMode(mode) {
+  setNavMode(mode, { quiet = false } = {}) {
     this.nav.setMode(mode);
     this.viewer.setWalkMode(mode === 'walk');
     document.body.classList.toggle('walking', mode === 'walk');
     $$('#viewModes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
     const walk = mode === 'walk';
     $('#joystick').classList.toggle('hidden', !(walk && platform.isMobile));
+    $('#btnGo').classList.toggle('hidden', !walk);
     if (walk) {
       this.editor.detach();
-      toast(platform.isMobile ? 'Recorrido: mueva el joystick para caminar y arrastre la pantalla para mirar. Acérquese a un almacén para entrar.' : 'Recorrido: W A S D o flechas para caminar, arrastre para mirar, Shift para correr, E para entrar a un almacén.', 'info', { timeout: 6000 });
+      if (!quiet) toast(platform.isMobile ? 'Joystick para caminar, arrastre para mirar, o toque el piso para ir hasta allá. Cerca de un mueble aparece el botón para abrirlo.' : 'W A S D o flechas para caminar, arrastre para mirar, clic en el piso para ir hasta allá, Shift para correr, E para abrir gavetas.', 'info', { timeout: 6000 });
     } else $('#walkActions').classList.add('hidden');
   }
 
@@ -1195,15 +1342,16 @@ class Controller {
     }
     this._nearObj = o;
     const t = getType(o.type);
+    const st = storageOf(o);
     box.classList.remove('hidden');
-    btn.textContent = t.warehouse ? `${t.icon} Entrar: ${o.name}` : `${t.icon} Ver: ${o.name}`;
+    btn.textContent = !st ? `${t.icon} Ver: ${o.name}` : st.place === 'oficina' ? '🗄️ Abrir gavetas de la oficina' : st.place === 'cuarto_frio' ? '❄️ Entrar al cuarto frío' : `${drawerById[st.drawer].icon} Abrir: ${drawerById[st.drawer].name}`;
   }
 
   interact() {
     const o = this._nearObj;
     if (!o) return;
-    const t = getType(o.type);
-    if (t.warehouse) this.openWarehouse(t.warehouse);
+    const st = storageOf(o);
+    if (st) this.openPlace(st.place, st.drawer, null, o);
     else this.select(o.id);
   }
 
@@ -1229,7 +1377,11 @@ class Controller {
     tg('#tglLabels', 'showLabels', () => this.viewer.showLabels(S.showLabels));
     tg('#tglFlow', 'showFlow', () => (this.viewer.flowGroup.visible = S.showFlow));
     tg('#tglZones', 'showZones', () => this.refresh3D());
-    tg('#tglMarkers', 'showMarkers', () => this.analytics && this._setMarkers(this.analytics));
+    tg('#tglMarkers', 'showMarkers', () => {
+      if (!this.analytics) return;
+      this._setMarkers(this.analytics);
+      this._syncStock3D();
+    });
     $('#tglCompare').onclick = () => this.toggleCompare();
     // herramientas
     this.toolMode = 'select';
@@ -1261,7 +1413,7 @@ class Controller {
       a.download = `planta-${Date.now()}.png`;
       a.click();
     };
-    $('#btnFrame').onclick = () => (this.nav.mode === 'walk' ? this.setNavMode('orbit') : this.viewer.frameSite(this.nav.orbit));
+    $('#btnFrame').onclick = () => (this.nav.mode === 'walk' ? this.setNavMode('orbit') : this.viewer.frameSite(this.nav.orbit, { animate: true }));
     $('#btnProject').onclick = () => openProjectsModal(this);
     // comandos
     const inp = $('#cmdInput');
@@ -1288,7 +1440,8 @@ class Controller {
         }
       });
     $('#btnInteract').onclick = () => this.interact();
-    $('#whBack').onclick = () => this.closeWarehouse();
+    $('#whBack').onclick = () => this.closePlace();
+    $('#btnGo').onclick = () => this.openGoMenu();
     // recordar el punto del piso tocado (para órdenes "aquí / en esta zona")
     this.viewer.renderer.domElement.addEventListener('pointerup', (e) => {
       if (this.nav.mode === 'walk' || this.editor.placing) return;
@@ -1307,8 +1460,8 @@ class Controller {
       const { App } = await import('@capacitor/app');
       App.addListener('backButton', async () => {
         const modalBack = document.querySelector('#modalRoot .modal-back:last-child');
-        if (!$('#whOverlay').classList.contains('hidden')) return this.closeWarehouse();
-        if (modalBack) return modalBack.remove();
+        if (modalBack) return modalBack.querySelector('[data-x]')?.click();
+        if (this.placeState) return this.closePlace();
         if (this.editor.placing) {
           this.editor.cancelPlacement();
           return $('#hint').classList.add('hidden');
@@ -1456,8 +1609,13 @@ class Controller {
   _bindKeys() {
     window.addEventListener('keydown', (e) => {
       if (e.target.closest('input, textarea, select')) return;
-      if (!$('#whOverlay').classList.contains('hidden')) {
-        if (e.key === 'Escape') this.closeWarehouse();
+      const top = document.querySelector('#modalRoot .modal-back:last-child');
+      if (top) {
+        if (e.key === 'Escape') top.querySelector('[data-x]')?.click();
+        return;
+      }
+      if (this.placeState) {
+        if (e.key === 'Escape') this.closePlace();
         return;
       }
       const k = e.key.toLowerCase();

@@ -21,7 +21,9 @@ export function toast(msg, kind = 'info', { timeout = 4500, action = null } = {}
     t.appendChild(b);
   }
   box.appendChild(t);
-  while (box.children.length > 4) box.firstChild.remove();
+  // en el celular solo cabe el último aviso sin tapar la planta
+  const max = innerWidth <= 900 ? 1 : 3;
+  while (box.children.length > max) box.firstChild.remove();
   setTimeout(() => t.remove(), timeout);
   return t;
 }
