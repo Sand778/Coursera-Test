@@ -71,6 +71,24 @@ Imagen de base: NASA Blue Marble, NASA Earth Observatory.
 
 
 ==============================================================================
+MATERIALES / MATERIALS  -  Poly Haven, ambientCG
+==============================================================================
+Dominio publico, CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Poly Haven (https://polyhaven.com): texturas escaneadas de suelos, piedra, madera, telas y tejados.
+ambientCG (https://ambientcg.com), Lennart Demes: Wood027, WoodFloor041, Metal009, Snow004.
+No obligan a citar; se citan por cortesia. / Attribution not required; given as a courtesy.
+
+
+==============================================================================
+PERSONAS / PEOPLE  -  MakeHuman
+==============================================================================
+Datos y prendas de MakeHuman publicados como CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Cuerpo base y formas / Base mesh and targets: Data Collection AB, Joel Palmius, Jonas Hauquier.
+Prendas y peinados / Clothes and hair: Margaret Toigo, Elvaerwyn, culturalibre, RehmanPolanski, aethelraed, mindfront, wdg.
+Cambios: ropa por eras, barbas, edades, texturas y materiales propios. / Changes: own era outfits, beards, ageing, textures and materials.
+
+
+==============================================================================
 TIPOGRAFIA / TYPEFACE  -  Cinzel
 ==============================================================================
 Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)

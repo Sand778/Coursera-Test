@@ -4,6 +4,7 @@ var dir := ""
 var m: Main
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); dir = a[0]; G.settings.hints = false; G.settings.fullscreen = false
+	HumanView.still = true
 	if OS.has_environment("Q"): G.settings.quality = int(OS.get_environment("Q")); G.apply_settings()
 	get_viewport().disable_3d = true
 	m = Main.new(); add_child(m)
@@ -15,7 +16,7 @@ func frames(n: int) -> void: for i in n: await get_tree().process_frame
 func shot(n: String, three := false) -> void:
 	for i in 200:
 		await get_tree().process_frame
-		if Portrait.queue.is_empty() and Portrait.studio.cur.is_empty() and i > 4 and m.fade.modulate.a < .01: break
+		if Portrait.queue.is_empty() and Portrait.studio.cur.all(func(c): return c.is_empty()) and i > 4 and m.fade.modulate.a < .01: break
 	if three: get_viewport().disable_3d = false; await frames(1)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, n]); get_viewport().disable_3d = true; print("captura ", n)

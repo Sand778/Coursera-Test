@@ -283,7 +283,7 @@ func _labels() -> void:
 const WOOD := {forest=["tr_oak0", "tr_oak1", "tr_birch0", "tr_oak2"], jungle=["tr_jungle0", "tr_jungle1", "tr_palm0", "tr_jungle1"], plains=["tr_oak0", "tr_bush0", "tr_birch1"], hills=["tr_oak1", "tr_cypress0", "tr_bush1"], mountain=["tr_pine0", "tr_pine1", "tr_pine2"], tundra=["tr_pine1", "tr_pine0"], steppe=["tr_acacia0", "tr_acacia1", "tr_bush1"], desert=["tr_palm0", "tr_palm1"]}
 func _woods() -> void:
 	for c in woods.get_children(): c.queue_free()
-	var s := G.sim; var rn := RandomNumberGenerator.new(); var o := {}; var kd: float = [.8, 1.7, 2.6][clampi(G.settings.quality, 0, 2)]
+	var s := G.sim; var rn := RandomNumberGenerator.new(); var o := {}; var kd: float = [.8, 1.6, 2.4, 3.4][G.q()]
 	for p in s.provs:
 		if p == null or not p.known: continue
 		rn.seed = p.id * 977; var wood: Array = WOOD[p._ter] if not (absf(p._lat) > 50 and p._ter in ["forest", "plains", "hills"]) else ["tr_pine0", "tr_pine1", "tr_birch0"]
@@ -386,7 +386,7 @@ func armies() -> void:
 		if not army_nodes.has(a.id):
 			var r: Realm = s.realms[a.realm]; var n := Node3D.new(); add_child(n)
 			var un: Dictionary = r.uniform if r.uniform.size() else Heraldry.default_uniform(r.flag); var cul: String = s.provs[r.capital]._cul if r.capital else "latin"; var fg := []; var tot := maxf(.1, a.size())
-			for k in [3, 5, 6][clampi(G.settings.quality, 0, 2)]:
+			for k in [3, 5, 6, 6][G.q()]:
 				var u := "inf"; var f: float = (k + .5) / 6.0 * tot
 				for z in ["inf", "rng", "cav", "art"]:
 					if f < a.units.get(z, 0.0): u = z; break

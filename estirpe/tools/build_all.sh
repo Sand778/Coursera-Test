@@ -6,4 +6,4 @@ set -e; cd "$(dirname "$0")/.."; mkdir -p art/models
 godot --headless --path . --import >/dev/null 2>&1 || true
 godot --headless --path . -s tools/build_assets.gd -- all | tail -1
 godot --headless --path . --import >/dev/null 2>&1 || true
-test -s gen/mat/mats.json && test -s gen/models/marks.json
+test -s gen/human/human.json && test -s gen/mat/mats.json && test -s gen/models/marks.json

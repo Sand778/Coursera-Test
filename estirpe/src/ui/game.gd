@@ -266,4 +266,4 @@ func enter_city(p: int) -> void:
 	cityui = CityUi.new(); cityui.game = self; hud.add_child(cityui)
 func _drop_city() -> void:
 	if city == null: return
-	Audio.ambient("mar"); city.queue_free(); city = null; cityui.queue_free(); cityui = null; map.active = true; map.visible = true; map.cam.current = true; map.dirty = true; alerts.visible = true; top.modes.visible = true; log_box.offset_left = 112; goals.visible = G.settings.hints
+	Audio.ambient("mar"); Audio.hush(); city.queue_free(); city = null; cityui.queue_free(); cityui = null; map.active = true; map.visible = true; map.cam.current = true; map.dirty = true; alerts.visible = true; top.modes.visible = true; log_box.offset_left = 112; goals.visible = G.settings.hints

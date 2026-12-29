@@ -8,7 +8,7 @@ const VERSION := "1.0.0"
 var sim: Sim
 var speed := 0             ## 0 pausa, 1..5
 var last_speed := 2
-var settings := {lang=-1, music=.7, sfx=.8, master=.9, fullscreen=true, vsync=true, quality=2, ui_scale=1.0, autosave=50, battles=true, pause_events=true, hints=true}
+var settings := {lang=-1, music=.7, sfx=.8, master=.9, fullscreen=true, vsync=true, quality=2, ui_scale=1.0, autosave=50, battles=true, pause_events=true, hints=true, res=.85, dyn=true, shadows=2, ssao=true, tex=1, fps=60, daynight=true, seen_gpu=""}
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
@@ -17,7 +17,34 @@ func _ready() -> void:
 		for k in settings: settings[k] = c.get_value("s", k, settings[k])
 	if int(settings.lang) < 0: settings.lang = 0 if OS.get_locale_language() in ["es","ca","gl","eu","pt"] else 1
 	T.lang = settings.lang
-	if DisplayServer.get_name() != "headless": apply_settings()
+	if DisplayServer.get_name() != "headless":
+		var gpu := RenderingServer.get_video_adapter_name()
+		if settings.seen_gpu != gpu: settings.seen_gpu = gpu; preset(guess(gpu)); save_settings()
+		Mat.skip = 0 if int(settings.tex) > 0 else 1; apply_settings()
+
+## calidad de partida segun la tarjeta; una GTX 1050 Ti cae en "Alta" (2)
+func guess(n: String) -> int:
+	n = n.to_lower(); var kind := RenderingServer.get_video_adapter_type()
+	for k in ["rtx", "rx 5600", "rx 5700", "rx 6", "rx 7", "rx 8", "rx 9", "gtx 1070", "gtx 1080", "gtx 1660", "gtx 980", "arc a7", "arc b"]: if n.contains(k): return 3
+	for k in ["gtx 1050", "gtx 1060", "gtx 1650", "gtx 960", "gtx 970", "gtx 780", "rx 47", "rx 48", "rx 55", "rx 56", "rx 57", "rx 58", "rx 59", "arc a3", "quadro p", "quadro t"]: if n.contains(k): return 2
+	if kind == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU: return 1
+	return 0
+func q() -> int: return clampi(int(settings.quality), 0, 3)
+func preset(i: int) -> void:
+	settings.quality = i; settings.res = [.6, .75, .85, 1.0][i]; settings.shadows = i if i else 1; settings.ssao = i >= 2; settings.tex = 0 if i == 0 else 1
+
+## resolucion dinamica: si la tarjeta no llega al objetivo, baja la escala 3D poco a poco; si le sobra, la recupera
+var dyn_t := 0.0
+func _process(dt: float) -> void:
+	if not settings.dyn or DisplayServer.get_name() == "headless": return
+	dyn_t += dt
+	if dyn_t < 1.5: return
+	dyn_t = 0.0; var vp := get_viewport()
+	if vp.disable_3d or not get_window().has_focus(): return
+	var ms := RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid()); var goal: float = 1000.0 / (settings.fps if int(settings.fps) > 0 else 60); var s: float = vp.scaling_3d_scale; var top: float = settings.res
+	if ms > goal * .95: s = maxf(minf(.5, top), s - clampf((ms / goal - .85) * .25, .04, .15))
+	elif ms > 0 and ms < goal * .66 and s < top: s = minf(top, s + .04)
+	if absf(s - vp.scaling_3d_scale) > .02: vp.scaling_3d_scale = s
 
 func save_settings() -> void:
 	var c := ConfigFile.new()
@@ -33,8 +60,11 @@ func apply_settings() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED)
 	get_window().content_scale_factor = clampf(settings.ui_scale, .75, 1.5)
 	var vp := get_viewport()
-	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][settings.quality]
-	vp.scaling_3d_scale = [.7, 1.0, 1.0][settings.quality]
+	var qu := q(); vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X][qu]; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if qu < 3 else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if settings.res < .99 or settings.dyn else Viewport.SCALING_3D_MODE_BILINEAR; vp.scaling_3d_scale = clampf(settings.res, .4, 1.0); vp.fsr_sharpness = .35; vp.mesh_lod_threshold = [3.0, 2.0, 1.0, 1.0][qu]; vp.anisotropic_filtering_level = [Viewport.ANISOTROPY_2X, Viewport.ANISOTROPY_4X, Viewport.ANISOTROPY_8X, Viewport.ANISOTROPY_16X][qu]
+	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), settings.dyn); Engine.max_fps = int(settings.fps)
+	var sh := clampi(int(settings.shadows), 0, 3); RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 3072, 4096][sh], true); RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][sh])
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_LOW if qu < 3 else RenderingServer.ENV_SSAO_QUALITY_MEDIUM, qu < 3, .5, 2, 50, 300)
 	settings_changed.emit()
 
 func set_lang(i: int) -> void: settings.lang = i; T.lang = i; save_settings(); lang_changed.emit()

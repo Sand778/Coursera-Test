@@ -55,7 +55,7 @@ func open(p: int) -> void:
 	_terrain(); refresh()
 
 func to3(x: float, y: float) -> Vector3: return Vector3(x - N / 2.0, 0, y - N / 2.0)
-func q_() -> int: return clampi(G.settings.get("quality", 2), 0, 2)
+func q_() -> int: return G.q()
 
 func _terrain() -> void:
 	var p := G.sim.provs[pid]; var rn := RandomNumberGenerator.new(); rn.seed = pid * 31; var sea := p.coastal()
@@ -77,7 +77,7 @@ func _terrain() -> void:
 	if sea:
 		var w := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(190, 90); pm.subdivide_width = 120; pm.subdivide_depth = 60; w.mesh = pm; w.position = Vector3(0, WATER, 53); w.material_override = Mat.sea(); w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; box.add_child(w)
 	# bosque y rocas alrededor
-	var o := {}; var bag := []; var cnt := int(DENS[p._ter] * [.45, .75, 1.0][q_()])
+	var o := {}; var bag := []; var cnt := int(DENS[p._ter] * [.4, .7, 1.0, 1.25][q_()])
 	for t in TREES[p._ter]: for i in t[1]: bag.append(t[0])
 	if cul in ["japanese", "chinese"] and p._ter in ["forest", "hills", "plains"]: for i in 5: bag.append("tr_cherry0")
 	if p._ter == "plains" and cul in ["latin", "greek"]: for i in 3: bag.append("tr_cypress0")
@@ -87,7 +87,7 @@ func _terrain() -> void:
 		if nz.get_noise_2d(x * 2.4 + 300, z * 2.4) < rn.randf_range(-.35, .25) and rn.randf() < .75: continue
 		var k: String = bag[rn.randi() % bag.size()]; o.get_or_add(k, []).append(Transform3D(Basis(Vector3.UP, rn.randf() * TAU).scaled(Vector3.ONE * rn.randf_range(.75, 1.3)), Vector3(x, y - .04, z)))
 		if o.size() and i > cnt * 1.6: break
-	for i in int(700 * [.3, .6, 1.0][q_()]):
+	for i in int(700 * [.25, .55, 1.0, 1.4][q_()]):
 		var x := rn.randf_range(-26, 26); var z := rn.randf_range(-26, 20); var y: float = hf.call(x, z)
 		if maxf(absf(x), absf(z)) > 13.6 and y > .02 and not (sea and z > 8.5): o.get_or_add(_tuft(p._ter, rn), []).append(Transform3D(Basis(Vector3.UP, rn.randf() * TAU).scaled(Vector3.ONE * rn.randf_range(.8, 1.5)), Vector3(x, y - .01, z)))
 	if sea:
@@ -157,7 +157,7 @@ func _multi(m: Mesh, t: Array) -> MultiMeshInstance3D:
 
 ## plantas y piedras en las casillas libres: cada casilla tiene siempre las mismas y se van al construir
 func _meadow(p: Prov, occ: Dictionary, roads: Dictionary) -> void:
-	var dry: bool = p._ter in ["desert", "steppe"]; var cold_: bool = p._ter in ["tundra", "mountain"]; var o := {}; var gr := {}; var rn := RandomNumberGenerator.new(); var lush := .30 if p._ter == "desert" else (.6 if dry or cold_ else 1.0); var dn: float = [2.0, 5.0, 9.0][q_()]
+	var dry: bool = p._ter in ["desert", "steppe"]; var cold_: bool = p._ter in ["tundra", "mountain"]; var o := {}; var gr := {}; var rn := RandomNumberGenerator.new(); var lush := .30 if p._ter == "desert" else (.6 if dry or cold_ else 1.0); var dn: float = [2.0, 5.0, 9.0, 13.0][q_()]
 	if G.sim.era >= 8: lush *= .7
 	var bag := []
 	for t in TREES[p._ter]: if t[0].begins_with("tr_") and not t[0] in ["tr_bush0", "tr_bush1", "tr_fern0", "tr_jungle0"]: bag.append(t[0])
@@ -192,7 +192,7 @@ func _guard(pos: Vector3, rot: float, an: int, u := "inf") -> void:
 func _people(p: Prov, roads: Dictionary) -> void:
 	walkers.clear(); groups.clear(); var e := G.sim.era; var rs: Array = roads.keys(); if rs.size() < 2: rs = [Vector2i(12, 13), Vector2i(13, 13), Vector2i(14, 13), Vector2i(13, 14), Vector2i(13, 12), Vector2i(12, 14), Vector2i(14, 12)]
 	var set_ := {}; for r in rs: set_[r] = true
-	var lim: int = [60, 130, 240][q_()]
+	var lim: int = [60, 130, 230, 380][q_()]
 	for i in clampi(int(8 + p.blds.size() * 3.2), 10, lim):
 		var c: Vector2i = rs[randi() % rs.size()]; var off := Vector2(randf_range(-.30, .30), randf_range(-.30, .30)); var tl := -1; var an := Folk.WALK
 		if e <= 7 and randf() < .16: tl = 2 if randf() < .6 else 3; an = Folk.CARRY if tl == 2 else Folk.WALK
@@ -225,7 +225,7 @@ func _fig(n: MultiMeshInstance3D, f: Dictionary) -> void: Folk.put(n, f.i, Trans
 func _traffic(roads: Dictionary) -> void:
 	cars.clear(); var e := G.sim.era; if e < 2 or roads.size() < 12: return
 	var rs := roads.keys()
-	for i in clampi(roads.size() / 11, 1, [6, 12, 20][q_()]):
+	for i in clampi(roads.size() / 11, 1, [6, 12, 20, 28][q_()]):
 		var nm := "wagon%d" % e
 		if e == 7 and i % 3 == 0: nm = "car9"
 		elif e == 8 and i % 4: nm = "car%d" % (randi() % 6)
@@ -256,12 +256,15 @@ func _lamps(l: Array) -> void:
 	for b in p.blds: if b.l in ["home", "trade", "gov", "faith", "craft"]: var z: float = DB.LINES[b.l].sz; pts.append(to3(b.x + z / 2, b.y + z / 2) + Basis(Vector3.UP, -PI / 2 * int(b.r)) * Vector3(0, .35, z / 2 + .05))
 	var keep := []; pts.shuffle()
 	for q in pts:
-		if keep.size() >= [0, 10, 18][q_()]: break
+		if keep.size() >= [0, 8, 16, 26][q_()]: break
 		if keep.all(func(o): return o.distance_to(q) > 2.4): keep.append(q)
 	for q in keep: var n := OmniLight3D.new(); n.position = q; n.omni_range = 2.6; n.omni_attenuation = 1.3; n.light_color = Color("ffb46a") if e < 8 else (Color("ffe0b0") if e == 8 else Color("a8e4ff")); n.light_energy = 0.0; n.shadow_enabled = false; n.light_specular = .3; n.distance_fade_enabled = true; n.distance_fade_begin = 30; town.add_child(n); lights.append(n)
 
+var ear := 0.0
 func _process(dt: float) -> void:
 	if not visible or not cam.current: return
+	ear -= dt
+	if ear < 0: ear = .1; var nt := smoothstep(18.8, 20.6, stage.hour) + 1.0 - smoothstep(4.6, 6.2, stage.hour); var near := clampf(1.3 - stage.dist / 40.0, .25, 1.0); Audio.layers({lluvia = stage.rain * 1.1, noche = nt * (.7 if G.sim.era < 8 else .3) * (1.0 - stage.rain) * (1.0 - stage.winter()), gente = (1.0 - nt * .8) * near * clampf(town.get_child_count() / 30.0, .1, .8), motor = (near * .8 if G.sim.era >= 7 else 0.0) * (1.0 - nt * .5)})
 	var mv := Vector2.ZERO
 	if not (get_viewport().gui_get_focus_owner() is LineEdit):
 		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): mv.x -= 1

@@ -16,8 +16,15 @@ func _pick(k: String, v, cb: Callable) -> void:
 func _fill() -> void:
 	Ui.clear(body); var yn := [["Sí|On", true], ["No|Off", false]]
 	body.add_child(Ui.head(T.s("Imagen|Display"))); _row(T.s("Idioma|Language"), _seg("lang", [["Español|Español", 0], ["English|English", 1]], func(): G.lang_changed.emit()))
-	_row(T.s("Pantalla completa|Full screen"), _seg("fullscreen", yn)); _row(T.s("Sincronía vertical|V-Sync"), _seg("vsync", yn)); _row(T.s("Calidad gráfica|Graphics quality"), _seg("quality", [["Baja|Low", 0], ["Media|Medium", 1], ["Alta|High", 2]]))
+	_row(T.s("Pantalla completa|Full screen"), _seg("fullscreen", yn)); _row(T.s("Sincronía vertical|V-Sync"), _seg("vsync", yn)); _row(T.s("Límite de imágenes|Frame limit"), _seg("fps", [["30|30", 30], ["60|60", 60], ["120|120", 120], ["Sin límite|Unlimited", 0]]))
 	_row(T.s("Tamaño de interfaz|Interface scale"), _seg("ui_scale", [["80 %|80%", .8], ["90 %|90%", .9], ["100 %|100%", 1.0], ["120 %|120%", 1.2], ["140 %|140%", 1.4]]))
+	body.add_child(HSeparator.new()); body.add_child(Ui.head(T.s("Gráficos|Graphics"))); var qh := Ui.h(6)
+	for i in 4: qh.add_child(Ui.btn(T.s(["Baja|Low", "Media|Medium", "Alta|High", "Ultra|Ultra"][i]), func(): G.preset(i); _pick("quality", i, Callable()), "", "Primary" if G.q() == i else ""))
+	_row(T.s("Calidad general|Overall quality"), qh, T.f("Cambia todo lo de abajo de una vez. Tu tarjeta: %s.|Changes everything below at once. Your card: %s.", [G.settings.seen_gpu]))
+	_row(T.s("Resolución 3D|3D resolution"), _seg("res", [["60 %|60%", .6], ["75 %|75%", .75], ["85 %|85%", .85], ["100 %|100%", 1.0]]), T.s("La interfaz siempre va a resolución completa.|The interface always runs at full resolution."))
+	_row(T.s("Ajuste automático|Automatic scaling"), _seg("dyn", yn), T.s("Baja la resolución 3D un poco cuando la tarjeta no llega al límite de imágenes.|Lowers 3D resolution slightly when the card can't keep up with the frame limit."))
+	_row(T.s("Sombras|Shadows"), _seg("shadows", [["No|Off", 0], ["Bajas|Low", 1], ["Medias|Medium", 2], ["Altas|High", 3]])); _row(T.s("Oclusión ambiental|Ambient occlusion"), _seg("ssao", yn)); _row(T.s("Texturas|Textures"), _seg("tex", [["Medias|Medium", 0], ["Altas|High", 1]]), T.s("Se aplica al volver a abrir el juego.|Applies next time you start the game."))
+	_row(T.s("Día, noche y clima|Day, night and weather"), _seg("daynight", yn), T.s("Si lo desactivas, en las ciudades siempre es una mañana despejada.|If off, cities always enjoy a clear morning."))
 	body.add_child(HSeparator.new()); body.add_child(Ui.head(T.s("Sonido|Sound")))
 	for k in [["master", "Volumen general|Master volume"], ["music", "Música|Music"], ["sfx", "Efectos|Effects"]]: _row(T.s(k[1]), Ui.slider(G.settings[k[0]], func(x): G.settings[k[0]] = x; Audio.volumes()))
 	body.add_child(HSeparator.new()); body.add_child(Ui.head(T.s("Partida|Game")))

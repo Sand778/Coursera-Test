@@ -35,8 +35,7 @@ func _ready() -> void:
 
 ## ajusta el coste al nivel elegido por el jugador
 func quality() -> void:
-	var q: int = G.settings.get("quality", 2); sun.shadow_enabled = G.settings.get("shadows", 2) > 0; env.ssao_enabled = G.settings.get("ssao", true); env.ssao_radius = .55; env.ssao_intensity = 2.2; env.ssao_detail = .5; env.glow_enabled = q > 0
-	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][clampi(G.settings.get("shadows", 2), 0, 2)], true)
+	var q: int = G.q(); sun.shadow_enabled = int(G.settings.shadows) > 0; env.ssao_enabled = G.settings.ssao; env.ssao_radius = .55; env.ssao_intensity = 2.2; env.ssao_detail = .5; env.glow_enabled = q > 0; sun.directional_shadow_max_distance = [34, 46, 60, 80][q]
 
 func set_place(la: float, ter: String, hash_: int) -> void:
 	lat = la; dry = ter in ["desert", "steppe"]; cold = ter in ["tundra", "mountain"] or absf(la) > 58; rn.seed = hash_; season = rn.randf_range(.2, 2.2); hour = rn.randf_range(8.5, 14.0); weather = 0; w_t = rn.randf_range(50, 110); cover = .3; rain = 0; snow = 1.0 if winter() > .8 else 0.0; wet = 0.0; mist = 0.0; update(0.0)

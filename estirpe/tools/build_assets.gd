@@ -8,6 +8,7 @@ func _init() -> void:
 	if what in ["mat", "all"]: _mat(part)
 	if what in ["mat", "veg", "all"] and part[0] == 0: _leaves()
 	if what in ["models", "all"]: _models(part)
+	if what in ["human", "all"]: _human()
 	print("assets ", what, " ", (Time.get_ticks_msec() - t) / 1000.0, " s"); quit()
 
 func _fresh(src: String, dst: String) -> bool: return FileAccess.file_exists(dst) and FileAccess.get_modified_time(dst) >= FileAccess.get_modified_time(src)
@@ -116,3 +117,27 @@ func _v2(f: PackedFloat32Array) -> PackedVector2Array:
 	var r := PackedVector2Array(); r.resize(f.size() / 2)
 	for i in r.size(): r[i] = Vector2(f[i * 2], f[i * 2 + 1])
 	return r
+
+## personas: mallas con morfos, pieles, pelo y telas
+func _human() -> void:
+	var d := "res://art/human"; var g := "res://gen/human"; DirAccess.make_dir_recursive_absolute(g); DirAccess.copy_absolute(d + "/human.json", g + "/human.json"); var fs := DirAccess.get_files_at(d); var bins := []
+	for f in fs: if f.ends_with(".bin") and not _fresh(d + "/" + f, g + "/" + f.get_basename() + ".res"): bins.append(f.get_basename())
+	for q in bins: _hmesh(d + "/" + q + ".bin", g + "/" + q + ".res")   # en el hilo principal: crear mallas necesita al servidor grafico
+	for f in fs:
+		var n: String = f.get_basename(); var dst := g + "/" + n + ".res"
+		if not f.ends_with(".webp") or _fresh(d + "/" + f, dst): continue
+		var im := Image.new(); im.load_webp_from_buffer(FileAccess.get_file_as_bytes(d + "/" + f)); var al := n.begins_with("hair") or n.begins_with("brow") or n.begins_with("lash") or n.begins_with("eye"); im.convert(Image.FORMAT_RGBA8 if al else Image.FORMAT_RGB8); im.generate_mipmaps()
+		im.compress(Image.COMPRESS_BPTC, Image.COMPRESS_SOURCE_SRGB); ResourceSaver.save(ImageTexture.create_from_image(im), dst, ResourceSaver.FLAG_COMPRESS)
+func _hmesh(src: String, dst: String) -> void:
+	var b := FileAccess.get_file_as_bytes(src).decompress_dynamic(-1, FileAccess.COMPRESSION_DEFLATE); var hl := b.decode_u32(0); var h: Dictionary = JSON.parse_string(b.slice(4, 4 + hl).get_string_from_utf8()); var o := 4 + hl; var n := int(h.n); var ar := []; ar.resize(Mesh.ARRAY_MAX)
+	var v := b.slice(o, o + n * 12).to_vector3_array(); o += n * 12; var m := b.slice(o, o + n * 12).to_vector3_array(); o += n * 12; ar[Mesh.ARRAY_VERTEX] = v; ar[Mesh.ARRAY_NORMAL] = m
+	ar[Mesh.ARRAY_TEX_UV] = b.slice(o, o + n * 8).to_vector2_array(); o += n * 8; ar[Mesh.ARRAY_TEX_UV2] = b.slice(o, o + n * 8).to_vector2_array(); o += n * 8
+	var c := PackedColorArray(); c.resize(n)
+	for x in n: c[x] = Color(b[o + x * 4] / 255.0, b[o + x * 4 + 1] / 255.0, b[o + x * 4 + 2] / 255.0, b[o + x * 4 + 3] / 255.0)
+	ar[Mesh.ARRAY_COLOR] = c; o += n * 4; ar[Mesh.ARRAY_INDEX] = b.slice(o, o + int(h.i) * 4).to_int32_array(); o += int(h.i) * 4
+	var me := ArrayMesh.new(); me.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED; var sh := []
+	for s in h.sh:
+		me.add_blend_shape(s); var dv := b.slice(o, o + n * 12).to_vector3_array(); o += n * 12; var dn := b.slice(o, o + n * 12).to_vector3_array(); o += n * 12
+		for i in n: dv[i] += v[i]; dn[i] = (dn[i] + m[i]).normalized()
+		var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = dv; a[Mesh.ARRAY_NORMAL] = dn; sh.append(a)
+	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, sh); me.surface_set_name(0, h.kind); me.set_meta("tex", h.tex); ResourceSaver.save(me, dst, ResourceSaver.FLAG_COMPRESS)

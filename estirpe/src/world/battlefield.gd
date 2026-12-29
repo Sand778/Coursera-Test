@@ -21,7 +21,7 @@ var rn := RandomNumberGenerator.new()
 var hf: Callable
 
 func setup(e: int, ter: String, lat: float, seed_: int, sides: Array, sea := false) -> void:
-	era = e; rn.seed = seed_; Mat.ready(); var q: int = clampi(G.settings.get("quality", 2), 0, 2)
+	era = e; rn.seed = seed_; Mat.ready(); var q: int = G.q()
 	stage = Stage.new(); add_child(stage); stage.set_place(lat, ter, seed_); stage.speed = .02; stage.hour = rn.randf_range(7.2, 17.4); stage.weather = [0, 0, 0, 1, 1, 5 if not stage.dry else 0, 2 if not stage.dry else 1][rn.randi() % 7]; stage.w_t = 9999; stage.dist = 12; stage.cover = [.30, .72, .88, 1.0, .85, .55][stage.weather]; stage.rain = .7 if stage.weather == 2 else 0.0; stage.mist = [.05, .1, .25, .3, .3, .55][stage.weather]; stage.update(0.0)
 	cam = Camera3D.new(); cam.fov = 34; cam.near = .05; cam.far = 160; add_child(cam); _ground(ter, q)
 	for sd in 2: _army(sd, sides[sd], q)
@@ -43,10 +43,10 @@ func _ground(ter: String, q: int) -> void:
 	for y in 64: for x in 64: var d := Vector2((x - 31.5) / 27.0, (y - 31.5) / 15.0).length(); im.set_pixel(x, y, Color(0, 0, clampf(1.0 - d, 0, 1) * .8, 0))
 	m.set_shader_parameter("mask", ImageTexture.create_from_image(im)); var o := {}; var gr := {}; var bag := []
 	for t in City.TREES[ter]: for i in t[1]: bag.append(t[0])
-	for i in int(City.DENS[ter] * [.3, .5, .7][q]):
+	for i in int(City.DENS[ter] * [.3, .5, .7, .9][q]):
 		var x := rn.randf_range(-34, 34); var z := rn.randf_range(-36, 9); var d := Vector2(x * .62, z).length(); if d < 4.6: continue
 		o.get_or_add(bag[rn.randi() % bag.size()], []).append(Transform3D(Basis(Vector3.UP, rn.randf() * TAU).scaled(Vector3.ONE * rn.randf_range(.7, 1.25)), Vector3(x, hf.call(x, z) - .03, z)))
-	for i in int([500, 1100, 2000][q] * (.35 if ter in ["desert", "tundra"] else 1.0)):
+	for i in int([500, 1100, 2000, 3000][q] * (.35 if ter in ["desert", "tundra"] else 1.0)):
 		var x := rn.randf_range(-11, 11); var z := rn.randf_range(-10, 5); if rn.randf() < .7 * float(absf(x) < 3.2 and absf(z) < 1.9): continue
 		gr.get_or_add(_tuft(ter), []).append(Transform3D(Basis(Vector3.UP, rn.randf() * TAU).scaled(Vector3.ONE * rn.randf_range(.28, .62)), Vector3(x, hf.call(x, z) - .005, z)))
 	Scatter.plant(self, o, 13.0, [14.0, 40.0, 200.0]); Scatter.plant(self, gr, 5.0, [6.0, 22.0], false)
@@ -55,10 +55,10 @@ func _tuft(ter: String) -> String:
 	var r := rn.randf(); return "gr_flower0" if r < .06 else ("gr_dry1" if r < .25 else ("gr_tuft0" if r < .65 else "gr_tuft1"))
 
 func _army(sd: int, a: Dictionary, q: int) -> void:
-	var dir := 1.0 if sd == 0 else -1.0; var un: Dictionary = a.uniform; var tot := clampi(int(a.men), 24, [90, 150, 210][q]); var us: Dictionary = a.units; var land := 0.0
+	var dir := 1.0 if sd == 0 else -1.0; var un: Dictionary = a.uniform; var tot := clampi(int(a.men), 24, [90, 150, 210, 300][q]); var us: Dictionary = a.units; var land := 0.0
 	for u in ["inf", "rng", "cav"]: land += us.get(u, 0.0)
 	var nc := int(tot * us.get("cav", 0.0) / maxf(.1, land) * .7); var nr := int(tot * us.get("rng", 0.0) / maxf(.1, land)); if land < .1: nc = 0; nr = 0
-	var ni := maxi(tot - nc - nr, 6); var wide := 18 if tot > 120 else 13; var row := 0; var lo := 0 if q == 2 else 1
+	var ni := maxi(tot - nc - nr, 6); var wide := 18 if tot > 120 else 13; var row := 0; var lo := 0 if q >= 2 else 1
 	for it in [["inf", ni], ["rng", nr], ["cav", nc]]:
 		var u: String = it[0]; var n: int = it[1]; if n <= 0: continue
 		if u == "cav" and (era < 2 or era > 7):

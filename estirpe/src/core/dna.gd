@@ -1,8 +1,8 @@
 class_name DNA
 ## Genoma visual: rasgos continuos 0..1 y estilos enteros. Los hijos mezclan a sus padres.
-const GENES := ["skin","face_w","face_l","jaw","chin","cheek","nose_l","nose_w","nose_b","eye_s","eye_d","eye_t","eye_c","brow_t","brow_h","brow_a","lip","mouth_w","ear","hair_c","build","height","freck"]
-const HAIRS := ["Rapado|Shaved","Corto|Short","Revuelto|Tousled","Melena|Mane","Largo liso|Long straight","Recogido|Bun","Trenzas|Braids","Cresta|Mohawk","Rizado|Curly","Coleta|Ponytail","Flequillo|Fringe","Calvo con laterales|Balding"]
-const BEARDS := ["Sin barba|Clean-shaven","Sombra|Stubble","Bigote|Moustache","Perilla|Goatee","Barba corta|Short beard","Barba plena|Full beard","Barba larga|Long beard","Barba trenzada|Braided beard"]
+const GENES := ["skin","face_w","face_l","jaw","chin","cheek","nose_l","nose_w","nose_b","eye_s","eye_d","eye_t","eye_c","brow_t","brow_h","brow_a","lip","mouth_w","ear","hair_c","build","height","freck","asia","afri"]
+const HAIRS := ["Rapado|Shaved","Corto|Short","Revuelto|Tousled","Melena|Mane","Largo liso|Long straight","Recogido|Bun","Trenzas|Braids","Cresta|Mohawk","Rizado|Curly","Coleta|Ponytail","Flequillo|Fringe","Calvo con laterales|Balding","Raya al lado|Side part","Engominado|Slicked back","Rizo corto|Short curls","Largo con raya|Long parted","Trenza francesa|French braid","Moño trenzado|Braided bun","Media melena|Lob","Melena corta|Bob","Desgreñado|Shaggy"]
+const BEARDS := ["Sin barba|Clean-shaven","Sombra|Stubble","Bigote|Moustache","Perilla|Goatee","Barba corta|Short beard","Barba plena|Full beard","Barba larga|Long beard","Barba trenzada|Braided beard","Patillas|Mutton chops","Mostacho|Handlebar moustache"]
 const MARKS := ["Ninguna|None","Cicatriz en el ojo|Eye scar","Cicatriz en la mejilla|Cheek scar","Pintura de guerra|War paint","Tatuaje ritual|Ritual tattoo","Banda pintada|Painted band"]
 ## cultura: [piel media, var, color pelo medio, color ojo medio]
 const CUL := {
@@ -12,10 +12,20 @@ const CUL := {
 	inuit=[.38,.07,.97,.08], namerican=[.46,.08,.97,.1], mesoamerican=[.48,.08,.97,.1], carib=[.52,.09,.97,.1], andean=[.48,.08,.97,.1], amazonian=[.5,.08,.97,.1],
 }
 
+## parecido de cada cultura a los rostros de Asia oriental y de Africa subsahariana (0..1); el resto parte del mediterraneo
+const FACE := {turkic=[.55, 0], siberian=[.8, 0], tibetan=[.8, 0], chinese=[.95, 0], japanese=[.95, 0], seasian=[.8, .08], malay=[.65, .12], polynesian=[.5, .25], australian=[.08, .72], berber=[0, .18], egyptian=[0, .25], ethiopian=[0, .6], westafrican=[0, .95], bantu=[0, .95], inuit=[.85, 0], namerican=[.55, 0], mesoamerican=[.5, .04], carib=[.45, .1], andean=[.52, 0], amazonian=[.55, .03], indian=[.05, .12], persian=[.03, .03], slavic=[.06, 0]}
+## gen con valor razonable para personas guardadas antes de que existiera
+static func gene(d: Dictionary, g: String) -> float:
+	if d.has(g): return d[g]
+	if g == "afri": return smoothstep(.62, .88, float(d.get("skin", .3)))
+	if g == "asia": return (1.0 - smoothstep(.5, .7, float(d.get("skin", .3)))) * smoothstep(.86, .97, float(d.get("hair_c", .5))) * .7
+	return .5
+
 static func random(rng: RandomNumberGenerator, cul: String, female: bool) -> Dictionary:
 	var c: Array = CUL.get(cul, CUL.latin)
 	var d := {}
 	for g in GENES: d[g] = clampf(rng.randfn(0.5, 0.2), 0.0, 1.0)
+	var fc: Array = FACE.get(cul, [0, 0]); d.asia = clampf(rng.randfn(fc[0], .06), 0.0, 1.0); d.afri = clampf(rng.randfn(fc[1], .05), 0.0, 1.0)
 	d.skin = clampf(rng.randfn(c[0], c[1]), 0.0, 1.0)
 	d.hair_c = clampf(rng.randfn(c[2], 0.1), 0.0, 1.0)
 	d.eye_c = clampf(rng.randfn(c[3], 0.12), 0.0, 1.0)
@@ -27,17 +37,19 @@ static func random(rng: RandomNumberGenerator, cul: String, female: bool) -> Dic
 	return d
 
 static func style(rng: RandomNumberGenerator, d: Dictionary, female: bool) -> void:
-	d.hair = [3,4,5,6,8,9,10,4,6][rng.randi() % 9] if female else [0,1,1,2,2,3,4,6,7,8,9,10][rng.randi() % 12]
-	d.beard = 0 if female else [0,1,2,3,4,4,5,5,6,7][rng.randi() % 10]
+	d.hair = [3,4,5,6,9,10,15,16,17,18,19,20][rng.randi() % 12] if female else [0,1,1,2,2,3,4,7,12,12,13,14,14,20][rng.randi() % 14]
+	if gene(d, "afri") > .6: d.hair = [8,8,5,6,17][rng.randi() % 5] if female else [0,0,8,8,14][rng.randi() % 5]
+	d.beard = 0 if female else [0,0,1,2,3,4,4,5,5,6,7,8,9][rng.randi() % 13]
 	d.mark = 0 if rng.randf() < .8 else 1 + rng.randi() % 5
 
 static func child(rng: RandomNumberGenerator, a: Dictionary, b: Dictionary, female: bool) -> Dictionary:
 	var d := {}
 	for g in GENES:
-		var x: float = a.get(g, .5); var y: float = b.get(g, .5)
+		var x := gene(a, g); var y := gene(b, g)
 		var k := rng.randf()
 		var v := x if k < .38 else (y if k < .76 else lerpf(x, y, rng.randf()))
 		d[g] = clampf(v + rng.randfn(0.0, .05), 0.0, 1.0)
+	d.asia = clampf(lerpf(gene(a, "asia"), gene(b, "asia"), rng.randfn(.5, .12)), 0.0, 1.0); d.afri = clampf(lerpf(gene(a, "afri"), gene(b, "afri"), rng.randfn(.5, .12)), 0.0, 1.0)
 	d.skin = clampf(lerpf(a.get("skin", .5), b.get("skin", .5), rng.randfn(.5, .15)), 0.0, 1.0)
 	style(rng, d, female)
 	if d.mark == 1 or d.mark == 2: d.mark = 0

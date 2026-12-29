@@ -6,7 +6,7 @@ var rng := RandomNumberGenerator.new()
 var tab := 0
 var body: Control
 var tabs: HBoxContainer
-var full := true
+var full := false
 const TABS := [["Personaje|Character", "ages"], ["Casa y bandera|House and flag", "flying-flag"], ["Tierra natal|Homeland", "world"]]
 const SECT := [
 	["Rostro|Face", [["skin","Tono de piel|Skin tone"],["face_w","Ancho del rostro|Face width"],["face_l","Largo del rostro|Face length"],["jaw","Mandíbula|Jaw"],["chin","Mentón|Chin"],["cheek","Pómulos|Cheekbones"],["ear","Orejas|Ears"],["freck","Pecas|Freckles"]]],
@@ -15,7 +15,7 @@ const SECT := [
 	["Pelo y barba|Hair and beard", [["hair_c","Color de pelo|Hair colour"]]],
 	["Cuerpo|Body", [["build","Complexión|Build"],["height","Estatura|Height"]]]]
 var sect := 0
-var big: Portrait
+var big: HumanView
 
 func _ready() -> void:
 	rng.randomize(); cfg.seed = rng.randi(); cfg.dna = DNA.preset(0); cfg.female = _pf(0); cfg.house = Names.house(rng, {}); cfg.flag = Heraldry.random_flag(rng); cfg.first = Names.first(rng, "latin", cfg.female)
@@ -34,7 +34,7 @@ func _show() -> void:
 		1: _house()
 		2: _land()
 func _params() -> Dictionary:
-	var d := Portrait.params(cfg.dna, cfg.female, 20, 1, cfg.flag.a, cfg.flag.b); d["zoom"] = 1.0 if full else 0.0; d["_size"] = Vector2i(500, 700); d["_live"] = true; d["yaw"] = .32 if full else .38; return d
+	var d := Portrait.params(cfg.dna, cfg.female, 20, 1, cfg.flag.a, cfg.flag.b); return d
 func _char() -> void:
 	var h := Ui.h(24); body.add_child(h)
 	# predeterminados
@@ -43,8 +43,8 @@ func _char() -> void:
 		var b := Button.new(); b.custom_minimum_size = Vector2(104, 134); b.tooltip_text = T.s(DNA.PRESETS[i].n); var p := Portrait.make(Portrait.params(DNA.preset(i), _pf(i), 24, 1, "6e4a2c", "c98f6b"), Vector2(92, 122)); p.position = Vector2(6, 6); p.size = Vector2(92, 122); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(p)
 		b.pressed.connect(_preset.bind(i)); g.add_child(b)
 	# vista
-	var c := Ui.v(8); c.custom_minimum_size.x = 440; h.add_child(c); big = Portrait.make(_params(), Vector2(440, 610)); big.size_flags_vertical = Control.SIZE_EXPAND_FILL; c.add_child(Ui.fill(Ui.card(big, "Inset")))
-	var ch := Ui.h(8); ch.alignment = BoxContainer.ALIGNMENT_CENTER; c.add_child(ch); ch.add_child(Ui.btn(T.s("Rostro|Face"), func(): full = false; big.set_dna(_params()), "", "")); ch.add_child(Ui.btn(T.s("Cuerpo entero|Full body"), func(): full = true; big.set_dna(_params()))); ch.add_child(Ui.btn(T.s("Al azar|Random"), func(): cfg.dna = DNA.random(rng, cfg.cul, cfg.female); _show(), "rolling-dices"))
+	var c := Ui.v(8); c.custom_minimum_size.x = 440; h.add_child(c); big = HumanView.make(_params(), Vector2(440, 610), full); big.size_flags_vertical = Control.SIZE_EXPAND_FILL; c.add_child(Ui.fill(Ui.card(big, "Inset")))
+	var ch := Ui.h(8); ch.alignment = BoxContainer.ALIGNMENT_CENTER; c.add_child(ch); ch.add_child(Ui.btn(T.s("Rostro|Face"), func(): full = false; big.set_full(false), "", "")); ch.add_child(Ui.btn(T.s("Cuerpo entero|Full body"), func(): full = true; big.set_full(true))); ch.add_child(Ui.btn(T.s("Al azar|Random"), func(): cfg.dna = DNA.random(rng, cfg.cul, cfg.female); _show(), "rolling-dices"))
 	# desde cero
 	var r := Ui.v(10); Ui.fill(r); h.add_child(r); var nh := Ui.h(10); r.add_child(nh); nh.add_child(Ui.lab(T.s("Nombre|Name"), 20, Ui.DIM)); var e := LineEdit.new(); e.text = cfg.first; e.max_length = 18; e.name = "first"; Ui.grow(e); e.text_changed.connect(func(t): cfg.first = t); nh.add_child(e)
 	nh.add_child(Ui.ibtn("rolling-dices", func(): cfg.first = Names.first(rng, cfg.cul, cfg.female); e.text = cfg.first, T.s("Otro nombre|Another name"), 42))

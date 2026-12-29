@@ -38,6 +38,19 @@ func ambient(n: String) -> void:
 	if n == "": amb.stop(); return
 	var s := _stream(MUS % ("amb_" + n))
 	if s: amb.stream = s; amb.play()
+## Capas de ambiente de la ciudad (lluvia, noche, gente, motores): cada una con su volumen, 0 las apaga.
+var caps := {}
+func layers(v: Dictionary) -> void:
+	for k in ["lluvia", "noche", "gente", "motor"]:
+		var x: float = v.get(k, 0.0)
+		if not caps.has(k):
+			if x < .02: continue
+			var s := _stream(MUS % ("cap_" + k)); if s == null: continue
+			caps[k] = _pl("Ambiente"); caps[k].stream = s; caps[k].volume_db = -60
+		var p: AudioStreamPlayer = caps[k]; var lv := move_toward(db_to_linear(p.volume_db), x, .03); p.volume_db = linear_to_db(maxf(lv, .001))
+		if lv > .012 and not p.playing: p.play()
+		elif lv <= .012 and p.playing: p.stop()
+func hush() -> void: for p in caps.values(): p.stop(); p.volume_db = -60
 func play(n: String) -> void:
 	## el mismo efecto no se repite antes de 45 ms para no saturar
 	var t := Time.get_ticks_msec()

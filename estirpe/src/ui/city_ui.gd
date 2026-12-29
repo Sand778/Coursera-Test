@@ -5,6 +5,9 @@ var game: Game
 var list: VBoxContainer
 var info: PanelContainer
 var hd: VBoxContainer
+var sky: Label
+func _process(_d: float) -> void:
+	if sky and game.city and game.city.stage: sky.text = game.city.stage.label()
 func _ready() -> void:
 	Ui.full(self); mouse_filter = Control.MOUSE_FILTER_IGNORE; var l := Frame.new(); l.position = Vector2(14, 104); l.anchor_bottom = 1; l.offset_bottom = -14; l.offset_right = 444; l.custom_minimum_size.x = 430; add_child(l); var v := Ui.v(8); l.add_child(v); hd = Ui.v(6); v.add_child(hd); list = Ui.v(6); v.add_child(Ui.scroll(list))
 	info = Ui.panel(); info.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); info.grow_horizontal = Control.GROW_DIRECTION_BEGIN; info.grow_vertical = Control.GROW_DIRECTION_BEGIN; info.offset_right = -16; info.offset_bottom = -16; info.custom_minimum_size.x = 420; add_child(info)
@@ -18,7 +21,7 @@ func fill() -> void:
 		var ub := Ui.btn(T.f("Modernizar todo (%d)|Upgrade all (%d)", [old]), _upgrade_all, "upgrade", "Primary", T.s("Coste total: |Total cost: ") + Ui.cost_tip(s.upgrade_all_cost(p)) + "\n" + T.s("Si no alcanza, se modernizan primero los más antiguos.|If you cannot afford it all, the oldest go first.")); Ui.grow(ub); uh.add_child(ub)
 	if s.era > 1:
 		var ab := Ui.btn(T.s("Automático: |Automatic: ") + (T.s("sí|on") if s.auto_up() else T.s("no|off")), func(): s.flags["auto_up"] = not s.auto_up(); fill(), "check-mark" if s.auto_up() else "circle", "", T.s("Cada año se modernizan solos algunos edificios de todo el reino, sin gastar nunca más de la mitad de tus reservas.|Every year a few buildings across the realm upgrade on their own, never spending more than half your stores.")); uh.add_child(ab)
-	hd.add_child(HSeparator.new())
+	sky = Ui.lab("", 16, Ui.DIM); hd.add_child(sky); hd.add_child(HSeparator.new())
 	for l in DB.LINE_ORDER:
 		var L: Dictionary = DB.LINES[l]
 		if s.era < L.from: continue

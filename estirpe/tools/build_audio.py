@@ -248,6 +248,12 @@ def sfx():
         'fanfare': (seq(ch([62, 62, 62], brass, .13, .7, 0, .16) + [(brass(69, .95), .48, .8), (brass(66, .95), .48, .6), (brass(62, .95), .48, .6), (brass(74, 1.3), 1.05, .8), (drum('taiko'), 0, .7), (drum('taiko'), .48, .9), (drum('deep'), 1.05, 1), (drum('crash'), 1.05, .35)], 3.6, 2.4, .7), .7), 'bell': (seq([(bell(50, 1), 0, 1), (bell(38, 1), 0, .8), (bell(50, 1), 1.5, .6)], 5.0, 3.4, .8), .6), 'horn': (seq([(brass(50, 1.3), 0, 1), (brass(57, 1.3), .02, .6), (brass(50, .2), 1.4, .7), (brass(57, 1.4), 1.62, 1), (brass(62, 1.4), 1.62, .5)], 4.4, 2.8, .8), .7),
         'battle': (seq([(clash(), r.uniform(0, 1.5), r.uniform(.3, .9)) for _ in range(16)] + [(drum('taiko'), i*.21, .7) for i in range(8)] + [(shout(), 0, 1.3), (shout(), .5, .9), (lp(nz(1.8), 500)*np.exp(-tt(1.8)*1.4), 0, .7)], 2.7, 1.3, .4), .75), 'victory': (seq([(brass(m, l), t, .7) for m, t, l in [(62,0,.2),(66,.2,.2),(69,.4,.2),(74,.6,.9),(69,.6,.9),(73,1.55,.25),(74,1.8,.25),(78,2.05,1.6),(74,2.05,1.6),(69,2.05,1.6),(50,2.05,1.6)]] + [(drum('deep'), t, .9) for t in (.6, 2.05)] + [(drum('crash'), 2.05, .5)] + ch([74, 78, 81], choir, 1.6, .5, 2.05), 5.0, 2.8, .7), .75),
         'defeat': (seq([(cello(m, l), t, 1.2) for m, t, l in [(57,0,.6),(53,.6,.6),(52,1.2,.6),(50,1.8,1.9),(38,1.8,1.9)]] + [(drum('deep'), 1.8, .9), (bell(38, 1), 1.8, .5)], 5.0, 3.0, .8), .65), 'rocket': (seq([(rocket, 0, 1)], 4.2, 1.6, .4), .8)}
+    tb = tt(5.2); cr = np.zeros(len(tb)); rt = rng('trueno')
+    for _ in range(26): i0 = int(rt.uniform(0, 1.5)**1.4*SR); q = tt(rt.uniform(.05, .35)); w = hp(rt.normal(0, 1, len(q)), 300)*np.exp(-q*rt.uniform(12, 40)); cr[i0:i0+len(q)] += w[:len(cr)-i0]*rt.uniform(.1, .7)*np.exp(-i0/SR*1.6)
+    roll = lp(rt.normal(0, 1, len(tb)), 110, 3)*np.clip(tb*3, 0, 1)*np.exp(-tb*.75)*(1 + .7*lp(rt.normal(0, 1, len(tb)), 3, 1)*60); F['thunder'] = (seq([(cr, 0, .5), (roll/np.abs(roll).max(), .05, 1.6)], 6.5, 3.0, .7, 1800), .85)
+    hoe = lambda f: hit(f, 26, .25)*.8 + lp(nz(.25), 1500)*np.exp(-tt(.25)*45)*.8; F['fall'] = (seq([(hoe(90), 0, 1), (hoe(70), .12, .8), (hoe(110), .31, .6), (lp(nz(2.2), 700)*np.exp(-tt(2.2)*2.2), .05, .9)] + [(wood(r.uniform(160, 420)), r.uniform(.1, 1.3), r.uniform(.1, .5)) for _ in range(14)], 2.8, 1.4, .4), .7)
+    F['chant'] = (seq(ch([50, 57, 62], choir, 2.4, .5, 0, .35) + [(bell(62, 1), 0, .4), (bell(74, 1), 1.1, .2)], 5.0, 3.6, .9), .6)
+    F['cheer'] = (seq([(shout()*1.0, r.uniform(0, .5), r.uniform(.3, .8)) for _ in range(5)] + [(bp(nz(2.4), 900, 5000)*np.sin(np.pi*tt(2.4)/2.4)*(.6+.4*r.random()), .1, .5)], 3.0, 1.4, .4), .5)
     for i, m in enumerate([62, 65, 67, 69, 74]): F['glyph%d' % i] = (seq([(flute(m, .4, .25), 0, .8), (drum('hand'), 0, .5), (pluck(m-12, .6, .3, .995), 0, .5)], 1.5, 1.6, .7), .5)
     os.makedirs(OUT + '/sfx', exist_ok=True)
     for k, (y, g) in F.items():
@@ -261,13 +267,37 @@ def ambient():
     save('music/amb_tierra', m.render(1.8, 6000)*.55); m = Mix(30); n = int(30*SR)
     for c in (0, 1): m.dry[c] += wind(n, 21+c, 150, 1100, .10)*.9 + wind(n, 31+c, 900, 5000, .13)*.35
     save('music/amb_mar', m.render(1.4, 5000)*.6); return 'ambiente'
+def layers():
+    # capas que se mezclan en la ciudad segun el tiempo, la hora y la era
+    S = 24; n = int(S*SR); r = rng('capas')
+    def loop(m, name, g, size=1.0, damp=7000): save('music/' + name, m.render(size, damp)*g)
+    m = Mix(S)
+    for c in (0, 1): w = r.normal(0, 1, n); m.dry[c] += (hp(lp(w, 9000), 900)*.16 + bp(w, 250, 900)*.12)*(1 + .15*np.sin(2*np.pi*3*tt(S)/S + c))
+    for _ in range(1500): f = r.uniform(900, 4200); q = tt(.03); m.add(np.sin(2*np.pi*f*q*(1 + q*6))*np.exp(-q*160), r.uniform(0, S-.1), r.uniform(.02, .14), r.uniform(-1, 1), .1)
+    loop(m, 'cap_lluvia', .6); m = Mix(S)
+    for k in range(7):
+        f = r.uniform(3900, 5200); per = r.choice([.8, 1.0, 1.2, 1.5]); pan = r.uniform(-1, 1); v = r.uniform(.03, .10); ph = r.uniform(0, per)
+        for i in range(int(S/per)):
+            if r.random() < .12: continue
+            for j in range(3): q = tt(.045); m.add(np.sin(2*np.pi*f*q)*np.sin(np.pi*q/.045)**2, min(ph + i*per + j*.06, S-.2), v, pan, .15)
+    for _ in range(7): f = r.uniform(330, 460); q = tt(.5); m.add(np.sin(2*np.pi*f*q)*np.sin(np.pi*q/.5)**1.5, r.uniform(0, S-2), .06, r.uniform(-.8, .8), .9); 
+    m.dry += np.stack([wind(n, 61, 150, 700, .06), wind(n, 62, 150, 700, .06)])*.25; loop(m, 'cap_noche', .7); m = Mix(S)
+    for c in (0, 1): m.dry[c] += bp(r.normal(0, 1, n), 180, 700)*.10*(1 + .3*np.sin(2*np.pi*2*tt(S)/S + c*2))
+    for _ in range(90): d = r.uniform(.12, .4); q = tt(d); f = r.uniform(140, 330)*(1 + .12*np.sin(np.pi*q/d)); y = sum(np.sin(2*np.pi*np.cumsum(f)*h/SR)/h for h in range(1, 8)); y = bp(y, r.uniform(350, 600), r.uniform(900, 1900)); m.add(y*np.sin(np.pi*q/d), r.uniform(0, S-1), r.uniform(.02, .09), r.uniform(-1, 1), .8)
+    for _ in range(26): t0 = r.uniform(0, S-2); f = r.uniform(900, 2300); pan = r.uniform(-1, 1); [m.add(np.sin(2*np.pi*f*tt(.12))*np.exp(-tt(.12)*42), t0 + j*.38, .06, pan, .6) for j in range(int(r.integers(2, 6)))]
+    loop(m, 'cap_gente', .8, 1.6, 4000); m = Mix(S)
+    for c in (0, 1): m.dry[c] += lp(r.normal(0, 1, n), 160)*.55 + bp(r.normal(0, 1, n), 300, 1400)*.05
+    for _ in range(16): d = r.uniform(3, 6); q = tt(d); e = np.sin(np.pi*q/d)**2; f = r.uniform(60, 105)*(1.08 - .16*q/d); y = (sum(np.sin(2*np.pi*np.cumsum(f)*h/SR)/h for h in range(1, 6))*.2 + bp(r.normal(0, 1, len(q)), 400, 2200)*.25)*e; m.add(y, r.uniform(0, S-d), r.uniform(.2, .5), r.uniform(-1, 1), .3)
+    for _ in range(5): y = sum(np.sin(2*np.pi*f*tt(.35)) for f in (392, 494))*env(int(.35*SR), .02, .08); m.add(y[:int(.35*SR)], r.uniform(0, S-1), .03, r.uniform(-1, 1), 1.0)
+    loop(m, 'cap_motor', .7, 1.4, 3000); return 'capas'
 def save(name, y):
     p = f'{OUT}/{name}'; w = p + '.tmp.wav'; wavfile.write(w, SR, (np.clip(y.T, -1, 1)*32767).astype(np.int16)); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w, '-c:a', 'libvorbis', '-q:a', '4', p + '.ogg'], check=True); os.remove(w)
 def job(k):
     if k == 'sfx': return sfx()
     if k == 'amb': return ambient()
+    if k == 'cap': return layers()
     y = MUSIC[k](); os.makedirs(OUT + '/music', exist_ok=True); save('music/' + k, y); return '%s %.0f s pico %.2f rms %.3f' % (k, y.shape[1]/SR, np.abs(y).max(), np.sqrt((y**2).mean()))
 if __name__ == '__main__':
-    w = sys.argv[1:] or ['sfx', 'amb'] + list(MUSIC)
+    w = sys.argv[1:] or ['sfx', 'amb', 'cap'] + list(MUSIC)
     with Pool(3) as p:
         for x in p.imap_unordered(job, w): print(x, flush=True)
