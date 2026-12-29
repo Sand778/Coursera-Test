@@ -1,0 +1,14 @@
+# interfaz
+cog save load play-button pause-button fast-forward-button exit-door info trash-can cancel check-mark confirmed magnifying-glass dice-six-faces-five
+family-tree crown pencil-brush flying-flag swords-emblem open-book world galaxy chart shaking-hands three-friends hourglass heart-beats skull-crossed-bones death-skull
+baby-face diamond-ring ages tombstone spiral-arrow speaker sound-on token house trade wallet rank-3 trophy crossed-swords campfire cave-entrance quill-ink
+footprint boots compass sailboat village tribal-mask hooded-figure envelope scroll-unfurled bookmarklet tied-scroll perspective-dice-six-faces-random
+clockwise-rotation bulldozer upgrade up-card padlock padlock-open star-medal ribbon-medal medal health-normal broken-heart plague-doctor-profile virus
+volcano earth-crack flood tornado fire lightning-storm snowing sun heavy-rain wheat empty-hourglass tribal-gear
+clothes trousers armor-vest visored-helm bracers shirt chest-armor military-fort brodie-helmet spartan-helmet money-stack shopping-bag shopping-cart bank receive-money pay-money
+profit progression stockpiles chart shut-rose ship-wheel anchor cargo-ship airplane-departure rail-road space-shuttle orbital moon planet-conquest planet-core asteroid black-hole-bolas alien-skull ufo satellite astronaut-helmet
+telescope observatory crystal-ball chess-king chess-queen chess-knight broken-shield white-tower prisoner hanging-sign vote megaphone archive-research newspaper tv pistol-gun
+discussion public-speaker pie-chart mesh-network love-mystery hearts heart-plus baby-bottle person angry-eyes shining-sword sword-clash flag-objective conqueror
+# emblemas de estandarte
+sun moon star-formation polar-star spiral-shell hand oak-leaf oak pine-tree mountains wolf-head bear-head lion eagle-emblem raven stag-head bull-horns boar horse-head elephant tiger-head snake dragon-head dolphin fish-monster scorpion spider-alt owl hawk-emblem rooster turtle
+crossed-axes spears trident bow-arrow winged-sword crown castle anchor wheat fleur-de-lys rose triple-corn cross-shield ankh yin-yang eye-shield holy-symbol gear-hammer atom rocket lightning-trio maple-leaf lotus skull-shield feathered-wing dove egyptian-bird unicorn sea-serpent trefoil-lily

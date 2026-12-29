@@ -1,0 +1,251 @@
+# nombre_es;name_en;lat;lon;cultura
+Islandia;Iceland;65;-18.5;nordic
+Irlanda;Ireland;53.2;-7.8;celtic
+Escocia;Scotland;56.9;-4.3;celtic
+Inglaterra;England;52.3;-1.2;nordic
+Bretaña;Brittany;48.2;-2.2;celtic
+Isla de Francia;Ile-de-France;48.6;2.6;latin
+Aquitania;Aquitaine;44.6;0.2;latin
+Provenza;Provence;44.0;5.4;latin
+Flandes;Flanders;51.4;4.8;germanic
+Renania;Rhineland;50.4;8.0;germanic
+Baviera;Bavaria;48.6;11.6;germanic
+Sajonia;Saxony;52.6;10.4;germanic
+Brandeburgo;Brandenburg;52.6;14.0;germanic
+Jutlandia;Jutland;55.9;9.5;nordic
+Noruega;Norway;61.0;9.0;nordic
+Laponia;Lapland;67.6;22.5;nordic
+Svealand;Svealand;60.0;15.5;nordic
+Finlandia;Finland;62.3;26.5;nordic
+Galicia;Galicia;42.6;-7.8;latin
+Castilla;Castile;41.0;-4.2;latin
+Andalucía;Andalusia;37.6;-4.6;latin
+Cataluña;Catalonia;41.6;0.8;latin
+Lusitania;Lusitania;39.4;-8.2;latin
+Lombardía;Lombardy;45.3;9.9;latin
+Toscana;Tuscany;43.0;12.0;latin
+Nápoles;Naples;40.6;15.8;latin
+Sicilia;Sicily;37.5;14.2;latin
+Cerdeña;Sardinia;40.0;9.0;latin
+Helvecia;Helvetia;46.8;8.0;germanic
+Austria;Austria;47.4;14.6;germanic
+Bohemia;Bohemia;49.8;14.9;slavic
+Polonia;Poland;52.0;19.6;slavic
+Lituania;Lithuania;55.2;24.0;slavic
+Livonia;Livonia;57.9;26.0;slavic
+Novgorod;Novgorod;59.0;32.5;slavic
+Moscovia;Muscovy;55.6;38.0;slavic
+Kiev;Kyiv;50.2;30.5;slavic
+Crimea;Crimea;46.8;34.2;slavic
+Transilvania;Transylvania;46.0;24.0;slavic
+Hungría;Hungary;47.0;19.6;slavic
+Dalmacia;Dalmatia;44.2;17.2;slavic
+Serbia;Serbia;43.4;21.4;slavic
+Tracia;Thrace;42.4;25.8;greek
+Macedonia;Macedon;40.5;21.8;greek
+Peloponeso;Peloponnese;38.0;22.4;greek
+Creta;Crete;35.2;24.8;greek
+Don;Don;48.8;41.5;slavic
+Volga;Volga;54.0;48.5;slavic
+Cáucaso;Caucasus;43.6;43.5;turkic
+Arcángel;Arkhangelsk;64.0;43.0;slavic
+Urales;Urals;60.0;58.0;slavic
+Anatolia;Anatolia;39.2;31.5;greek
+Armenia;Armenia;39.8;42.0;persian
+Georgia;Georgia;41.6;45.8;persian
+Levante;Levant;34.4;36.8;semitic
+Judea;Judea;31.3;35.2;semitic
+Mesopotamia;Mesopotamia;33.4;43.6;semitic
+Sumeria;Sumer;30.6;47.0;semitic
+Nabatea;Nabataea;28.2;38.2;semitic
+Hiyaz;Hejaz;22.5;41.0;semitic
+Nejd;Najd;25.2;45.5;semitic
+Yemen;Yemen;15.6;45.6;semitic
+Omán;Oman;21.6;56.6;semitic
+Media;Media;35.2;49.0;persian
+Persia;Persia;30.0;53.5;persian
+Jorasán;Khorasan;35.6;58.6;persian
+Carmania;Carmania;28.8;58.6;persian
+Bactria;Bactria;35.8;66.2;persian
+Sogdiana;Sogdia;40.0;65.5;turkic
+Kazajia Occidental;Western Kazakhia;49.0;55.5;turkic
+Estepa Kazaja;Kazakh Steppe;49.0;69.0;turkic
+Siete Ríos;Seven Rivers;44.6;77.5;turkic
+Siberia Occidental;Western Siberia;58.0;72.0;siberian
+Yamal;Yamal;66.8;73.0;siberian
+Altái;Altai;52.0;86.0;turkic
+Krasnoyarsk;Krasnoyarsk;60.0;94.0;siberian
+Baikal;Baikal;54.0;108.0;siberian
+Yakutia;Yakutia;64.0;122.0;siberian
+Amur;Amur;52.5;130.0;siberian
+Ojotsk;Okhotsk;61.0;148.0;siberian
+Kamchatka;Kamchatka;56.0;160.0;siberian
+Chukotka;Chukotka;66.5;173.0;siberian
+Sajalín;Sakhalin;50.5;143.0;siberian
+Mongolia;Mongolia;47.4;104.5;turkic
+Oirat;Oirat;47.6;93.0;turkic
+Gobi;Gobi;43.4;108.0;turkic
+Tarim;Tarim;39.0;82.0;turkic
+Gansu;Gansu;38.0;100.0;chinese
+Tíbet;Tibet;31.5;88.5;tibetan
+Manchuria;Manchuria;46.0;126.0;chinese
+Liaodong;Liaodong;42.0;121.5;chinese
+Hebei;Hebei;39.2;115.8;chinese
+Shandong;Shandong;36.2;118.0;chinese
+Shaanxi;Shaanxi;36.0;109.0;chinese
+Henan;Henan;33.6;113.4;chinese
+Sichuan;Sichuan;30.4;104.0;chinese
+Jiangnan;Jiangnan;31.0;119.2;chinese
+Huguang;Huguang;28.4;112.0;chinese
+Fujian;Fujian;26.4;117.6;chinese
+Cantón;Canton;23.4;112.6;chinese
+Yunnan;Yunnan;25.0;101.8;chinese
+Taiwán;Taiwan;23.8;121.0;chinese
+Corea;Korea;37.0;127.8;chinese
+Kyushu;Kyushu;32.6;131.0;japanese
+Kansai;Kansai;34.8;135.0;japanese
+Kanto;Kanto;36.4;139.0;japanese
+Tohoku;Tohoku;39.6;140.6;japanese
+Hokkaido;Hokkaido;43.4;142.8;japanese
+Sind;Sindh;26.4;68.6;indian
+Punyab;Punjab;31.2;73.6;indian
+Cachemira;Kashmir;34.8;76.2;indian
+Rajputana;Rajputana;26.6;73.2;indian
+Guyarat;Gujarat;22.6;71.8;indian
+Indostán;Hindustan;27.0;79.6;indian
+Bihar;Bihar;25.0;85.6;indian
+Bengala;Bengal;23.8;89.6;indian
+Maratha;Maratha;19.4;75.0;indian
+Gondwana;Gondwana;21.6;81.0;indian
+Karnataka;Karnataka;14.2;75.8;indian
+Tamil Nadu;Tamil Nadu;10.8;78.4;indian
+Ceilán;Ceylon;7.6;80.7;indian
+Assam;Assam;26.6;93.6;indian
+Birmania;Burma;21.0;95.8;seasian
+Siam;Siam;15.6;100.6;seasian
+Laos;Laos;18.6;103.6;seasian
+Dai Viet;Dai Viet;21.0;105.8;seasian
+Champa;Champa;13.6;108.4;seasian
+Jemer;Khmer;12.6;104.8;seasian
+Malaca;Malacca;4.0;102.2;malay
+Aceh;Aceh;3.4;97.8;malay
+Srivijaya;Srivijaya;-2.6;103.6;malay
+Java;Java;-7.2;110.0;malay
+Borneo;Borneo;1.0;113.6;malay
+Célebes;Celebes;-2.2;120.6;malay
+Molucas;Moluccas;-3.2;129.4;malay
+Luzón;Luzon;16.4;121.0;malay
+Mindanao;Mindanao;8.0;125.0;malay
+Papúa;Papua;-4.6;138.4;polynesian
+Nueva Guinea;New Guinea;-7.0;145.6;polynesian
+Melanesia;Melanesia;-15.0;167.0;polynesian
+Fiyi;Fiji;-17.8;178.0;polynesian
+Kimberley;Kimberley;-17.6;126.0;australian
+Noongar;Noongar;-31.6;118.6;australian
+Arnhem;Arnhem;-14.4;133.6;australian
+Desierto Rojo;Red Desert;-25.0;133.0;australian
+Queensland;Queensland;-20.6;144.6;australian
+Darling;Darling;-28.0;149.0;australian
+Nueva Gales;New South Wales;-33.4;147.6;australian
+Victoria;Victoria;-37.0;144.0;australian
+Tasmania;Tasmania;-42.2;146.6;australian
+Aotearoa Norte;North Aotearoa;-38.6;176.0;polynesian
+Aotearoa Sur;South Aotearoa;-44.0;170.4;polynesian
+Mauritania;Mauretania;32.4;-6.0;berber
+Numidia;Numidia;35.4;3.4;berber
+Cartago;Carthage;35.2;9.6;berber
+Tripolitania;Tripolitania;30.8;14.0;berber
+Cirenaica;Cyrenaica;30.2;21.8;berber
+Bajo Egipto;Lower Egypt;30.0;30.8;egyptian
+Alto Egipto;Upper Egypt;25.6;32.0;egyptian
+Libia Interior;Inner Libya;26.0;17.6;berber
+Ahaggar;Ahaggar;24.6;5.0;berber
+Sahara Occidental;Western Sahara;24.6;-12.0;berber
+Azawad;Azawad;19.6;-1.6;westafrican
+Nubia;Nubia;19.4;31.8;egyptian
+Kordofán;Kordofan;13.4;29.6;egyptian
+Tibesti;Tibesti;20.6;18.6;berber
+Kanem;Kanem;13.4;16.0;westafrican
+Hausa;Hausa;12.4;8.0;westafrican
+Songhai;Songhai;14.0;0.6;westafrican
+Mali;Mali;13.2;-7.6;westafrican
+Senegambia;Senegambia;14.8;-14.4;westafrican
+Guinea;Guinea;8.6;-10.6;westafrican
+Ashanti;Ashanti;7.2;-2.0;westafrican
+Yoruba;Yoruba;8.0;4.0;westafrican
+Igbo;Igbo;6.6;8.0;westafrican
+Camerún;Cameroon;5.4;12.8;bantu
+Ubangui;Ubangi;6.6;21.0;bantu
+Nilo Blanco;White Nile;7.6;30.6;egyptian
+Axum;Axum;13.4;38.6;ethiopian
+Etiopía;Ethiopia;8.4;38.8;ethiopian
+Somalia;Somalia;6.0;46.6;ethiopian
+Kenia;Kenya;0.4;37.8;bantu
+Buganda;Buganda;0.8;32.0;bantu
+Congo;Congo;-0.8;18.6;bantu
+Kongo;Kongo;-6.0;15.4;bantu
+Katanga;Katanga;-9.0;25.6;bantu
+Tanganica;Tanganyika;-6.4;34.6;bantu
+Angola;Angola;-12.6;16.6;bantu
+Zambia;Zambia;-14.6;27.0;bantu
+Mozambique;Mozambique;-15.0;37.6;bantu
+Zimbabue;Zimbabwe;-19.4;30.2;bantu
+Sofala;Sofala;-22.0;33.6;bantu
+Namibia;Namibia;-21.6;16.8;bantu
+Kalahari;Kalahari;-23.6;23.6;bantu
+Transvaal;Transvaal;-26.6;28.6;bantu
+El Cabo;The Cape;-32.2;21.6;bantu
+Madagascar;Madagascar;-19.4;46.6;malay
+Alaska;Alaska;65.0;-152.0;inuit
+Yukón;Yukon;63.0;-135.0;inuit
+Mackenzie;Mackenzie;64.6;-118.0;inuit
+Nunavut;Nunavut;65.0;-98.0;inuit
+Baffin;Baffin;68.6;-72.0;inuit
+Groenlandia;Greenland;69.0;-44.0;inuit
+Columbia;Columbia;53.6;-123.0;namerican
+Praderas;Prairies;52.6;-109.0;namerican
+Manitoba;Manitoba;54.6;-97.0;namerican
+Ontario;Ontario;49.4;-85.6;namerican
+Quebec;Quebec;49.0;-73.0;namerican
+Acadia;Acadia;46.4;-65.0;namerican
+Terranova;Newfoundland;52.4;-59.6;namerican
+Cascadia;Cascadia;45.6;-120.6;namerican
+California;California;37.2;-120.4;namerican
+Gran Cuenca;Great Basin;40.4;-114.0;namerican
+Dakota;Dakota;46.2;-102.0;namerican
+Rocosas;Rockies;39.6;-105.6;namerican
+Navajo;Navajo;34.4;-109.6;namerican
+Comanchería;Comancheria;33.0;-99.6;namerican
+Misuri;Missouri;39.6;-94.6;namerican
+Grandes Lagos;Great Lakes;43.6;-88.6;namerican
+Iroquesia;Iroquoia;42.0;-76.4;namerican
+Virginia;Virginia;37.6;-79.6;namerican
+Misisipi;Mississippi;33.4;-90.0;namerican
+Cherokee;Cherokee;33.4;-83.4;namerican
+Florida;Florida;28.2;-81.6;namerican
+Sonora;Sonora;28.2;-108.6;mesoamerican
+Zacatecas;Zacatecas;23.6;-101.6;mesoamerican
+Anáhuac;Anahuac;19.4;-99.0;mesoamerican
+Yucatán;Yucatan;19.2;-89.6;mesoamerican
+Centroamérica;Central America;13.6;-85.6;mesoamerican
+Panamá;Panama;8.6;-80.6;mesoamerican
+Cuba;Cuba;21.8;-78.6;carib
+La Española;Hispaniola;18.8;-71.0;carib
+Muisca;Muisca;5.4;-74.0;andean
+Orinoco;Orinoco;7.6;-66.4;carib
+Guayana;Guiana;4.6;-57.6;carib
+Quito;Quito;-1.6;-78.6;andean
+Marajoara;Marajoara;-3.4;-51.6;amazonian
+Amazonia;Amazonia;-4.0;-62.6;amazonian
+Ucayali;Ucayali;-7.0;-72.4;amazonian
+Cuzco;Cusco;-13.0;-74.0;andean
+Tiahuanaco;Tiwanaku;-17.8;-66.6;andean
+Mato Grosso;Mato Grosso;-15.0;-53.6;amazonian
+Bahía;Bahia;-14.4;-42.6;amazonian
+Minas;Minas;-20.6;-46.6;amazonian
+Guaraní;Guarani;-26.0;-53.6;amazonian
+Chaco;Chaco;-23.4;-61.0;amazonian
+Atacama;Atacama;-24.6;-68.6;andean
+Araucanía;Araucania;-36.6;-71.6;andean
+Pampa;Pampa;-35.4;-62.0;andean
+Patagonia;Patagonia;-45.6;-69.4;andean
