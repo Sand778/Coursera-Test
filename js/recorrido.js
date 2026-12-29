@@ -181,3 +181,24 @@ export function simulador(act, t0) {
     return { lat: 4.6 + y / RT / RAD, lng: -74.08 + x / RT / RAD / Math.cos(4.6 * RAD), acc: 6, alt: 60 + v0 * 9 * (1 - Math.cos(a * 1)), altAcc: 4, t };
   };
 }
+
+// Tiempo de la salida sin contar pausas. Guarda horas, no sumas, para que valga aunque la app se duerma.
+export class Cronometro {
+  constructor() { this.previo = 0; this.desde = null; this.pausado = false; this.listo = false; }
+  inicia(t) { if (this.listo) return; this.listo = true; if (!this.pausado) this.desde = t; }
+  pausa(t) { if (this.pausado) return; this.pausado = true; if (this.desde !== null) { this.previo += Math.max(0, t - this.desde); this.desde = null; } }
+  sigue(t) { if (!this.pausado) return; this.pausado = false; if (this.listo) this.desde = t; }
+  seg(t) { return (this.previo + (this.desde === null ? 0 : Math.max(0, t - this.desde))) / 1000; }
+}
+
+// Aplica una línea de la bitácora de Android: lugar (g), pasos (p), pausa (c) o seguir (r).
+export function aplica(r, crono, [tipo, t, ...x]) {
+  if (tipo === 'c') { crono.pausa(t); r.corta(); }
+  if (tipo === 'r') crono.sigue(t);
+  if (tipo === 'p' && !crono.pausado) r.paso(x[0], t);
+  if (tipo === 'g') {
+    const [lat, lng, acc, alt, altAcc, vel] = x;
+    if (acc <= 35) crono.inicia(t);
+    if (!crono.pausado) r.agrega({ lat, lng, acc, alt, altAcc: altAcc ?? undefined, vel, t });
+  }
+}

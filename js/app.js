@@ -3,10 +3,11 @@ import { D, guarda, persiste } from './store.js';
 import { $, $$, ICONO, aviso, enMarco } from './ui.js';
 import { hoy } from './vistas/hoy.js';
 import { ejercicios, ficha } from './vistas/ejercicios.js';
-import { salir } from './vistas/salir.js';
+import { salir, reanuda } from './vistas/salir.js';
 import { comida } from './vistas/comida.js';
 import { progreso, registraPeso } from './vistas/progreso.js';
 import { perfil, bienvenida } from './vistas/perfil.js';
+import { nativo } from './nativo.js';
 
 const VISTAS = { hoy: ['Hoy', hoy], ejercicios: ['Ejercicios', ejercicios], salir: ['Salir', salir], comida: ['Comida', comida], progreso: ['Progreso', progreso], perfil: ['Perfil', perfil] };
 const raiz = $('#vista');
@@ -30,4 +31,13 @@ pinta(true);
 let dia = new Date().toDateString();
 document.addEventListener('visibilitychange', () => { const h = new Date().toDateString(); if (document.visibilityState === 'visible' && h !== dia && !$('dialog[open]')) { dia = h; pinta(); } });
 
-if ('serviceWorker' in navigator && !enMarco && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (nativo) {
+  // Botón o gesto de atrás: cierra lo que esté abierto, luego vuelve a Hoy y por último sale.
+  window.alAtras = () => {
+    const d = $$('dialog[open]').pop(); if (d) { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); return true; }
+    if (D.perfil && cual() !== 'hoy') { location.hash = 'hoy'; return true; } return false;
+  };
+  // Si Android cerró la interfaz pero la salida sigue midiendo, se retoma donde iba.
+  if (nativo.activa()) { if (D.perfil) reanuda(() => pinta()); else nativo.termina(); }
+}
+if ('serviceWorker' in navigator && !nativo && !enMarco && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});

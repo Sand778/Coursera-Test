@@ -1,6 +1,6 @@
 # Calistenia en casa
 
-Aplicación web para entrenar con el propio peso, sin equipo, y para registrar caminatas, carreras y salidas en bici con el GPS del teléfono. Está en español, funciona sin conexión y no necesita cuenta: todo se guarda en el dispositivo.
+Aplicación para Android (APK) y web para entrenar con el propio peso, sin equipo, y para registrar caminatas, carreras y salidas en bici con el GPS del teléfono. Está en español, funciona sin conexión y no necesita cuenta: todo se guarda en el dispositivo.
 
 ## Qué hace
 
@@ -13,7 +13,31 @@ Aplicación web para entrenar con el propio peso, sin equipo, y para registrar c
 - **Comida.** Menú diario con cantidades, preparación y por qué ayuda a tu meta. Admite dieta pescetariana, vegetariana y vegana, y seis alergias.
 - **Progreso.** Minutos por semana, racha, peso e historial.
 
-## Publicarla
+## App de Android
+
+`android/` contiene la app nativa. Muestra la misma interfaz, incluida dentro del APK, y le añade lo que un navegador no permite:
+
+- **Mide con el teléfono bloqueado**, con un servicio en primer plano y una notificación con el avance y el botón de pausa.
+- Usa el **sensor de pasos** del teléfono, o el acelerómetro si no lo tiene.
+- Usa el **barómetro**, si existe, para medir mejor la inclinación.
+- Habla con la voz de Android en español.
+- **No pide permiso de internet**: los datos no pueden salir del teléfono.
+
+Requiere Android 8 o posterior y «Android System WebView» 108 o posterior.
+
+### Compilar
+
+Hacen falta JDK 17 o posterior y el SDK de Android (plataforma 36), con `ANDROID_HOME` apuntando a él.
+
+```sh
+cd android
+./gradlew testDebugUnitTest lintDebug   # pruebas y revisión
+./gradlew assembleRelease               # app/build/outputs/apk/release/
+```
+
+Para firmar, crea `android/llave.properties` con `archivo`, `alias` y `clave`. Sin él, el APK sale sin firmar y no se puede instalar. La llave **no se sube al repositorio**: `android/.gitignore` la excluye. Android solo acepta una actualización firmada con la misma llave que la versión instalada, y con un `versionCode` mayor.
+
+## Publicar la versión web
 
 Es un sitio estático, sin compilación. Con GitHub Pages activo, basta con que estos archivos estén en la rama publicada. El GPS y el sensor de movimiento solo funcionan con `https://`, que Pages ya da.
 
@@ -23,7 +47,7 @@ Para probarla en un computador: `python3 -m http.server` y abre `http://localhos
 
 ## Límites que conviene conocer
 
-- Una app web **pierde el GPS si se bloquea el teléfono o se cambia de app**. El modo bolsillo deja la pantalla en negro y evita toques sin bloquearlo. Registrar con la pantalla apagada exigiría una app nativa.
+- La versión web **pierde el GPS si se bloquea el teléfono o se cambia de app**. El modo bolsillo deja la pantalla en negro y evita toques sin bloquearlo. La app de Android no tiene ese límite, aunque algunas marcas cierran las apps en segundo plano si no se les quita la restricción de batería.
 - La inclinación depende de que el teléfono informe la altitud. Si no lo hace, se calcula como terreno llano y se avisa.
 - Pasos, calorías e inclinación son **estimaciones**. El seguimiento está probado con recorridos y sensores simulados, no con salidas reales.
 - Las demostraciones son animaciones, no videos de personas.
@@ -45,6 +69,6 @@ Sin contrastar con la fuente original: el ajuste cuesta abajo (basado en Minetti
 
 ## Código
 
-JavaScript sin dependencias. `js/` tiene la lógica (`rutina`, `comida`, `recorrido`, `energia`, `cuerpo`), las animaciones (`figura`, `poses`) y las pantallas (`vistas/`). Pruebas: `npm test` (Node 22).
+JavaScript y Java sin dependencias. `js/` tiene la lógica (`rutina`, `comida`, `recorrido`, `energia`, `cuerpo`), las animaciones (`figura`, `poses`) y las pantallas (`vistas/`). `js/nativo.js` es el puente con Android. Pruebas: `npm test` (Node 22).
 
 La tipografía Archivo se distribuye con licencia OFL (`fuentes/LICENCIA-OFL.txt`).

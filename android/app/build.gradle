@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' }
+
+// La interfaz es la misma de la web: se copia desde la raíz del repositorio al compilar.
+def web = tasks.register('copiaWeb', Sync) {
+    from(rootProject.file('..')) { include 'index.html', 'css/**', 'js/**', 'fuentes/**', 'iconos/icono.svg' }
+    into layout.buildDirectory.dir('web/www')
+}
+
+// Llave de firma: android/llave.properties (no se sube al repositorio).
+def llave = new Properties(), fLlave = rootProject.file('llave.properties')
+if (fLlave.exists()) fLlave.withInputStream { llave.load(it) }
+
+android {
+    namespace = 'app.calistenia.encasa'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'app.calistenia.encasa'
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = '1.0'
+    }
+    signingConfigs {
+        if (fLlave.exists()) propia {
+            storeFile = rootProject.file(llave['archivo']); storePassword = llave['clave']
+            keyAlias = llave['alias']; keyPassword = llave['clave']
+        }
+    }
+    buildTypes {
+        release { minifyEnabled = false; signingConfig = signingConfigs.findByName('propia') }
+        debug { applicationIdSuffix = '.pruebas' }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('web'))
+    dependenciesInfo { includeInApk = false; includeInBundle = false }
+    testOptions { unitTests.all { testLogging { events 'passed', 'failed' } } }
+}
+tasks.configureEach { if (it.name ==~ /(merge|package|generate|lint).*/) it.dependsOn(web) }
+
+dependencies { testImplementation 'junit:junit:4.13.2' }

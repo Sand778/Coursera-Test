@@ -2,6 +2,7 @@
 import { Figura, prepara, dibuja, tiempoClave } from './figura.js';
 import { ANIM } from './poses.js';
 import { POR_ID } from './ejercicios.js';
+import { nativo } from './nativo.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -69,6 +70,7 @@ export const chips = (nombre, ops, sel, tipo = 'checkbox') => `<div class="chips
 // ---- pantalla encendida, sonido y voz ----
 let lock = null, quiere = false;
 export async function despierta(si) {
+  if (nativo) { nativo.pantalla(si); return si; }
   quiere = si;
   try { if (si && !lock && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } else if (!si && lock) { await lock.release(); lock = null; } } catch { lock = null; }
   return !!lock;
@@ -83,8 +85,9 @@ export function pita(f = 880, dur = 0.12, vol = 0.18) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
 }
 export function di(txt) {
+  if (nativo) return nativo.di(txt);
   try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(txt); const v = s.getVoices().filter((x) => x.lang.toLowerCase().startsWith('es')); u.voice = v.find((x) => x.localService) ?? v[0] ?? null; u.lang = u.voice?.lang ?? 'es-ES'; u.rate = 1.03; s.speak(u); } catch { /* sin voz */ }
 }
-export const calla = () => { try { window.speechSynthesis?.cancel(); } catch { /* sin voz */ } };
-export const descarga = (nombre, txt, tipo) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: tipo })); a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+export const calla = () => { if (nativo) return nativo.calla(); try { window.speechSynthesis?.cancel(); } catch { /* sin voz */ } };
+export const descarga = (nombre, txt, tipo) => { if (nativo) return nativo.guarda(nombre, tipo, txt); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: tipo })); a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 export const enMarco = (() => { try { return window.self !== window.top; } catch { return true; } })();

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Calistenia en casa</string>
+    <color name="azul">#1B49C9</color>
+    <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/azul</item>
+        <item name="android:statusBarColor">@color/azul</item>
+        <item name="android:colorAccent">@color/azul</item>
+    </style>
+</resources>

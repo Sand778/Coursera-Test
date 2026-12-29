@@ -6,6 +6,7 @@ import { DIETAS, ALERGIAS } from '../comida.js';
 import { NIVELES } from '../ejercicios.js';
 import { $, $$, chips, figura, aviso, confirma, descarga, enMarco, animacion } from '../ui.js';
 import { POR_ID } from '../ejercicios.js';
+import { nativo } from '../nativo.js';
 
 const DIA = { 1: 'L', 2: 'M', 3: 'X', 4: 'J', 5: 'V', 6: 'S', 0: 'D' }, DIAL = { 1: 'lunes', 2: 'martes', 3: 'miércoles', 4: 'jueves', 5: 'viernes', 6: 'sábado', 0: 'domingo' };
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -131,11 +132,11 @@ export function perfil(raiz, listo) {
   const p = D.perfil, n = nutricion(p);
   raiz.innerHTML = `<header class="titulo"><h1>Tu perfil</h1><p>${minutosSemana(p)} minutos de entrenamiento por semana. Gasto estimado: ${num(n.gasto)} kcal al día.</p></header>
     <form novalidate id="ficha">${SECC.map(([t, d, h]) => `<section class="grupo"><h2>${t}</h2><p class="pista">${d}</p><div>${h(p)}</div></section>`).join('')}<div class="fila pie fija"><button class="btn">Guardar cambios</button></div></form>
-    <section class="grupo"><h2>En tu teléfono</h2><p class="pista">Instalada funciona sin conexión y se abre como cualquier app.</p><div><button class="btn sec" id="instalar" ${instalar ? '' : 'hidden'}>Instalar la app</button><p>Android: menú ⋮ de Chrome → «Instalar aplicación». iPhone: en Safari, Compartir → «Agregar a inicio».</p></div></section>
+    ${nativo ? '' : `<section class="grupo"><h2>En tu teléfono</h2><p class="pista">Instalada funciona sin conexión y se abre como cualquier app.</p><div><button class="btn sec" id="instalar" ${instalar ? '' : 'hidden'}>Instalar la app</button><p>Android: menú ⋮ de Chrome → «Instalar aplicación». iPhone: en Safari, Compartir → «Agregar a inicio».</p></div></section>`}
     <section class="grupo"><h2>Tus datos</h2><p class="pista">Viven solo en este dispositivo. Guarda una copia si vas a cambiar de teléfono.</p><div><div class="fila">${enMarco ? '' : '<button class="btn sec" id="exp">Descargar copia</button>'}<label class="btn sec" for="imp">Restaurar copia</label><input type="file" id="imp" accept="application/json,.json" class="oculto"><button class="btn sec" id="borra">Borrar todo</button></div></div></section>`;
   const f = $('#ficha', raiz); engancha(f);
   f.onsubmit = (e) => { e.preventDefault(); const q = leeForm(f, p); if (!pintaErrores(f, errores(q), DE.flat())) return; if (Math.abs(q.pesoKg - p.pesoKg) > 0.05) q.nuevoPeso = true; const np = q.nuevoPeso; D.perfil = limpiaPerfil({ ...q, ejemplo: false }); listo(np); aviso('Perfil guardado. Tu plan ya está al día.'); };
-  $('#instalar', raiz).onclick = async () => { await instalar?.prompt(); instalar = null; };
+  if ($('#instalar', raiz)) $('#instalar', raiz).onclick = async () => { await instalar?.prompt(); instalar = null; };
   $('#exp', raiz)?.addEventListener('click', () => descarga('calistenia-copia.json', exporta(), 'application/json'));
   $('#imp', raiz).onchange = async (e) => { try { importa(await e.target.files[0].text()); listo(); aviso('Copia restaurada.'); } catch { aviso('Ese archivo no es una copia de esta app.'); } };
   $('#borra', raiz).onclick = async () => { if (await confirma('¿Borrar todos tus datos?', 'Se eliminan tu perfil, historial, recorridos y pesos de este dispositivo. No se puede deshacer.', 'Borrar todo')) { borraTodo(); location.hash = ''; location.reload(); } };

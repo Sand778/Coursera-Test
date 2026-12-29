@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Recorrido, Podometro, distancia, gpx, simulador } from '../js/recorrido.js';
+import { readFileSync } from 'node:fs';
+import { Recorrido, Podometro, Cronometro, aplica, distancia, gpx, simulador } from '../js/recorrido.js';
 import { metSalida, kcalMet } from '../js/energia.js';
 
 let s = 7; const az = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -75,4 +76,28 @@ test('GPX y resumen', () => {
   const g = gpx(x), pts = [...g.matchAll(/lat="([-\d.]+)" lon="([-\d.]+)"/g)].map((m) => ({ lat: +m[1], lng: +m[2] }));
   let d = 0; for (let i = 1; i < pts.length; i++) d += distancia(pts[i - 1], pts[i]); cerca(d, x.dist, 0.03, 'gpx');
   const sim = simulador('caminar', 0), y = new Recorrido({ act: 'caminar', kg: 70, alturaCm: 170, inicio: 0 }); for (let i = 0; i < 400; i++) y.agrega(sim()); assert.ok(y.dist > 500 && y.pend !== null); assert.ok(y.velMedia > 1.2 && y.velMedia < 1.75, `velocidad simulada ${y.velMedia}`);
+});
+
+test('el cronómetro descuenta las pausas y no depende de que la app esté despierta', () => {
+  const c = new Cronometro(); assert.equal(c.seg(5000), 0); c.inicia(10000); c.inicia(20000); assert.equal(c.seg(70000), 60);
+  c.pausa(70000); c.pausa(80000); assert.equal(c.seg(500000), 60); c.sigue(100000); assert.equal(c.seg(3700000), 3660);
+  const d = new Cronometro(); d.pausa(1000); d.inicia(2000); assert.equal(d.seg(9000), 0); d.sigue(10000); assert.equal(d.seg(12000), 2);
+});
+
+test('la bitácora de Android da lo mismo leída en vivo que de golpe al desbloquear', () => {
+  const p = ruta({ v: 1.4, seg: 900, t0: 1e12 }), eventos = [];
+  p.forEach((x, i) => {
+    if (i === 300) eventos.push(['c', x.t]); if (i === 500) eventos.push(['r', x.t]);
+    eventos.push(['g', x.t, x.lat, x.lng, x.acc, x.alt, x.altAcc, null]); eventos.push(['p', x.t + 300, 2]);
+  });
+  const nuevo = () => [new Recorrido({ act: 'caminar', kg: 70, alturaCm: 170, inicio: 1e12 }), new Cronometro()];
+  const [a, ca] = nuevo(), [b, cb] = nuevo();
+  eventos.forEach((e, i) => { aplica(a, ca, e); if (i % 3 === 0) a.reposo(e[1]); }); JSON.parse(JSON.stringify(eventos)).forEach((e) => aplica(b, cb, e));
+  assert.deepEqual(a.resumen(), b.resumen()); const fin = 1e12 + 900000;
+  assert.equal(ca.seg(fin), 700); assert.equal(cb.seg(fin), 700); cerca(b.dist, 1.4 * 700, 0.08, 'distancia sin la pausa'); cerca(b.pasos, 1400, 0.01, 'pasos sin la pausa');
+});
+
+test('el podómetro cuenta lo mismo que el de Java con la señal compartida', () => {
+  const l = readFileSync(new URL('./marcha.csv', import.meta.url), 'utf8').trim().split('\n').map((x) => x.split(',').map(Number)); let n = 0;
+  const p = new Podometro((k) => { n += k; }); l.slice(1).forEach(([t, x, y, z]) => p.lee(x, y, z, t)); assert.equal(n, l[0][0]);
 });
