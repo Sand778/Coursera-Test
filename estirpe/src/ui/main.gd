@@ -37,9 +37,13 @@ func quit() -> void:
 	if G.sim and screen is Game and not G.sim.over: G.save("auto")
 	Platform.shutdown(); get_tree().quit()
 
+## con un dialogo abierto, Escape cierra el dialogo y no la ventana de debajo
+class Modal extends ColorRect:
+	func _input(e: InputEvent) -> void:
+		if e.is_action_pressed("ui_cancel"): get_viewport().set_input_as_handled(); queue_free()
 ## ventana modal simple: texto y botones [[texto, callable, tipo], ...]
 func dialog(title: String, txt: String, opts: Array, w := 620.0) -> Control:
-	var bg := Ui.full(ColorRect.new()); bg.color = Color(0, 0, 0, .55); var f := Frame.new(); var c := CenterContainer.new(); Ui.full(c); bg.add_child(c); c.add_child(f); var v := Ui.v(14); v.custom_minimum_size.x = w; f.add_child(Ui.margin(v, 14, 10, 14, 10))
+	var bg := Ui.full(Modal.new()); bg.color = Color(0, 0, 0, .55); var f := Frame.new(); var c := CenterContainer.new(); Ui.full(c); bg.add_child(c); c.add_child(f); var v := Ui.v(14); v.custom_minimum_size.x = w; f.add_child(Ui.margin(v, 14, 10, 14, 10))
 	v.add_child(Ui.center(Ui.title(title, 28))); if txt: v.add_child(Ui.center(Ui.para(txt, 20, Ui.TEXT, w)))
 	var h := Ui.h(12); h.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(h)
 	for o in opts: h.add_child(Ui.btn(o[0], func(): bg.queue_free(); if o[1] is Callable and o[1].is_valid(): o[1].call(), "", o[2] if o.size() > 2 else ""))

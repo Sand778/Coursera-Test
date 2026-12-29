@@ -203,7 +203,7 @@ const EFF_NAMES := {food="alimento|food",health="salud|health",hunt="caza|huntin
 ## --- maestrias: saberes repetibles cuando ya se conoce todo lo de la era -------
 const MASTERY := {
 	campo={n="Maestría del campo|Mastery of the land", icon="wheat", e={farm=.03, hunt=.03, pop=.02}},
-	oficio={n="Maestría de los oficios|Mastery of crafts", icon="anvil", e={goods=.03, mine=.03, wood=.03, build=-.01}},
+	oficio={n="Maestría de los oficios|Mastery of crafts", icon="anvil", e={goods=.03, mine=.03, wood=.03, build=.01}},
 	armas={n="Maestría de las armas|Mastery of arms", icon="crossed-swords", e={atk=.02, def=.02, men=.02}},
 	corte={n="Maestría de la corte|Mastery of the court", icon="crown", e={prestige=.03, trade=.03, tax=.02}},
 }

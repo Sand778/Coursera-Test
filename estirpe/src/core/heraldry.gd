@@ -7,8 +7,17 @@ const EMBLEMS := ["","sun","moon","star-formation","polar-star","spiral-shell","
 static func random_flag(rng: RandomNumberGenerator) -> Dictionary:
 	var a := rng.randi() % COLORS.size(); var b := rng.randi() % COLORS.size(); var c := rng.randi() % COLORS.size()
 	while _near(a, b): b = rng.randi() % COLORS.size()
-	while _near(c, a) or _near(c, b): c = rng.randi() % COLORS.size()
+	while _near(c, a) or _near(c, b) or _grim([a, b, c]): c = rng.randi() % COLORS.size()
 	return {pat=rng.randi() % PATTERNS.size(), a=COLORS[a], b=COLORS[b], c=COLORS[c], em=EMBLEMS[1 + rng.randi() % (EMBLEMS.size() - 1)], ec=COLORS[c], es=rng.randf_range(.5, .72), ex=.5, ey=.5}
+## el azar no debe juntar rojo, blanco y negro: con segun que emblema recuerda a simbolos que no caben en este juego
+static func _grim(l: Array) -> bool:
+	var red := false; var white := false; var black := false
+	for i in l:
+		var k := Color(COLORS[i])
+		if k.v < .32: black = true
+		elif k.s < .22 and k.v > .75: white = true
+		elif k.s > .5 and (k.h < .045 or k.h > .94): red = true
+	return red and white and black
 static func _near(i: int, j: int) -> bool:
 	var x := Color(COLORS[i]); var y := Color(COLORS[j])
 	return absf(x.r - y.r) + absf(x.g - y.g) + absf(x.b - y.b) < .55

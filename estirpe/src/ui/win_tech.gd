@@ -6,7 +6,7 @@ class Lines extends Control:
 	var l: Array = []
 	func _draw() -> void:
 		for x in l:
-			var a: Control = x[0]; var b: Control = x[1]; var p := a.global_position - global_position + Vector2(a.size.x, a.size.y / 2) ; var q := b.global_position - global_position + Vector2(0, b.size.y / 2); p /= get_global_transform().get_scale(); q /= get_global_transform().get_scale()
+			var a: Control = x[0]; var b: Control = x[1]; var p := a.position + Vector2(330, 69); var q := b.position + Vector2(0, 69)     # medidas fijas de la tarjeta: al dibujar aun no tienen su tamanio
 			var c := Curve2D.new(); c.add_point(p, Vector2.ZERO, Vector2(50, 0)); c.add_point(q, Vector2(-50, 0)); draw_polyline(c.get_baked_points(), Ui.GOLD if x[2] else Color(Ui.GOLD_D, .7), 3.0 if x[2] else 2.0, true)
 func _ready() -> void: setup(T.s("Saberes de la |Knowledge of the ") + T.s(DB.ERAS[G.sim.era].n), Vector2(1500, 880), "book-cover"); fill()
 func fill() -> void:

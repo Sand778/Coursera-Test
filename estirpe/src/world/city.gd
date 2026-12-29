@@ -60,7 +60,7 @@ func _terrain() -> void:
 			elif p.coastal() and z > 7.6: c = c.lerp(sand, smoothstep(7.6, 9.2, z))
 			st.set_color(c); st.add_vertex(Vector3(x, y - .02, z))
 	for j in q: for i in q: var a := j * (q + 1) + i; for k in [a, a + 1, a + q + 1, a + 1, a + q + 2, a + q + 1]: st.add_index(k)
-	st.generate_normals(); MB.mats(); ground = MeshInstance3D.new(); ground.mesh = st.commit(); ground.material_override = MB.mat_m; add_child(ground)
+	st.generate_normals(); MB.mats(); ground = MeshInstance3D.new(); ground.mesh = st.commit(); var gm := ShaderMaterial.new(); gm.shader = load("res://shaders/ground.gdshader"); gm.set_shader_parameter("bare", {plains=.25, forest=.35, jungle=.3, desert=0.0, tundra=.2, mountain=.6, hills=.4, steppe=.75}[p._ter]); ground.material_override = gm; add_child(ground)
 	if p.coastal():
 		var w := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(140, 60); w.mesh = pm; w.position = Vector3(0, -.42, 38); var m := ShaderMaterial.new(); m.shader = load("res://shaders/water.gdshader"); w.material_override = m; w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(w)
 	# vegetacion alrededor
@@ -105,7 +105,32 @@ func refresh() -> void:
 		var t := []
 		for c in roads: t.append(Transform3D(Basis(), to3(c.x + .5, c.y + .5)))
 		var mm := _multi(m.mesh(), t); add_child(mm); nodes.append(mm)
+	_meadow(p, occ, roads)
 	_people(roads.keys())
+
+## plantas y piedras en las casillas libres: cada casilla tiene siempre las mismas y se van al construir
+func _meadow(p: Prov, occ: Dictionary, roads: Dictionary) -> void:
+	var dry: bool = p._ter in ["desert", "steppe"]; var cold: bool = p._ter in ["tundra", "mountain"]
+	var big: String = {forest="pine", jungle="jungle", desert="palm", tundra="pine", mountain="pine", hills="forest", plains="forest", steppe="bush"}[p._ter]
+	var o := {}; var rn := RandomNumberGenerator.new(); var lush := .5 if dry else (.65 if cold else 1.0)
+	if G.sim.era >= 8: lush *= .7
+	for x in range(-1, N + 1):
+		for y in range(-1, N + 1):
+			var c := Vector2i(x, y)
+			if occ.has(c) or roads.has(c) or (p.coastal() and y > N - 5): continue
+			rn.seed = hash(Vector3i(x, y, pid)); var edge := maxf(absf(x - N / 2.0), absf(y - N / 2.0)) / (N / 2.0)
+			for i in rn.randi_range(1, 4):
+				if rn.randf() < lush * .8: _sow(o, "dry" if dry or rn.randf() < .22 else "tuft", c, rn, .8, 1.5)
+			if rn.randf() < .10 * lush and not dry: _sow(o, "flowers", c, rn, .8, 1.3)
+			if rn.randf() < .07: _sow(o, "bush", c, rn, .6, 1.1)
+			if rn.randf() < (.10 if dry or cold else .03): _sow(o, "rock", c, rn, .3, .7)
+			if rn.randf() < .16 * edge * edge * lush: _sow(o, big, c, rn, .7, 1.15)
+	for k in o:
+		var mm := _multi(Models.tree(k), o[k]); add_child(mm); nodes.append(mm)
+		if k in ["tuft", "dry", "flowers"]: mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _sow(o: Dictionary, k: String, c: Vector2i, rn: RandomNumberGenerator, a: float, b: float) -> void:
+	if not o.has(k): o[k] = []
+	o[k].append(Transform3D(Basis().rotated(Vector3.UP, rn.randf() * TAU).scaled(Vector3.ONE * rn.randf_range(a, b)), to3(c.x + rn.randf_range(.1, .9), c.y + rn.randf_range(.1, .9))))
 
 func _people(roads: Array) -> void:
 	for w in walkers: w.n.queue_free()

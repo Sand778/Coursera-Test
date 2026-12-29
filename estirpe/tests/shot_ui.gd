@@ -59,7 +59,19 @@ func step(p: PackedStringArray) -> void:
 					if done: break
 					var n0: int = G.sim.provs[c.pid].blds.size(); c.hover_at(Vector2(x, y)); if G.sim.fits(G.sim.provs[c.pid], p[1], c.cell.x, c.cell.y, -1): c._place(); done = G.sim.provs[c.pid].blds.size() > n0
 			print("colocado ", p[1], " ", done); await frames(40)
+		"look": m.screen.map.look(G.sim.R().capital if p[1] == "cap" else int(p[1]), float(p[2])); await get_tree().create_timer(1.6).timeout
+		"colonies": for q in p.slice(1): G.sim.cosmos.own[q] = {y=G.sim.year - 40, dev=2}
+		"node": m.screen.win.sel = p[1]; m.screen.win.fill(); await frames(6)
+		"cave":
+			var r0 := G.sim.R(); var c0: int = G.sim.band.pid if G.sim.nomad() else r0.capital; G.sim.provs[c0].cave = 2; m.screen.open("cave", c0); await frames(8)
+		"allknown":
+			for t in DB.techs_of(G.sim.era): if not G.sim.R().techs.has(t[0]): G.sim.learn(t[0])
+			G.sim.R().res.rp = 1e7
+		"scroll":   # baja hasta el final la ventana abierta
+			for q in m.screen.win.find_children("*", "ScrollContainer", true, false): q.scroll_vertical = 99999
+			await frames(4)
 		"upall":
+			var old: Dictionary = G.sim.R().res.duplicate()
 			for q in G.sim.R().res: G.sim.R().res[q] = 1e9
-			print("modernizados ", G.sim.upgrade_all(m.screen.city.pid)); m.screen.city.refresh(); m.screen.cityui.fill(); await frames(6)
+			print("modernizados ", G.sim.upgrade_all(m.screen.city.pid)); G.sim.R().res = old; m.screen.city.refresh(); m.screen.cityui.fill(); await frames(6)
 		"wait": await get_tree().create_timer(float(p[1])).timeout
