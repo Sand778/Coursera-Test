@@ -240,9 +240,11 @@ func _siege(a: Army) -> void:
 func _clash(a: Army, b: Army) -> void:
 	var pl := a.realm == s.pr or b.realm == s.pr
 	var bt := make_battle(a, b)
-	if pl and interactive: battle = bt; battle_started.emit(bt); return
+	if pl and interactive and battle.is_empty(): battle = bt; battle_started.emit(bt); return   # solo una en pantalla por anio; el resto se resuelve sola
 	while not bt.over: round_(bt, _best_tactic(bt, 0), _ai_tactic())
 	finish(bt)
+## la batalla sigue siendo posible: ambos ejercitos existen y siguen enfrentados
+func can_fight(bt: Dictionary) -> bool: return s.armies.has(bt.a) and s.armies.has(bt.b) and not bt.over
 func make_battle(a: Army, b: Army) -> Dictionary:
 	if b.realm == s.pr: var t := a; a = b; b = t
 	var def_home: bool = s.provs[a.pid].owner == b.realm

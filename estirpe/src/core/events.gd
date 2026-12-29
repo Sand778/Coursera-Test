@@ -132,7 +132,8 @@ func _tip(e: Dictionary, l: Array) -> void:
 			var kk: String = "goods" if k == "money" and s.barter() else k
 			l.append("%s %s" % [T.signed(_amt(k, v)), T.s(DB.RES[kk].n).to_lower()])
 		elif k == "stab": l.append("%+d %s" % [v, T.s("estabilidad|stability")])
-		elif k in ["pop","band"]: if (k == "band") == s.nomad(): l.append("%+d %% %s" % [int(v * 100), T.s("población|population")])
+		elif k in ["pop","band"]:
+			if (k == "band") == s.nomad(): l.append("%+d %% %s" % [int(v * 100), T.s("población|population")])
 		elif k == "men": l.append("%+d %s" % [v, T.s("regimientos|regiments")])
 		elif k == "op": l.append(T.s("mejora la relación|improves relations") if DB.MEM[v].w > 0 else T.s("empeora la relación|worsens relations"))
 		elif k == "soothe": l.append(T.s("alivia viejas ofensas|eases old offences"))

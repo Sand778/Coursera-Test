@@ -1,0 +1,37 @@
+name: Estirpe para Windows
+on:
+  workflow_dispatch:
+  push:
+    paths: ['estirpe/**', '.github/workflows/estirpe-windows.yml']
+permissions:
+  contents: read
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GODOT: 4.7.2
+    defaults:
+      run:
+        working-directory: estirpe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Pruebas del servidor de compras
+        run: cd server && node --test
+      - name: Instalar Godot y plantillas
+        run: |
+          B=https://github.com/godotengine/godot/releases/download/$GODOT-stable
+          curl -fsSLo /tmp/g.zip $B/Godot_v$GODOT-stable_linux.x86_64.zip && unzip -q /tmp/g.zip -d /tmp/g && sudo install /tmp/g/Godot_v$GODOT-stable_linux.x86_64 /usr/local/bin/godot
+          curl -fsSLo /tmp/t.tpz $B/Godot_v$GODOT-stable_export_templates.tpz && unzip -q /tmp/t.tpz -d /tmp/t && mkdir -p ~/.local/share/godot/export_templates && mv /tmp/t/templates ~/.local/share/godot/export_templates/$GODOT.stable
+      - name: Compilar todos los scripts
+        run: bash tests/check.sh | tee /tmp/c.txt; ! grep -q ERROR /tmp/c.txt
+      - name: Partida automatica de 1200 anios
+        run: timeout 600 godot --headless --path . -s tests/sim_run.gd -- seed=1 years=1200
+      - name: Exportar
+        run: |
+          mkdir -p build/windows && godot --headless --export-release Windows build/windows/Estirpe.exe
+          test -s build/windows/Estirpe.exe && test -s build/windows/Estirpe.pck && cp docs/LICENCIAS.txt build/windows/
+      - uses: actions/upload-artifact@v4
+        with: {name: Estirpe-Windows, path: estirpe/build/windows}

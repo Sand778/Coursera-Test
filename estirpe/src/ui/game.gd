@@ -76,6 +76,7 @@ func set_speed(i: int) -> void:
 func _speed_sel() -> void: for i in 6: speed_btns[i].modulate = Color(1.35, 1.12, .6) if i == G.speed else Color(.78, .76, .72)
 
 func refresh() -> void:
+	if not alive(): return
 	## valores de la barra; barato, se llama varias veces por segundo
 	var r := s.R(); var me := s.ME(); var inc: Dictionary = s.income(); top.flag.set_flag(r.flag)
 	var sig := "%d_%d_%d" % [s.me, int(me.age(s.year) / 6), s.era]
@@ -152,7 +153,10 @@ func _toast_in(e: InputEvent, p: int) -> void:
 	if e is InputEventMouseButton and e.pressed and p and win == null: focus(p)
 
 # ------------------------------------------------------------------ tiempo
+## al cargar otra partida la pantalla vieja sigue viva durante el fundido: no debe tocar la simulacion liberada
+func alive() -> bool: return G.sim == s and s != null
 func _process(dt: float) -> void:
+	if not alive(): return
 	ui_t += dt
 	if win == null and not s.over and G.speed > 0:
 		acc = minf(acc + dt * SPD[G.speed], 2.0)
@@ -168,7 +172,7 @@ func _next() -> void:
 	elif s.flags.has("open_peace"): var w = s.flags.open_peace; s.flags.erase("open_peace"); if s.wars.has(w) and s.wars[w].ended == 0: open("peace", w)
 
 func _unhandled_key_input(e: InputEvent) -> void:
-	if not e is InputEventKey or not e.pressed or e.echo or win: return
+	if not e is InputEventKey or not e.pressed or e.echo or win or not alive(): return
 	var k: int = e.keycode
 	if k == KEY_SPACE: set_speed(0 if G.speed else G.last_speed)
 	elif k >= KEY_1 and k <= KEY_5: set_speed(k - KEY_0)
@@ -183,6 +187,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 # ------------------------------------------------------------------ ventanas
 func open(n: String, arg = null) -> void:
+	if not alive(): return
 	if win: var w := win; win = null; w.queue_free()
 	else: held = G.speed
 	G.speed = 0; _speed_sel(); var b: Box
@@ -204,7 +209,9 @@ func open(n: String, arg = null) -> void:
 		"store": b = WinStore.new()
 		"event": b = WinEvent.new(arg)
 		"cave": b = WinCave.new(int(arg))
-		"battle": b = WinBattle.new(arg)
+		"battle":
+			if s.war.can_fight(arg): b = WinBattle.new(arg)
+			else: s.war.battle = {}
 		"chapter": b = WinChapter.new(int(arg))
 		"succession": b = WinSuccession.new(arg)
 		"victory": b = WinVictory.new()
@@ -217,7 +224,9 @@ func open(n: String, arg = null) -> void:
 	win = b; Audio.play("page"); b.closed.connect(_closed.bind(b)); add_child(b)
 func _closed(b: Box) -> void:
 	if win != b: return
-	win = null; G.speed = held; _speed_sel(); refresh(); map.dirty = true
+	win = null
+	if not alive(): return
+	G.speed = held; _speed_sel(); refresh(); map.dirty = true
 	if side and pid: _panel(true)
 	if city and is_instance_valid(cityui): cityui.fill()
 
@@ -227,10 +236,10 @@ func deselect() -> void:
 	if side: side.queue_free(); side = null
 func focus(p: int) -> void: _drop_city(); map.look(p, minf(map.tdist, 34.0)); _on_prov(p, false)
 func _on_army(id: int) -> void:
-	if not s.armies.has(id): return
+	if not alive() or not s.armies.has(id): return
 	aid = id; map.sel_army = id; map.dirty = true; pid = s.armies[id].pid; map.select(pid); Audio.play("click"); _panel()
 func _on_prov(p: int, right: bool) -> void:
-	if win: return
+	if win or not alive(): return
 	if right:
 		if aid and s.armies.has(aid) and s.armies[aid].realm == s.pr and p: _order(p)
 		else: deselect()

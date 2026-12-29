@@ -131,6 +131,7 @@ func _claim(order: String, sku: String) -> void:
 	if not r.get("ok", false): return
 	for p in PACKS: if p.sku == sku: _grant(p)
 func recover() -> void:
+	if kind == "epic": await epic.recover(); return
 	if kind != "steam" or ticket == "" or G.sim == null: return
 	var r := await _post("/pending", {})
 	for o in r.get("orders", []): await _claim(o.order, o.sku)

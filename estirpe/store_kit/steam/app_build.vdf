@@ -1,0 +1,17 @@
+"AppBuild"
+{
+	// Sustituye APPID y DEPOTID por los que te asigne Steamworks (el deposito suele ser APPID + 1).
+	"AppID" "APPID"
+	"Desc" "Estirpe 1.0.0 Windows x64"
+	"ContentRoot" "../../build/windows/"
+	"BuildOutput" "../../build/steam_log/"
+	"Depots"
+	{
+		"DEPOTID"
+		{
+			"FileMapping" { "LocalPath" "*" "DepotPath" "." "recursive" "1" }
+			"FileExclusion" "*.pdb"
+			"FileExclusion" "steam_appid.txt"
+		}
+	}
+}

@@ -29,7 +29,9 @@ func play() -> void:
 		if R.inc.get("food", 0.0) < 2 * s.es(): want = ["farm","hunt","port"]
 		elif R.stab < 45: want = ["faith","gov"]
 		var l: String = want[r.randi() % want.size()]
-		if s.why_not_build(p, l) == "": var q := s.find_spot(p, l); if q.x >= 0: s.build(pid, l, q.x, q.y)
+		if s.why_not_build(p, l) == "":
+			var q := s.find_spot(p, l)
+			if q.x >= 0: s.build(pid, l, q.x, q.y)
 		elif p.blds.size(): s.upgrade(pid, r.randi() % p.blds.size())
 	if y % 6 == 0 and R.res.food > 60 * s.es():
 		for pid in R.provs:

@@ -46,3 +46,22 @@ environment/defaults/default_clear_color=Color(0.04, 0.035, 0.03, 1)
 textures/vram_compression/import_s3tc_bptc=true
 lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+
+[estirpe]
+
+store/backend=""
+epic/product_id=""
+epic/sandbox_id=""
+epic/deployment_id=""
+epic/client_id=""
+epic/client_secret=""
+epic/items={
+"arca": {"offer": "", "ent": "monedas_arca"},
+"cofre": {"offer": "", "ent": "monedas_cofre"},
+"tesoro": {"offer": "", "ent": "monedas_tesoro"},
+"camara": {"offer": "", "ent": "monedas_camara"}
+}
+
+[steam]
+
+initialization/app_id=0
