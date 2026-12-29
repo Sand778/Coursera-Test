@@ -1,0 +1,17 @@
+{
+  "name": "Calistenia en casa",
+  "short_name": "Calistenia",
+  "description": "Rutinas sin equipo según tu cuerpo y tus metas, salidas con GPS y comidas.",
+  "lang": "es",
+  "start_url": "./#hoy",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b49c9",
+  "theme_color": "#1b49c9",
+  "categories": ["fitness", "health", "sports"],
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "iconos/mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
