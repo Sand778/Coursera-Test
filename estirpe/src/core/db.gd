@@ -200,6 +200,14 @@ const TECH_COST: Array[float] = [0, 28, 130, 250, 460, 780, 1350, 2700, 5000, 92
 
 const EFF_NAMES := {food="alimento|food",health="salud|health",hunt="caza|hunting",atk="ataque|attack",def="defensa|defence",goods="mercancías|goods",rp="investigación|research",prestige="prestigio|prestige",farm="cosechas|harvests",sea="km de alcance naval|km naval range",stab="estabilidad|stability",mine="minería|mining",trade="comercio|trade",move="velocidad de marcha|march speed",tax="impuestos|taxes",explore="exploración|exploration",build="coste de construcción|building cost",pop="población máxima|maximum population",men="tamaño del ejército|army size",wood="madera|wood",energy="energía|energy",space="alcance espacial|space range"}
 
+## --- maestrias: saberes repetibles cuando ya se conoce todo lo de la era -------
+const MASTERY := {
+	campo={n="Maestría del campo|Mastery of the land", icon="wheat", e={farm=.03, hunt=.03, pop=.02}},
+	oficio={n="Maestría de los oficios|Mastery of crafts", icon="anvil", e={goods=.03, mine=.03, wood=.03, build=-.01}},
+	armas={n="Maestría de las armas|Mastery of arms", icon="crossed-swords", e={atk=.02, def=.02, men=.02}},
+	corte={n="Maestría de la corte|Mastery of the court", icon="crown", e={prestige=.03, trade=.03, tax=.02}},
+}
+
 ## --- equipos de trabajo -------------------------------------------------------
 const TEAMS := {
 	hunt={n="Cacería|Hunting", icon="deer", sk="mar", out={food=5.2, goods=1.1}, d="Persiguen manadas. Más rendimiento en bosque y estepa.|They track herds. Better in forest and steppe."},

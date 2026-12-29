@@ -26,7 +26,7 @@ func fill() -> void:
 		if DB.CURRENCY[s.era].k != DB.CURRENCY[s.era - 1].k or s.era == 3: f.add_child(Ui.card(Ui.chip("two-coins", T.s("Nueva moneda: |New currency: ") + T.s(s.R().coin.n), "", Ui.GOLD, 28)))
 		if s.era == 6: f.add_child(Ui.card(Ui.chip("chart", T.s("Abre la bolsa de valores|The stock exchange opens"), "", Ui.GOLD, 28)))
 		if s.era == 2: f.add_child(Ui.card(Ui.chip("totem", T.s("El mundo entero se ha llenado de tribus|The whole world has filled with tribes"), "", Ui.BAD, 28)))
-		body.add_child(Ui.para(T.s("Tus edificios antiguos siguen en pie. Entra en tus ciudades para modernizarlos.|Your old buildings still stand. Enter your cities to upgrade them."), 18, Ui.DIM)); foot.add_child(Ui.btn(T.s("Leer el libro|Read the book"), func(): Audio.music("era%d" % s.era); game.open("book"), "open-book")); foot.add_child(Ui.btn(T.s("Comenzar la nueva era|Begin the new age"), _done, "", "Primary"))
+		body.add_child(Ui.para(T.s("Tus edificios antiguos siguen en pie. Se irán modernizando solos; también puedes hacerlo tú, o apagar la modernización automática, desde cada ciudad.|Your old buildings still stand. They will be upgraded over time; you can also do it yourself, or turn automatic upgrades off, from any city."), 18, Ui.DIM)); foot.add_child(Ui.btn(T.s("Leer el libro|Read the book"), func(): Audio.music("era%d" % s.era); game.open("book"), "open-book")); foot.add_child(Ui.btn(T.s("Comenzar la nueva era|Begin the new age"), _done, "", "Primary"))
 func _pick(k: String) -> void: var s := G.sim; s.H().legacies.append(k); s.chapters[-1]["legacy"] = k; s.recalc(); _next()
 func _next() -> void:
 	if n >= 10: _done()

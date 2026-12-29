@@ -4,7 +4,7 @@ var game: Game
 var id := 0
 var msg := ""
 func _init(p: int) -> void: id = p
-func _ready() -> void: setup(T.s("Pretendientes para |Suitors for ") + G.sim.people[id].first, Vector2(1360, 760), "diamond-ring"); fill()
+func _ready() -> void: setup(T.s("Pretendientes para |Suitors for ") + G.sim.people[id].first, Vector2(1065, 800), "diamond-ring"); fill()
 func fill() -> void:
 	var s := G.sim; var p: Person = s.people[id]; Ui.clear(body); body.add_child(Ui.para(T.s("Un matrimonio une dos casas durante generaciones: los hijos heredan rasgos de ambos y la alianza de sangre queda en la memoria.|A marriage joins two houses for generations: children inherit traits from both and the blood tie stays in memory."), 19, Ui.DIM)); if msg: body.add_child(Ui.para(msg, 20, Ui.GOLD))
 	var f := Ui.flow(12); body.add_child(f)

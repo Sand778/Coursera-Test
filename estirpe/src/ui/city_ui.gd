@@ -13,6 +13,11 @@ func fill() -> void:
 	var s := G.sim; var p := s.provs[game.city.pid]; Ui.clear(hd); Ui.clear(list); var h := Ui.h(8); hd.add_child(h)
 	var e := LineEdit.new(); e.text = p.name() if p.city == "" else p.city; e.max_length = 22; e.tooltip_text = T.s("Pulsa para dar otro nombre a la ciudad|Click to rename the city"); Ui.grow(e); e.text_submitted.connect(func(t): p.city = t.strip_edges(); e.release_focus()); e.focus_exited.connect(func(): p.city = e.text.strip_edges()); h.add_child(e); h.add_child(Ui.btn(T.s("Volver al mapa|Back to map"), game._drop_city, "world"))
 	var f := Ui.flow(14); hd.add_child(f); f.add_child(Ui.chip("village", T.num(p.pop) + " / " + T.num(s.cap(p)), T.s("Población / máximo|Population / maximum"))); f.add_child(Ui.chip("three-friends", "%d / %d" % [s.used_slots(p), s.slots(p)], T.s("Edificios atendidos / manos disponibles. Las viviendas y murallas no cuentan.|Staffed buildings / available hands. Housing and walls do not count."))); f.add_child(Ui.chip("sprout", "%d" % int(p.dev), T.s("Desarrollo|Development")))
+	var old := s.old_blds(p).size(); var uh := Ui.h(8); hd.add_child(uh)
+	if old:
+		var ub := Ui.btn(T.f("Modernizar todo (%d)|Upgrade all (%d)", [old]), _upgrade_all, "upgrade", "Primary", T.s("Coste total: |Total cost: ") + Ui.cost_tip(s.upgrade_all_cost(p)) + "\n" + T.s("Si no alcanza, se modernizan primero los más antiguos.|If you cannot afford it all, the oldest go first.")); Ui.grow(ub); uh.add_child(ub)
+	if s.era > 1:
+		var ab := Ui.btn(T.s("Automático: |Automatic: ") + (T.s("sí|on") if s.auto_up() else T.s("no|off")), func(): s.flags["auto_up"] = not s.auto_up(); fill(), "check-mark" if s.auto_up() else "circle", "", T.s("Cada año se modernizan solos algunos edificios de todo el reino, sin gastar nunca más de la mitad de tus reservas.|Every year a few buildings across the realm upgrade on their own, never spending more than half your stores.")); uh.add_child(ab)
 	hd.add_child(HSeparator.new())
 	for l in DB.LINE_ORDER:
 		var L: Dictionary = DB.LINES[l]
@@ -30,3 +35,7 @@ func _info() -> void:
 	var bh := Ui.h(8); v.add_child(bh); bh.add_child(Ui.btn(T.s("Mover|Move"), func(): c.start_move(i))); bh.add_child(Ui.ibtn("clockwise-rotation", func(): b.r = (int(b.r) + 1) % 4; c.refresh(), T.s("Girar|Rotate"), 42)); bh.add_child(Ui.spring()); bh.add_child(Ui.btn(T.s("Derribar|Demolish"), func(): s.demolish(p.id, i); c.sel = -1; c.refresh(); fill(), "", "Danger"))
 func _upgrade(p: int, i: int) -> void:
 	if G.sim.upgrade(p, i): Audio.play("build"); game.city.refresh(); fill()
+func _upgrade_all() -> void:
+	var n := G.sim.upgrade_all(game.city.pid)
+	if n: Audio.play("build"); game.city.refresh(); fill(); game.refresh()
+	else: Audio.play("no")

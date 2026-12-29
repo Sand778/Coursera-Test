@@ -38,4 +38,28 @@ func step(p: PackedStringArray) -> void:
 		"event": G.sim.queue.append({id="x", icon="campfire", title="La noche larga|The long night", text="Tres días sin caza. Los mayores piden volver al valle; los jóvenes miran las montañas.|Three days without game. The elders ask to return to the valley; the young look at the mountains.", who=G.sim.me, opts=[{t="Volver al valle|Return to the valley", e={food=30, stab=2}}, {t="Cruzar las montañas|Cross the mountains", e={prestige=10, p=.6, win={rp=20}, lose={food=-20}, wt="Al otro lado había ciervos y agua clara.|On the other side there were deer and clear water.", lt="La nieve se cobró su precio.|The snow took its toll."}}], c={}}); m.screen.open("event", G.sim.queue[-1]); await frames(6)
 		"succ": m.screen.open("succession", [0, G.sim.me]); await frames(6)
 		"end": m.go("end", p[1]); await frames(3); while m.fade.modulate.a > .01: await get_tree().process_frame
+		"wedme":
+			for q in G.sim.people.values(): if q.alive() and q.house == G.sim.ph and q.spouse == 0 and q.age(G.sim.year) >= 18 and q.age(G.sim.year) < 45: m.screen.open("wed", q.id); break
+			await frames(8)
+		"war":
+			var e2: Realm = G.sim.alive_realms().filter(func(r): return not r.player and r.provs.size() > 1 and G.sim.dip.at_war(G.sim.pr, r.id) == null)[int(p[1])]; m.screen.open("declare", e2.id); await frames(8)
+		"peaceany":
+			for w in G.sim.wars.values(): if w.ended == 0 and w.side(G.sim.pr) != 0: m.screen.open("peace", w.id); break
+			await frames(8)
+		"fire": for i in int(p[1]): G.sim.tick(); G.sim.queue.clear()
+		"round":   # juega rondas de la batalla abierta con la interfaz
+			for i in int(p[1]): if m.screen.win and not m.screen.win.bt.over: m.screen.win._round(["charge", "flank", "hold"][i % 3]); await get_tree().create_timer(2.6).timeout
+		"ach": m.screen.win.add_child(AchBox.new()); await frames(6)
+		"savebox": m.screen.win.add_child(SaveBox.new(m.screen)); await frames(6)
+		"settings": m.screen.win.add_child(SettingsBox.new()); await frames(6)
+		"place":   # coloca un edificio con el raton
+			var c: City = m.screen.city; c.start_place(p[1]); var done := false
+			for y in range(250, 800, 40):
+				for x in range(520, 1400, 40):
+					if done: break
+					var n0: int = G.sim.provs[c.pid].blds.size(); c.hover_at(Vector2(x, y)); if G.sim.fits(G.sim.provs[c.pid], p[1], c.cell.x, c.cell.y, -1): c._place(); done = G.sim.provs[c.pid].blds.size() > n0
+			print("colocado ", p[1], " ", done); await frames(40)
+		"upall":
+			for q in G.sim.R().res: G.sim.R().res[q] = 1e9
+			print("modernizados ", G.sim.upgrade_all(m.screen.city.pid)); m.screen.city.refresh(); m.screen.cityui.fill(); await frames(6)
 		"wait": await get_tree().create_timer(float(p[1])).timeout

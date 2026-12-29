@@ -71,6 +71,7 @@ func check(s: Sim) -> void:
 	## se llama en momentos clave y una vez cada pocos segundos; todas las condiciones son baratas
 	if s == null: return
 	var r := s.R(); var n := r.provs.size()
+	if not s.nomad(): unlock("TRIBU")
 	if s.ME().spouse: unlock("BODA")
 	if s.great.size() >= 1: unlock("HEREDEROS")
 	if s.great.size() >= 25: unlock("DINASTIA25")

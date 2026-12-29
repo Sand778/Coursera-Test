@@ -22,6 +22,11 @@ func fill() -> void:
 		var card := _card(t); card.position = Vector2(c * gx, y); card.size = Vector2(W, HH - 14); area.add_child(card); cells[t[0]] = card; rows[c] = y + HH; maxr = maxf(maxr, y + HH)
 		if t[5] and cells.has(t[5]): ln.l.append([cells[t[5]], card, r.techs.has(t[5])])
 	area.custom_minimum_size = Vector2(1430, maxr); body.add_child(area)
+	if s.all_known():
+		body.add_child(HSeparator.new()); body.add_child(Ui.head(T.s("Maestrías|Masteries"), 20)); body.add_child(Ui.para(T.s("Ya conoces todo lo que esta era puede enseñar. Lo que sigue es perfeccionarlo: cada nivel suma y cuesta más que el anterior.|You already know everything this era can teach. What follows is perfecting it: each level adds up and costs more than the last."), 18, Ui.DIM)); var mh := Ui.h(12); body.add_child(mh)
+		for k in DB.MASTERY:
+			var M: Dictionary = DB.MASTERY[k]; var c := Ui.panel("Card"); Ui.grow(c); mh.add_child(c); var cv := Ui.v(5); c.add_child(cv); var ch := Ui.h(8); cv.add_child(ch); ch.add_child(Ui.ico(M.icon, 34, Ui.GOLD)); ch.add_child(Ui.lab(T.s(M.n), 19, Ui.TEXT, "bold")); cv.add_child(Ui.lab(T.f("Nivel %d|Level %d", [s.mast(k)]), 17, Ui.GOLD)); cv.add_child(Ui.para(DB.eff_text(M.e), 16, Ui.INFO)); cv.add_child(Ui.spring())
+			var b := Ui.btn(T.f("Perfeccionar · %s|Perfect · %s", [T.num(s.mast_cost(k))]), _mast.bind(k), "", "Primary"); b.disabled = r.res.rp < s.mast_cost(k); cv.add_child(b)
 	if s.era == 1: return
 	body.add_child(HSeparator.new()); body.add_child(Ui.head(T.s("Lo que tu gente ya sabe|What your people already know"), 18)); var f := Ui.flow(6); body.add_child(f)
 	for t in DB.TECHS: if t[1] < s.era: var i := Ui.ico(t[3], 30, Color("bda878")); i.tooltip_text = T.s(t[2]); i.mouse_filter = Control.MOUSE_FILTER_STOP; f.add_child(i)
@@ -32,3 +37,5 @@ func _card(t: Array) -> Control:
 	return p
 func _do(id: String) -> void:
 	if G.sim.research(id): Audio.play("good"); Platform.check(G.sim); fill()
+func _mast(k: String) -> void:
+	if G.sim.study_mast(k): Audio.play("good"); fill()

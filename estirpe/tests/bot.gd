@@ -19,6 +19,7 @@ func play() -> void:
 	for p in s.family(): if p.spouse == 0 and p.house == s.ph and p.age(y) >= 17 and p.age(y) < 45 and (p.id == s.me or p.id == s.heir_id()): s.dip.propose(p, s.dip.candidates(p)[r.randi() % s.dip.candidates(p).size()])
 	for p in s.provs: if p and p.cave == 2: s.explore_cave(p.id, r.randf())
 	for t in DB.techs_of(s.era): if s.research(t[0]): break
+	if y % 4 == 0 and s.all_known(): s.study_mast(DB.MASTERY.keys()[r.randi() % 4])
 	if s.nomad(): return
 	if y % 10 == 0:
 		R.teams.clear(); var food: float = R.res.food

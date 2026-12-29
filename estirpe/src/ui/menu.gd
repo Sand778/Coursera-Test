@@ -23,7 +23,7 @@ func _load(slot: String) -> void:
 func _credits() -> void:
 	var b := Box.new(); b.setup(T.s("Créditos|Credits"), Vector2(820, 720)); add_child(b)
 	for x in [["Estirpe: Diez Milenios", T.s("Diseño y dirección: titular del proyecto. Código, modelos, música y textos creados con ayuda de Claude Code (Anthropic).|Design and direction: project owner. Code, models, music and texts created with the help of Claude Code (Anthropic).")],
-		["Godot Engine", "© 2014-presente Godot Engine contributors · © 2007-2014 Juan Linietsky, Ariel Manzur · MIT"], [T.s("Iconos|Icons"), "game-icons.net — Lorc, Delapouite, Skoll, sbed, Carl Olsen y otros · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ · " + T.s("recoloreados y redimensionados|recoloured and resized")],
+		["Godot Engine", "© 2014-presente Godot Engine contributors · © 2007-2014 Juan Linietsky, Ariel Manzur · MIT"], [T.s("Iconos|Icons"), "Icons made by Delapouite, Lorc, Skoll, Sbed, Lucas, Caro Asercion, DarkZaitzev, HeavenlyDog, Faithtoken, Guard13007, Zeromancer, Lord Berandas, John Colburn, John Redman, Pierre Leducq, Carl Olsen, Cathelineau · game-icons.net · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ · " + T.s("recoloreados y redimensionados|recoloured and resized")],
 		[T.s("Mapa|Map"), "Natural Earth (" + T.s("dominio público|public domain") + ") · SRTM/ETOPO (NASA, NOAA) · NASA Blue Marble"], [T.s("Tipografías|Typefaces"), "Cinzel, Alegreya, Alegreya Sans · SIL Open Font License 1.1"]]:
 		b.body.add_child(Ui.head(x[0], 21)); b.body.add_child(Ui.para(x[1], 18)); b.body.add_child(Ui.gap(8))
 	b.body.add_child(Ui.btn(T.s("Licencias completas de Godot|Full Godot licences"), func(): var l := Ui.para(Engine.get_license_text(), 15, Ui.DIM); b.body.add_child(l)))

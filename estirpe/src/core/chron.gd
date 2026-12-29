@@ -80,7 +80,7 @@ static func summary(s: Sim, c: Dictionary) -> String:
 	if T.lang == 0:
 		p.append("Mil años caben en pocas páginas. La casa %s vio pasar a %d gobernantes y acabó este capítulo al frente de %s, con %d %s bajo su bandera." % [hn, c.rulers, nm, c.provs, "provincia" if c.provs == 1 else "provincias"])
 		if best.size(): p.append("De todos ellos, el nombre que más se repite junto al fuego es el de %s, que gobernó %d años." % [best.name + ("" if best.nick == "" else " " + T.s(best.nick)), best.to - best.from])
-		if c.wars: p.append("Hubo %d %s. En los campos de batalla quedaron %d victorias y %d derrotas." % [c.wars, "guerra" if c.wars == 1 else "guerras", c.won, c.lost])
+		if c.wars: p.append("Hubo %d %s. En los campos de batalla quedaron %d %s y %d %s." % [c.wars, "guerra" if c.wars == 1 else "guerras", c.won, "victoria" if c.won == 1 else "victorias", c.lost, "derrota" if c.lost == 1 else "derrotas"])
 		else: p.append("No hubo guerra digna de ser escrita, y eso también merece recordarse.")
 	else:
 		p.append("A thousand years fit in a few pages. House %s saw %d rulers pass and ended this chapter at the head of %s, with %d %s under its banner." % [hn, c.rulers, nm, c.provs, "province" if c.provs == 1 else "provinces"])

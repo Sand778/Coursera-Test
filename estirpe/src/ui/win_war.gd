@@ -5,7 +5,7 @@ var id := 0
 var cas := ""
 var goal := 0
 func _init(r: int) -> void: id = r
-func _ready() -> void: setup(T.s("Declarar la guerra|Declare war"), Vector2(1080, 780), "crossed-swords"); fill()
+func _ready() -> void: setup(T.s("Declarar la guerra|Declare war"), Vector2(1080, 640), "crossed-swords"); fill()
 func fill() -> void:
 	var s := G.sim; var o: Realm = s.realms[id]; Ui.clear(body); Ui.clear(foot); var h := Ui.h(20); h.alignment = BoxContainer.ALIGNMENT_CENTER; body.add_child(h)
 	for r in [s.R(), o]:

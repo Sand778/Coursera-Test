@@ -5,7 +5,7 @@ var id := 0
 var takes := []
 var extra := ""
 func _init(w: int) -> void: id = w
-func _ready() -> void: setup(T.s("La guerra|The war"), Vector2(1240, 860), "peace-dove"); fill()
+func _ready() -> void: setup(T.s("La guerra|The war"), Vector2(1240, 700), "peace-dove"); fill()
 func fill() -> void:
 	var s := G.sim; Ui.clear(body); Ui.clear(foot); var w: War = s.wars.get(id); if w == null or w.ended: close.call_deferred(); return
 	var mine := w.side(s.pr); var foe: Realm = s.realms[w.d if mine == 1 else w.a]; var sc := s.war.my_score(w); var h := Ui.h(16); body.add_child(h); h.add_child(FlagView.make(s.R().flag, Vector2(96, 64))); var v := Ui.v(4); Ui.grow(v); h.add_child(v); v.add_child(Ui.center(Ui.lab(T.f("%s contra %s, desde el año %d|%s against %s, since year %d", [s.R().title(), foe.title(), w.start]), 21, Ui.TEXT, "bold"))); var b := Ui.bar(sc + 100, 200, Ui.GOOD if sc >= 0 else Ui.BAD, 16); v.add_child(b); v.add_child(Ui.center(Ui.lab(T.f("Marcador de guerra: %+d|War score: %+d", [int(sc)]), 20, Ui.tint_op(sc)))); h.add_child(FlagView.make(foe.flag, Vector2(96, 64)))

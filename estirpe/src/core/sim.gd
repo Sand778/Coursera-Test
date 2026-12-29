@@ -270,6 +270,7 @@ func _build_mods(r: Realm) -> void:
 		if t[1] == era:
 			var e: Dictionary = t[4].duplicate(); e.erase("sea"); add.call(e)
 	add.call(DB.GOVS[r.gov].eff)
+	for q in flags.get("mast", {}): for k in DB.MASTERY[q].e: m[k] = m.get(k, 0.0) + DB.MASTERY[q].e[k] * flags.mast[q]
 	for l in DB.LAWS: add.call(DB.LAWS[l].o[int(r.laws.get(l, 0))][2])
 	for l in houses[r.house].legacies: add.call(DB.LEGACIES[l].e)
 	for x in r.mods: add.call(x.e)
@@ -570,6 +571,31 @@ func upgrade(pid: int, i: int) -> bool:
 	if b.e >= era or b.l == "wonder" or not pay(upgrade_cost(p, i)): return false
 	b.e = era; map_changed.emit()
 	return true
+## edificios de una provincia que son de una era anterior (las maravillas conservan su aspecto)
+func old_blds(p: Prov) -> Array:
+	var l := []
+	for i in p.blds.size(): if p.blds[i].e < era and p.blds[i].l != "wonder": l.append(i)
+	l.sort_custom(func(a, b): return p.blds[a].e < p.blds[b].e); return l
+func upgrade_all_cost(p: Prov) -> Dictionary:
+	var t := {}
+	for i in old_blds(p): var c := upgrade_cost(p, i); for k in c: t[k] = t.get(k, 0.0) + c[k]
+	return t
+func upgrade_all(pid: int) -> int:
+	var n := 0
+	for i in old_blds(provs[pid]): if upgrade(pid, i): n += 1
+	return n
+## modernizacion automatica: unas pocas obras al anio y sin gastar nunca mas de la mitad de lo guardado
+func auto_up() -> bool: return flags.get("auto_up", true)
+func _auto_upgrade(r: Realm) -> void:
+	if not auto_up() or nomad(): return
+	var left: int = 2 + r.provs.size() / 3; var ps: Array = r.provs.duplicate(); var st: int = year % maxi(1, ps.size()); ps = [r.capital] + ps.slice(st) + ps.slice(0, st)
+	for pid in ps:
+		if provs[pid].owner != pr or provs[pid].occ: continue
+		for i in old_blds(provs[pid]):
+			var c := upgrade_cost(provs[pid], i)
+			for k in c: if r.res.get(k, 0.0) * .5 < c[k]: return
+			upgrade(pid, i); left -= 1
+			if left <= 0: return
 func demolish(pid: int, i: int) -> void:
 	provs[pid].blds.remove_at(i); map_changed.emit()
 
@@ -627,6 +653,16 @@ func can_research(id: String) -> String:
 func research(id: String) -> bool:
 	if can_research(id) != "": return false
 	R().res.rp -= tech_cost(id); learn(id)
+	return true
+## maestrias: se abren al conocer todos los saberes de la era y quedan obsoletas al cambiar de era
+func all_known() -> bool:
+	for t in DB.techs_of(era): if not R().techs.has(t[0]): return false
+	return true
+func mast(k: String) -> int: return int(flags.get("mast", {}).get(k, 0))
+func mast_cost(k: String) -> float: return ceilf(DB.TECH_COST[era] * 2.5 * pow(1.28, mast(k)) * (1.0 + .30 * maxi(0, R().provs.size() - 1)))
+func study_mast(k: String) -> bool:
+	if not all_known() or R().res.rp < mast_cost(k): return false
+	R().res.rp -= mast_cost(k); var d: Dictionary = flags.get("mast", {}); d[k] = int(d.get(k, 0)) + 1; flags["mast"] = d; recalc()
 	return true
 func learn(id: String) -> void:
 	var t := DB.tech(id); R().techs[id] = year; stats.techs += 1
@@ -718,6 +754,7 @@ func _player_year(r: Realm) -> void:
 	for k in inc: r.res[k] = r.res.get(k, 0.0) + inc[k]
 	if r.debt > 0 and r.res.money > r.debt * .1:
 		var pay_ := minf(r.debt, r.res.money * .05); r.debt = int(r.debt - pay_); r.res.money -= pay_
+	_auto_upgrade(r)
 	if r.res.money < 0 and not barter():
 		r.debt = int(r.debt - r.res.money); r.res.money = 0
 		if r.debt > 400 * es() and r.debt % 7 == 0: r.stab -= 3
@@ -826,7 +863,9 @@ func family(living := true) -> Array:
 		if p.dynast and (not living or p.alive()): o.append(p)
 	return o
 
+var _yg := 0     # jovenes de la familia, contados una vez al anio
 func _people_year() -> void:
+	_yg = _young_dynasts()
 	for id in people.keys():
 		var p: Person = people.get(id)
 		if p == null or p.died: continue
@@ -847,7 +886,7 @@ func _dynast_year(p: Person) -> void:
 	var a := p.age(year)
 	if a == 16: _add_trait(p, _rand_trait())
 	var sp: Person = people.get(p.spouse)
-	if p.id != me and p.house == ph and a >= 19 and a < 45 and p.spouse == 0 and rng.randf() < .09 and _living_dynasts() < 26 and not (p.id == heir_id() and a < 27):
+	if p.id != me and p.house == ph and a >= 19 and a < 45 and p.spouse == 0 and rng.randf() < .09 and _yg < 20 and not (p.id == heir_id() and a < 27):
 		var c := make_person(0, DB_cul(p), not p.female, year - a + rng.randi_range(-4, 4)); marry(p, c, false); sp = c
 	# nacimientos: solo se cuenta una vez, desde la madre o desde quien tenga conyuge no dinasta
 	if sp and sp.alive():
@@ -857,8 +896,9 @@ func _dynast_year(p: Person) -> void:
 		if ma >= 16 and ma <= 43 and p.kids.size() < 8:
 			var f := .17 * (1.0 - p.kids.size() * .09) * (1.0 + mod(R(), "fert") + p.trait_sum("fert") + sp.trait_sum("fert"))
 			if era >= 8: f *= .75
-			if p.id != me and _living_dynasts() > 20: f *= .2
-			if p.id != me and p.id != heir_id(): f *= .55
+			if _yg <= 5: f *= 1.7          # una familia menguada se vuelca en continuar
+			elif p.id != me and _yg > 14: f *= .2
+			if p.id != me and p.id != heir_id() and _yg > 5: f *= .55
 			if rng.randf() < f: birth(p, sp)
 
 func DB_cul(_p: Person) -> String:
@@ -868,6 +908,11 @@ func DB_cul(_p: Person) -> String:
 func _living_dynasts() -> int:
 	var n := 0
 	for p in people.values(): if p.dynast and p.died == 0: n += 1
+	return n
+## los que aun pueden continuar el linaje; los ancianos no frenan los nacimientos
+func _young_dynasts() -> int:
+	var n := 0
+	for p in people.values(): if p.dynast and p.died == 0 and p.house == ph and year - p.born < 45: n += 1
 	return n
 
 func birth(p: Person, sp: Person) -> Person:
@@ -980,6 +1025,9 @@ func _succession(old: Person) -> void:
 	if h == 0 and (difficulty == 0 or year < [9999, 400, 150][difficulty] or (difficulty == 1 and flags.get("cousin", 0) < era)):
 		# alguien de la misma sangre, lejano, recoge el testigo (en dificultad normal, una vez por capitulo)
 		var np := make_person(ph, H().cul, rng.randf() < .5, year - rng.randi_range(17, 24)); np.dynast = true; h = np.id; flags["cousin"] = era
+		# no llega solo: trae pareja y una hermana o hermano menor, para que el linaje pueda rehacerse
+		marry(np, make_person(0, H().cul, not np.female, year - rng.randi_range(17, 24)), false)
+		var sib := make_person(ph, H().cul, rng.randf() < .5, year - rng.randi_range(8, 16)); sib.dynast = true
 		r.res.prestige *= .5; r.stab = maxf(10.0, r.stab - 12); add_log("cousin", [np.first], true, "family-tree")
 	if h == 0:
 		over = true; add_log("end", [H().name], true, "death-skull"); finished.emit("extinct"); return
@@ -1013,7 +1061,7 @@ func _end_chapter() -> void:
 	if ch >= 10:
 		if ch == 10: flags["ended10"] = true; add_log("ten", [H().name], true, "galaxy")
 		chapter_done.emit(ch); return
-	era = ch + 1
+	era = ch + 1; flags.erase("mast")
 	# tecnologias de golpe: todo lo anterior se da por sabido y llegan los dos pilares de la nueva era
 	for t in DB.techs_of(ch): r.techs[t[0]] = r.techs.get(t[0], year)
 	var base := DB.techs_of(era)
