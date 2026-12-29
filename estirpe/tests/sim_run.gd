@@ -24,7 +24,7 @@ func run(sd: int, years: int, diff: int) -> bool:
 	var d: Dictionary = bytes_to_var(var_to_bytes(s.save_dict())); var q := Sim.new(); if not q.load_dict(d): print("ERROR carga"); return false
 	if q.year != s.year or q.R().provs != s.R().provs or q.people.size() != s.people.size() or q.chron.size() != s.chron.size(): print("ERROR guardado distinto"); return false
 	for i in 30: q.tick(); if q.queue.size(): q.ev.choose(q.queue[0], 0)
-	print("  ok s%d: 33%%=%d capitulos=%s colonias=%d guardado=%d KB stats=%s\n   era completa (anio)=%s" % [sd, n33[0], ch, s.cosmos.own.size(), var_to_bytes(d).size() / 1024, s.stats, td]); print("   ms: ", s.prof)
+	print("  ok s%d: 33%%=%d capitulos=%s colonias=%d guardado=%d KB stats=%s\n   era completa (anio)=%s" % [sd, n33[0], ch, s.cosmos.own.size(), var_to_bytes(d).size() / 1024, s.stats, td])
 	s.dispose(); q.dispose()
 	return true
 func check(s: Sim) -> String:

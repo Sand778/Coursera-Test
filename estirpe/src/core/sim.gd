@@ -41,7 +41,6 @@ var known_goods := {}
 var queue: Array = []      ## eventos pendientes de decision
 var cooldown := {}
 var over := false
-var prof := {ai=0, war=0, dip=0, pl=0, world=0, people=0}
 
 var war: SimWar
 var dip: SimDip
@@ -699,15 +698,9 @@ func tick() -> void:
 	if r.mods.size():
 		var n := r.mods.size(); r.mods = r.mods.filter(func(x): return x.until > year)
 		if r.mods.size() != n: recalc()
-	var tp := Time.get_ticks_usec()
-	_player_year(r); prof.pl += Time.get_ticks_usec() - tp; tp = Time.get_ticks_usec()
-	_world_year(); prof.world += Time.get_ticks_usec() - tp; tp = Time.get_ticks_usec()
-	_people_year(); prof.people += Time.get_ticks_usec() - tp
+	_player_year(r); _world_year(); _people_year()
 	if over: return
-	var t0 := Time.get_ticks_usec()
-	ai.year_tick(); prof.ai += Time.get_ticks_usec() - t0; t0 = Time.get_ticks_usec()
-	war.year_tick(); prof.war += Time.get_ticks_usec() - t0; t0 = Time.get_ticks_usec()
-	dip.year_tick(); stock.year_tick(); cosmos.year_tick(); prof.dip += Time.get_ticks_usec() - t0
+	ai.year_tick(); war.year_tick(); dip.year_tick(); stock.year_tick(); cosmos.year_tick()
 	ev.year_tick()
 	if year % 5 == 0: history.append([year, r.provs.size(), int(_total_pop(r)), int(r.res.prestige), int(r.res.money)])
 	if history.size() > 2400: history = history.slice(history.size() - 2000)

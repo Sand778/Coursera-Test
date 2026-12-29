@@ -36,7 +36,7 @@ func _ready() -> void:
 	goals = Ui.panel(); goals.position = Vector2(112, 104); goals.custom_minimum_size.x = 370; hud.add_child(goals)
 	for c in [[s.toast, _toast], [s.chapter_done, func(n): pending.push_front(["chapter", n])], [s.ruler_changed, func(o, n): pending.append(["succession", [o, n]])], [s.victory, func(): pending.append(["victory", null])], [s.finished, func(k): pending.append(["over", k])], [s.map_changed, func(): map.dirty = true], [s.war.battle_started, func(b): pending.push_front(["battle", b])]]: c[0].connect(c[1])
 	map.province_clicked.connect(_on_prov); map.army_clicked.connect(_on_army); tree_exiting.connect(func(): map.province_clicked.disconnect(_on_prov); map.army_clicked.disconnect(_on_army); _drop_city(); map.active = true; map.visible = true)
-	Audio.music("era%d" % s.era); refresh()
+	Audio.music("era%d" % s.era); Audio.ambient("mar"); refresh()
 	if s.year == 1: open.call_deferred("intro")
 
 # ------------------------------------------------------------------ barra superior
@@ -250,11 +250,11 @@ func _panel(soft := false) -> void:
 # ------------------------------------------------------------------ ciudad
 func enter_city(p: int) -> void:
 	if s.provs[p].owner != s.pr: return
-	deselect(); Audio.play("page"); map.active = false; map.visible = false
+	deselect(); Audio.play("page"); Audio.ambient("tierra"); map.active = false; map.visible = false
 	if city == null: city = City.new(); Main.me.add_child(city)
 	city.open(p); alerts.visible = false; goals.visible = false; top.modes.visible = false; log_box.offset_left = 460
 	if cityui: cityui.queue_free()
 	cityui = CityUi.new(); cityui.game = self; hud.add_child(cityui)
 func _drop_city() -> void:
 	if city == null: return
-	city.queue_free(); city = null; cityui.queue_free(); cityui = null; map.active = true; map.visible = true; map.cam.current = true; map.dirty = true; alerts.visible = true; top.modes.visible = true; log_box.offset_left = 112; goals.visible = G.settings.hints
+	Audio.ambient("mar"); city.queue_free(); city = null; cityui.queue_free(); cityui = null; map.active = true; map.visible = true; map.cam.current = true; map.dirty = true; alerts.visible = true; top.modes.visible = true; log_box.offset_left = 112; goals.visible = G.settings.hints

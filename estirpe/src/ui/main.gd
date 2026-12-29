@@ -16,14 +16,15 @@ func _ready() -> void:
 	Portrait.studio = Portrait.Studio.new(); add_child(Portrait.studio)
 	G.lang_changed.connect(func(): if screen is Menu: go("menu"))
 	await get_tree().process_frame; await get_tree().process_frame
-	Sim.load_world(); map = WorldMap.new(); add_child(map); map.menu_mode(true); load_.queue_free(); go("menu")
+	Sim.load_world(); map = WorldMap.new(); add_child(map); map.menu_mode(true); load_.queue_free(); await go("menu")
+	if OS.get_cmdline_user_args().has("--autoprueba"): _autotest()
 
 func go(n: String, arg = null) -> void:
 	var tw := create_tween(); fade.mouse_filter = Control.MOUSE_FILTER_STOP; tw.tween_property(fade, "modulate:a", 1.0, .18); await tw.finished
 	if is_instance_valid(screen): screen.queue_free()
 	map.active = true; map.visible = true; map.cam.current = true
 	match n:
-		"menu": G.drop(); map.menu_mode(true); screen = Menu.new(); Audio.music("menu")
+		"menu": Audio.ambient(""); G.drop(); map.menu_mode(true); screen = Menu.new(); Audio.music("menu")
 		"new": map.menu_mode(true); screen = NewGame.new()
 		"game": map.menu_mode(false); map.start(); screen = Game.new(); screen.map = map
 		"end": map.menu_mode(true); screen = Ending.new(); screen.kind = arg
@@ -44,3 +45,15 @@ func dialog(title: String, txt: String, opts: Array, w := 620.0) -> Control:
 	for o in opts: h.add_child(Ui.btn(o[0], func(): bg.queue_free(); if o[1] is Callable and o[1].is_valid(): o[1].call(), "", o[2] if o.size() > 2 else ""))
 	root.add_child(bg); if h.get_child_count(): h.get_child(0).grab_focus.call_deferred()
 	return bg
+
+## comprobacion del ejecutable publicado: Estirpe.exe -- --autoprueba   (sale con 0 si todo va bien)
+func _autotest() -> void:
+	var rn := RandomNumberGenerator.new(); rn.seed = 11; G.drop(); var s := Sim.new(); G.sim = s
+	s.new_game({seed=11, difficulty=1, first="Ayla", female=true, dna=DNA.preset(2), house="Prueba", flag=Heraldry.random_flag(rn), pid=60, cul="latin"}); await go("game"); var g: Game = screen; if g.win: g.win.close()
+	for i in 140:
+		s.tick()
+		while s.queue.size(): s.ev.choose(s.queue[0], 0)
+		if s.can_found(): s.found_tribe("Prueba")
+		if s.war.battle: s.war.finish(s.war.battle)
+	g.pending.clear(); var y := s.year; var ok := G.save("autoprueba") and G.load_game("autoprueba") and G.sim.year == y; await go("game"); await get_tree().create_timer(1.5).timeout; await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("user://autoprueba.png"); G.delete_save("autoprueba"); print("AUTOPRUEBA %s anio=%d video=%s" % ["OK" if ok else "FALLO", y, RenderingServer.get_video_adapter_name()]); G.sim.over = true; get_tree().quit(0 if ok else 1)
