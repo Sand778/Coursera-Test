@@ -25,6 +25,10 @@ jobs:
           B=https://github.com/godotengine/godot/releases/download/$GODOT-stable
           curl -fsSLo /tmp/g.zip $B/Godot_v$GODOT-stable_linux.x86_64.zip && unzip -q /tmp/g.zip -d /tmp/g && sudo install /tmp/g/Godot_v$GODOT-stable_linux.x86_64 /usr/local/bin/godot
           curl -fsSLo /tmp/t.tpz $B/Godot_v$GODOT-stable_export_templates.tpz && unzip -q /tmp/t.tpz -d /tmp/t && mkdir -p ~/.local/share/godot/export_templates && mv /tmp/t/templates ~/.local/share/godot/export_templates/$GODOT.stable
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13', cache: pip, cache-dependency-path: estirpe/tools/requirements.txt}
+      - name: Generar modelos 3D y texturas
+        run: pip install -q -r tools/requirements.txt && sh tools/build_all.sh
       - name: Compilar todos los scripts
         run: bash tests/check.sh | tee /tmp/c.txt; ! grep -q ERROR /tmp/c.txt
       - name: Partida automatica de 1200 anios

@@ -4,6 +4,9 @@ uniform sampler2D height_tex : filter_linear, repeat_disable;
 uniform sampler2D prov_sdf : filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D seen_tex : filter_linear, repeat_disable;
+uniform sampler2D wn : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D clouds : filter_linear_mipmap, repeat_enable;
+uniform float drift = 0.0;
 uniform float zoom = 0.5;
 uniform vec3 deep : source_color = vec3(0.028, 0.115, 0.19);
 uniform vec3 shallow : source_color = vec3(0.13, 0.42, 0.46);
@@ -29,8 +32,9 @@ void fragment() {
 	vec3 parch = vec3(0.225, 0.20, 0.155) * (0.80 + 0.34 * a);
 	col = mix(parch, col, smoothstep(0.25, 0.75, seen));
 	ALBEDO = col;
-	vec2 g = (vec2(a, b) + vec2(c, e) * 0.7 - 0.85);
-	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(g.x * 0.42, 1.0, g.y * 0.42)), 0.0)).xyz);
-	ROUGHNESS = mix(0.75, 0.22, smoothstep(0.25, 0.75, seen)); SPECULAR = 0.55; METALLIC = 0.0;
-	ALPHA = 1.0;
+	float sk = smoothstep(0.25, 0.75, seen); vec2 wp = UV * vec2(409.6, 185.6); float t2 = TIME * 0.02;
+	vec2 g = (texture(wn, wp * 0.16 + vec2(t2, t2 * 0.6)).rg + texture(wn, wp * 0.41 - vec2(t2 * 1.4, t2 * 0.5)).rg * 0.8 - 0.9) * (1.0 - zoom * 0.55) + (texture(wn, wp * 0.035 + vec2(-t2 * 0.2, t2 * 0.25)).rg - 0.5) * (0.4 + zoom * 0.6);
+	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(g.x * 0.55 * sk, 1.0, -g.y * 0.55 * sk)), 0.0)).xyz);
+	vec2 cu = wp * 0.011 + vec2(drift, drift * 0.3); float cl = texture(clouds, cu).r * 0.62 + texture(clouds, cu * 2.7 + 3.1).g * 0.38; ALBEDO *= 1.0 - 0.30 * smoothstep(0.52, 0.70, cl) * smoothstep(0.05, 0.4, zoom) * sk;
+	ROUGHNESS = mix(0.85, mix(0.16, 0.30, zoom), sk); SPECULAR = 0.5; METALLIC = 0.0;
 }

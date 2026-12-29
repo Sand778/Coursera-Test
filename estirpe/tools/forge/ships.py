@@ -1,0 +1,43 @@
+"""Barcos de cada epoca (tambien navegan en el mapa del mundo). Proa hacia +z, agua en y = WL dentro del puerto."""
+from parts import *
+cos, sin = math.cos, math.sin
+Y = -.35
+def raft(k, x, z, a=0., y=Y):
+    with k.at(x, y, z, a): [k.at((i - 2.5) * .085, .03, -.35, rx=PI/2).cyl(0, 0, 0, .042, .042, .7, 'bark', None, 8) or setattr(k, 'M', k.st.pop()) for i in range(6)]; [k.beam((-.25, .075, q), (.25, .075, q), .025, None, 'timber', None, 0) for q in (-.2, .2)]; k.beam((0, .07, 0), (0, .55, 0), .025, None, 'timber', None, 0); k.sail(0, .2, .02, .36, .3, 'c9a878', .06)
+def canoe(k, x, z, a=0., y=Y):
+    with k.at(x, y, z, a): k.hull(.85, .17, .13, 'timber', '7a5438', ('timber', '4a3222'), .5, .5, .5, .5); [k.box(0, .055, q, .13, .012, .04, 'timber', None, bev=0) for q in (-.15, .1)]; k.beam((.05, .06, -.2), (.16, .12, .25), .012, None, 'timber', None, 0)
+def reedboat(k, x, z, a=0., s=1., y=Y):
+    with k.at(x, y, z, a, s): 
+        for q in (-1, 0, 1): k.tube([(q * .1 * (1 - abs(u) ** 3), .03 + .55 * abs(u) ** 5 + (.02 if q else 0), u * .62) for u in np.linspace(-1, 1, 13)], .07, 'thatch', 'c9a85c', 9)
+        k.shed(0, -.08, .26, .3, .2, ('wattle', None), 0, flat=True, posts=2) if 0 else k.box(0, .09, -.12, .2, .15, .26, 'wattle'); k.beam((0, .08, .12), (0, .72, .12), .022, None, 'timber', None, 0); k.sail(0, .22, .14, .46, .42, 'e6d3a8', .08, 1.0, 'c0532e')
+def fishboat(k, x, z, a=0., s=1., y=Y, col='7a5a3c'):
+    with k.at(x, y, z, a, s): k.hull(.62, .2, .15, 'planks', col, sheer=.3); k.beam((0, .05, .05), (0, .6, .05), .018, None, 'timber', None, 0); k.lateen(0, .1, .05, .42, .46, 'e6d3a8', .3); k.basket(0, -.18, .045, .05, .06, 'c0c8cc')
+def galley(k, x, z, a=0., L=1.5, e=4, y=Y, flag='8f2f3a'):
+    with k.at(x, y, z, a):
+        c = '7a4a2e' if e == 4 else '8a5f3c'; k.hull(L, L * .2, .19, 'planks', c, sheer=.18, bow=.6, stern=.9, full=.8, gun=('paint', 'b0392e')); k.beam((0, -.02, L * .46), (0, -.0, L * .62), .035, None, 'bronze'); [k.lathe(q * L * .055, .06, L * .4, [(.02, 0), (0, .004)], 'plain', 'efe6cf', 8, cap=False) for q in ()]
+        n = int(L * 9) // (1 + k.q); [k.beam((q * L * .085, .09, -L * .33 + L * .66 * i / n), (q * L * .24, -.03, -L * .35 + L * .66 * i / n), .009, None, 'timber', 'c9a878', 0) for i in range(n) for q in (-1, 1)]; [k.shield(q * L * .101, .1, -L * .3 + L * .6 * i / 7, .035, q * PI/2, ['b0392e', 'c9a24b', '2f4f8a'][i % 3]) for i in range(8) for q in (-1, 1)] if e == 3 and k.q == 0 else None
+        k.beam((0, .05, .08), (0, .92, .08), .028, None, 'timber', None, 0); k.sail(0, .36, .1, L * .5, .48, 'efe0c0' if e == 4 else 'e6d3a8', .13, .95, flag); k.tube([(0, .12, -L * .45), (0, .32, -L * .53), (0, .4, -L * .48)], .022, 'gold', None, 6, r1=.008); e == 4 and k.box(0, .09, -L * .33, L * .14, .12, .18, 'boards', '8f2f3a'); k.pennant(0, .92, .08, flag)
+def cargo(k, x, z, a=0., e=4, y=Y):
+    with k.at(x, y, z, a): k.hull(1.05, .36, .26, 'planks', '8a5f3c', sheer=.22, bow=.7, stern=.9, gun=('timber', None)); k.box(0, .12, -.3, .2, .12, .2, 'boards', '7a4a2e'); k.beam((0, .05, .05), (0, .95, .05), .032, None, 'timber', None, 0); k.sail(0, .38, .08, .66, .46, 'efe6d2', .14, .95, 'b0392e'); [k.pot(-.06 + i * .06, .28, .1, .09, 'b0683f', slim=True) for i in range(3)]; k.pennant(0, .95, .05, 'c9a24b')
+def cog(k, x, z, a=0., y=Y, flag='2f4f8a', s=1.):
+    with k.at(x, y, z, a, s):
+        k.hull(1.15, .4, .32, 'planks', '6b4a30', sheer=.2, bow=.7, stern=.6, full=.85, gun=('timber', '4a3222')); k.box(0, .2, -.46, .32, .14, .28, 'planks', '7a5638'); k.battlement(0, .34, -.46, .34, .3, 'planks', '7a5638', .05, .05, .02); k.box(0, .22, .5, .24, .1, .18, 'planks', '7a5638'); k.battlement(0, .32, .5, .26, .2, 'planks', '7a5638', .05, .045, .02)
+        k.beam((0, .1, 0), (0, 1.25, 0), .042, None, 'timber', None, 0); k.sail(0, .45, .03, .8, .6, 'efe6d2', .18, .95, '8f2f3a'); k.lathe(0, 1.1, 0, [(.05, 0), (.07, .08), (.06, .08)], 'planks', None, 9); k.pennant(0, 1.2, 0, flag); [k.beam((q * .19, .16, -.05), (0, 1.1, 0), .006, None, 'linen', '6a5a40', 0) for q in (-1, 1)]
+def galleon(k, x, z, a=0., y=Y, flag='8f2f3a', s=1.):
+    with k.at(x, y, z, a, s):
+        k.hull(1.5, .42, .4, 'planks', '7a4f30', sheer=.18, bow=.6, stern=.9, full=.88, gun=('gold', None)); [k.box(0, .24 + i * .1, -.6 - i * .03, .34 - i * .04, .11, .34 - i * .08, 'boards', '8a5a34') for i in range(3)]; [k.win(x_, .28 + j * .11, -.79, .07, .06, PI, 'panelead', 'gold') for x_ in (-.09, 0, .09) for j in range(2)]; k.beam((0, .22, .7), (0, .42, 1.05), .03, None, 'timber')
+        if k.q < 2: [k.box(q * .205 * (1 - abs(u) ** 3 * .5), .08, u * .62, .02, .04, .045, 'plain', '1c1713', bev=0) for u in np.linspace(-.7, .6, 7) for q in (-1, 1)]
+        for zz, h, w in ((.38, 1.15, .55), (-.02, 1.4, .66), (-.42, 1.1, .42)): k.beam((0, .1, zz), (0, h, zz), .034, None, 'timber', None, 0); k.sail(0, .4 if zz > -.3 else .6, zz + .02, w, .36, 'efe6d2', .14, .92, flag if zz == -.02 else None); k.sail(0, .82, zz + .02, w * .78, .3, 'efe6d2', .1, .85) if zz > -.3 else None; k.pennant(0, h - .06, zz, flag); [k.beam((q * .2, .2, zz - .04), (0, h * .85, zz), .006, None, 'linen', '6a5a40', 0) for q in (-1, 1)]
+        k.poly([(0, .42, 1.0), (0, .95, .42), (0, .4, .5)], 'linen', 'efe6d2', two=True)
+def hullframe(k, x, z, a=0.):
+    with k.at(x, -.12, z, a): k.beam((0, -.12, -.6), (0, -.12, .6), .05, None, 'timber'); [k.tube([(q * .22 * (1 - abs(u) ** 2.5) * sin(v * PI/2) , -.12 + .4 * (1 - cos(v * PI/2)), u * .6) for v in np.linspace(0, 1, 6)], .017, 'timber', 'b08a5a', 5) for u in np.linspace(-.85, .85, 9) for q in (-1, 1)]; [k.tube([(q * .2 * (1 - abs(u) ** 2.5), .1, u * .6) for u in np.linspace(-1, 1, 9)], .012, 'timber', 'b08a5a', 5) for q in (-1, 1)]
+def steamer(k, x, z, a=0., y=Y, flag='b0392e', s=1.):
+    with k.at(x, y, z, a, s):
+        k.hull(1.65, .36, .36, 'rivet', '2f3338', ('planks', None), sheer=.12, bow=.45, stern=.4, full=.9, red='8a2f26'); k.box(0, .19, -.05, .24, .12, .75, 'paint', 'e8e2d2'); [k.win(q * .12, .22, zz, .05, .05, q * PI/2, 'panewhite', None) for q in (-1, 1) for zz in np.linspace(-.35, .25, 6)]; k.box(0, .31, .18, .26, .1, .16, 'paint', 'e8e2d2'); k.win(0, .335, .26, .2, .05, 0, 'panemod', None); [k.lathe(0, .3, zz, [(.055, 0), (.05, .32), (.055, .34)], 'rivet', 'b0392e', 12) or k.lathe(0, .56, zz, [(.0555, 0), (.056, .085)], 'rivet', '1f2022', 12, cap=False) for zz in (-.02, -.24)]; [k.beam((0, .15, zz), (0, .95, zz), .02, None, 'timber', None, 0) for zz in (.52, -.55)]; [k.beam((0, .93, .52), (0, .93, -.55), .004, None, 'steel', None, 0)]; k.pennant(0, .9, -.55, flag)
+        k.q < 2 and [k.lathe(q * .19, .08, .0, [(0, 0), (0, 0)], 'plain') for q in ()]
+def containership(k, x, z, a=0., y=Y, s=1.):
+    with k.at(x, y, z, a, s): k.hull(2.5, .5, .42, 'paint', '2f4f6a', ('rivet', '5a3a34'), sheer=.1, bow=.4, stern=.1, full=.95, red='8a2f26'); [k.container((c - 1) * .148, -.55 + r * .4, .2 + h * .14, 0) for r in range(4) for c in range(3) for h in range(3 if r % 2 else 2)]; k.box(0, .2, -.98, .42, .5, .16, 'paint', 'e8e4da'); k.box(0, .7, -.98, .56, .09, .14, 'paint', 'e8e4da'); k.win(0, .71, -.908, .5, .055, 0, 'panemod', None); k.lathe(0, .2, -1.13, [(.06, 0), (.05, .55)], 'paint', 'd9643a', 10); k.beam((0, .8, -.98), (0, 1.0, -.98), .012, None, 'steel', None, 0)
+def autoship(k, x, z, a=0., s=1., y=Y):
+    with k.at(x, y, z, a, s): k.hull(2.2, .46, .34, 'hull', 'e6eaec', ('hull', 'b9c0c4'), sheer=.1, bow=.8, stern=.2, full=.92); [k.box(0, .16, -.65 + i * .42, .34, .16, .36, 'hull', c, bev=.03) for i, c in enumerate(('43a0b8', 'e8ecf0', '43a0b8', 'e8ecf0'))]; [k.box(0, .325, -.65 + i * .42, .28, .01, .3, 'solar', None, bev=0) for i in range(4)]; [k.box(q * .215, .1, -.1, .012, .015, 1.4, 'neon', '43d0e8', bev=0) for q in (-1, 1)]; [k.loft([[(q * .02 * sin(v * PI) + .0, .16 + v * .9, -.5 + sx - .16 * (1 - v) * u) for u in (-1, 0, 1)] for v in np.linspace(0, 1, 5)], 'hull', None, two=True) for sx in (0, .75) for q in (1,)]
+def skyship(k, x, y, z, a=0., s=1.):
+    with k.at(x, y, z, a, s): k.at(0, 0, -.45, rx=PI/2); k.lathe(0, 0, 0, [(.05, 0), (.14, .08), (.17, .35), (.13, .65), (.05, .88), (0, .95)], 'hull', None, 18, ell=.55); k.M = k.st.pop(); k.box(0, .06, .2, .12, .05, .22, 'curtain', '6a7ac0', bev=.02); [k.poly([(q * .12, 0, .1), (q * .42, .02, -.2), (q * .42, .02, -.32), (q * .12, 0, -.3)], 'hull', None, two=True) or k.lathe(q * .4, -.02, -.25, [(.05, 0), (.05, .06)], 'tech', None, 10) or k.lathe(q * .4, -.03, -.25, [(.045, 0), (.02, .012)], 'neon', '7fe6ff', 10) for q in (-1, 1)]; k.at(0, 0, -.46, rx=PI/2); k.lathe(0, 0, 0, [(.045, 0), (0, .001)], 'neon', 'a98bff', 10); k.M = k.st.pop()

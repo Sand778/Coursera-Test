@@ -65,3 +65,26 @@ epic/items={
 [steam]
 
 initialization/app_id=0
+
+[shader_globals]
+
+g_night={
+"type": "float",
+"value": 0.0
+}
+g_autumn={
+"type": "float",
+"value": 0.0
+}
+g_snow={
+"type": "float",
+"value": 0.0
+}
+g_wet={
+"type": "float",
+"value": 0.0
+}
+g_wind={
+"type": "float",
+"value": 1.0
+}

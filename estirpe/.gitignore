@@ -6,3 +6,6 @@ server/.env
 __pycache__/
 *.pyc
 server/data/
+/gen/
+# modelos generados por tools/forge (tools/build_all.sh)
+/art/models/

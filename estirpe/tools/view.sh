@@ -1,0 +1,3 @@
+#!/bin/bash
+# visor en un servidor sin pantalla: view.sh salida.png lod noche distancia giro modelos...
+cd "$(dirname "$0")/.." && timeout 100 xvfb-run -a -s "-screen 0 1920x1080x24" godot --audio-driver Dummy --path . --resolution ${RES:-1920x1080} tools/view.tscn -- "$@" 2>&1 | grep -v "sandbox" | grep -E " tri |ERROR|error" | head -${LINES_:-30}
