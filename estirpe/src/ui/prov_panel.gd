@@ -29,7 +29,7 @@ func _actions(p: Prov) -> void:
 	var s := G.sim; var v := Ui.v(6); body.add_child(v)
 	if s.nomad():
 		if p.id == s.band.pid: v.add_child(Ui.chip("campfire", T.f("Aquí acampa tu banda: %d personas|Your band camps here: %d people", [int(s.band.n)]))); v.add_child(Ui.chip("deer", T.f("Caza agotada: %d %%|Game depleted: %d%%", [int(s.band.dep.get(p.id, 0.0) * 100)]), T.s("Cuanto más tiempo te quedas, menos queda por cazar.|The longer you stay, the less there is to hunt.")))
-		elif s.neighbors(s.band.pid, s.sea_range(s.R())).has(p.id): var b := Ui.btn(T.s("Llevar la banda aquí|Move the band here"), _move.bind(p.id), "footprint", "Primary", T.s("Cuesta 5 de alimento|Costs 5 food")); b.disabled = s.R().res.food < 5; v.add_child(b)
+		elif s.band_reach().has(p.id): var b := Ui.btn(T.s("Llevar la banda aquí|Move the band here"), _move.bind(p.id), "footprint", "Primary", T.s("Cuesta 5 de alimento, o nada si hay hambre|Costs 5 food, or nothing if starving")); b.disabled = s.R().res.food < 5; v.add_child(b)
 		else: v.add_child(Ui.lab(T.s("Demasiado lejos para ir a pie.|Too far to walk."), 17, Ui.DIM))
 		return
 	if p.owner == s.pr:

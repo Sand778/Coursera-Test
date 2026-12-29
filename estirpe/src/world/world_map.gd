@@ -138,7 +138,7 @@ func _update_cam(k: float) -> void:
 	var pitch := lerpf(deg_to_rad(43), deg_to_rad(74), smoothstep(0.0, 1.0, zoom01()))
 	var dir := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	cam.position = focus + dir * dist; cam.look_at(focus, Vector3.UP)
-	var z := zoom01(); tmat.set_shader_parameter("zoom", z); omat.set_shader_parameter("zoom", z); cmat.set_shader_parameter("zoom", z); clouds.visible = z > .3; var dr := fmod(Time.get_ticks_msec() * .0000012, 64.0)
+	var z := zoom01(); tmat.set_shader_parameter("zoom", z); omat.set_shader_parameter("zoom", z); cmat.set_shader_parameter("zoom", z); clouds.visible = z > .3 and (mode == "politico" or mode == "terreno"); var dr := fmod(Time.get_ticks_msec() * .0000012, 64.0)
 	for m in [tmat, omat, cmat]: m.set_shader_parameter("drift", dr)
 	var cast := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if dist < 48 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # de lejos basta el sombreado del relieve
 	if chunks[0].cast_shadow != cast: for c in chunks: c.cast_shadow = cast
@@ -222,7 +222,9 @@ func refresh() -> void:
 					else: var o := s.dip.opinion(r, s.R()) / 100.0; c = Color("b5382f").lerp(Color("c9b46a"), clampf(o + 1, 0, 1)) if o < 0 else Color("c9b46a").lerp(Color("3f9a4a"), clampf(o * 1.6, 0, 1))
 				"terreno": c.a = 0.0
 				"poblacion": c = Color("2a3350").lerp(Color("f0b24a"), clampf(s.pf(p) * p.dev / 60.0, 0, 1))
-				"fe": var f: Dictionary = s.faith.get_(p.faith); c = Color(f.col) if f.size() else Color("6b6258")
+				"fe":
+					var f: Dictionary = s.faith.get_(p.faith); c = Color("6b6258")
+					if f.size(): var fc := Color(f.col); c = Color.from_hsv(fc.h, clampf(fc.s * 1.45 + .12, 0, 1), fc.v * .84)
 				"nacion": if s.realms.has(p.nat): c = s.realms[p.nat].color
 		elif mode == "poblacion" or mode == "opinion": c = Color(.3, .3, .3, 0)
 		lut_img.set_pixel(i, 0, c)

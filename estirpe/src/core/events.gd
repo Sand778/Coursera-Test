@@ -195,10 +195,10 @@ func _fx(k: String, c: Dictionary) -> void:
 	match k:
 		"branch":
 			var l := r.provs.filter(func(x): return x != r.capital)
-			if l.size() and s.people.has(c.sib) and s.people[c.sib].alive(): s.found_branch(c.sib, l[-1])
+			if l.size(): s.found_branch(c.sib, l[-1])
 		"schism":
 			var l := r.provs.filter(func(x): return x != r.capital)
-			if l.size() and s.people.has(c.sib) and s.people[c.sib].alive():
+			if l.size() and c.sib != s.me and s.people.has(c.sib) and s.people[c.sib].alive() and s.people[c.sib].house == s.ph:
 				var pid: int = l[s.rng.randi() % l.size()]; var h := s.found_branch(c.sib, pid, false)
 				for n in s.provs[pid]._adj: if s.provs[n].owner == s.pr and n != r.capital and r.provs.size() > 3 and s.rng.randf() < .5: s.set_owner(n, h.realm)
 				s.say(T.f("La casa %s nace de la discordia.|House %s is born of discord.", [h.name]), "cracked-shield", pid)

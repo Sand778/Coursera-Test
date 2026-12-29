@@ -55,7 +55,7 @@ const TENETS := {
 const FAITH_IC := ["holy-symbol","sun","moon","oak","polar-star","candle-holder","eye-shield","lotus-flower","campfire","big-wave","mountains","dove","ankh","yin-yang","spiral-shell","feathered-wing"]
 const FAITH_A := ["La Senda|The Path","El Culto|The Cult","La Llama|The Flame","La Alianza|The Covenant","Los Hijos|The Children","La Voz|The Voice","El Templo|The Temple","La Rueda|The Wheel","Los Guardianes|The Keepers","El Canto|The Song"]
 const FAITH_B := ["del Sol|of the Sun","de la Luna|of the Moon","del Río|of the River","del Fuego|of Fire","de las Doce Estrellas|of the Twelve Stars","del Árbol|of the Tree","del Silencio|of Silence","del Alba|of the Dawn","de la Montaña|of the Mountain","del Espejo|of the Mirror","del Viento|of the Wind","de la Semilla|of the Seed","del Abismo|of the Deep","de la Lluvia|of the Rain"]
-const FAITH_C := ["d9b25f","7fb6d9","c96a4a","8fbf6a","b58ad0","e0d6c0","5fb9a6","d98aa8","9aa6d8","c9a27a","a8c95a","d0705f"]
+const FAITH_C := ["d9b25f","7fb6d9","c96a4a","8fbf6a","b58ad0","e0d6c0","5fb9a6","d98aa8","9aa6d8","c9a27a","a8c95a","d0705f","4f7fc0","7a9a3a","a04a7a","3f8f8a"]
 
 ## --- calamidades: eras, terreno, peso, perdida de poblacion, edificios, texto -----------
 const BAD := {

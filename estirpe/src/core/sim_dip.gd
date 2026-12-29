@@ -285,7 +285,7 @@ func candidates(p: Person) -> Array:
 	## pretendientes reales de otras casas: [{house, realm, person, chance}]
 	var key := "cand_%d" % p.id
 	if s.flags.has(key) and s.flags[key].y > s.year - 4:
-		return s.flags[key].l.filter(func(c): return s.houses.has(c.h) and s.realms.has(c.r) and s.realms[c.r].ended == 0)
+		return s.flags[key].l.filter(func(c): return c.h == 0 or (s.houses.has(c.h) and s.realms.has(c.r) and s.realms[c.r].ended == 0))
 	var pool := []
 	for r in s.alive_realms():
 		if r.player: continue

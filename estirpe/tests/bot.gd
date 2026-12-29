@@ -13,8 +13,10 @@ func play() -> void:
 	var R := s.R(); var y := s.year
 	if s.nomad():
 		if s.band.dep.get(s.band.pid, 0) > .4:
-			var n := s.neighbors(s.band.pid, 0).filter(func(x): return s.provs[x].owner == 0)
-			if n.size(): s.band_move(n[r.randi() % n.size()])
+			var n := s.band_reach().filter(func(x): return s.provs[x].owner == 0)
+			if n.is_empty(): n = s.band_reach()
+			n.sort_custom(func(a, b): return DB.TERRAIN[s.provs[a]._ter].food * (1.0 - s.band.dep.get(a, 0.0)) > DB.TERRAIN[s.provs[b]._ter].food * (1.0 - s.band.dep.get(b, 0.0)))
+			if n.size(): s.band_move(n[r.randi() % mini(2, n.size())])
 		if s.can_found(): s.found_tribe(Names.tribe(r))
 	for p in s.family(): if p.spouse == 0 and p.house == s.ph and p.age(y) >= 17 and p.age(y) < 45 and (p.id == s.me or p.id == s.heir_id()): s.dip.propose(p, s.dip.candidates(p)[r.randi() % s.dip.candidates(p).size()])
 	for p in s.provs: if p and p.cave == 2: s.explore_cave(p.id, r.randf())

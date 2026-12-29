@@ -369,6 +369,14 @@ func neighbors(pid: int, rng_km: float) -> Array:
 	for l in provs[pid]._sea: if l[1] <= rng_km and not o.has(l[0]): o.append(l[0])
 	return o
 
+## adonde puede ir la banda: tierras vecinas y, desde una isla, las tres costas mas cercanas en canoa
+func band_reach() -> Array:
+	var o := neighbors(band.pid, sea_range(R()))
+	if provs[band.pid]._adj.size() < 2:
+		var l: Array = provs[band.pid]._sea.duplicate(); l.sort_custom(func(a, b): return a[1] < b[1])
+		for x in l.slice(0, 3): if not o.has(x[0]): o.append(x[0])
+	return o
+
 func realm_neighbors(r: Realm) -> Array:
 	var out := {}
 	var km := sea_range(r) if not r.player else sea_range(r)
@@ -379,7 +387,7 @@ func realm_neighbors(r: Realm) -> Array:
 	return out.keys()
 
 func borders_player(pid: int) -> bool:
-	if nomad(): return neighbors(band.pid, sea_range(R())).has(pid)
+	if nomad(): return band_reach().has(pid)
 	for n in neighbors(pid, sea_range(R())): if provs[n].owner == pr: return true
 	return false
 
@@ -620,21 +628,24 @@ func settle(pid: int) -> bool:
 
 # ------------------------------------------------------------------ banda nomada y fundacion
 func band_move(pid: int) -> bool:
-	if not nomad() or not neighbors(band.pid, sea_range(R())).has(pid): return false
-	var c := {food=5.0}
-	if not pay(c): return false
+	if not nomad() or not band_reach().has(pid): return false
+	R().res.food = maxf(0.0, R().res.food - 5.0)   # con hambre tambien se puede andar: si no, la banda quedaria atrapada
 	band.pid = pid; reveal(pid, 1 + int(R().techs.has("perro")))
 	if provs[pid].cave == 1 and rng.randf() < .5: provs[pid].cave = 2; say(T.s("Hallas una cueva en |You find a cave in ") + provs[pid].name(), "cave-entrance", pid)
 	map_changed.emit()
 	return true
 func found_reqs() -> Array:
 	var p := provs[band.pid]
-	return [["Tener pareja|Have a partner", ME().spouse > 0], ["Al menos 40 personas|At least 40 people", band.n >= 40], ["60 de alimento|60 food", R().res.food >= 60], ["Tierra sin dueño|Unclaimed land", p.owner == 0]]
+	return [["Tener pareja|Have a partner", ME().spouse > 0], ["Al menos 40 personas|At least 40 people", band.n >= 40], ["60 de alimento|60 food", R().res.food >= 60], ["Tierra sin dueño|Unclaimed land", true] if p.owner == 0 else (["Tierra sin dueño, o pagar %d bienes a la casa que la cede|Unclaimed land, or pay %d goods to the house that yields it" % [LAND_PRICE, LAND_PRICE], can_buy_land(p) and R().res.goods >= LAND_PRICE])]
+const LAND_PRICE := 30
+## una casa con mas tierras puede ceder una provincia que no sea su hogar
+func can_buy_land(p: Prov) -> bool: return p.owner > 0 and realms.has(p.owner) and realms[p.owner].provs.size() > 1 and realms[p.owner].capital != p.id
 func can_found() -> bool:
 	return nomad() and found_reqs().all(func(x): return x[1])
 func found_tribe(tribe_name: String) -> bool:
 	if not can_found(): return false
 	var r := R(); var p := provs[band.pid]
+	if p.owner: r.res.goods -= LAND_PRICE; dip.remember(ph, realms[p.owner].house, "gift")
 	r.res.food -= 40; r.name = tribe_name; r.gov = "tribe"; r.founded = year; r.custom_name = true
 	set_owner(p.id, r.id); r.capital = p.id; p.nat = r.id; p.pop = maxf(p.pop, base_cap(p) * .3); p.dev = 6
 	r.res.prestige += 20; r.stab = 65
@@ -777,7 +788,7 @@ func _player_year(r: Realm) -> void:
 	var hungry: bool = r.res.food < 0
 	if hungry: r.res.food = 0
 	if nomad():
-		band.n = band.n * (.94 if hungry else 1.0) + (0.0 if hungry else band.n * .035 * (1.0 + mod(r, "health"))); band.n = clampf(band.n, 6.0, 170.0)
+		band.n = band.n * (.94 if hungry else 1.0) + (0.0 if hungry else band.n * .035 * (1.0 + mod(r, "health")) * clampf((130.0 - band.n) / 40.0, 0, 1)); band.n = clampf(band.n, 6.0, 170.0)
 		for k in band.dep.keys():
 			band.dep[k] = maxf(0.0, band.dep[k] - .03)
 			if band.dep[k] == 0.0: band.dep.erase(k)
@@ -1039,6 +1050,7 @@ func _succession(old: Person) -> void:
 	if h == 0:
 		over = true; add_log("end", [H().name], true, "death-skull"); finished.emit("extinct"); return
 	var n: Person = people[h]; me = h; r.ruler = h; n.ruled = Vector2i(year, 0); n.dynast = true; _heir_y = -1
+	queue = queue.filter(func(e): return e.get("c", {}).get("sib", 0) != h and e.get("c", {}).get("kid", 0) != h)   # quien pedia algo a la corona ahora la lleva
 	add_log("succ", [n.first, old.first, str(n.age(year))], false, "crown"); recalc()
 	r.stab = maxf(5.0, r.stab - (10.0 if n.age(year) < 16 else 5.0))
 	_prune(); ruler_changed.emit(old.id, h)
@@ -1046,6 +1058,7 @@ func _succession(old: Person) -> void:
 
 # ------------------------------------------------------------------ ramas de la familia
 func found_branch(person_id: int, pid: int, friendly := true) -> House:
+	if person_id == me or not people.has(person_id) or not people[person_id].alive() or people[person_id].house != ph or provs[pid].owner != pr: return null   # quien gobierna no puede marcharse de su propia casa
 	var p: Person = people[person_id]
 	var h := make_house(H().cul, ph); var r := make_ai_realm(pid, h.id)
 	r.name = provs[pid].both(); people.erase(r.ruler); r.ruler = p.id; p.house = h.id; p.dynast = false; p.ruled = Vector2i(year, 0)

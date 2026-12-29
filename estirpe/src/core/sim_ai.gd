@@ -30,7 +30,7 @@ func _act(r: Realm, n_wars: int) -> void:
 	# tierra libre
 	if s.era == 1 and rng.randf() < .035 + r.aggr * .03 and r.provs.size() < 4:
 		var c := []
-		for pid in r.provs: for n in s.provs[pid]._adj: if s.provs[n].owner == 0 and not (s.nomad() and n == s.band.pid): c.append(n)
+		for pid in r.provs: for n in s.provs[pid]._adj: if s.provs[n].owner == 0 and not (s.nomad() and (n == s.band.pid or s.provs[s.band.pid]._adj.has(n))): c.append(n)   # nadie acorrala a la banda del jugador
 		if c.size(): var t: int = c[rng.randi() % c.size()]; s.set_owner(t, r.id); s.provs[t].nat = r.id; return
 	if r.vassal_of: return
 	# guerra

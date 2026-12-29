@@ -4,7 +4,7 @@ signal lang_changed
 signal settings_changed
 
 const SAVE_DIR := "user://saves"
-const VERSION := "1.0.0"
+const VERSION := "2.0.0"
 var sim: Sim
 var speed := 0             ## 0 pausa, 1..5
 var last_speed := 2

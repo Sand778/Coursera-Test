@@ -74,12 +74,13 @@ func targets() -> Array:
 func mission_p(pid: int) -> float:
 	var p := s.provs[pid]; var r := s.R(); var v := .30 + s.ME().skill("dip") * .015 + (.15 if p.owner == s.pr else 0.0) + (.2 if p.faith == 0 else 0.0) + (.12 if all[r.faith].ten.has("celo") else 0.0)
 	if p.owner != s.pr and s.realms[p.owner].faith == p.faith and p.faith: v -= .12
+	if p.owner != s.pr: v -= .10 + (.12 if s.realms[p.owner].capital == pid else 0.0) + clampf((followers(r.faith) - r.provs.size()) * .006, 0, .4)   # lejos de casa, una fe enorme se vuelve tibia
 	return clampf(v, .08, .92)
 func mission_cost() -> Dictionary: return s.cost_of({food=10.0, goods=8.0}, s.es())
 func mission(pid: int) -> int:
 	## 1 convertida, 0 fracaso, -1 no se puede
 	if s.year < miss_y or not s.pay(mission_cost()): return -1
-	miss_y = s.year + 6; var p := s.provs[pid]
+	miss_y = s.year + 10; var p := s.provs[pid]
 	if s.rng.randf() < mission_p(pid): p.faith = s.R().faith; _cnt_y = -1; s.recalc(); s.R().res.prestige += 3; s.map_changed.emit(); return 1
 	if p.owner != s.pr and s.rng.randf() < .4: s.dip.remember(s.ph, s.realms[p.owner].house, "refuse")
 	return 0
@@ -89,14 +90,19 @@ func sermon() -> void:
 	for x in targets(): if n < 5 + s.era: s.provs[x].faith = r.faith; n += 1
 	_cnt_y = -1; s.recalc(); s.map_changed.emit()
 
+## color que ninguna fe viva este usando
+func free_col() -> String:
+	var l := CourtDB.FAITH_C.filter(func(c): return not all.values().any(func(f): return f.col == c and followers(f.id) > 0)); if l.is_empty(): l = CourtDB.FAITH_C
+	return l[s.rng.randi() % l.size()]
+
 # ------------------------------------------------------------------ paso del tiempo
 func year_tick() -> void:
 	if s.era < 2: return
 	var y := s.year; var ch := false
 	for i in range(1 + y % 12, s.provs.size(), 12):
 		var p := s.provs[i]; if p.owner == 0: continue
-		var r: Realm = s.realms[p.owner]; var v := {}; v[p.faith] = 2.6
-		for x in p._adj: var q: int = s.provs[x].faith; if q: v[q] = v.get(q, 0.0) + (1.6 if all.has(q) and all[q].ten.has("celo") else 1.0) * (1.0 if s.provs[x].owner == p.owner else .45)
+		var r: Realm = s.realms[p.owner]; var v := {}; v[p.faith] = 2.6 if r.player or p.faith else 3.8
+		for x in p._adj: var q: int = s.provs[x].faith; if q: v[q] = v.get(q, 0.0) + (1.6 if all.has(q) and all[q].ten.has("celo") else 1.0) * (1.0 if s.provs[x].owner == p.owner else .34)
 		if r.faith: v[r.faith] = v.get(r.faith, 0.0) + 2.6 + (p.count("faith") * 1.2 if r.player else p.dev / 40.0) + (2.0 if r.gov == "theocracy" else 0.0)
 		for f in all.values(): if f.pid == i: v[f.id] = v.get(f.id, 0.0) + 4.0
 		var best: int = p.faith; var bv: float = v[p.faith]
@@ -111,11 +117,17 @@ func year_tick() -> void:
 	for r in s.alive_realms():
 		if r.player: continue
 		if r.faith and s.rng.randf() < .02 and unity(r) < .2: r.faith = 0
-		if r.faith == 0 and s.rng.randf() < .03: var c := s.provs[r.capital].faith; if c: r.faith = c
-	if liv < mini(3 + s.era, 10) and s.rng.randf() < .14:
+		if r.faith == 0 and s.rng.randf() < .03:
+			var c := s.provs[r.capital].faith
+			if c == 0 and s.rng.randf() < .16:   # o la de un vecino de prestigio, que asi llega a su corte
+				var nb := []
+				for pid in r.provs: for x in s.provs[pid]._adj: if s.provs[x].owner and s.provs[x].owner != r.id and s.realms[s.provs[x].owner].faith: nb.append(s.realms[s.provs[x].owner].faith)
+				if nb.size(): c = nb[s.rng.randi() % nb.size()]; s.provs[r.capital].faith = c; _cnt_y = -1
+			if c: r.faith = c
+	if liv < mini(5 + s.era, 14) and s.rng.randf() < (.55 if liv < 6 else .20):
 		var c := s.alive_realms().filter(func(r): return not r.player and r.faith == 0 and r.provs.size() > 1)
 		if c.size():
-			var r: Realm = c[s.rng.randi() % c.size()]; var f := create(r, random_name(), CourtDB.FAITH_IC[s.rng.randi() % CourtDB.FAITH_IC.size()], CourtDB.FAITH_C[s.rng.randi() % CourtDB.FAITH_C.size()], _tenets(3))
+			var r: Realm = c[s.rng.randi() % c.size()]; var f := create(r, random_name(), CourtDB.FAITH_IC[s.rng.randi() % CourtDB.FAITH_IC.size()], free_col(), _tenets(3))
 			if s.provs[r.capital].known: s.add_log("faith", [s.ruler(r).first if s.ruler(r) else s.houses[r.house].name, f.n], false, f.ic)
 	# una fe demasiado grande se parte
 	if s.era >= 4 and s.rng.randf() < .010:
@@ -124,7 +136,7 @@ func year_tick() -> void:
 			var c := s.alive_realms().filter(func(r): return not r.player and r.faith == id and r.house != all[id].h and r.provs.size() > 1)
 			if c.is_empty(): continue
 			s.cooldown["fs%d" % id] = y + 500; var r: Realm = c[s.rng.randi() % c.size()]; var o: Dictionary = all[id]; var ten: Array = o.ten.duplicate(); ten[s.rng.randi() % 3] = _tenets(1, ten)[0]
-			var f := create(r, _reformed(o.n), o.ic, CourtDB.FAITH_C[s.rng.randi() % CourtDB.FAITH_C.size()], ten, id)
+			var f := create(r, _reformed(o.n), o.ic, free_col(), ten, id)
 			for pid in r.provs: if s.rng.randf() < .7: s.provs[pid].faith = f.id
 			for q in c: if q.id != r.id and s.rng.randf() < .3: q.faith = f.id; s.provs[q.capital].faith = f.id
 			s.add_log("fsplit", [o.n, f.n], id == s.R().faith, o.ic); if id == s.R().faith: s.say(T.f("Cisma: nace %s.|Schism: %s is born.", [T.s(f.n)]), "cracked-shield")

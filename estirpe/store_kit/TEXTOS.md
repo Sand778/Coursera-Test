@@ -20,7 +20,11 @@ Eres el primero de tu nombre. No tienes casa, ni reino, ni moneda: solo una band
 
 **Una dinastía de verdad.** Cásate, ten hijos y decide quién hereda. Cuando tu personaje muere por la edad, la guerra, una enfermedad o un asesino, sigues con su descendencia. Las familias discuten, se separan y fundan casas nuevas.
 
-**Constructor por eras.** Coloca edificios en tus ciudades y míralos cambiar, de la choza de piel a la torre orbital. Cada capítulo trae sus propias tecnologías, unidades y maravillas.
+**Constructor por eras.** Coloca edificios en tus ciudades y míralos cambiar, de la choza de piel a la torre orbital, con día y noche, estaciones, lluvia y nieve. Cada capítulo trae sus propias tecnologías, unidades y maravillas.
+
+**Una corte viva.** Nombra a tu consejo, educa a tus herederos y acoge a artistas, sabios y exploradores que dejan una obra única. Reúne reliquias que pasan de padres a hijos durante milenios.
+
+**Creencias propias.** Funda una fe, elige su doctrina y llévala a otras tierras. Los cismas, las plagas y los terremotos también forman parte de la historia.
 
 **Un mundo que tiene memoria.** Las casas nobles recuerdan traiciones, bodas y guerras durante milenios. Un agravio antiguo puede cerrarte un tratado tres capítulos después.
 
@@ -34,7 +38,7 @@ Eres el primero de tu nombre. No tienes casa, ni reino, ni moneda: solo una band
 
 - Creador de personajes desde cero y dieciséis ya preparados
 - Batallas por rondas en las que eliges la táctica, o resolución automática
-- 32 logros
+- 32 logros y 40 hazañas
 - Tres dificultades
 - Español e inglés
 
@@ -46,7 +50,11 @@ You are the first of your name. You have no house, no realm and no coin: only a 
 
 **A true dynasty.** Marry, have children and decide who inherits. When your character dies of old age, war, illness or an assassin, you go on as their descendant. Families quarrel, split and found new houses.
 
-**A builder across the ages.** Place buildings in your cities and watch them change, from the hide hut to the orbital tower. Every chapter brings its own technologies, units and wonders.
+**A builder across the ages.** Place buildings in your cities and watch them change, from the hide hut to the orbital tower, through day and night, seasons, rain and snow. Every chapter brings its own technologies, units and wonders.
+
+**A living court.** Appoint your council, educate your heirs and host artists, sages and explorers who leave a single great work. Gather relics handed down for millennia.
+
+**Beliefs of your own.** Found a faith, choose its doctrine and carry it to other lands. Schisms, plagues and earthquakes are part of the story too.
 
 **A world with memory.** Noble houses remember betrayals, weddings and wars for millennia. An ancient grievance can cost you a treaty three chapters later.
 
@@ -60,7 +68,7 @@ You are the first of your name. You have no house, no realm and no coin: only a 
 
 - Character creator from scratch, plus sixteen ready-made characters
 - Round-based battles where you choose the tactics, or automatic resolution
-- 32 achievements
+- 32 achievements and 40 deeds
 - Three difficulty levels
 - Spanish and English
 
@@ -76,9 +84,9 @@ Estimados: todavía no se ha probado en PC reales. **Confírmalos antes de publi
 |---|---|---|
 | Sistema | Windows 10 de 64 bits | Windows 11 de 64 bits |
 | Procesador | 4 núcleos a 2,5 GHz | 6 núcleos a 3,5 GHz |
-| Memoria | 8 GB | 16 GB |
-| Gráficos | Vulkan 1.2 o DirectX 12, 2 GB (GTX 960, RX 560) | 6 GB (GTX 1660, RX 5600) |
-| Disco | 500 MB | 500 MB |
+| Memoria | 16 GB | 16 GB |
+| Gráficos | GTX 1050 Ti de 4 GB o equivalente, con Vulkan 1.2 o DirectX 12 | GTX 1660 o RX 5600 de 6 GB |
+| Disco | 2 GB | 2 GB |
 
 ## Privacidad
 
