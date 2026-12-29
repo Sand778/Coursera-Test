@@ -46,14 +46,14 @@ export class Recorrido {
     const dt = (pos.t - this._ult.t) / 1000; if (dt < 0.4) return false;
     const directo = distancia(this._ult, pos);
     if (dt > 15) { // hueco de señal o app en segundo plano: une en línea recta solo si es creíble
+      const v = directo / dt; if (v > A.max && this._olvida()) return this._empieza(pos, acc);
       this.huecos++;
-      const v = directo / dt;
       if (v > 0.3 && v <= A.max) { this._suma(directo, dt, v); } else if (v <= 0.3) this.kcal += kcalTramo(this.act, this.kg, Math.min(dt, 600), 0, 0);
       return this._empieza(pos, acc);
     }
     if (directo / dt > A.max * 1.6 + acc / dt) { // salto imposible
       this.descartados++; if (++this._saltos < 5) return false;
-      this.corta(); return this._empieza(pos, acc);
+      if (!this._olvida()) this.corta(); return this._empieza(pos, acc);
     }
     this._saltos = 0;
     const [zx, zy] = this._xy(pos), r = (acc * acc) / 2;
@@ -77,6 +77,12 @@ export class Recorrido {
     if (quieto) this.kcal += kcalTramo(this.act, this.kg, dt, 0, 0);
     this._ult = { lat: pos.lat, lng: pos.lng, t: pos.t };
     return true;
+  }
+
+  // Si la primera posición del GPS salió muy errada, se descarta el arranque para no arruinar el trazado ni el desnivel.
+  _olvida() {
+    if (this.dist > 30) return false;
+    this.puntos = []; this._o = undefined; this._alts = []; this._perfil = []; this._ref = undefined; this.alt = this.pend = null; this.subida = this.bajada = 0; return true;
   }
 
   _empieza(pos, acc) {

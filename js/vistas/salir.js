@@ -90,7 +90,7 @@ async function empieza({ refresca, sim = false, soloPasos = false, retoma = null
     const v = est.senal === 'nada' ? 0 : r.vel; q('#v-dist').textContent = km(r.dist); q('#v-tiempo').textContent = reloj(seg()); q('#v-vel').textContent = act === 'correr' ? ritmo(v) : num(v * 3.6, 1); q('#v-kcal').textContent = num(r.kcal);
     if (A.pasos) q('#v-pasos').textContent = num(r.pasos); else q('#v-max').textContent = num(r.velMax * 3.6, 1);
     q('#v-pend').textContent = pct(r.pend); q('#v-sub').textContent = r.alt === null ? '–' : `${num(r.subida)} m`;
-    q('#v-ritmo').textContent = est.senal === 'busca' ? '' : `${ritmoTexto(act, v)}${r.pend > 0.03 ? ', cuesta arriba' : r.pend < -0.03 ? ', cuesta abajo' : ''}${r.modo === 'gps' && r.alt === null && r.dist > 200 ? '. Tu teléfono no da altitud: calculo como terreno llano.' : ''}`;
+    q('#v-ritmo').textContent = est.senal === 'busca' ? '' : `${ritmoTexto(act, v)}${v * 3.6 < 1 ? '' : r.pend > 0.03 ? ', cuesta arriba' : r.pend < -0.03 ? ', cuesta abajo' : ''}${r.modo === 'gps' && r.alt === null && r.dist > 200 ? '. Tu teléfono no da altitud: calculo como terreno llano.' : ''}`;
     if (r.puntos.length > 2) { q('#v-fig').hidden = true; q('#v-ley').hidden = r.alt === null; if (!document.hidden) trazo(q('#v-cv'), r.puntos, { vivo: true }); }
     q('#b-dist').textContent = `${km(r.dist)} km`; q('#b-tiempo').textContent = `${reloj(seg())}  ·  ${num(r.kcal)} kcal`;
     if (meta.t !== 'libre') { const f = avance(); q('#v-meta').hidden = false; q('#v-meta i').style.width = `${Math.min(100, f * 100)}%`; if (f >= 1 && !est.meta) { est.meta = true; pita(1320, 0.5); habla('¡Meta cumplida!'); aviso('Meta cumplida. Puedes seguir o terminar.'); } }

@@ -94,6 +94,7 @@ public final class Principal extends Activity {
     private void ajustaBordes(View marco) {
         if (Build.VERSION.SDK_INT < 30) return; // antes de Android 11 el sistema deja el espacio
         getWindow().setDecorFitsSystemWindows(false);
+        WindowManager.LayoutParams w = getWindow().getAttributes(); w.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; getWindow().setAttributes(w);
         getWindow().setStatusBarColor(0); getWindow().setNavigationBarColor(0);
         boolean oscuro = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         marco.setOnApplyWindowInsetsListener((v, in) -> {
@@ -139,7 +140,10 @@ public final class Principal extends Activity {
         porEmpezar = cfg; List<String> faltan = new ArrayList<>();
         if (gps && !Seguimiento.tiene(this, Manifest.permission.ACCESS_FINE_LOCATION)) { faltan.add(Manifest.permission.ACCESS_FINE_LOCATION); faltan.add(Manifest.permission.ACCESS_COARSE_LOCATION); }
         if (pasos && !Seguimiento.puedeContar(this)) faltan.add(Manifest.permission.ACTIVITY_RECOGNITION);
-        if (Build.VERSION.SDK_INT >= 33 && !Seguimiento.tiene(this, Manifest.permission.POST_NOTIFICATIONS)) faltan.add(Manifest.permission.POST_NOTIFICATIONS);
+        // Las notificaciones son opcionales: se preguntan una sola vez.
+        if (Build.VERSION.SDK_INT >= 33 && !Seguimiento.tiene(this, Manifest.permission.POST_NOTIFICATIONS) && !getPreferences(MODE_PRIVATE).getBoolean("avisos", false)) {
+            faltan.add(Manifest.permission.POST_NOTIFICATIONS); getPreferences(MODE_PRIVATE).edit().putBoolean("avisos", true).apply();
+        }
         if (faltan.isEmpty()) arranca(); else requestPermissions(faltan.toArray(new String[0]), PIDE_PERMISOS);
     }
     @Override public void onRequestPermissionsResult(int codigo, String[] p, int[] r) { if (codigo == PIDE_PERMISOS && porEmpezar != null) arranca(); }

@@ -51,6 +51,13 @@ test('ignora saltos imposibles, mala señal y une huecos creíbles', () => {
   cerca(r.dist, 1260, 0.08, 'con hueco'); assert.equal(r.huecos, 1);
 });
 
+test('una primera posición muy errada no arruina el trazado ni el desnivel', () => {
+  const p = ruta({ v: 1.4, seg: 600 }), mala = { ...p[0], lat: p[0].lat + 0.05, alt: 20 };
+  for (const [caso, pts] of [['seguidas', [0, 1, 2].map((i) => ({ ...mala, t: i * 1000 })).concat(p.map((x) => ({ ...x, t: x.t + 3000 })))], ['tras un hueco', [mala, ...p.map((x) => ({ ...x, t: x.t + 20000 }))]]]) {
+    const r = corre('caminar', pts); cerca(r.dist, 840, 0.08, caso); assert.ok(r.subida < 15, `${caso}: sube ${r.subida}`); assert.equal(r.huecos, 0); assert.ok(r.puntos.every((q) => Math.hypot(q.x, q.y) < 1000), `${caso}: punto lejano`);
+  }
+});
+
 test('pausar y mover no suma el tramo intermedio', () => {
   const r = new Recorrido({ act: 'correr', kg: 70, alturaCm: 170, inicio: 0 }), p = ruta({ v: 3, seg: 600 });
   p.slice(0, 200).forEach((x) => r.agrega(x)); r.corta(); p.slice(400).forEach((x) => r.agrega(x)); cerca(r.dist, 1200, 0.08, 'pausa');

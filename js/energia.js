@@ -48,7 +48,7 @@ export function zancada(act, alturaCm, v = 0) {
 
 export function ritmoTexto(act, v) {
   const k = v * 3.6;
-  if (k < 1) return 'En pausa';
+  if (k < 1) return 'Sin movimiento';
   const t = {
     caminar: [[3.5, 'Paseo suave'], [5, 'Ritmo moderado'], [6.4, 'Ritmo vivo'], [99, 'Marcha rápida']],
     senderismo: [[2.5, 'Paso tranquilo'], [4, 'Buen paso'], [99, 'Paso fuerte']],
