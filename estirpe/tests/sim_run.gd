@@ -25,6 +25,7 @@ func run(sd: int, years: int, diff: int) -> bool:
 	if q.year != s.year or q.R().provs != s.R().provs or q.people.size() != s.people.size() or q.chron.size() != s.chron.size(): print("ERROR guardado distinto"); return false
 	for i in 30: q.tick(); if q.queue.size(): q.ev.choose(q.queue[0], 0)
 	print("  ok s%d: 33%%=%d capitulos=%s colonias=%d guardado=%d KB stats=%s\n   era completa (anio)=%s" % [sd, n33[0], ch, s.cosmos.own.size(), var_to_bytes(d).size() / 1024, s.stats, td])
+	print("   corte: puestos=%d figuras=%d reliquias=%d hazanas=%d/40 fes=%s mayor=%d propia=%d epidemia=%s" % [s.court.seats.size(), s.stats.get("figures", 0), s.court.relics.size(), s.court.deeds.size(), s.faith.all.size(), s.faith.all.keys().map(func(x): return s.faith.followers(x)).max() if s.faith.all.size() else 0, s.faith.followers(s.R().faith), s.calam.plague.size() > 0])
 	s.dispose(); q.dispose()
 	return true
 func check(s: Sim) -> String:
@@ -39,5 +40,8 @@ func check(s: Sim) -> String:
 		if r.ended == 0 and not s.houses.has(r.house): return "sin casa %s" % r.name
 		for k in r.res: if is_nan(r.res[k]): return "nan " + k
 	if not s.over and (not s.people.has(s.me) or not s.people[s.me].alive()): return "jugador muerto"
+	for k in s.court.seats: if not s.people.has(s.court.seats[k]): return "consejo " + k
+	for f in s.court.figs: if not s.people.has(f.id): return "figura sin persona"
+	for p in s.provs: if p and p.faith and not s.faith.all.has(p.faith): return "fe inexistente"
 	for e in s.chron: if Chron.line(e).contains("%s"): return "cronica " + e.k
 	return ""

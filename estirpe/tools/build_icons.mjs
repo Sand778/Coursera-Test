@@ -2,6 +2,7 @@
 import fs from 'fs'; import path from 'path'; import {createRequire} from 'module';
 const nm=process.argv[2]; const req=createRequire(path.join(nm,'x.js'));
 const {Resvg}=req('@resvg/resvg-js'); const set=JSON.parse(fs.readFileSync(path.join(nm,'@iconify-json/game-icons/icons.json')));
+Object.setPrototypeOf(set.icons,null); if(set.aliases)Object.setPrototypeOf(set.aliases,null);
 const root=path.join(path.dirname(new URL(import.meta.url).pathname),'..'); const want=new Set();
 const walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name); if(f.isDirectory())walk(p); else if(f.name.endsWith('.gd')){const s=fs.readFileSync(p,'utf8');
   for(const m of s.matchAll(/icon="([a-z0-9-]+)"/g))want.add(m[1]); for(const m of s.matchAll(/Ico\.\w+\("([a-z0-9-]+)"/g))want.add(m[1]); for(const m of s.matchAll(/&"([a-z0-9-]+)"/g))want.add(m[1]);

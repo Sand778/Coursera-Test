@@ -79,7 +79,7 @@ func _uni() -> void:
 	v.add_child(Ui.lab(T.s("Tocado|Headgear"), 18, Ui.DIM)); var hh := Ui.flow(6); v.add_child(hh); var hats: Array = Models.HATS
 	for i in hats.size(): hh.add_child(Ui.btn(T.s(hats[i]), func(): draft.hat = i; fill(), "", "Primary" if int(draft.hat) == i else "Tab"))
 	v.add_child(Ui.btn(T.s("Vestir así al ejército|Dress the army like this"), func(): r.uniform = draft.duplicate(); r.uniform["custom"] = true; s.add_log("uniform", [r.name], false, "shirt"); s.map_changed.emit(); Audio.play("good"); draft = {}; fill(), "shirt", "Primary"))
-func _troop() -> void: var e := G.sim.era; var c: String = G.sim.provs[G.sim.R().capital]._cul; v3.put([[Models.soldier(e, draft, "inf", Folk.IDLE, c, .31), Vector3(-.75, 0, .35), 5.6], [Models.soldier(e, draft, "rng", Folk.IDLE, c, .72), Vector3(.15, 0, .75), 5.6], [Models.soldier(e, draft, "cav" if e > 1 else "inf", Folk.IDLE, c, .55), Vector3(.8, 0, -.5), 5.6 if e < 8 else 3.0], [Models.banner(G.sim.R().flag), Vector3(-.9, 0, -.8)]])
+func _troop() -> void: var e := G.sim.era; var cp: Prov = G.sim.provs[G.sim.R().capital]; var c: String = cp._cul if cp else G.sim.H().cul; v3.put([[Models.soldier(e, draft, "inf", Folk.IDLE, c, .31), Vector3(-.75, 0, .35), 5.6], [Models.soldier(e, draft, "rng", Folk.IDLE, c, .72), Vector3(.15, 0, .75), 5.6], [Models.soldier(e, draft, "cav" if e > 1 else "inf", Folk.IDLE, c, .55), Vector3(.8, 0, -.5), 5.6 if e < 8 else 3.0], [Models.banner(G.sim.R().flag), Vector3(-.9, 0, -.8)]])
 func _flag() -> void:
 	var s := G.sim; var r := s.R()
 	if not s.can_design() and _locked(): return

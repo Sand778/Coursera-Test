@@ -36,6 +36,7 @@ var in_office := true
 var debt := 0
 var last_act := 0
 var mods: Array = []
+var faith := 0             ## religion del gobierno
 
 func alive() -> bool: return ended == 0
 func title() -> String:

@@ -222,6 +222,7 @@ func refresh() -> void:
 					else: var o := s.dip.opinion(r, s.R()) / 100.0; c = Color("b5382f").lerp(Color("c9b46a"), clampf(o + 1, 0, 1)) if o < 0 else Color("c9b46a").lerp(Color("3f9a4a"), clampf(o * 1.6, 0, 1))
 				"terreno": c.a = 0.0
 				"poblacion": c = Color("2a3350").lerp(Color("f0b24a"), clampf(s.pf(p) * p.dev / 60.0, 0, 1))
+				"fe": var f: Dictionary = s.faith.get_(p.faith); c = Color(f.col) if f.size() else Color("6b6258")
 				"nacion": if s.realms.has(p.nat): c = s.realms[p.nat].color
 		elif mode == "poblacion" or mode == "opinion": c = Color(.3, .3, .3, 0)
 		lut_img.set_pixel(i, 0, c)
@@ -231,7 +232,7 @@ func refresh() -> void:
 	# lo caro solo se rehace cuando cambia lo que muestra
 	var kn := 0; var ow := 0
 	for p in s.provs: if p: kn = kn * 31 + int(p.known); ow = ow * 31 + p.owner * 7 + int(p.dev / 6.0) + (50 if p.owner and s.realms[p.owner].capital == p.id else 0) + p.cave * 100
-	var k1 := hash([s.get_instance_id(), kn, s.era, G.settings.quality]); var k2 := hash([k1, ow, s.band.pid if s.nomad() else 0])
+	var k1 := hash([s.get_instance_id(), kn, s.era, G.settings.quality]); var k2 := hash([k1, ow, s.band.pid if s.nomad() else 0, s.calam.last.size(), s.calam.plague.set.hash() if s.calam.plague.size() else 0])
 	if k1 != _k1: _k1 = k1; _seen(); _woods()
 	if k2 != _k2: _k2 = k2; _props()
 	_labels(); _routes(); armies()
@@ -305,6 +306,8 @@ func _props() -> void:
 			var n := Node3D.new(); n.position = Vector3(p._pos.x * SX, maxf(y - .02, to3(p._pos).y), p._pos.y * SX); n.rotation.y = rn.randf() * TAU; n.scale = Vector3.ONE * sc; props.add_child(n); var ms := Mat.model("map%d_%d" % [s.era, 1 if big else 0]); var rg := [0.0, 20.0, 46.0, 170.0]
 			for l in 3: var mi := MeshInstance3D.new(); mi.mesh = ms.lod(l); mi.visibility_range_begin = rg[l]; mi.visibility_range_end = rg[l + 1]; n.add_child(mi)
 		if p.cave == 2: _marker(p, "cave-entrance", Color("ffd98a"))
+	for c in s.calam.last: if s.provs[c.pid].known and s.year - c.y < 5: _marker(s.provs[c.pid], CourtDB.BAD[c.k].icon, Color("ff8a5a"))
+	if s.calam.plague.size(): for q in s.calam.plague.set: if s.provs[q].known: _marker(s.provs[q], "virus", Color("a8e06a"), .8)
 	if s.nomad(): _marker(s.provs[s.band.pid], "campfire", Color("ffb050"), 1.5)
 	if s.era >= 3: _roads()
 

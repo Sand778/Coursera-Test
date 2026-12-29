@@ -198,7 +198,7 @@ const TECHS := [
 ]
 const TECH_COST: Array[float] = [0, 28, 130, 250, 460, 780, 1350, 2700, 5000, 9200, 16500]
 
-const EFF_NAMES := {food="alimento|food",health="salud|health",hunt="caza|hunting",atk="ataque|attack",def="defensa|defence",goods="mercancías|goods",rp="investigación|research",prestige="prestigio|prestige",farm="cosechas|harvests",sea="km de alcance naval|km naval range",stab="estabilidad|stability",mine="minería|mining",trade="comercio|trade",move="velocidad de marcha|march speed",tax="impuestos|taxes",explore="exploración|exploration",build="coste de construcción|building cost",pop="población máxima|maximum population",men="tamaño del ejército|army size",wood="madera|wood",energy="energía|energy",space="alcance espacial|space range"}
+const EFF_NAMES := {food="alimento|food",health="salud|health",hunt="caza|hunting",atk="ataque|attack",def="defensa|defence",goods="mercancías|goods",rp="investigación|research",prestige="prestigio|prestige",farm="cosechas|harvests",sea="km de alcance naval|km naval range",stab="estabilidad|stability",mine="minería|mining",trade="comercio|trade",move="velocidad de marcha|march speed",tax="impuestos|taxes",explore="exploración|exploration",build="coste de construcción|building cost",pop="población máxima|maximum population",men="tamaño del ejército|army size",wood="madera|wood",energy="energía|energy",space="alcance espacial|space range",op="opinión de las demás casas|opinion of other houses",plot="éxito de las intrigas|scheme success",unrest="malestar en tierras conquistadas|unrest in conquered lands",fert="natalidad|birth rate",searange="alcance naval|naval range"}
 
 ## --- maestrias: saberes repetibles cuando ya se conoce todo lo de la era -------
 const MASTERY := {
@@ -292,6 +292,9 @@ const MEM := {
 	aid={w=45, hl=1600, n="%s luchó junto a %s|%s fought beside %s", icon="shield-reflect"},
 	trade={w=14, hl=300, n="%s abrió una ruta comercial con %s|%s opened a trade route with %s", icon="trade"},
 	freed={w=65, hl=2600, n="%s devolvió la libertad a %s|%s gave %s back its freedom", icon="breaking-chain"},
+	relic={w=42, hl=2000, n="%s regaló una reliquia a %s|%s gave a relic to %s", icon="present"},
+	looted={w=-45, hl=2600, n="%s se llevó una reliquia de %s|%s carried off a relic of %s", icon="broken-heart"},
+	relief={w=36, hl=1300, n="%s socorrió a %s en la desgracia|%s helped %s in misfortune", icon="receive-money"},
 	kin={w=30, hl=1500, n="%s y %s comparten sangre|%s and %s share blood", icon="family-tree"},
 	mercy={w=30, hl=900, n="%s perdonó a %s|%s showed mercy to %s", icon="dove"},
 	peace={w=8, hl=200, n="%s y %s firmaron la paz|%s and %s made peace", icon="peace-dove"},
@@ -337,7 +340,7 @@ static func eff_text(e: Dictionary) -> String:
 		var nm: String = T.s(EFF_NAMES[k])
 		var v: float = e[k]
 		if k == "sea": out.append("%d %s" % [int(v), nm])
-		elif k in ["stab", "space"]: out.append("%+d %s" % [int(v), nm])
+		elif k in ["stab", "space", "op"]: out.append("%+d %s" % [int(v), nm])
 		elif k == "build": out.append("%d %% %s" % [-int(roundf(v * 100)), nm])
 		else: out.append("%+d %% %s" % [int(roundf(v * 100)), nm])
 	return ", ".join(out)

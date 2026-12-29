@@ -316,9 +316,10 @@ func peace(w: War, takes: Array, extra := "") -> void:
 	var foe: Realm = s.realms[w.d if w.side(s.pr) == 1 else w.a]
 	for pid in takes:
 		if s.provs[pid].owner == s.pr: continue
-		var ow: Realm = s.realms[s.provs[pid].owner]
+		var ow: Realm = s.realms[s.provs[pid].owner]; var cap: bool = ow.capital == pid and ow.provs.size() > 1
 		s.set_owner(pid, s.pr); s.stats.provinces_taken += 1; s.flags["reign_prov"] = s.flags.get("reign_prov", 0) + 1
 		s.add_log("conquer", [s.provs[pid].both(), s.houses[ow.house].name], true, "conqueror")
+		if cap and s.rng.randf() < .45: var hn: String = s.houses[ow.house].name; s.court.add_relic("", hn, "Tomada de la casa %s al caer %s.|Taken from house %s when %s fell." % [hn, s.provs[pid]._es, hn, s.provs[pid]._en]); s.dip.remember(s.ph, ow.house, "looted")
 	if takes.size(): s.dip.remember(s.ph, foe.house, "took", minf(1.8, .6 + takes.size() * .3)); s.dip.infamy(2.5 * takes.size() * (.4 if w.casus in ["reclaim","kin"] else 1.0))
 	match extra:
 		"tribute": var g := ceilf(30.0 * s.es() * (1.0 + foe.provs.size() * .2)); s.gain("money", g); s.dip.remember(s.ph, foe.house, "tribute")
@@ -334,6 +335,7 @@ func _foe_takes(w: War, foe: Realm) -> void:
 	var occ := occupied(w, -w.side(s.pr)).filter(func(x): return s.provs[x].owner == s.pr)
 	occ.sort_custom(func(a, b): return (1 if a == w.goal else 0) > (1 if b == w.goal else 0))
 	var n := mini(occ.size(), maxi(1, int(-my_score(w) / 22.0)))
+	if occ.slice(0, n).has(s.R().capital): s.court.lose_relic(foe.house)
 	for pid in occ.slice(0, n):
 		s.set_owner(pid, foe.id); s.add_log("lost", [s.provs[pid].both(), s.houses[foe.house].name], true, "broken-shield")
 	if n and occ.size(): s.dip.remember(foe.house, s.ph, "took", minf(1.8, .6 + n * .3))

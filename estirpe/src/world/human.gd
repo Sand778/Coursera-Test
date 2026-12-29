@@ -17,6 +17,33 @@ static func ready_() -> void: if info.is_empty(): info = JSON.parse_string(FileA
 static func res(n: String) -> Resource:
 	if not _m.has(n): var p := "res://gen/human/%s.res" % n; _m[n] = load(p) if ResourceLoader.exists(p) else null
 	return _m[n]
+## ficheros que necesita un personaje, para leerlos en segundo plano antes de montarlo
+static func needs(d: Dictionary) -> Array:
+	ready_(); var o := outfit(d); var of: Dictionary = info.outfit[o]; var l := ["head", of.arm, "eyes", o, o + "_p", o + "_fur", "hair_strand"]; var ord := BROW_F if d.female else BROW_M; var br: int = ord[clampi(int(d.brow_t * ord.size()), 0, ord.size() - 1)]; l.append_array(["brow%d" % br, "browt%d" % (br - 1), "lash%d" % (2 if d.female else 1), "lasht%d" % (1 if d.female else 0), "eye%d" % EYE[clampi(int(round(d.eye_c * 10)), 0, 10)]])
+	if of.leg != "none": l.append(of.leg)
+	if int(d.hair) > 0: l.append("hair%d" % int(d.hair))
+	if int(d.beard) >= 2: l.append("beard%d" % int(d.beard)); l.append("beard%d_ring" % int(d.beard))
+	if hat_name(d): l.append("hat_" + hat_name(d))
+	if d.get("royal", d.hat in [1, 2, 4]) and d.era >= 5 and d.era <= 7 and d.age >= 14: l.append("royal"); l.append("royal_fur")
+	for k in skins(d).slice(0, 3): l.append("skin%d" % k)
+	return l
+## true cuando todo esta en memoria; si no, lo va pidiendo a un hilo
+static func warm(d: Dictionary) -> bool:
+	var ok := true
+	for n: String in needs(d):
+		if _m.has(n): continue
+		var p := "res://gen/human/%s.res" % n
+		if not ResourceLoader.exists(p): _m[n] = null; continue
+		match ResourceLoader.load_threaded_get_status(p):
+			ResourceLoader.THREAD_LOAD_INVALID_RESOURCE: ResourceLoader.load_threaded_request(p); ok = false
+			ResourceLoader.THREAD_LOAD_IN_PROGRESS: ok = false
+			ResourceLoader.THREAD_LOAD_LOADED: _m[n] = ResourceLoader.load_threaded_get(p)
+			_: _m[n] = load(p)
+	return ok
+## [foto joven, foto mayor, foto del otro origen, mezcla de edad, mezcla de origen]
+static func skins(d: Dictionary) -> Array:
+	var g := 1 if d.female else 0; var a: float = d.age; var et := 1 if d.asia > maxf(.45, d.afri) else (2 if d.afri > .45 else 0); var ag := clampf((a - 26.0) / 22.0, 0, 1) + clampf((a - 48.0) / 24.0, 0, 1); var i0 := mini(int(ag), 1); var fr := ag - i0; var et2 := 0 if et else (1 if d.asia > d.afri else 2); var em := clampf(1.0 - absf((d.afri if et == 2 or (et == 0 and et2 == 2) else d.asia) - .45) * 2.2, 0, 1) * .5
+	return [et * 6 + i0 * 2 + g, et * 6 + (i0 + 1) * 2 + g, et2 * 6 + i0 * 2 + g, fr, em]
 static func ramp(l: Array, x: float) -> Color:
 	for i in l.size() - 1: if x <= l[i + 1][0]: return Color(l[i][1]).lerp(Color(l[i + 1][1]), (x - l[i][0]) / (l[i + 1][0] - l[i][0]))
 	return Color(l[-1][1])
@@ -84,8 +111,9 @@ func apply(d: Dictionary) -> void:
 		var i: MeshInstance3D = parts[n]; var me: ArrayMesh = i.mesh
 		for k in me.get_blend_shape_count(): i.set_blend_shape_value(k, w.get(String(me.get_blend_shape_name(k)), 0.0))
 	# piel: hasta tres fotos mezcladas segun origen y edad
-	var g := 1 if d.female else 0; var a: float = d.age; var et := 1 if d.asia > maxf(.45, d.afri) else (2 if d.afri > .45 else 0); var ag := clampf((a - 26.0) / 22.0, 0, 1) + clampf((a - 48.0) / 24.0, 0, 1); var i0 := mini(int(ag), 1); var fr := ag - i0; var et2 := 0 if et else (1 if d.asia > d.afri else 2); var em := clampf(1.0 - absf((d.afri if et == 2 or (et == 0 and et2 == 2) else d.asia) - .45) * 2.2, 0, 1) * .5
-	var m: ShaderMaterial = mats.skin; m.set_shader_parameter("t0", res("skin%d" % (et * 6 + i0 * 2 + g))); m.set_shader_parameter("t1", res("skin%d" % (et * 6 + (i0 + 1) * 2 + g))); m.set_shader_parameter("t2", res("skin%d" % (et2 * 6 + i0 * 2 + g))); m.set_shader_parameter("tw", Vector3((1 - fr) * (1 - em), fr * (1 - em), em))
+	var a: float = d.age; var sk := skins(d)
+	var m: ShaderMaterial = mats.skin; for k in 3: m.set_shader_parameter("t%d" % k, res("skin%d" % sk[k]))
+	m.set_shader_parameter("tw", Vector3((1 - sk[3]) * (1 - sk[4]), sk[3] * (1 - sk[4]), sk[4]))
 	var hc := ramp(HAIRC, d.hair_c); var grey := clampf((a - 38.0) / 34.0, 0, 1); var gh := hc.lerp(Color("a9a49c"), grey * .9)
 	var u := {skin=skin_of(d.skin), hairc=gh, paint=Color(d.c1) if d.mark == 3 else Color("8c2f1c"), shave={0: .62, 11: .85}.get(hr, .92), bald=1.0 if hr == 11 else 0.0, stub={0: 0.0, 1: .75}.get(bd, .55) if a >= 17 else 0.0, freck=d.freck * 1.4, flush=.75 if a < 16 else .5, lipc=.75 if d.female and a > 13 else .25, old=clampf((a - 40) / 40.0, 0, 1), mark=int(d.mark), dead=1.0 if d.get("dead", false) else 0.0}
 	for k in u: m.set_shader_parameter(k, u[k])

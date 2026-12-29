@@ -16,10 +16,10 @@ func _process(_d: float) -> void:
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); slot = a[0]; rn.seed = int(a[1]); seed(int(a[1])); var secs := float(a[2]); G.settings.hints = false; G.settings.battles = true
 	RenderingServer.render_loop_enabled = false   # nada se captura: sin dibujar cubre mucho mas (requiere --fixed-fps 60)
-	get_viewport().disable_3d = true; m = Main.new(); add_child(m)
+	get_viewport().disable_3d = true; Portrait.fake = true; HumanView.still = true; m = Main.new(); add_child(m)
 	while m.screen == null: await get_tree().process_frame
 	await _load(); var y0 := G.sim.year; var t0 := Time.get_ticks_msec(); var stuck := 0
-	for w in ["family","realm","tech","teams","army","houses","market","stock","book","space","store","menu","intro","victory"]:
+	for w in ["family","realm","court","faith","deeds","tech","teams","army","houses","market","stock","book","space","store","menu","intro","victory"]:
 		_g().open(w); await _f(3); note("abre " + w); await _press(4)
 		if is_instance_valid(_g()) and _g().win: _g().win.close()
 		await _f(2)
@@ -36,10 +36,10 @@ func _ready() -> void:
 		stuck = 0; var r := rn.randf()
 		if r < .30: await _press(1)
 		elif r < .55: g._on_prov(rn.randi() % 251, rn.randf() < .25); note("prov")
-		elif r < .62: g.enter_city(_mine()); note("ciudad"); await _f(3); await _city()
+		elif r < .62 and G.sim.R().provs.size(): g.enter_city(_mine()); note("ciudad"); await _f(3); await _city()
 		elif r < .66: g._drop_city(); note("mapa")
 		elif r < .72 and G.sim.armies.size(): g._on_army(G.sim.armies.keys()[rn.randi() % G.sim.armies.size()]); note("ejercito")
-		elif r < .80: var e := InputEventKey.new(); e.keycode = [KEY_F,KEY_R,KEY_T,KEY_G,KEY_E,KEY_C,KEY_M,KEY_B,KEY_L,KEY_X,KEY_SPACE,KEY_ESCAPE][rn.randi() % 12]; e.physical_keycode = e.keycode; e.pressed = true; Input.parse_input_event(e); note("tecla " + OS.get_keycode_string(e.keycode))
+		elif r < .80: var e := InputEventKey.new(); e.keycode = [KEY_F,KEY_R,KEY_T,KEY_G,KEY_E,KEY_C,KEY_M,KEY_B,KEY_L,KEY_X,KEY_K,KEY_J,KEY_H,KEY_SPACE,KEY_ESCAPE][rn.randi() % 15]; e.physical_keycode = e.keycode; e.pressed = true; Input.parse_input_event(e); note("tecla " + OS.get_keycode_string(e.keycode))
 		else: g.set_speed(5); note("tiempo"); await _f(20)
 	var sk := slow.keys(); sk.sort_custom(func(x, y): return slow[x][1] > slow[y][1]); print("  LENTO ", fr, " fotogramas; ", sk.slice(0, 14).map(func(k): return "%s x%d %dms" % [k, slow[k][0], slow[k][1]])); print("  ultimas: ", hist.slice(-9)); print("MONO %s semilla %s: anios %d-%d, %s" % [slot, a[1], y0, G.sim.year if G.sim else -1, n]); get_tree().quit()
 func _g() -> Game: return m.screen as Game

@@ -67,11 +67,11 @@ func update(dt: float) -> void:
 	if ld.dot(Vector3.UP) < .999: sun.basis = Basis.looking_at(-ld, Vector3.UP)
 	var sc := Color("fff2dc").lerp(Color("ff9a52"), dusk * .85); var ov := clampf((cover - .5) * 1.7, 0, 1); flash = maxf(0.0, flash - dt * 4.0)
 	if W == 3 and dt > 0 and rn.randf() < dt * .10: flash = 1.0; get_tree().create_timer(rn.randf_range(.4, 2.0)).timeout.connect(func(): if is_visible_in_tree(): Audio.play("thunder"))
-	sun.light_color = sc.lerp(Color("8fa8d8"), night); sun.light_energy = lerpf(lerpf(1.9, .75, ov) * smoothstep(-.05, .22, h) + .02, .30 * (1.0 - ov * .6), night) + flash * 1.8
+	sun.light_color = sc.lerp(Color("8fa8d8"), night); sun.light_energy = lerpf(lerpf(1.9, .75, ov) * smoothstep(-.07, .15, h) + .02, .30 * (1.0 - ov * .6), night) + flash * 1.8
 	var top := Color("3a72bd").lerp(Color("44506e"), dusk * .6).lerp(Color("76818c"), ov * .85).lerp(Color("060a16"), night); var hor := Color("bcd3e4").lerp(Color("f0a468"), dusk * .75 * (1.0 - ov * .6)).lerp(Color("aeb6bc"), ov * .8).lerp(Color("131c30"), night)
 	top = top.lerp(top * tint, .6); hor = hor.lerp(hor * tint, .6); if space > 0: top = top.lerp(Color("05060d"), space); hor = hor.lerp(Color("141a33"), space)
 	sky.set_shader_parameter("top", top); sky.set_shader_parameter("hor", hor); sky.set_shader_parameter("gnd", hor.darkened(.35)); sky.set_shader_parameter("suncol", sc * (1.0 - ov * .6)); sky.set_shader_parameter("sund", sd); sky.set_shader_parameter("night", night); sky.set_shader_parameter("cover", cover); sky.set_shader_parameter("space", space); sky.set_shader_parameter("drift", fmod(Time.get_ticks_msec() * .0000012 * (1.0 + wind), 100.0))
-	env.ambient_light_color = Color("a9c1e2").lerp(Color("c79a86"), dusk * .5).lerp(Color("b4bcc4"), ov * .7).lerp(Color("3b4c78"), night); env.ambient_light_energy = lerpf(lerpf(.52, .74, ov), .46, night) + flash; env.background_energy_multiplier = 1.0 + flash * .8
+	env.ambient_light_color = Color("a9c1e2").lerp(Color("c2a6b4"), dusk * .6).lerp(Color("b4bcc4"), ov * .7).lerp(Color("3b4c78"), night); env.ambient_light_energy = lerpf(lerpf(.52, .74, ov) + dusk * .26, .46, night) + flash; env.background_energy_multiplier = 1.0 + flash * .8
 	env.fog_light_color = hor.lerp(Color("c8d0d6"), mist * .4 * (1 - night)); env.fog_density = lerpf(.0045, .0016, clampf(dist / 50.0, 0, 1)) * (1.0 + mist * 9.0); env.fog_sky_affect = clampf(mist * .8, .0, .8)
 	for g in [["g_night", night], ["g_snow", snow], ["g_wet", wet if snow < .3 else 0.0], ["g_wind", wind], ["g_autumn", autumn()]]: RenderingServer.global_shader_parameter_set(g[0], g[1])
 	_drops()
@@ -81,7 +81,7 @@ func _drops() -> void:
 		if drops: drops.visible = false
 	else:
 		if drops == null:
-			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; var qm := QuadMesh.new(); mm.mesh = qm; mm.instance_count = [900, 1800, 3200][G.settings.get("quality", 2)]
+			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; var qm := QuadMesh.new(); mm.mesh = qm; mm.instance_count = [900, 1800, 3200, 4800][G.q()]
 			for i in mm.instance_count: mm.set_instance_custom_data(i, Color(rn.randf(), rn.randf(), rn.randf(), rn.randf()))
 			mm.custom_aabb = AABB(Vector3(-200, -50, -200), Vector3(400, 200, 400)); drops = MultiMeshInstance3D.new(); drops.multimesh = mm; dm = ShaderMaterial.new(); dm.shader = load("res://shaders/rain.gdshader"); drops.material_override = dm; drops.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(drops)
 		drops.visible = true; dm.set_shader_parameter("snow", 1.0 if sn else 0.0); dm.set_shader_parameter("amount", am); dm.set_shader_parameter("center", focus)

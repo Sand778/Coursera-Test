@@ -47,6 +47,9 @@ func dialog(title: String, txt: String, opts: Array, w := 620.0) -> Control:
 	v.add_child(Ui.center(Ui.title(title, 28))); if txt: v.add_child(Ui.center(Ui.para(txt, 20, Ui.TEXT, w)))
 	var h := Ui.h(12); h.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(h)
 	for o in opts: h.add_child(Ui.btn(o[0], func(): bg.queue_free(); if o[1] is Callable and o[1].is_valid(): o[1].call(), "", o[2] if o.size() > 2 else ""))
+	for o in opts:   # si la ventana que pregunta desaparece, la pregunta tambien
+		var ow = o[1].get_object() if o[1] is Callable and o[1].is_valid() else null
+		if ow is Node and not ow.is_queued_for_deletion() and ow != self: ow.tree_exiting.connect(bg.queue_free); break
 	root.add_child(bg); if h.get_child_count(): h.get_child(0).grab_focus.call_deferred()
 	return bg
 

@@ -24,5 +24,7 @@ func setup(title: String, sz: Vector2, icon := "", scrolls := true) -> Box:
 	return self
 func _show_in() -> void: frame.create_tween().tween_property(frame, "modulate:a", 1.0, .12)
 func close() -> void: closed.emit(); queue_free()
+## ventana secundaria: se va con la ventana que la abrio
+func under(w: Node) -> Box: w.tree_exiting.connect(queue_free); return self
 func _input(e: InputEvent) -> void:
 	if esc and e.is_action_pressed("ui_cancel") and is_visible_in_tree() and get_parent().get_child(get_parent().get_child_count() - 1) == self: get_viewport().set_input_as_handled(); close()

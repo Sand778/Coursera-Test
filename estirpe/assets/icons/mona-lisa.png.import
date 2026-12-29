@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c84pxceqikvvl"
-path="res://.godot/imported/palm.png-4d51f4e8753dd56272f54c32b049708d.ctex"
+uid="uid://dfarmvky8i3qw"
+path="res://.godot/imported/mona-lisa.png-4c311be0df89ac96cb3faba1f7eaaf56.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/palm.png"
-dest_files=["res://.godot/imported/palm.png-4d51f4e8753dd56272f54c32b049708d.ctex"]
+source_file="res://assets/icons/mona-lisa.png"
+dest_files=["res://.godot/imported/mona-lisa.png-4c311be0df89ac96cb3faba1f7eaaf56.ctex"]
 
 [params]
 

@@ -74,6 +74,8 @@ func opinion_parts(who: Realm, about: Realm, detail := true) -> Array:
 		if lg: l.append(["Palabra de honor|Word of honour", lg])
 		if s.flags.get("infamy", 0.0) > 1: l.append(["Infamia|Infamy", -float(s.flags.infamy)])
 		l.append(["Prestigio|Prestige", minf(14.0, about.res.prestige / 70.0)])
+	var fo := s.faith.opinion(who, about)
+	if fo: l.append(["Misma fe|Same faith" if fo > 0 else "Otra fe|Different faith", fo])
 	if who.gov == about.gov: l.append(["Mismo gobierno|Same government", 4.0])
 	return l
 

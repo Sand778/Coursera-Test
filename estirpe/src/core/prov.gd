@@ -17,6 +17,7 @@ var ruin := 0
 var hist: Array = []       ## [[anio, reino]]
 var known := false
 var city := ""
+var faith := 0             ## religion mayoritaria (0: viejas costumbres)
 ## datos fijos (no se guardan)
 var _es := ""
 var _en := ""

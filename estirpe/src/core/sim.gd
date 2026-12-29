@@ -10,6 +10,7 @@ signal ruler_changed(old_id: int, new_id: int)
 signal victory
 signal finished(kind: String)
 signal map_changed
+signal struck(pid: int, kind: String, fell: Array)
 
 const SAVE_VERSION := 1
 
@@ -48,14 +49,17 @@ var ai: SimAI
 var ev: Events
 var stock: Stock
 var cosmos: Cosmos
+var court: Court
+var faith: Faith
+var calam: Calam
 
 static var world := {}     ## datos fijos del mapa
 
 func _init() -> void:
-	war = SimWar.new(self); dip = SimDip.new(self); ai = SimAI.new(self); ev = Events.new(self); stock = Stock.new(self); cosmos = Cosmos.new(self)
+	war = SimWar.new(self); dip = SimDip.new(self); ai = SimAI.new(self); ev = Events.new(self); stock = Stock.new(self); cosmos = Cosmos.new(self); court = Court.new(self); faith = Faith.new(self); calam = Calam.new(self)
 
 func dispose() -> void:
-	for x in [war, dip, ai, ev, stock, cosmos]: if x: x.s = null
+	for x in [war, dip, ai, ev, stock, cosmos, court, faith, calam]: if x: x.s = null
 
 static func load_world() -> Dictionary:
 	if world.is_empty():
@@ -251,9 +255,9 @@ func mod(r: Realm, k: String) -> float:
 		var t := r.tech
 		var v := 0.0
 		match k:
-			"atk","def": v = .55 * t
+			"atk","def": v = .55 * t + (.06 if era > 1 else 0.0)
 			"move": v = .3 * t
-			"men": v = .1 + (.12 if difficulty == 2 else (-.12 if difficulty == 0 else 0.0))
+			"men": v = .1 + (.07 if era > 1 else 0.0) + (.12 if difficulty == 2 else (-.12 if difficulty == 0 else 0.0))
 			"pop": v = .15 * t
 		return v + float(DB.GOVS[r.gov].eff.get(k, 0.0))
 	if _mods.is_empty(): _build_mods(r)
@@ -274,6 +278,7 @@ func _build_mods(r: Realm) -> void:
 	for l in DB.LAWS: add.call(DB.LAWS[l].o[int(r.laws.get(l, 0))][2])
 	for l in houses[r.house].legacies: add.call(DB.LEGACIES[l].e)
 	for x in r.mods: add.call(x.e)
+	court.mods(m); faith.mods(m)
 	var ru := ruler(r)
 	if ru: m["stab"] = m.get("stab", 0.0) + ru.trait_sum("stab")
 	_mods = m
@@ -674,6 +679,7 @@ func explore_cave(pid: int, quality: float) -> Dictionary:
 	var g := ceilf((10.0 + 26.0 * quality) * (1.0 + .5 * mod(R(), "explore")) * DB.TECH_COST[era] / 28.0 * .6)
 	R().res.rp += g; R().res.prestige += 3
 	add_log("cave", [p.both()], stats.caves == 1, "cave-entrance"); map_changed.emit()
+	if rng.randf() < .3 * quality + .05: court.add_relic("", p.both(), "Hallada al fondo de una cueva pintada en %s.|Found at the back of a painted cave in %s." % [p._es, p._en])
 	return {rp=g}
 
 # ------------------------------------------------------------------ gobierno y leyes
@@ -722,6 +728,7 @@ func stab_target() -> Array:
 	if r.res.food <= 0: l.append(["Hambre|Famine", -18.0])
 	if era >= 8 and r.res.energy <= 0 and r.inc.get("energy", 0.0) < 0: l.append(["Apagones|Blackouts", -10.0])
 	l.append(["Prestigio|Prestige", minf(10.0, r.res.prestige / 100.0)])
+	if r.faith: l.append(["Unidad de fe|Unity of faith", faith.stab()])
 	return l
 
 # ------------------------------------------------------------------ TICK
@@ -736,7 +743,7 @@ func tick() -> void:
 		if r.mods.size() != n: recalc()
 	_player_year(r); _world_year(); _people_year()
 	if over: return
-	ai.year_tick(); war.year_tick(); dip.year_tick(); stock.year_tick(); cosmos.year_tick()
+	ai.year_tick(); war.year_tick(); dip.year_tick(); stock.year_tick(); cosmos.year_tick(); court.year_tick(); faith.year_tick(); calam.year_tick()
 	ev.year_tick()
 	if year % 5 == 0: history.append([year, r.provs.size(), int(_total_pop(r)), int(r.res.prestige), int(r.res.money)])
 	if history.size() > 2400: history = history.slice(history.size() - 2000)
@@ -1014,7 +1021,7 @@ func _succession(old: Person) -> void:
 		if k != "" and rng.randf() < .8: old.nick = N[k][rng.randi() % N[k].size()]
 	great.append({id=old.id, name=old.first, nick=old.nick, from=old.ruled.x, to=year, dna=old.dna, female=old.female, era=era, cause=old.cause, age=old.age(year), tr=old.traits, born=old.born})
 	add_log("death", [old.full(), str(old.age(year)), old.cause], true, "tombstone")
-	flags["reign_prov"] = 0; flags["reign_built"] = stats.built
+	flags["reign_prov"] = 0; flags["reign_built"] = stats.built; court.after_ruler(old)
 	var h := heir_of(old)
 	if h == 0:
 		# una rama menor puede recoger el nombre
@@ -1042,7 +1049,7 @@ func found_branch(person_id: int, pid: int, friendly := true) -> House:
 	var p: Person = people[person_id]
 	var h := make_house(H().cul, ph); var r := make_ai_realm(pid, h.id)
 	r.name = provs[pid].both(); people.erase(r.ruler); r.ruler = p.id; p.house = h.id; p.dynast = false; p.ruled = Vector2i(year, 0)
-	r.founded = year; r.vassal_of = pr if friendly else 0
+	r.founded = year; r.vassal_of = pr if friendly else 0; r.faith = R().faith
 	for k in p.kids: if people.has(k): people[k].house = h.id; people[k].dynast = false
 	# la rama hereda, debilitada, la memoria de la casa madre
 	for o in H().mem:
@@ -1117,7 +1124,7 @@ func save_dict() -> Dictionary:
 		var o := {}
 		for id in get(k): o[id] = get(k)[id].pack()
 		d[k] = o
-	d.stock = stock.pack(); d.cosmos = cosmos.pack()
+	d.stock = stock.pack(); d.cosmos = cosmos.pack(); d.court = court.pack(); d.faith = faith.pack(); d.calam = calam.pack()
 	return d
 
 func load_dict(d: Dictionary) -> bool:
@@ -1131,5 +1138,8 @@ func load_dict(d: Dictionary) -> bool:
 		var o := {}
 		for id in d[pair[0]]: var x: Rec = pair[1].new(); x.unpack(d[pair[0]][id]); o[id] = x
 		set(pair[0], o)
-	stock.unpack(d.stock); cosmos.unpack(d.cosmos); recalc()
+	stock.unpack(d.stock); cosmos.unpack(d.cosmos)
+	if d.has("court"): court.unpack(d.court); faith.unpack(d.faith); calam.unpack(d.calam)
+	recalc()
+	if not d.has("court") and not nomad(): court.fill_auto()      # partidas de versiones anteriores
 	return true

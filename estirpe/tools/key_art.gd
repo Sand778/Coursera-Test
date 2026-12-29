@@ -5,21 +5,21 @@ const SKY := "shader_type sky; uniform vec3 sund; uniform float disc = 0.03; voi
 var r := RandomNumberGenerator.new()
 func _put(m: Mesh, p: Vector3, yaw := 0.0, sc := 1.0) -> MeshInstance3D: var n := MeshInstance3D.new(); n.mesh = m; n.position = p; n.rotation.y = yaw; n.scale = Vector3.ONE * sc; add_child(n); return n
 func _ready() -> void:
-	var a := OS.get_cmdline_user_args(); var plan: String = a[1]; r.seed = 5 if a.size() < 3 else int(a[2]); RenderingServer.render_loop_enabled = false; get_viewport().msaa_3d = Viewport.MSAA_4X; MB.mats()
+	var a := OS.get_cmdline_user_args(); var plan: String = a[1]; r.seed = 5 if a.size() < 3 else int(a[2]); RenderingServer.render_loop_enabled = false; get_viewport().msaa_3d = Viewport.MSAA_4X; Mat.ready()
 	var cam := Camera3D.new(); add_child(cam); cam.far = 400; cam.current = true
 	var sd := Vector3(.115, .062, -1) if plan == "ancho" else (Vector3(1, .10, -.10) if plan == "calle" else Vector3(.92, .13, -.62))
 	var we := WorldEnvironment.new(); var e := Environment.new(); we.environment = e; add_child(we); var sk := Sky.new(); var sm := ShaderMaterial.new(); sm.shader = Shader.new(); sm.shader.code = SKY; sm.set_shader_parameter("sund", sd); sm.set_shader_parameter("disc", .021 if plan == "ancho" else .042); sk.sky_material = sm; e.sky = sk; e.background_mode = Environment.BG_SKY; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color("8f8fc0"); e.ambient_light_energy = .5
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = .95; e.tonemap_white = 5.0; e.ssao_enabled = true; e.ssao_radius = 1.0; e.ssao_intensity = 2.0; e.glow_enabled = true; e.glow_intensity = .55; e.glow_bloom = .08; e.fog_enabled = true; e.fog_sky_affect = .0; e.fog_density = .0016 if plan == "ancho" else .0032; e.fog_light_color = Color("b8643c"); e.fog_sun_scatter = .15; e.adjustment_enabled = true; e.adjustment_saturation = 1.12; e.adjustment_contrast = 1.05
 	var key := DirectionalLight3D.new(); key.light_color = Color("ffc58a"); key.light_energy = 1.35; key.shadow_enabled = true; key.directional_shadow_max_distance = 120; add_child(key); key.look_at_from_position(Vector3.ZERO, Vector3(.55, -.42, -.72) if plan == "ancho" else Vector3(.50, -.45, -.62))
 	var rim := DirectionalLight3D.new(); rim.light_color = Color("ff9a5c"); rim.light_energy = .8; add_child(rim); rim.look_at_from_position(Vector3.ZERO, -sd * Vector3(1, 3.2, 1))
-	# tierra con ondulaciones suaves
-	var nz := FastNoiseLite.new(); nz.seed = 4; nz.frequency = .02; nz.fractal_octaves = 4; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_smooth_group(0); var q := 150; var S := 120.0
-	for j in q + 1:
-		for i in q + 1:
-			var x := (float(i) / q - .5) * 2 * S; var z := (float(j) / q - .5) * 2 * S; var c := Color("c2a566").srgb_to_linear().lerp(Color("6f8a45").srgb_to_linear(), smoothstep(-26, 0, x)).lerp(Color("8f98a0").srgb_to_linear(), smoothstep(16, 30, x)); c = c.darkened(clampf(nz.get_noise_2d(x * 6, z * 6) * .5 + .12, 0, .5)); if absf(z - 5.4) < 1.1: c = c.lerp(Color("b98f5f").srgb_to_linear(), .7)
-			st.set_color(c); st.add_vertex(Vector3(x, _h(nz, x, z), z))
+	# tierra: de sabana a pradera y a losas, con el mismo suelo del juego
+	var nz := FastNoiseLite.new(); nz.seed = 4; nz.frequency = .02; nz.fractal_octaves = 4; var q := 170; var S := 120.0; RenderingServer.global_shader_parameter_set("g_night", .55); RenderingServer.global_shader_parameter_set("g_snow", 0.0); RenderingServer.global_shader_parameter_set("g_autumn", .25)
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_smooth_group(0)
+	for j in q + 1: for i in q + 1: var x := (float(i) / q - .5) * 2 * S; var z := (float(j) / q - .5) * 2 * S; st.add_vertex(Vector3(x, _h(nz, x, z), z))
 	for j in q: for i in q: var k0 := j * (q + 1) + i; for k in [k0, k0 + 1, k0 + q + 1, k0 + 1, k0 + q + 2, k0 + q + 1]: st.add_index(k)
-	st.generate_normals(); var gr := MeshInstance3D.new(); gr.mesh = st.commit(); gr.material_override = MB.mat_m; add_child(gr)
+	st.generate_normals(); var gr := MeshInstance3D.new(); gr.mesh = st.commit(); var gm := Mat.terrain(); gr.material_override = gm; add_child(gr); var im := Image.create_empty(256, 256, false, Image.FORMAT_RGBA8)
+	for y in 256: for x in 256: var wx := (x / 256.0 - .5) * 76.0; var wz := (y / 256.0 - .5) * 76.0; var road := clampf(1.6 - absf(wz - 5.6) * .8, 0, 1); var lot := 1.0 if wz > -16 and wz < 4 and absf(wx) < 33 else 0.0; im.set_pixel(x, y, Color(road if wx > -14 else 0.0, lot * smoothstep(-8.0, 2.0, wx) * .6, (road if wx <= -14 else 0.0) + lot * .45, 0))
+	for kv in [["l_base", Mat.ids["grass"]], ["l_alt", Mat.ids["drygrass"]], ["l_dirt", Mat.ids["dirt_"]], ["l_rock", Mat.ids["rock"]], ["l_road", Mat.ids["cobble"]], ["l_yard", Mat.ids["flag"]], ["t_base", Vector3(1.0, 1.1, .8)], ["t_alt", Vector3(1.1, 1.0, .8)], ["bare", .35], ["shore_y", -99.0], ["peak", 99.0], ["mask_size", 76.0], ["mask", ImageTexture.create_from_image(im)]]: gm.set_shader_parameter(kv[0], kv[1])
 	# diez barrios, uno por era
 	var W := 6.4
 	for er in range(1, 11):
@@ -33,17 +33,17 @@ func _ready() -> void:
 				if row == 0 and l == "gov" and er == 1: l = "home"
 				var z: float = DB.LINES[l].sz; var px := cx - W / 2 + .3 + col * (W - .4) / 3.0; var pz := 2.6 - row * 3.4; _put(Models.building(l, er, i), Vector3(px, .02, pz), 0.0, .92 if z < 3 else .72)
 		if er in [3, 5, 8, 10]: _put(Models.building("wonder", er), Vector3(cx - 1.6, 0, -15.5), 0.0, 1.5)
-		for k in 7: _put(Models.tree(["bush","forest","palm","forest","pine","forest","forest","bush","bush","bush"][er - 1]), Vector3(cx + r.randf_range(-3, 3), 0, r.randf_range(-24, -18) if k < 5 or plan == "ancho" else r.randf_range(8.4, 11.0)), r.randf() * TAU, r.randf_range(.9, 1.6))
+		for k in 7: _put(Models.mesh(["tr_acacia0","tr_acacia1","tr_palm0","tr_cypress0","tr_oak0","tr_oak1","tr_oak2","tr_birch0","tr_cherry0","tr_cherry0"][er - 1]), Vector3(cx + r.randf_range(-3, 3), 0, r.randf_range(-24, -18) if k < 5 or plan == "ancho" else r.randf_range(8.4, 11.0)), r.randf() * TAU, r.randf_range(.9, 1.6))
 	for k in 420:
-		var x := r.randf_range(-100, 100); var z := r.randf_range(-90, -24); _put(Models.tree("pine" if k % 3 else "forest"), Vector3(x, _h(nz, x, z) - .05, z), r.randf() * TAU, r.randf_range(.8, 1.5))
+		var x := r.randf_range(-100, 100); var z := r.randf_range(-90, -24); _put(Models.mesh("tr_pine%d" % (k % 3) if k % 3 else "tr_oak%d" % (k % 2), 1), Vector3(x, _h(nz, x, z) - .05, z), r.randf() * TAU, r.randf_range(.8, 1.5))
 	# la familia camina por todas las eras con la misma bandera
 	var flag := {pat=10, a="8c1f28", b="e0a92e", c="1c1b1e", em="stag-head", ec="efe9da", es=.62, ex=.58, ey=.5}
 	for er in range(1, 11):
 		var cx := (er - 5.5) * W
-		for k in 5: _put(Models.citizen(er, k + er * 3), Vector3(cx - 2.6 + k * 1.15 + r.randf_range(-.2, .2), .0, 5.4 + r.randf_range(-.55, .55)), PI / 2, 2.0)
+		for k in 5:
+			var ci := Models.citizen(er, k + er * 3, "latin", 1); add_child(ci); ci.position = Vector3(cx - 2.6 + k * 1.15 + r.randf_range(-.2, .2), .0, 5.4 + r.randf_range(-.55, .55)); ci.rotation.y = PI / 2; ci.scale = Vector3.ONE * 2.0
 		if er % 2 == 1 or plan != "ancho":
 			var b := _put(Models.banner(flag), Vector3(cx + .9, .0, 5.0), 0.0, 1.0); b.scale = Vector3.ONE * 1.7
-	for i in 3: var sh := MB.new() if false else null
 	match plan:
 		"ancho": cam.fov = 13.0; cam.position = Vector3(0, 6.0, 72); cam.look_at(Vector3(0, 5.9, 0))
 		"calle": cam.fov = 44; cam.position = Vector3(-36, 4.6, 8.6); cam.look_at(Vector3(-8, 5.2, 0.5))

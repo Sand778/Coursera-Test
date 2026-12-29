@@ -24,6 +24,10 @@ const TX := {
 	election=["%s gana las elecciones.|%s wins the election.", "vote"], election_lost=["%s pierde las elecciones; la familia pasa a la oposición.|%s loses the election; the family goes into opposition.", "vote"],
 	launch=["despega una misión hacia %s.|a mission lifts off for %s.", "rocket"], colony=["se funda la colonia de %s. La casa %s vive bajo otro cielo.|the %s colony is founded. House %s lives under another sky.", "flag-objective"], mission_lost=["se pierde el contacto con la misión a %s.|contact is lost with the mission to %s.", "death-skull"],
 	v33=["un tercio del mundo responde a la casa %s.|a third of the world answers to house %s.", "planet-conquest"], ten=["diez mil años después, la casa %s sigue aquí.|ten thousand years later, house %s is still here.", "galaxy"], end=["se apaga la casa %s.|house %s is extinguished.", "death-skull"],
+	figure=["llega a la corte %s, %s.|%s arrives at court: %s.", "star-formation"], figact=["%s deja su legado: %s.|%s leaves a legacy: %s.", "laurels-trophy"], relic=["la casa guarda un nuevo tesoro: %s.|the house keeps a new treasure: %s.", "gem-pendant"],
+	relic_sold=["se vende %s.|%s is sold.", "cash"], relic_gift=["%s viaja como regalo a la casa %s.|%s travels as a gift to house %s.", "present"], relic_lost=["se pierde %s; ahora está en manos de la casa %s.|%s is lost; it is now in the hands of house %s.", "broken-heart"],
+	faith=["%s funda una nueva fe: %s.|%s founds a new faith: %s.", "holy-symbol"], convert=["%s abraza una nueva fe: %s.|%s embraces a new faith: %s.", "holy-symbol"], reform=["un concilio reforma %s: %s.|a council reforms %s: %s.", "holy-symbol"], fsplit=["cisma en %s: nace %s.|schism in %s: %s is born.", "cracked-shield"],
+	calam=["desastre: %s en %s.|disaster: %s in %s.", "earth-crack"], plague=["%s alcanza %s.|%s reaches %s.", "virus"], plague_end=["%s se apaga tras cruzar %s provincias.|%s burns out after crossing %s provinces.", "medical-pack"], feat=["se cumple una hazaña que se contará siempre: %s.|a deed is done that will always be told: %s.", "laurels-trophy"],
 	exile=["la familia pierde su última tierra y se refugia en %s.|the family loses its last land and takes refuge in %s.", "footprint"], deed=["%s|%s", "quill-ink"],
 }
 static func icon(k: String) -> String: return TX.get(k, ["", "info"])[1]
@@ -60,7 +64,7 @@ static func close_chapter(s: Sim, ch: int) -> void:
 	if ch == 1 and k == "peace": k = "first"
 	var major := es.filter(func(e): return e.m)
 	# un capitulo largo se resume: se conservan los hechos mayores y una muestra de los menores
-	var minor := es.filter(func(e): return not e.m and e.k in ["birth","cave","settle","route","tech","assim","palace","law","siege","peace"])
+	var minor := es.filter(func(e): return not e.m and e.k in ["birth","cave","settle","route","tech","assim","palace","law","siege","peace","figure","faith"])
 	while minor.size() > 40: minor.remove_at((minor.size() * 7) % minor.size() if minor.size() % 2 else minor.size() / 2)
 	while major.size() > 110:
 		var i := -1

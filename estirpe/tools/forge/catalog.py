@@ -34,8 +34,8 @@ def jobs():
     return J
 _j = jobs
 def jobs():
-    import ships, units, veg, folk
+    import ships, units, veg, folk, relics
     J = _j()
     def add(n, f, *a): J.append((n, f, a, zlib.crc32(n.encode()) & 0xffff, 0))
-    for n, f, a in units.LIST + veg.LIST + folk.LIST: add(n, f, *a)
+    for n, f, a in units.LIST + veg.LIST + folk.LIST + relics.LIST: add(n, f, *a)
     return J

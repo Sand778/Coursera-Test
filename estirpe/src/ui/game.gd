@@ -2,9 +2,9 @@ class_name Game
 extends Control
 ## Pantalla de juego: tiempo, barra superior, navegacion, avisos, panel lateral y ventanas.
 const SPD := [0.0, .7, 2.5, 6.0, 14.0, 24.0]
-const NAV := [["family","family-tree","Familia|Family",KEY_F,1], ["realm","throne-king","Reino|Realm",KEY_R,1], ["tech","book-cover","Saberes|Knowledge",KEY_T,1], ["teams","three-friends","Equipos|Teams",KEY_G,1],
-	["army","crossed-swords","Ejércitos|Armies",KEY_E,1], ["houses","shaking-hands","Casas|Houses",KEY_C,1], ["market","trade","Comercio|Trade",KEY_M,1], ["stock","chart","Bolsa|Exchange",KEY_B,6], ["book","open-book","Libro|Book",KEY_L,1], ["space","galaxy","Espacio|Space",KEY_X,8]]
-const MODES := [["politico","flying-flag","Mapa político|Political map"],["opinion","shaking-hands","Relaciones|Relations"],["nacion","three-friends","Identidad de los pueblos|Peoples' identity"],["poblacion","village","Población y desarrollo|Population and development"],["terreno","mountains","Terreno|Terrain"]]
+const NAV := [["family","family-tree","Familia|Family",KEY_F,1], ["realm","throne-king","Reino|Realm",KEY_R,1], ["court","crown","Corte|Court",KEY_K,1], ["tech","book-cover","Saberes|Knowledge",KEY_T,1], ["teams","three-friends","Equipos|Teams",KEY_G,1],
+	["army","crossed-swords","Ejércitos|Armies",KEY_E,1], ["houses","shaking-hands","Casas|Houses",KEY_C,1], ["market","trade","Comercio|Trade",KEY_M,1], ["faith","holy-symbol","Creencias|Beliefs",KEY_J,2], ["stock","chart","Bolsa|Exchange",KEY_B,6], ["book","open-book","Libro|Book",KEY_L,1], ["deeds","laurels-trophy","Hazañas|Deeds",KEY_H,1], ["space","galaxy","Espacio|Space",KEY_X,8]]
+const MODES := [["politico","flying-flag","Mapa político|Political map"],["opinion","shaking-hands","Relaciones|Relations"],["nacion","three-friends","Identidad de los pueblos|Peoples' identity"],["fe","holy-symbol","Creencias|Beliefs"],["poblacion","village","Población y desarrollo|Population and development"],["terreno","mountains","Terreno|Terrain"]]
 var map: WorldMap
 var win: Box
 var s: Sim
@@ -34,7 +34,7 @@ func _ready() -> void:
 	alerts = Ui.h(8); alerts.set_anchors_preset(Control.PRESET_CENTER_TOP); alerts.grow_horizontal = Control.GROW_DIRECTION_BOTH; alerts.offset_top = 104; hud.add_child(alerts)
 	log_box = Ui.v(5); log_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); log_box.grow_vertical = Control.GROW_DIRECTION_BEGIN; log_box.offset_left = 112; log_box.offset_bottom = -18; log_box.custom_minimum_size.x = 430; log_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.add_child(log_box)
 	goals = Ui.panel(); goals.position = Vector2(112, 104); goals.custom_minimum_size.x = 370; hud.add_child(goals)
-	for c in [[s.toast, _toast], [s.chapter_done, func(n): pending.push_front(["chapter", n])], [s.ruler_changed, func(o, n): pending.append(["succession", [o, n]])], [s.victory, func(): pending.append(["victory", null])], [s.finished, func(k): pending.append(["over", k])], [s.map_changed, func(): map.dirty = true], [s.war.battle_started, func(b): pending.push_front(["battle", b])]]: c[0].connect(c[1])
+	for c in [[s.toast, _toast], [s.chapter_done, func(n): pending.push_front(["chapter", n])], [s.ruler_changed, func(o, n): pending.append(["succession", [o, n]])], [s.victory, func(): pending.append(["victory", null])], [s.finished, func(k): pending.append(["over", k])], [s.map_changed, func(): map.dirty = true], [s.struck, _struck], [s.war.battle_started, func(b): pending.push_front(["battle", b])]]: c[0].connect(c[1])
 	map.province_clicked.connect(_on_prov); map.army_clicked.connect(_on_army); tree_exiting.connect(func(): map.province_clicked.disconnect(_on_prov); map.army_clicked.disconnect(_on_army); _drop_city(); map.active = true; map.visible = true)
 	Audio.music("era%d" % s.era); Audio.ambient("mar"); refresh()
 	if s.year == 1: open.call_deferred("intro")
@@ -60,7 +60,7 @@ func _nav_fill() -> void:
 	nav_box.set_meta("e", s.era * 10 + int(s.nomad())); Ui.clear(nav_box)
 	for n in NAV:
 		if s.era < n[4]: continue
-		var b := Ui.btn("", func(): open(n[0]), "", "", "%s (%s)" % [T.s(n[2]), OS.get_keycode_string(n[3])]); b.custom_minimum_size = Vector2(90, 66); var v := Ui.v(0); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.mouse_filter = Control.MOUSE_FILTER_IGNORE; Ui.full(v); b.add_child(v); var i := Ui.ico(n[1], 32, Color("ecd9a8")); i.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; i.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(i); v.add_child(Ui.center(Ui.lab(T.s(n[2]), 15))); nav_box.add_child(b)
+		var b := Ui.btn("", func(): open(n[0]), "", "", "%s (%s)" % [T.s(n[2]), OS.get_keycode_string(n[3])]); b.custom_minimum_size = Vector2(90, 58); var v := Ui.v(-2); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.mouse_filter = Control.MOUSE_FILTER_IGNORE; Ui.full(v); b.add_child(v); var i := Ui.ico(n[1], 28, Color("ecd9a8")); i.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; i.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(i); v.add_child(Ui.center(Ui.lab(T.s(n[2]), 15))); nav_box.add_child(b)
 	var st := Ui.btn("", func(): open("store"), "", "Ghost", T.s("Tienda|Store")); st.custom_minimum_size = Vector2(90, 44); st.icon = Ico.tex("shop"); st.expand_icon = true; st.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; st.visible = Platform.store_ready(); nav_box.add_child(st)
 func _modes() -> void:
 	var h := Ui.h(4); h.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); h.grow_horizontal = Control.GROW_DIRECTION_BEGIN; h.grow_vertical = Control.GROW_DIRECTION_BEGIN; h.offset_right = -16; h.offset_bottom = -16; hud.add_child(h); top.modes = h
@@ -69,6 +69,12 @@ func _modes() -> void:
 func _mode_sel() -> void:
 	for i in MODES.size(): top.modes.get_child(i).modulate = Color(1.25, 1.1, .75) if map.mode == MODES[i][0] else Color(.8, .78, .74)
 
+func _struck(p: int, k: String, _f: Array) -> void:
+	## se oye y se ve: temblor si la ciudad esta abierta, marca en el mapa si no
+	map.dirty = true
+	if s.provs[p].owner != s.pr: return
+	Audio.play("thunder" if k in ["huracan","inundacion","solar"] else "fall")
+	if city and city.pid == p: city.shake = 1.4; city.refresh()
 func set_speed(i: int) -> void:
 	if win: held = i; return
 	if i > 0: G.last_speed = i
@@ -117,6 +123,9 @@ func alert_list() -> Array:
 	for t in DB.techs_of(s.era): if s.can_research(t[0]) == "": l.append(["book-cover", "Puedes investigar un nuevo saber|You can research new knowledge", func(): open("tech"), false]); break
 	var un := r.provs.filter(func(x): return s.provs[x].unrest > 50)
 	if un.size(): l.append(["torch", T.f("Descontento en %d provincias: %s|Unrest in %d provinces: %s", [un.size(), s.provs[un[0]].name()]), func(): focus(un[0]), false])
+	if not s.nomad() and not s.court.auto and s.court.seats.size() < 5 and CourtDB.SEATS.keys().any(func(k): return not s.court.seats.has(k) and s.court.candidates(k).any(func(p): return s.court.seat_of(p.id) == "")): l.append(["throne-king", "Hay puestos vacantes en tu consejo|There are vacant seats on your council", func(): open("court"), false])
+	if s.era >= 2 and r.faith == 0 and s.faith.can_found() == "": l.append(["holy-symbol", "Puedes fundar una fe|You can found a faith", func(): open("faith"), false])
+	if s.calam.plague.size() and r.provs.any(func(x): return s.calam.sick(x)): l.append(["virus", T.f("%s recorre tus tierras|%s is crossing your lands", [T.s(s.calam.plague.n)]), func(): focus(r.provs.filter(func(x): return s.calam.sick(x))[0]), true])
 	if r.debt > 0: l.append(["cash", T.f("Deuda: %s|Debt: %s", [T.num(r.debt)]), func(): open("market"), false])
 	return l
 func _alerts() -> void:
@@ -131,6 +140,7 @@ func goal_list() -> Array:
 	if e == 1: l.append(["Gana tu primera guerra|Win your first war", s.stats.wars_won > 0]); l.append(["Explora una cueva|Explore a cave", s.stats.caves > 0])
 	elif e < 10: l.append(["Levanta la maravilla de la era|Raise the wonder of the age", r.provs.any(func(x): return s.provs[x].blds.any(func(b): return b.l == "wonder" and b.e == e))])
 	if e >= 3: l.append([T.f("Rutas comerciales: %d de %d|Trade routes: %d of %d", [r.routes.size(), s.dip.max_routes()]), r.routes.size() >= s.dip.max_routes()])
+	for d in CourtDB.deeds_of(e): if l.size() < 6: var ok: bool = s.court.deeds.has(d[0]); l.append(["%s: %s|%s: %s" % [d[2].split("|")[0], d[3].split("|")[0], d[2].split("|")[1], d[3].split("|")[1]], ok])
 	if e >= 8: l.append([T.f("Colonias espaciales: %d|Space colonies: %d", [s.cosmos.own.size()]), s.cosmos.own.size() >= (e - 7) * 5])
 	return [DB.ERAS[e].n, l]
 func _goals() -> void:
@@ -196,6 +206,9 @@ func open(n: String, arg = null) -> void:
 		"person": b = WinFamily.new(int(arg))
 		"wed": b = WinWed.new(int(arg))
 		"realm": b = WinRealm.new()
+		"court": b = WinCourt.new(int(arg) if arg else 0)
+		"faith": b = WinFaith.new()
+		"deeds": b = WinDeeds.new()
 		"tech": b = WinTech.new()
 		"teams": b = WinTeams.new()
 		"army": b = WinArmy.new(int(arg) if arg else 0)
@@ -258,7 +271,7 @@ func _panel(soft := false) -> void:
 
 # ------------------------------------------------------------------ ciudad
 func enter_city(p: int) -> void:
-	if s.provs[p].owner != s.pr: return
+	if s.provs[p] == null or s.provs[p].owner != s.pr: return
 	deselect(); Audio.play("page"); Audio.ambient("tierra"); map.active = false; map.visible = false
 	if city == null: city = City.new(); Main.me.add_child(city)
 	city.open(p); alerts.visible = false; goals.visible = false; top.modes.visible = false; log_box.offset_left = 460

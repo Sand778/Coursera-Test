@@ -5,6 +5,7 @@ signal picked(i: int)      ## indice de edificio o -1
 signal placed
 var pid := 0
 var cam: Camera3D
+var shake := 0.0            ## temblor de camara tras una calamidad
 var yaw := .6
 var dist := 26.0
 var tdist := 26.0
@@ -109,7 +110,7 @@ func _tuft(ter: String, rn: RandomNumberGenerator) -> String:
 
 func refresh() -> void:
 	if town == null or G.sim == null: return
-	var p := G.sim.provs[pid]; var g := str(p.blds.hash(), G.sim.era)
+	var p := G.sim.provs[pid]; var rub := G.sim.calam.last.filter(func(c): return c.pid == pid and c.f.size()); var g := str(p.blds.hash(), G.sim.era, rub.size())
 	if g == sig: return
 	sig = g; town.queue_free(); town = Node3D.new(); add_child(town); nodes.clear(); lights.clear()
 	var smoke := []; var lamps := []
@@ -126,6 +127,13 @@ func refresh() -> void:
 			if absi(c.x - e.x) > absi(c.y - e.y): c.x += signi(e.x - c.x)
 			else: c.y += signi(e.y - c.y)
 			if not occ.has(c): roads[c] = true
+	for c in rub: for f in c.f:       # escombros donde cayeron edificios
+		var z: float = f[2]; var free := true
+		for x in f[2]: for y in f[2]: free = free and not occ.has(Vector2i(f[0] + x, f[1] + y))
+		if not free: continue
+		for x in f[2]: for y in f[2]: occ[Vector2i(f[0] + x, f[1] + y)] = true; roads.erase(Vector2i(f[0] + x, f[1] + y))
+		var nm := "ruina%d" % (0 if f[3] <= 3 else (1 if f[3] <= 6 else 2)); var n := Models.lodded(nm, 20.0 + 8.0 * q_()); n.position = to3(f[0] + z / 2, f[1] + z / 2); n.rotation.y = f[0] * 1.7 + f[1]; n.scale = Vector3.ONE * maxf(.55, z / 2.0); town.add_child(n)
+		for m in Mat.marks(nm): smoke.append([m[0], n.transform * Vector3(m[1], m[2], m[3]), f[3], ""])
 	_paint(p, roads); _meadow(p, occ, roads); _people(p, roads); _traffic(roads); _puffs(smoke); _lamps(lamps)
 
 ## pinta calles, patios y sombra de contacto en la mascara del terreno
@@ -273,7 +281,8 @@ func _process(dt: float) -> void:
 		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): mv.y += 1
 	tfocus += Vector3(mv.x, 0, mv.y).rotated(Vector3.UP, yaw) * dt * dist * .7; tfocus.x = clampf(tfocus.x, -14, 14); tfocus.z = clampf(tfocus.z, -14, 14)
 	var k := 1.0 - exp(-dt * 8.0); dist = lerpf(dist, tdist, k); focus = focus.lerp(tfocus, k)
-	var pt := lerpf(.24, .92, smoothstep(2.0, 34.0, dist)); cam.position = focus + Vector3(sin(yaw) * cos(pt), sin(pt), cos(yaw) * cos(pt)) * dist; cam.look_at(focus + Vector3(0, lerpf(.25, .6, clampf(dist / 12.0, 0, 1)), 0))
+	var pt := lerpf(.24, .92, smoothstep(2.0, 34.0, dist)); cam.position = focus + Vector3(sin(yaw) * cos(pt), sin(pt), cos(yaw) * cos(pt)) * dist; if shake > 0.0: shake = maxf(0.0, shake - dt * .55); cam.position += Vector3(sin(shake * 91.0), sin(shake * 73.0 + 1.0), sin(shake * 83.0 + 2.0)) * shake * shake * dist * .012
+	cam.look_at(focus + Vector3(0, lerpf(.25, .6, clampf(dist / 12.0, 0, 1)), 0))
 	stage.focus = focus; stage.dist = dist; stage.update(dt); _live(dt, k)
 func _live(dt: float, k: float) -> void:
 	var l := 0 if dist < 12.0 else (1 if dist < 26.0 else 2)

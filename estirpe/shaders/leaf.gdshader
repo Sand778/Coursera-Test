@@ -19,7 +19,7 @@ void vertex() {
 	VERTEX += (vec4(d, 0.0) * MODEL_MATRIX).xyz / max(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), .001);
 	float h = fract(sin(dot(floor(o.xz * 7.0), vec2(12.9898, 78.233))) * 43758.5453); up = normalize(mat3(MODEL_MATRIX) * NORMAL).y;
 	tint = COLOR.rgb * COLOR.rgb * 4.0 * mix(.82, 1.18, h);
-	if ((layer > 3.5 && layer < 6.5) || layer > 14.5) { NORMAL = normalize(mix(NORMAL, inverse(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0) * length(MODEL_MATRIX[0].xyz), .85)); tint *= mix(vec3(1.0), vec3(1.55, 1.35, 1.15), 1.0); up = 1.0; }   // la hierba recibe la misma luz que el suelo
+	if ((layer > 3.5 && layer < 6.5) || layer > 14.5) { NORMAL = normalize(mix(NORMAL, inverse(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0) * length(MODEL_MATRIX[0].xyz), .85)); tint *= vec3(2.0, 1.75, 1.35); up = 1.0; }   // la hierba recibe la misma luz que el suelo
 	// otono: solo las copas de hoja caduca (capas 0, 1 y 10)
 	float dec = (layer < 1.5 || abs(layer - 10.0) < .5) ? 1.0 : 0.0;
 	vec3 au = mix(vec3(2.6, .95, .35), vec3(2.3, 1.5, .4), fract(h * 7.3)); tint *= mix(vec3(1.0), au, g_autumn * dec * smoothstep(.0, .5, h + g_autumn - .35));
@@ -28,7 +28,7 @@ void fragment() {
 	vec4 a = texture(ta, vec3(UV, layer)); vec2 n = texture(tn, vec3(UV, layer)).rg;
 	vec3 c = a.rgb * tint; float s = smoothstep(.25, .7, up * .8 + a.g * .4) * g_snow; c = mix(c, vec3(.86, .9, .95), s * .85);
 	ALBEDO = c * mix(1.0, .8, g_wet); ALPHA = a.a; ALPHA_SCISSOR_THRESHOLD = .42; ALPHA_ANTIALIASING_EDGE = .3; ALPHA_TEXTURE_COORDINATE = UV * vec2(512.0);
-	ROUGHNESS = mix(.72, .42, g_wet); SPECULAR = .3; if (!FRONT_FACING && !((layer > 3.5 && layer < 6.5) || layer > 14.5)) NORMAL = -NORMAL;
+	ROUGHNESS = mix(.72, .42, g_wet); SPECULAR = .3; if (!FRONT_FACING) NORMAL = -NORMAL;   // el motor ya la invirtio en la cara trasera: se deshace
 	NORMAL_MAP = vec3(n, 1.0); NORMAL_MAP_DEPTH = .7;
-	AO = COLOR.a; AO_LIGHT_AFFECT = .6; BACKLIGHT = c * .45 * COLOR.a;
+	AO = ((layer > 3.5 && layer < 6.5) || layer > 14.5) ? mix(COLOR.a, 1.0, .75) : COLOR.a; AO_LIGHT_AFFECT = .6; BACKLIGHT = c * .45 * COLOR.a;
 }

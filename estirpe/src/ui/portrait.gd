@@ -8,6 +8,7 @@ static var queue: Array = []
 static var studio: Studio
 static var ph: Texture2D
 var key := ""
+static var fake := false    ## solo para pruebas sin tarjeta grafica: guarda la silueta en vez de dibujar
 
 ## Cola de retratos: dos estudios 3D se reparten el trabajo sin frenar el juego.
 class Studio extends Node:
@@ -24,7 +25,9 @@ class Studio extends Node:
 					im.convert(Image.FORMAT_RGBA8); im.generate_mipmaps(); var tx := ImageTexture.create_from_image(im); Portrait._store(cur[i][0], tx)
 					for w in cur[i][2]: if is_instance_valid(w) and w.key == cur[i][0]: w.texture = tx
 				cur[i] = []
-			if Portrait.queue.size():
+			if Portrait.fake: for q in Portrait.queue: Human.weights(q[1]); Portrait._store(q[0], Portrait._silhouette())
+			if Portrait.fake: Portrait.queue.clear()
+			if Portrait.queue.size() and Human.warm(Portrait.queue[0][1]):
 				if st.size() <= i: st.append(Studio3D.new(Portrait.SZ)); add_child(st[i])
 				st[i].size = Portrait.SZ * (1 if G.settings.quality == 0 else 2); cur[i] = Portrait.queue.pop_front(); st[i].pose(cur[i][1], cur[i][1].yaw); st[i].render_target_update_mode = SubViewport.UPDATE_ONCE; wait[i] = 2
 

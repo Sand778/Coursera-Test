@@ -76,4 +76,8 @@ func step(p: PackedStringArray) -> void:
 			var old: Dictionary = G.sim.R().res.duplicate()
 			for q in G.sim.R().res: G.sim.R().res[q] = 1e9
 			print("modernizados ", G.sim.upgrade_all(m.screen.city.pid)); G.sim.R().res = old; m.screen.city.refresh(); m.screen.cityui.fill(); await frames(6)
+		"mode": m.screen.map.mode = p[1]; m.screen.map.dirty = true; m.screen._mode_sel(); await frames(4)
+		"quake":   # calamidad en la capital
+			var c := G.sim.provs[G.sim.R().capital]; G.sim.calam.strike(p[1], c); G.sim.calam.last[-1].f = G.sim.calam.last[-1].f; await frames(3)
+		"relics": for k in CourtDB.RELICS: if G.sim.court.relics.size() < 12: G.sim.court.add_relic(k, "Karun", "Hallada en una cueva.|Found in a cave.")
 		"wait": await get_tree().create_timer(float(p[1])).timeout

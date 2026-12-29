@@ -57,6 +57,15 @@ func play() -> void:
 			var act: String = ["gift","trade","ally","tribute","vassal","murder","steal","amends","insult"][r.randi() % 9]
 			if s.dip.blocked(act, o) == "": s.dip.act(act, o)
 			if R.stab > 55 and s.dip.blocked("war", o) == "" and R.strength > o.strength * 1.2 and R.res.food > 60 * s.es() and r.randf() < .5: s.war.declare(R, o, s.war.casus_for(R, o)[0][0])
+	if y % 9 == 0:
+		var C := s.court; var F := s.faith
+		if F.can_found() == "" and R.faith == 0: F.found(F.random_name(), "sun", "d9b25f", F._tenets(3))
+		elif R.faith == 0 and F.all.size() and r.randf() < .1: F.adopt(F.all.keys()[r.randi() % F.all.size()])
+		if R.faith: var t := F.targets(); if t.size(): F.mission(t[0])
+		if C.figs.size() >= C.fig_max() and r.randf() < .3: C.act(C.figs[0].id)
+		if C.relics.size() > 20: C.sell(C.relics[r.randi() % C.relics.size()].id)
+		elif C.relics.size() > 3 and r.randf() < .1: var al := s.alive_realms().filter(func(o): return not o.player); if al.size(): C.give(C.relics[-1].id, al[r.randi() % al.size()].house)
+		for k in C.kids(): if not C.edu.has(k.id): C.edu[k.id] = DB.SKILLS.keys()[r.randi() % 5]; C.tutor = k.id
 	if y % 100 == 0:
 		for g in ["empire","kingdom","democracy","technocracy"]: if s.gov_block(g) == "": s.set_gov(g); break
 		var l: String = DB.LAWS.keys()[r.randi() % 5]; s.set_law(l, r.randi() % 3)

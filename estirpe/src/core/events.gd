@@ -26,7 +26,7 @@ func _ctx(cond: String) -> Dictionary:
 	## comprueba la condicion y reune los nombres que usara el texto; {} = no aplicable
 	var me := s.ME(); var r := s.R(); var c := {ok=true, house=0, kid=0, sib=0, g=[]}
 	var nomad := s.nomad()
-	if cond != "nomad" and nomad and cond in ["coast","abs","grudge","bond","house","space"]: return {}
+	if cond != "nomad" and nomad and cond in ["coast","abs","grudge","bond","house","space","relic","figure","faith","court"]: return {}
 	match cond:
 		"nomad": if not nomad: return {}
 		"spouse": if me.spouse == 0 or me.age(s.year) > 45: return {}
@@ -61,6 +61,13 @@ func _ctx(cond: String) -> Dictionary:
 		"coast": if not r.provs.any(func(x): return s.provs[x].coastal()): return {}
 		"abs": if not DB.GOVS[r.gov].abs: return {}
 		"space": if s.cosmos.own.is_empty(): return {}
+		"relic":
+			if s.court.relics.is_empty(): return {}
+			var q: Dictionary = s.court.relics[s.rng.randi() % s.court.relics.size()]; c.rel = q.id; c.rel_n = q.n
+		"figure":
+			if s.court.figs.is_empty(): return {}
+			c.fig = s.court.figs[s.rng.randi() % s.court.figs.size()].id
+		"faith": if r.faith == 0: return {}
 		"minor": if me.age(s.year) >= 15 or me.age(s.year) < 5: return {}
 		"old": if me.age(s.year) < DB.TECHS.size() * 0 + int(s.LIFE[s.era]) + 6: return {}
 	if c.house == 0:
@@ -79,6 +86,7 @@ func _fmt(txt: String, c: Dictionary) -> String:
 	for i in parts.size():
 		var old := T.lang; T.lang = i
 		var d := {me=s.ME().first, sp=s.people[s.ME().spouse].first if s.people.has(s.ME().spouse) else "—", prov=p.name(), cap=s.work_province().name(), kid=s.people[c.kid].first if s.people.has(c.kid) else ("un niño" if i == 0 else "a child"), sib=s.people[c.sib].first if s.people.has(c.sib) else "—", house=s.houses[c.house].name if s.houses.has(c.house) else "—", good=T.s(DB.GOODS[p.good].n).to_lower(), gago0=str(s.year - 1)}
+		d["rel"] = T.s(c.get("rel_n", "—")); d["fig"] = s.people[c.fig].first if s.people.has(c.get("fig", 0)) else "—"; d["fe"] = s.faith.title(r.faith)
 		if c.g.size():
 			d["gy"] = str(c.g[1]); d["gago"] = str(s.year - int(c.g[1]))
 			var doer: House = s.houses.get(int(c.g[3])); var other: House = s.H() if int(c.g[3]) == c.house else s.houses[c.house]
@@ -97,6 +105,7 @@ func _who(cond: String, c: Dictionary) -> int:
 		if h.realm and s.realms.has(h.realm): return s.realms[h.realm].ruler
 	if cond in ["kid","kid_single"]: return c.kid
 	if cond == "sibling": return c.sib
+	if cond == "figure": return c.fig
 	if cond == "spouse": return s.ME().spouse
 	return s.me
 func ask(ev: Dictionary) -> void:
@@ -199,6 +208,16 @@ func _fx(k: String, c: Dictionary) -> void:
 			if s.people.has(c.kid):
 				var p: Person = s.people[c.kid]; var q := s.make_person(0, s.DB_cul(p), not p.female, p.born + 1); s.marry(p, q)
 				if k == "kid_run": s.R().stab -= 2; p.bastard = true
+		"rebuild": s.calam.rebuild(c.pid)
+		"relief": s.stats["relief"] = s.stats.get("relief", 0) + 1
+		"quarantine": s.calam.quar = s.year + 10
+		"hospitals": if s.calam.plague.size(): s.calam.plague.sev *= .55
+		"relic_gone": s.court.relics = s.court.relics.filter(func(x): return x.id != c.get("rel", 0)); s.add_log("relic_lost", [c.get("rel_n", "—"), s.houses[c.house].name if s.houses.has(c.house) else "—"], false, "broken-heart")
+		"relic_given": s.court.give(c.get("rel", 0), c.house)
+		"relic_new": var pv := s.provs[c.pid]; s.court.add_relic("", pv.both(), "Desenterrada en %s.|Unearthed in %s." % [pv._es, pv._en])
+		"figure_gone": s.court.dismiss(c.get("fig", 0))
+		"figure_new": if s.court.figs.size() < s.court.fig_max() + 1: s.court.arrive()
+		"faith_spread": s.faith.sermon()
 		"democracy": if s.era >= 7: s.R().res.prestige += s.gov_cost(); s.R().law_year.erase("gov"); s.set_gov("democracy")
 		"revolt_give": s.ai.liberate(c.pid); s.add_log("revolt", [s.provs[c.pid].both()], true, "torch"); r.stab = minf(100, r.stab + 6)
 		"revolt_fight":
@@ -222,7 +241,7 @@ func _siblings() -> Array:
 
 func after_succession(old: Person, n: Person) -> void:
 	## los hermanos que no heredan pueden partir la casa
-	var r := s.R(); var sib := _siblings().filter(func(p): return p.age(s.year) >= 18 and not p.bastard)
+	var r := s.R(); var sib := _siblings().filter(func(p): return p.age(s.year) >= 18 and not p.bastard and s.court.seat_of(p.id) == "")   # quien tiene puesto en el consejo no se rebela
 	if sib.is_empty() or r.provs.size() < 3: return
 	var x: Person = null
 	for p in sib: if p.traits.has("ambicioso") or (r.laws.succ == 2 and p.born < n.born) or p.skill("mar") >= 13: x = p; break
