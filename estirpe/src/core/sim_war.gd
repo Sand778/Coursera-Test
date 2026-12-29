@@ -55,8 +55,8 @@ func home_army() -> Army:
 	return null
 func new_army(rid: int, pid: int) -> Army:
 	var a := Army.new(); a.id = s.nid(); a.realm = rid; a.pid = pid
-	var n := 1
-	for x in s.armies.values(): if x.realm == rid: n += 1
+	var n := 1; var used := s.armies.values().filter(func(x): return x.realm == rid).map(func(x): return x.name)
+	while used.has(T.roman(n)): n += 1
 	a.name = T.roman(n); s.armies[a.id] = a
 	if rid == s.pr and s.ME().age(s.year) >= 16 and s.ME().age(s.year) < 60 and not s.armies.values().any(func(x): return x.commander == s.me): a.commander = s.me
 	s.map_changed.emit()

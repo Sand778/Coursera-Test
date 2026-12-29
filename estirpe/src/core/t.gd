@@ -13,7 +13,9 @@ static func f(txt: String, args: Array) -> String:
 static func num(v: float) -> String:
 	var a := absf(v)
 	if a >= 1e9: return "%.2f %s" % [v / 1e9, s("mM|B")]
+	if a >= 1e8: return "%d M" % int(roundf(v / 1e6))
 	if a >= 1e6: return "%.2f M" % (v / 1e6)
+	if a >= 1e5: return "%d k" % int(roundf(v / 1e3))
 	if a >= 1e4: return "%.1f k" % (v / 1e3)
 	if a >= 100 or is_equal_approx(v, roundf(v)): return str(int(roundf(v)))
 	return "%.1f" % v

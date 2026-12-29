@@ -130,9 +130,9 @@ vec2 clothd(vec3 p) {
 	vec3 q = vec3(abs(p.x), p.y, p.z); float sw = SW(); float yb = mix(-2.36, -2.12, kid);
 	float d = el(p - vec3(0, yb, -0.24), vec3(sw, 0.92, 0.70)); d = smin(d, length(q - vec3(sw * 0.80, yb + 0.12, -0.24)) - 0.42, 0.35);
 	d = smin(d, cap(p, vec3(0, -1.55, -0.24), vec3(0, -2.0, -0.24), 0.52, 0.78), 0.25);
-	if (zoom > 0.3) { d = smin(d, el(p - vec3(0, yb - 1.45, -0.2), vec3(sw * 0.72, 1.5, 0.56)), 0.3); d = smin(d, cap(q, vec3(sw * 0.98, yb + 0.05, -0.24), vec3(sw * 1.12, yb - 2.5, 0.05), 0.34, 0.24), 0.12); d = smin(d, el(p - vec3(0, yb - 2.7, -0.2), vec3(sw * 0.66, 0.7, 0.52)), 0.3); d = smin(d, cap(q, vec3(sw * 0.34, yb - 3.0, -0.2), vec3(sw * 0.40, yb - 6.0, -0.2), 0.42, 0.25), 0.12); d = smin(d, el(q - vec3(sw * 0.42, yb - 6.25, 0.02), vec3(0.24, 0.22, 0.48)), 0.12); }
+	if (zoom > 0.3) { d = smin(d, el(p - vec3(0, yb - 1.45, -0.2), vec3(sw * 0.72, 1.5, 0.56)), 0.3); d = smin(d, cap(q, vec3(sw * 0.98, yb + 0.05, -0.24), vec3(sw * 1.12, yb - 2.5, 0.05), 0.34, 0.24), 0.12); d = smin(d, el(p - vec3(0, yb - 2.7, -0.2), vec3(sw * 0.66, 0.7, 0.52)), 0.3); d = smin(d, cap(q, vec3(sw * 0.34, yb - 3.0, -0.2), vec3(sw * 0.40, yb - 6.0, -0.2), 0.42, 0.25), 0.12); d = smin(d, el(q - vec3(sw * 0.42, yb - 6.25, 0.02), vec3(0.24, 0.22, 0.48)), 0.12); d = smin(d, el(q - vec3(sw * 1.13, yb - 2.80, 0.09), vec3(0.17, 0.34, 0.22)), 0.06); }
 	float m = 4.0; float o = 9.0; vec3 c = p - vec3(0, -1.40, -0.20); c.yz = mat2(vec2(0.95, -0.30), vec2(0.30, 0.95)) * c.yz;
-	if (era == 1) { d -= 0.10 + curl(p, 6.5, 0.17); o = tor(c * vec3(1, 1.0, 1) - vec3(0, -0.04, 0), vec2(0.62, 0.17)) - curl(p, 7.0, 0.16); }
+	if (era == 1) { float mk = zoom > 0.3 ? smoothstep(-5.45, -5.25, p.y) * smoothstep(sw * 1.04, sw * 0.90, q.x + max(0.0, -2.5 - p.y) * -0.03) : 1.0; d -= (0.10 + curl(p * (zoom > 0.3 ? vec3(1.0, 0.45, 1.0) : vec3(1.0)), 6.5, zoom > 0.3 ? 0.09 : 0.17)) * mk; o = tor(c * vec3(1, 1.0, 1) - vec3(0, -0.04, 0), vec2(0.62, 0.17)) - curl(p, 7.0, 0.16); }
 	else if (era == 2) { float w = length(c.xz); o = max(max(abs(c.y + 0.05 + (w - 0.6) * 0.45) - 0.045, w - 0.98), 0.50 - w); m = 5.0; }
 	else if (era == 3) { o = tor(c, vec2(0.58, 0.15)); o = min(o, length(p - vec3(0.42, -1.70, 0.50)) - 0.13); if (length(p - vec3(0.42, -1.70, 0.50)) < 0.16) m = 5.0; }
 	else if (era == 4) { float s = abs(p.x * 0.78 + p.y + 1.90); o = smax(d - 0.09, s - 0.36, 0.08) - 0.03 * sin((p.x * 0.78 + p.y) * 26.0); }
@@ -168,7 +168,7 @@ void vertex() { kid = clamp((15.0 - age) / 12.0, 0.0, 1.0); }
 void fragment() {
 	vec2 uv = vec2(UV.x * 2.0 - 1.0, UV.y * 2.0); // el rectangulo mide el doble: la vista cae en un solo triangulo
 	vec2 u = (uv - 0.5) * vec2(asp, -1.0);
-	float cy = mix(-0.36 + (hat > 0 ? 0.17 : 0.03), -3.6, zoom), cz = mix(7.2, 21.5, zoom); vec3 ro = vec3(sin(yaw) * cz, cy + 0.35, cos(yaw) * cz), ta = vec3(0.0, cy, -0.1);
+	float cy = mix(-0.36 + (hat > 0 ? 0.17 : 0.03), -3.72, zoom), cz = mix(7.2, 25.0, zoom); vec3 ro = vec3(sin(yaw) * cz, cy + 0.35, cos(yaw) * cz), ta = vec3(0.0, cy, -0.1);
 	vec3 w = normalize(ta - ro), r = normalize(cross(w, vec3(0, 1, 0))), v = cross(r, w); vec3 rd = normalize(w * 2.28 + r * u.x + v * u.y);
 	vec3 bg = mix(c1 * 0.55, vec3(0.018, 0.014, 0.012), smoothstep(0.05, 0.85, length(u - vec2(-0.08, 0.14)))) + 0.010 * ns(vec3(uv * 6.0, 1.0));
 	if (era >= 9) bg += vec3(0.0, 0.02, 0.035) * smoothstep(0.96, 1.0, sin(uv.y * 60.0));
@@ -231,7 +231,12 @@ void fragment() {
 			else if (era == 7 || era == 8) { float vv = x - (-1.62 - p.y) * -0.34; float inn = step(x, max(0.0, (p.y + 2.9) * 0.30)) * step(0.0, p.z); al = mix(vec3(0.035, 0.038, 0.05), vec3(0.80, 0.78, 0.74), inn); if (era == 8) al = mix(al, c1 * 0.9, inn * step(x, 0.075 + 0.03 * (-1.5 - p.y))); al = mix(al, vec3(0.07, 0.075, 0.095), smoothstep(0.03, 0.0, abs(x - max(0.0, (p.y + 2.9) * 0.30) - 0.12) - 0.08) * step(0.0, p.z) * step(-3.0, p.y)); }
 			else if (era == 9) { al = mix(vec3(0.08, 0.10, 0.13), c1 * 0.8, smoothstep(0.02, 0.0, abs(x - 0.45 - (p.y + 2.0) * 0.35) - 0.05)); em = c2 * 0.7 * smoothstep(0.012, 0.0, abs(x - 0.52 - (p.y + 2.0) * 0.35)); sp = 0.6; }
 			else { al = mix(vec3(0.62, 0.64, 0.70), c1 * 0.7, step(0.75, x)); em = vec3(0.35, 0.65, 1.0) * smoothstep(0.012, 0.0, abs(x - 0.75)); sp = 0.9; gl = 40.0; }
-			al *= 0.88 + 0.2 * ns(p * 40.0); if (zoom > 0.3) { if (p.y < -5.4) al = mix(al, vec3(0.10, 0.075, 0.055), 0.75); if (abs(p.y + 5.05) < 0.10) al = c2 * 0.6; if (p.y < -8.2) al = vec3(0.05, 0.035, 0.025); }
+			al *= 0.88 + 0.2 * ns(p * 40.0); if (zoom > 0.3) { float yb = mix(-2.36, -2.12, kid), sw = SW(); bool bare = era <= 4, arm = x > sw * 0.98 - max(0.0, p.y + 2.6) * 0.5 && p.y < (era == 1 ? -2.75 : -3.5);
+				if (p.y < -5.40) al = bare ? skin_col() : mix(al, vec3(0.10, 0.075, 0.055), 0.75);
+				if (abs(p.y + (arm ? 99.0 : 4.02)) < 0.10) { al = era == 1 ? vec3(0.16, 0.09, 0.05) : c2 * 0.6; }
+				if (bare && arm) { al = skin_col(); if (abs(p.y - yb + 2.15) < 0.17) al = vec3(0.17, 0.10, 0.055); }
+				if (p.y < yb - 2.50 && x > sw * 0.95 && p.y > yb - 3.3) al = skin_col();
+				if (p.y < (bare ? -7.6 : -8.0)) al = mix(vec3(0.14, 0.085, 0.05), vec3(0.09, 0.055, 0.03), step(0.5, fract(p.y * 3.0 + p.x * 1.2))); }
 		}
 		else if (m < 5.5) { al = era == 1 ? vec3(0.7, 0.66, 0.55) : vec3(0.86, 0.60, 0.20); sp = 1.7; gl = 46.0; if (era == 2) al = mix(al, vec3(0.05, 0.28, 0.33), step(0.5, fract(length(p.xz) * 9.0))); if (era == 10) al = vec3(0.55, 0.57, 0.64); }
 		else if (m < 6.5) { al = vec3(0.86, 0.84, 0.79); sp = 0.1; }

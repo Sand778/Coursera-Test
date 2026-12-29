@@ -5,7 +5,7 @@ const {Resvg}=req('@resvg/resvg-js'); const set=JSON.parse(fs.readFileSync(path.
 const root=path.join(path.dirname(new URL(import.meta.url).pathname),'..'); const want=new Set();
 const walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name); if(f.isDirectory())walk(p); else if(f.name.endsWith('.gd')){const s=fs.readFileSync(p,'utf8');
   for(const m of s.matchAll(/icon="([a-z0-9-]+)"/g))want.add(m[1]); for(const m of s.matchAll(/Ico\.\w+\("([a-z0-9-]+)"/g))want.add(m[1]); for(const m of s.matchAll(/&"([a-z0-9-]+)"/g))want.add(m[1]);
-  for(const m of s.matchAll(/"([a-z0-9-]{3,})"/g))if(set.icons[m[1]])want.add(m[1]);
+  for(const m of s.matchAll(/"([a-z0-9-]{3,})"/g))if(set.icons[m[1]]||set.aliases?.[m[1]])want.add(m[1]);
   if(f.name==='events_db.gd')for(const m of s.matchAll(/^\["\w+",\d+,\d+,\d+,"\w*","([a-z0-9-]+)"/gm))want.add(m[1]);
   if(f.name==='chron.gd')for(const m of s.matchAll(/", "([a-z0-9-]+)"\]/g))want.add(m[1]);
   if(f.name==='db.gd')for(const m of s.matchAll(/^\t\["\w+",\d+,"[^"]*","([a-z0-9-]+)"/gm))want.add(m[1]);}}};

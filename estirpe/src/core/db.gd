@@ -324,6 +324,7 @@ static func eff_text(e: Dictionary) -> String:
 			if LINES.has(u): out.append(T.s("desbloquea: |unlocks: ") + T.s(String(LINES[u].n[LINES[u].from])))
 			elif u == "stock": out.append(T.s("abre la bolsa de valores|opens the stock exchange"))
 			continue
+		if SKILLS.has(k): out.append("%+d %s" % [int(e[k]), T.s(SKILLS[k].n).to_lower()]); continue
 		if not EFF_NAMES.has(k): continue
 		var nm: String = T.s(EFF_NAMES[k])
 		var v: float = e[k]

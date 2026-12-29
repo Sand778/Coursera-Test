@@ -12,7 +12,7 @@ func _ready() -> void:
 	if sv.size(): v.add_child(_b(T.s("Cargar partida|Load game"), func(): add_child(SaveBox.new())))
 	v.add_child(_b(T.s("Ajustes|Settings"), func(): add_child(SettingsBox.new()))); v.add_child(_b(T.s("Créditos|Credits"), _credits)); v.add_child(_b(T.s("Salir|Quit"), func(): Main.me.quit()))
 	var f := Ui.h(10); f.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT); f.grow_horizontal = Control.GROW_DIRECTION_BEGIN; f.grow_vertical = Control.GROW_DIRECTION_BEGIN; f.offset_right = -30; f.offset_bottom = -22; add_child(f)
-	f.add_child(Ui.btn("Español", func(): G.set_lang(0), "", "Tab" if T.lang else "Sel_")); f.add_child(Ui.btn("English", func(): G.set_lang(1), "", "Sel_" if T.lang else "Tab")); f.add_child(Ui.lab("v" + G.VERSION + "  ·  " + Platform.label(), 16, Ui.DIM))
+	f.add_child(Ui.btn("Español", func(): G.set_lang(0), "", "" if T.lang else "Primary")); f.add_child(Ui.btn("English", func(): G.set_lang(1), "", "Primary" if T.lang else "")); f.add_child(Ui.lab("v" + G.VERSION + ("  ·  " + Platform.label() if Platform.label() else ""), 17, Ui.TEXT))
 	v.modulate.a = 0; create_tween().tween_property(v, "modulate:a", 1.0, .8)
 	for c in v.get_children(): if c is Button: c.grab_focus(); break
 func _b(t: String, cb: Callable, kind := "") -> Button:

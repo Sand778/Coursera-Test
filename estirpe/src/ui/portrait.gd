@@ -20,7 +20,8 @@ class Studio extends SubViewport:
 			if wait > 0: return
 			var im := get_texture().get_image()
 			if im and not im.is_empty():
-				var tx := ImageTexture.create_from_image(im); Portrait._store(cur[0], tx)
+				var tx := ImageTexture.create_from_image(im)
+				if not cur[1].has("_live"): Portrait._store(cur[0], tx)
 				for w in cur[2]: if is_instance_valid(w) and w.key == cur[0]: w.texture = tx
 			cur = []
 		if Portrait.queue.size():
@@ -52,6 +53,7 @@ func set_dna(d: Dictionary) -> void:
 	key = str(d.hash())
 	if cache.has(key): texture = cache[key]; return
 	if texture == null: texture = _silhouette()
+	if d.has("_live"): queue = queue.filter(func(q): return not (q[2].size() == 1 and is_same(q[2][0], self)))
 	for q in queue: if q[0] == key: q[2].append(self); return
 	if studio and studio.cur.size() and studio.cur[0] == key: studio.cur[2].append(self); return
 	queue.append([key, d, [self]])

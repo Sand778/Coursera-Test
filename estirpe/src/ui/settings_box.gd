@@ -7,9 +7,9 @@ func _row(t: String, c: Control, tip := "") -> void:
 func _seg(k: String, opts: Array, cb := Callable()) -> Control:
 	var h := Ui.h(6)
 	for i in opts.size():
-		var v = opts[i][1]; h.add_child(Ui.btn(T.s(opts[i][0]), _set.bind(k, v, cb), "", "Primary" if G.settings[k] == v else ""))
+		var v = opts[i][1]; h.add_child(Ui.btn(T.s(opts[i][0]), _pick.bind(k, v, cb), "", "Primary" if G.settings[k] == v else ""))
 	return h
-func _set(k: String, v, cb: Callable) -> void:
+func _pick(k: String, v, cb: Callable) -> void:
 	G.settings[k] = v; G.apply_settings()
 	if cb.is_valid(): cb.call()
 	if is_inside_tree(): _fill.call_deferred()

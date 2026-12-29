@@ -693,7 +693,7 @@ func stab_target() -> Array:
 func tick() -> void:
 	if over: return
 	year += 1
-	if int((year - 1) / 1000) + 1 > era and era <= 10:
+	if (year - 1) % 1000 == 0:
 		_end_chapter(); return
 	var r := R()
 	if r.mods.size():
@@ -1015,12 +1015,11 @@ func found_branch(person_id: int, pid: int, friendly := true) -> House:
 
 # ------------------------------------------------------------------ cambio de capitulo
 func _end_chapter() -> void:
-	var r := R(); var ch := era
+	var r := R(); var ch := int((year - 1) / 1000)
 	Chron.close_chapter(self, ch)
 	if ch >= 10:
-		era = 10; flags["ended10"] = true; add_log("ten", [H().name], true, "galaxy")
-		if flags.has("infinite"): chapter_done.emit(ch); return
-		flags["infinite"] = true; chapter_done.emit(ch); return
+		if ch == 10: flags["ended10"] = true; add_log("ten", [H().name], true, "galaxy")
+		chapter_done.emit(ch); return
 	era = ch + 1
 	# tecnologias de golpe: todo lo anterior se da por sabido y llegan los dos pilares de la nueva era
 	for t in DB.techs_of(ch): r.techs[t[0]] = r.techs.get(t[0], year)

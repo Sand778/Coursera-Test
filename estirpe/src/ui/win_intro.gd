@@ -1,0 +1,7 @@
+class_name WinIntro
+extends Box
+var game: Game
+func _ready() -> void:
+	var s := G.sim; setup(T.s("Capítulo I: Edad de Piedra|Chapter I: Stone Age"), Vector2(1080, 0), "stone-axe", false); body.add_child(Ui.para(T.s(DB.ERAS[1].intro), 23, Ui.TEXT, 0, "book")); body.add_child(HSeparator.new())
+	for x in [["footprint", "Elige una tierra vecina en el mapa y lleva allí a tu banda cuando la caza se agote.|Pick a neighbouring land on the map and move your band there when the game runs out."], ["three-friends", "Reparte a tu gente en equipos de caza, recolección, tala o exploración (tecla G).|Split your people into teams for hunting, gathering, logging or exploring (G key)."], ["diamond-ring", "Busca pareja: sin herederos, tu historia acaba contigo (tecla F).|Find a partner: without heirs, your story ends with you (F key)."], ["cave-entrance", "Los exploradores encuentran cuevas pintadas. Descífralas para aprender.|Scouts find painted caves. Decipher them to learn."], ["totem", "Cumple los objetivos de la izquierda y funda la tribu que llevará tu nombre.|Meet the goals on the left and found the tribe that will carry your name."], ["play-button", "Pulsa Espacio para que corra el tiempo.|Press Space to let time run."]]: var h := Ui.h(16); body.add_child(h); h.add_child(Ui.ico(x[0], 36, Ui.GOLD)); h.add_child(Ui.para(T.s(x[1]), 20))
+	var b := Ui.btn(T.s("Empezar|Begin"), close, "", "Primary"); foot.add_child(b); b.grab_focus.call_deferred()

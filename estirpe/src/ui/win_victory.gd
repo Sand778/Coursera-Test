@@ -1,0 +1,7 @@
+class_name WinVictory
+extends Box
+var game: Game
+func _ready() -> void:
+	esc = false; var s := G.sim; setup(T.s("Un tercio del mundo|A third of the world"), Vector2(980, 0), "planet-conquest", false); headbox.get_child(headbox.get_child_count() - 1).queue_free(); Audio.play("victory"); Platform.unlock("TERCIO"); var c := CenterContainer.new(); c.add_child(FlagView.make(s.R().flag, Vector2(360, 240))); body.add_child(c); body.add_child(Ui.center(Ui.title(T.f("La casa %s domina el %.0f %% de la Tierra|House %s rules %.0f%% of the Earth", [s.H().name, s.share() * 100]), 28)))
+	body.add_child(Ui.para(T.s("Lo que empezó con un puñado de personas junto a una hoguera es ahora la mayor potencia que ha conocido el mundo. Puedes cerrar aquí el libro, con la victoria escrita en su última página, o seguir: queda el resto de la Tierra y, más allá, las estrellas y otras galaxias.|What began with a handful of people around a fire is now the greatest power the world has known. You can close the book here, with victory written on its last page, or go on: the rest of the Earth remains and, beyond it, the stars and other galaxies."), 21, Ui.TEXT, 0, "book"))
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER; foot.add_child(Ui.btn(T.s("Terminar la historia aquí|End the story here"), func(): G.save("auto"); Main.me.go("end", "victory"), "open-book")); foot.add_child(Ui.btn(T.s("Seguir conquistando|Keep conquering"), close, "galaxy", "Primary"))

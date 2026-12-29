@@ -18,7 +18,11 @@ func setup(title: String, sz: Vector2, icon := "", scrolls := true) -> Box:
 	if scrolls: sc = Ui.scroll(body); v.add_child(sc)
 	else: Ui.fill(body); v.add_child(body)
 	foot = Ui.h(12); foot.alignment = BoxContainer.ALIGNMENT_END; v.add_child(foot)
-	frame.modulate.a = 0; frame.ready.connect(func(): var t := frame.create_tween(); t.tween_property(frame, "modulate:a", 1.0, .12)); return self
+	frame.modulate.a = 0
+	if frame.is_node_ready(): _show_in()
+	else: frame.ready.connect(_show_in)
+	return self
+func _show_in() -> void: frame.create_tween().tween_property(frame, "modulate:a", 1.0, .12)
 func close() -> void: closed.emit(); queue_free()
 func _input(e: InputEvent) -> void:
 	if esc and e.is_action_pressed("ui_cancel") and is_visible_in_tree() and get_parent().get_child(get_parent().get_child_count() - 1) == self: get_viewport().set_input_as_handled(); close()
