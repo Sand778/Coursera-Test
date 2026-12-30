@@ -35,7 +35,7 @@ func _ready() -> void:
 
 ## ajusta el coste al nivel elegido por el jugador
 func quality() -> void:
-	var q: int = G.q(); sun.shadow_enabled = int(G.settings.shadows) > 0; env.ssao_enabled = G.settings.ssao; env.ssao_radius = .55; env.ssao_intensity = 2.2; env.ssao_detail = .5; env.glow_enabled = q > 0; sun.directional_shadow_max_distance = [34, 46, 60, 80][q]
+	var q: int = G.q(); sun.shadow_enabled = int(G.settings.shadows) > 0; env.ssao_enabled = G.settings.ssao; env.ssao_radius = .55; env.ssao_intensity = 2.2; env.ssao_detail = .5; env.glow_enabled = q > 0; env.ssil_enabled = G.settings.light; env.ssil_radius = 2.2; env.ssil_intensity = .9; env.volumetric_fog_enabled = G.settings.light; env.volumetric_fog_length = 48; env.volumetric_fog_anisotropy = .62; env.volumetric_fog_ambient_inject = .25; env.volumetric_fog_sky_affect = 0.0; sun.directional_shadow_max_distance = [34, 46, 60, 80][q]
 
 func set_place(la: float, ter: String, hash_: int) -> void:
 	lat = la; dry = ter in ["desert", "steppe"]; cold = ter in ["tundra", "mountain"] or absf(la) > 58; rn.seed = hash_; season = rn.randf_range(.2, 2.2); hour = rn.randf_range(8.5, 14.0); weather = 0; w_t = rn.randf_range(50, 110); cover = .3; rain = 0; snow = 1.0 if winter() > .8 else 0.0; wet = 0.0; mist = 0.0; update(0.0)
@@ -72,7 +72,7 @@ func update(dt: float) -> void:
 	top = top.lerp(top * tint, .6); hor = hor.lerp(hor * tint, .6); if space > 0: top = top.lerp(Color("05060d"), space); hor = hor.lerp(Color("141a33"), space)
 	sky.set_shader_parameter("top", top); sky.set_shader_parameter("hor", hor); sky.set_shader_parameter("gnd", hor.darkened(.35)); sky.set_shader_parameter("suncol", sc * (1.0 - ov * .6)); sky.set_shader_parameter("sund", sd); sky.set_shader_parameter("night", night); sky.set_shader_parameter("cover", cover); sky.set_shader_parameter("space", space); sky.set_shader_parameter("drift", fmod(Time.get_ticks_msec() * .0000012 * (1.0 + wind), 100.0))
 	env.ambient_light_color = Color("a9c1e2").lerp(Color("c2a6b4"), dusk * .6).lerp(Color("b4bcc4"), ov * .7).lerp(Color("3b4c78"), night); env.ambient_light_energy = lerpf(lerpf(.52, .74, ov) + dusk * .26, .46, night) + flash; env.background_energy_multiplier = 1.0 + flash * .8
-	env.fog_light_color = hor.lerp(Color("c8d0d6"), mist * .4 * (1 - night)); env.fog_density = lerpf(.0045, .0016, clampf(dist / 50.0, 0, 1)) * (1.0 + mist * 9.0); env.fog_sky_affect = clampf(mist * .8, .0, .8)
+	env.fog_light_color = hor.lerp(Color("c8d0d6"), mist * .4 * (1 - night)); env.fog_density = lerpf(.0045, .0016, clampf(dist / 50.0, 0, 1)) * (1.0 + mist * 9.0); env.fog_sky_affect = clampf(mist * .8, .0, .8); if env.volumetric_fog_enabled: env.volumetric_fog_density = .007 * (1.0 + mist * 2.0) * (1.0 - space); env.volumetric_fog_albedo = hor.lerp(Color.WHITE, .55)
 	for g in [["g_night", night], ["g_snow", snow], ["g_wet", wet if snow < .3 else 0.0], ["g_wind", wind], ["g_autumn", autumn()]]: RenderingServer.global_shader_parameter_set(g[0], g[1])
 	_drops()
 func _drops() -> void:

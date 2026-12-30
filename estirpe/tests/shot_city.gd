@@ -2,7 +2,7 @@ extends Node
 ## args: salida, partida, distancia, giro, era|-, hora, tiempo(0-5), estacion(0-4|-1), [clase de terreno o cultura]
 func _ready() -> void:
 	print("inicio ", Time.get_ticks_msec())
-	G.settings.quality = int(OS.get_environment("Q")) if OS.has_environment("Q") else 2; G.apply_settings(); var a := OS.get_cmdline_user_args(); G.load_game(a[1]); var s := G.sim
+	G.preset(int(OS.get_environment("Q"))) if OS.has_environment("Q") else 2; G.apply_settings(); var a := OS.get_cmdline_user_args(); G.load_game(a[1]); var s := G.sim
 	var pid := s.R().capital
 	for k in a: if k.begins_with("ter:"): for i in s.provs.size(): if s.provs[i] and s.provs[i]._ter == k.substr(4) and (not "sea" in a or s.provs[i].coastal()): pid = i; break
 	for k in a: if k.begins_with("cul:"): for i in s.provs.size(): if s.provs[i] and s.provs[i]._cul == k.substr(4) and (not "sea" in a or s.provs[i].coastal()): pid = i; break

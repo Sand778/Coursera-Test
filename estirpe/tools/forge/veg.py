@@ -60,8 +60,10 @@ def bush(k, v, cell=10): k.r = np.random.default_rng(200 + v); B = [(cos(a) * .1
 def fern(k, v, cell=7, s_=.5): k.r = np.random.default_rng(220 + v); n = (7, 5, 3)[k.q]; k.crown = (A(0, 0, 0), .4); [card(k, (cos(a) * .04, -.02, sin(a) * .04), (cos(a) * .8, .55, sin(a) * .8), s_ * 1.15, s_, cell, 0, (cos(a) * .4, 1, sin(a) * .4), k.ran(.75, 1.2), .22, True) for a in np.arange(n) * TAU / n + v]
 def banana(k, v): k.r = np.random.default_rng(230 + v); H = .55; trunk(k, [(0, -.03, 0), (.02, H * .5, 0), (0, H, 0)], .045, .025, 'plain', '8aa050'); k.crown = (A(0, H * .6, 0), .7); [card(k, (0, H * .8 + i * .015, 0), (cos(a) * .8, .5 - .05 * i, sin(a) * .8), .95, .8, 12, 0, (cos(a) * .4, 1, sin(a) * .4), k.ran(.8, 1.2), .3, True) for i, a in enumerate(np.arange((7, 5, 4)[k.q]) * 2.4)]
 def tuft(k, v, cell=4, w=.42, h_=.24, n=4):
-    k.r = np.random.default_rng(240 + v * 3 + cell); k.crown = (A(0, -.4, 0), .8); n = (n, max(2, n - 1), 2)[k.q]
-    for i in range(n): a = i * math.pi / n + k.ran(-.2, .2); card(k, (k.ran(-.06, .06), -.012, k.ran(-.06, .06)), (cos(a), .12 * (-1) ** i, sin(a)), w * k.ran(.8, 1.15), h_ * k.ran(.85, 1.2), cell, 0, (cos(a) * .15, 1, sin(a) * .15), k.ran(.8, 1.2), .35, True)
+    # tarjetas cruzadas mas una o dos echadas hacia fuera, para que la mata tenga cuerpo tambien desde arriba
+    k.r = np.random.default_rng(240 + v * 3 + cell); k.crown = (A(0, -.4, 0), .8); m = (n, n, n - 1)[k.q]; e = (2, 1, 0)[k.q]
+    for i in range(m): a = i * math.pi / m + k.ran(-.2, .2); card(k, (k.ran(-.07, .07), -.012, k.ran(-.07, .07)), (cos(a), .12 * (-1) ** i, sin(a)), w * k.ran(.8, 1.15), h_ * k.ran(.85, 1.2), cell, 0, (cos(a) * .15, 1, sin(a) * .15), k.ran(.8, 1.2), .35, True)
+    for i in range(e): a = i * 2.6 + k.ran(0, 1); card(k, (cos(a) * .05, -.012, sin(a) * .05), (cos(a), -.75, sin(a)), w * k.ran(.7, .95), h_ * k.ran(.8, 1.), cell, 0, (cos(a) * .3, 1, sin(a) * .3), k.ran(.8, 1.1), .35, True)
 def cover(k, v): k.r = np.random.default_rng(260 + v); k.crown = (A(0, -.4, 0), .8); [card(k, (k.ran(-.12, .12), .012 + .01 * i, k.ran(-.12, .12)), (k.ran(-.1, .1), 1, k.ran(-.1, .1)), .4, .4, 15, k.ran(0, 6), (0, 1, 0), k.ran(.8, 1.2), .05) for i in range((4, 3, 2)[k.q])]
 def rocks(k, v):
     k.r = np.random.default_rng(280 + v); n = (3, 1, 5, 4)[v % 4]; k.crown = (A(0, 0, 0), 9)

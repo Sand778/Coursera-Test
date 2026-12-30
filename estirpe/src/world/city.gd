@@ -78,7 +78,7 @@ func _terrain() -> void:
 	if sea:
 		var w := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(190, 90); pm.subdivide_width = 120; pm.subdivide_depth = 60; w.mesh = pm; w.position = Vector3(0, WATER, 53); w.material_override = Mat.sea(); w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; box.add_child(w)
 	# bosque y rocas alrededor
-	var o := {}; var bag := []; var cnt := int(DENS[p._ter] * [.4, .7, 1.0, 1.25][q_()])
+	var o := {}; var bag := []; var cnt := int(DENS[p._ter] * [.4, .8, 1.4, 2.0][q_()])
 	for t in TREES[p._ter]: for i in t[1]: bag.append(t[0])
 	if cul in ["japanese", "chinese"] and p._ter in ["forest", "hills", "plains"]: for i in 5: bag.append("tr_cherry0")
 	if p._ter == "plains" and cul in ["latin", "greek"]: for i in 3: bag.append("tr_cypress0")
@@ -88,13 +88,13 @@ func _terrain() -> void:
 		if nz.get_noise_2d(x * 2.4 + 300, z * 2.4) < rn.randf_range(-.35, .25) and rn.randf() < .75: continue
 		var k: String = bag[rn.randi() % bag.size()]; o.get_or_add(k, []).append(Transform3D(Basis(Vector3.UP, rn.randf() * TAU).scaled(Vector3.ONE * rn.randf_range(.75, 1.3)), Vector3(x, y - .04, z)))
 		if o.size() and i > cnt * 1.6: break
-	for i in int(700 * [.25, .55, 1.0, 1.4][q_()]):
+	for i in int(700 * [.25, .6, 1.4, 2.2][q_()]):
 		var x := rn.randf_range(-26, 26); var z := rn.randf_range(-26, 20); var y: float = hf.call(x, z)
 		if maxf(absf(x), absf(z)) > 13.6 and y > .02 and not (sea and z > 8.5): o.get_or_add(_tuft(p._ter, rn), []).append(Transform3D(Basis(Vector3.UP, rn.randf() * TAU).scaled(Vector3.ONE * rn.randf_range(.8, 1.5)), Vector3(x, y - .01, z)))
 	if sea:
 		for i in 26: var x := rn.randf_range(-40, 40); if absf(x) > 14: o.get_or_add("rk%d" % (rn.randi() % 4), []).append(Transform3D(Basis(Vector3.UP, rn.randf() * TAU).scaled(Vector3.ONE * rn.randf_range(.6, 1.6)), Vector3(x, -.4, rn.randf_range(9.5, 13))))
 	var gr := {}; for k in o.keys(): if k.begins_with("gr_"): gr[k] = o[k]; o.erase(k)
-	Scatter.plant(box, o, 13.0, [14.0 + 6.0 * q_(), 40.0, 400.0]); Scatter.plant(box, gr, 9.0, [0, 34.0], false, 1)
+	Scatter.plant(box, o, 13.0, [[14.0, 20.0, 34.0, 46.0][q_()], [36.0, 44.0, 70.0, 95.0][q_()], 400.0]); Scatter.plant(box, gr, 9.0, [0, [26.0, 34.0, 46.0, 60.0][q_()]], false, 1)
 	# barcos
 	if sea:
 		for i in 4: var b := Models.unit("boat%d" % G.sim.era if i else ("warship%d" % G.sim.era if G.sim.era in [7, 8] else "boat%d" % G.sim.era)); b.scale = Vector3.ONE * rn.randf_range(.8, 1.05); box.add_child(b); boats.append({n=b, x=rn.randf_range(-40, 40), z=17.0 + i * 5.0 + rn.randf_range(-1, 1), d=1.0 if i % 2 else -1.0, s=rn.randf_range(.35, .7)})
@@ -115,7 +115,7 @@ func refresh() -> void:
 	sig = g; town.queue_free(); town = Node3D.new(); add_child(town); nodes.clear(); lights.clear()
 	var smoke := []; var lamps := []
 	for b in p.blds:
-		var z: float = DB.LINES[b.l].sz; var nm := Models.key(b.l, b.e, int(b.x * 3 + b.y), style); var n := Models.lodded(nm, 20.0 + 8.0 * q_()); n.position = to3(b.x + z / 2, b.y + z / 2); n.rotation.y = -PI / 2 * int(b.r); town.add_child(n); nodes.append(n)
+		var z: float = DB.LINES[b.l].sz; var nm := Models.key(b.l, b.e, int(b.x * 3 + b.y), style); var n := Models.lodded(nm, [20.0, 30.0, 52.0, 80.0][q_()]); n.position = to3(b.x + z / 2, b.y + z / 2); n.rotation.y = -PI / 2 * int(b.r); town.add_child(n); nodes.append(n)
 		for m in Mat.marks(nm): var q := n.transform * Vector3(m[1], m[2], m[3]); (lamps if m[0] == "lamp" else smoke).append([m[0], q, b.e, b.l])
 	# caminos: del centro a cada edificio
 	var roads := {}; var occ := {}
@@ -132,7 +132,7 @@ func refresh() -> void:
 		for x in f[2]: for y in f[2]: free = free and not occ.has(Vector2i(f[0] + x, f[1] + y))
 		if not free: continue
 		for x in f[2]: for y in f[2]: occ[Vector2i(f[0] + x, f[1] + y)] = true; roads.erase(Vector2i(f[0] + x, f[1] + y))
-		var nm := "ruina%d" % (0 if f[3] <= 3 else (1 if f[3] <= 6 else 2)); var n := Models.lodded(nm, 20.0 + 8.0 * q_()); n.position = to3(f[0] + z / 2, f[1] + z / 2); n.rotation.y = f[0] * 1.7 + f[1]; n.scale = Vector3.ONE * maxf(.55, z / 2.0); town.add_child(n)
+		var nm := "ruina%d" % (0 if f[3] <= 3 else (1 if f[3] <= 6 else 2)); var n := Models.lodded(nm, [20.0, 30.0, 52.0, 80.0][q_()]); n.position = to3(f[0] + z / 2, f[1] + z / 2); n.rotation.y = f[0] * 1.7 + f[1]; n.scale = Vector3.ONE * maxf(.55, z / 2.0); town.add_child(n)
 		for m in Mat.marks(nm): smoke.append([m[0], n.transform * Vector3(m[1], m[2], m[3]), f[3], ""])
 	_paint(p, roads); _meadow(p, occ, roads); _people(p, roads); _traffic(roads); _puffs(smoke); _lamps(lamps)
 
@@ -165,7 +165,7 @@ func _multi(m: Mesh, t: Array) -> MultiMeshInstance3D:
 
 ## plantas y piedras en las casillas libres: cada casilla tiene siempre las mismas y se van al construir
 func _meadow(p: Prov, occ: Dictionary, roads: Dictionary) -> void:
-	var dry: bool = p._ter in ["desert", "steppe"]; var cold_: bool = p._ter in ["tundra", "mountain"]; var o := {}; var gr := {}; var rn := RandomNumberGenerator.new(); var lush := .30 if p._ter == "desert" else (.6 if dry or cold_ else 1.0); var dn: float = [2.0, 5.0, 9.0, 13.0][q_()]
+	var dry: bool = p._ter in ["desert", "steppe"]; var cold_: bool = p._ter in ["tundra", "mountain"]; var o := {}; var gr := {}; var rn := RandomNumberGenerator.new(); var lush := .30 if p._ter == "desert" else (.6 if dry or cold_ else 1.0); var dn: float = [2.0, 5.0, 8.0, 12.0][q_()]
 	if G.sim.era >= 8: lush *= .7
 	var bag := []
 	for t in TREES[p._ter]: if t[0].begins_with("tr_") and not t[0] in ["tr_bush0", "tr_bush1", "tr_fern0", "tr_jungle0"]: bag.append(t[0])
@@ -180,7 +180,7 @@ func _meadow(p: Prov, occ: Dictionary, roads: Dictionary) -> void:
 			if rn.randf() < (.07 if dry or cold_ else .025): _sow(o, "rk%d" % [0, 2, 3][rn.randi() % 3], c, rn, .25, .55)
 			if rn.randf() < .015 and p._ter in ["forest", "jungle", "hills"]: _sow(o, "rk_log", c, rn, .7, 1.0)
 			if rn.randf() < .15 * edge * edge * lush + (.10 * lush if near and G.sim.era >= 6 else 0.0): _sow(o, bag[rn.randi() % bag.size()], c, rn, .6, .95)
-	Scatter.plant(town, o, 13.0, [12.0 + 6.0 * q_(), 34.0, 90.0]); Scatter.plant(town, gr, 6.5, [10.0, 34.0], false)
+	Scatter.plant(town, o, 13.0, [[12.0, 18.0, 32.0, 44.0][q_()], [30.0, 36.0, 60.0, 80.0][q_()], 120.0]); Scatter.plant(town, gr, 6.5, [[7.0, 10.0, 15.0, 22.0][q_()], [24.0, 34.0, 46.0, 60.0][q_()]], false)
 func _sow(o: Dictionary, k: String, c: Vector2i, rn: RandomNumberGenerator, a: float, b: float) -> void:
 	o.get_or_add(k, []).append(Transform3D(Basis(Vector3.UP, rn.randf() * TAU).scaled(Vector3.ONE * rn.randf_range(a, b)), to3(c.x + rn.randf_range(.06, .94), c.y + rn.randf_range(.06, .94)) - Vector3(0, .008, 0)))
 
@@ -200,7 +200,7 @@ func _guard(pos: Vector3, rot: float, an: int, u := "inf") -> void:
 func _people(p: Prov, roads: Dictionary) -> void:
 	walkers.clear(); groups.clear(); var e := G.sim.era; var rs: Array = roads.keys(); if rs.size() < 2: rs = [Vector2i(12, 13), Vector2i(13, 13), Vector2i(14, 13), Vector2i(13, 14), Vector2i(13, 12), Vector2i(12, 14), Vector2i(14, 12)]
 	var set_ := {}; for r in rs: set_[r] = true
-	var lim: int = [60, 130, 230, 380][q_()]
+	var lim: int = [60, 140, 300, 460][q_()]
 	for i in clampi(int(8 + p.blds.size() * 3.2), 10, lim):
 		var c: Vector2i = rs[randi() % rs.size()]; var off := Vector2(randf_range(-.30, .30), randf_range(-.30, .30)); var tl := -1; var an := Folk.WALK
 		if e <= 7 and randf() < .16: tl = 2 if randf() < .6 else 3; an = Folk.CARRY if tl == 2 else Folk.WALK
@@ -233,7 +233,7 @@ func _fig(n: MultiMeshInstance3D, f: Dictionary) -> void: Folk.put(n, f.i, Trans
 func _traffic(roads: Dictionary) -> void:
 	cars.clear(); var e := G.sim.era; if e < 2 or roads.size() < 12: return
 	var rs := roads.keys()
-	for i in clampi(roads.size() / 11, 1, [6, 12, 20, 28][q_()]):
+	for i in clampi(roads.size() / 11, 1, [6, 12, 24, 34][q_()]):
 		var nm := "wagon%d" % e
 		if e == 7 and i % 3 == 0: nm = "car9"
 		elif e == 8 and i % 4: nm = "car%d" % (randi() % 6)

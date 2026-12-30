@@ -9,10 +9,11 @@ var relics: Array = []     ## [{id, k, n, o, y, e, on}]
 var edu := {}              ## hijo -> habilidad
 var tutor := 0             ## hijo al que ensena en persona el gobernante
 var deeds := {}            ## hazana -> anio
+var goals := {}            ## hazana -> [meta, desde]: se fija al empezar la era segun lo que ya tenias
 func _init(sim: Sim) -> void: s = sim
-func pack() -> Dictionary: return {seats=seats, auto=auto, figs=figs, relics=relics, edu=edu, tutor=tutor, deeds=deeds}
+func pack() -> Dictionary: return {seats=seats, auto=auto, figs=figs, relics=relics, edu=edu, tutor=tutor, deeds=deeds, goals=goals}
 func unpack(d: Dictionary) -> void:
-	for k in ["seats","auto","figs","relics","edu","tutor","deeds"]: if d.has(k): set(k, d[k])
+	for k in ["seats","auto","figs","relics","edu","tutor","deeds","goals"]: if d.has(k): set(k, d[k])
 
 func ready_() -> bool: return not s.nomad()
 func mods(m: Dictionary) -> void:
@@ -71,7 +72,7 @@ func fig_chance() -> float:
 func fig_name(f: Dictionary) -> String:
 	var p: Person = s.people.get(f.id); return T.s(CourtDB.FIGS[f.k].n[1 if p and p.female else 0])
 func arrive(k := "") -> Dictionary:
-	if k == "": k = CourtDB.FIGS.keys()[s.rng.randi() % CourtDB.FIGS.size()]
+	if k == "": var ks := CourtDB.FIGS.keys().filter(func(x): return not figs.any(func(f): return f.k == x)); k = ks[s.rng.randi() % ks.size()]
 	var F: Dictionary = CourtDB.FIGS[k]; var cul := s.H().cul if s.rng.randf() < .6 else s.provs[s.R().provs[s.rng.randi() % s.R().provs.size()]]._cul
 	var p := s.make_person(0, cul, s.rng.randf() < .5, s.year - s.rng.randi_range(24, 38)); var sk: String = "int_" if F.sk == "int" else F.sk; p.set(sk, clampi(p.get(sk) + 6, 11, 18))
 	var f := {id=p.id, k=k, y=s.year, bio=CourtDB.BIOS[k][s.rng.randi() % 3]}; figs.append(f); s.stats["figures"] = s.stats.get("figures", 0) + 1; s.recalc()
@@ -208,10 +209,22 @@ func metric(k: String) -> float:
 		"share": return s.share() * 100.0
 		"mast": var n := 0; for q in s.flags.get("mast", {}): n += int(s.flags.mast[q]); return n
 	return 0
+## meta de una hazana de la era: nunca viene hecha de la era anterior
+func goal(d: Array) -> Array:
+	if goals.has(d[0]): return goals[d[0]]
+	var m := metric(d[4]); var b := float(d[5]); var g := [b, 0.0]
+	match d[4]:
+		"battles", "relief", "branches": g = [m + b, m]
+		"figures": g = [maxf(b, m + ceilf(b * .25)), 0.0]
+		"provs", "faith": g = [clampf(ceilf(m * 1.2), b, maxf(b, 100.0)), 0.0]
+		"walls", "ports", "craft", "know", "wonders", "vassals": g = [maxf(b, m + ceilf(b * .34)) if m >= b else b, 0.0]
+	goals[d[0]] = g; return g
+## texto en los dos idiomas
+func deed_text(d: Array) -> String: var g := goal(d); return d[3].replace(str(int(d[5])), str(int(g[0] - g[1])))
 func _deeds_year() -> void:
 	if (s.year + 3) % 4: return
 	for d in CourtDB.deeds_of(s.era):
-		if deeds.has(d[0]) or metric(d[4]) < d[5]: continue
+		if deeds.has(d[0]) or metric(d[4]) < goal(d)[0]: continue
 		deeds[d[0]] = s.year; var pr := 12 + s.era * 6; s.R().res.prestige += pr; s.R().res.rp += ceilf(DB.TECH_COST[s.era] * .2)
 		s.add_log("feat", [d[2]], true, "laurels-trophy"); s.say(T.f("Hazaña cumplida: %s (+%d de prestigio)|Deed accomplished: %s (+%d prestige)", [T.s(d[2]), pr]), "laurels-trophy")
 		if CourtDB.deeds_of(s.era).all(func(x): return deeds.has(x[0])): add_relic("", s.H().name, "Hecha para recordar que la casa %s cumplió todas las hazañas de su era.|Made to remember that house %s accomplished every deed of its age." % [s.H().name, s.H().name])

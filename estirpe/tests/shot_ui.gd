@@ -5,7 +5,7 @@ var m: Main
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); dir = a[0]; G.settings.hints = false; G.settings.fullscreen = false
 	HumanView.still = true
-	if OS.has_environment("Q"): G.settings.quality = int(OS.get_environment("Q")); G.apply_settings()
+	if OS.has_environment("Q"): G.preset(int(OS.get_environment("Q"))); G.apply_settings()
 	get_viewport().disable_3d = true
 	m = Main.new(); add_child(m)
 	while m.screen == null: await get_tree().process_frame
@@ -52,6 +52,7 @@ func step(p: PackedStringArray) -> void:
 		"round":   # juega rondas de la batalla abierta con la interfaz
 			for i in int(p[1]): if m.screen.win and not m.screen.win.bt.over: m.screen.win._round(["charge", "flank", "hold"][i % 3]); await get_tree().create_timer(2.6).timeout
 		"ach": m.screen.win.add_child(AchBox.new()); await frames(6)
+		"figs": for i in 3: G.sim.court.arrive()
 		"savebox": m.screen.win.add_child(SaveBox.new(m.screen)); await frames(6)
 		"settings": m.screen.win.add_child(SettingsBox.new()); await frames(6)
 		"place":   # coloca un edificio con el raton

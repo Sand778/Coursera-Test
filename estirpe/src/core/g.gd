@@ -8,7 +8,7 @@ const VERSION := "2.0.0"
 var sim: Sim
 var speed := 0             ## 0 pausa, 1..5
 var last_speed := 2
-var settings := {lang=-1, music=.7, sfx=.8, master=.9, fullscreen=true, vsync=true, quality=2, ui_scale=1.0, autosave=50, battles=true, pause_events=true, hints=true, res=.85, dyn=true, shadows=2, ssao=true, tex=1, fps=60, daynight=true, seen_gpu=""}
+var settings := {lang=-1, music=.7, sfx=.8, master=.9, fullscreen=true, vsync=true, quality=2, ui_scale=1.0, autosave=50, battles=true, pause_events=true, hints=true, res=.85, dyn=true, shadows=2, ssao=true, light=false, tex=1, fps=60, daynight=true, seen_gpu=""}
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
@@ -31,9 +31,9 @@ func guess(n: String) -> int:
 	return 0
 func q() -> int: return clampi(int(settings.quality), 0, 3)
 func preset(i: int) -> void:
-	settings.quality = i; settings.res = [.6, .75, .85, 1.0][i]; settings.shadows = i if i else 1; settings.ssao = i >= 2; settings.tex = 0 if i == 0 else 1
+	settings.quality = i; settings.res = [.6, .75, .85, 1.0][i]; settings.shadows = i if i else 1; settings.ssao = i >= 2; settings.light = i >= 3; settings.tex = 0 if i == 0 else 1
 
-## resolucion dinamica: si la tarjeta no llega al objetivo, baja la escala 3D poco a poco; si le sobra, la recupera
+## resolucion dinamica: si la tarjeta no llega al objetivo, baja la escala 3D poco a poco; si le sobra, sube hasta la nativa
 var dyn_t := 0.0
 func _process(dt: float) -> void:
 	if not settings.dyn or DisplayServer.get_name() == "headless": return
@@ -41,8 +41,8 @@ func _process(dt: float) -> void:
 	if dyn_t < 1.5: return
 	dyn_t = 0.0; var vp := get_viewport()
 	if vp.disable_3d or not get_window().has_focus(): return
-	var ms := RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid()); var goal: float = 1000.0 / (settings.fps if int(settings.fps) > 0 else 60); var s: float = vp.scaling_3d_scale; var top: float = settings.res
-	if ms > goal * .95: s = maxf(minf(.5, top), s - clampf((ms / goal - .85) * .25, .04, .15))
+	var ms := RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid()); var goal: float = 1000.0 / (settings.fps if int(settings.fps) > 0 else 60); var s: float = vp.scaling_3d_scale; var top := 1.0
+	if ms > goal * .95: s = maxf(.5, s - clampf((ms / goal - .85) * .25, .04, .15))
 	elif ms > 0 and ms < goal * .66 and s < top: s = minf(top, s + .04)
 	if absf(s - vp.scaling_3d_scale) > .02: vp.scaling_3d_scale = s
 

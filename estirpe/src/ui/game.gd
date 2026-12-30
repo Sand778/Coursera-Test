@@ -140,7 +140,7 @@ func goal_list() -> Array:
 	if e == 1: l.append(["Gana tu primera guerra|Win your first war", s.stats.wars_won > 0]); l.append(["Explora una cueva|Explore a cave", s.stats.caves > 0])
 	elif e < 10: l.append(["Levanta la maravilla de la era|Raise the wonder of the age", r.provs.any(func(x): return s.provs[x].blds.any(func(b): return b.l == "wonder" and b.e == e))])
 	if e >= 3: l.append([T.f("Rutas comerciales: %d de %d|Trade routes: %d of %d", [r.routes.size(), s.dip.max_routes()]), r.routes.size() >= s.dip.max_routes()])
-	for d in CourtDB.deeds_of(e): if l.size() < 6: var ok: bool = s.court.deeds.has(d[0]); l.append(["%s: %s|%s: %s" % [d[2].split("|")[0], d[3].split("|")[0], d[2].split("|")[1], d[3].split("|")[1]], ok])
+	for d in CourtDB.deeds_of(e): if l.size() < 6: var ok: bool = s.court.deeds.has(d[0]); var dt := s.court.deed_text(d).split("|"); l.append(["%s: %s|%s: %s" % [d[2].split("|")[0], dt[0], d[2].split("|")[1], dt[1]], ok])
 	if e >= 8: l.append([T.f("Colonias espaciales: %d|Space colonies: %d", [s.cosmos.own.size()]), s.cosmos.own.size() >= (e - 7) * 5])
 	return [DB.ERAS[e].n, l]
 func _goals() -> void:
