@@ -46,6 +46,11 @@ static func house(rng: RandomNumberGenerator, used: Dictionary) -> String:
 		if rng.randf() < .3: n += ["a","o","is","en","ar"][rng.randi() % 5]
 		if not used.has(n): return n
 	return HOUSE_A[rng.randi() % HOUSE_A.size()] + HOUSE_B[rng.randi() % HOUSE_B.size()] + HOUSE_B[rng.randi() % HOUSE_B.size()]
+## nombre con apodo guardado en un solo idioma (partidas antiguas) -> en los dos
+static func both_nick(n: String) -> String:
+	if n.contains("|"): return n
+	for d in [NICKS, NICKS_F]: for l in d.values(): for k in l: for i in 2: if n.ends_with(" " + k.get_slice("|", i)): var f := n.trim_suffix(k.get_slice("|", i)); return f + k.get_slice("|", 0) + "|" + f + k.get_slice("|", 1)
+	return n
 const NICKS := {
 	war=["el Conquistador|the Conqueror","el Lobo|the Wolf","Mano de Hierro|Iron Hand","el Terrible|the Terrible"], build=["el Constructor|the Builder","el Arquitecto|the Architect"], wise=["el Sabio|the Wise","el Estudioso|the Learned"],
 	kind=["el Bueno|the Good","el Amado|the Beloved"], cruel=["el Cruel|the Cruel","el Sangriento|the Bloody"], old=["el Viejo|the Old","el Longevo|the Long-lived"], rich=["el Dorado|the Golden","el Rico|the Rich"], young=["el Breve|the Brief","el Malogrado|the Ill-fated"]}

@@ -34,6 +34,7 @@ static func icon(k: String) -> String: return TX.get(k, ["", "info"])[1]
 static func line(e: Dictionary) -> String:
 	var a := []; for x in e.a: a.append(T.s(str(x)))
 	var k: String = e.k; if k == "wed" and a.size() > 2 and a[2] == "—": k = "wed0"; a.resize(2)
+	if k in ["death", "gov", "election", "election_lost"] and a.size(): a[0] = T.s(Names.both_nick(str(e.a[0])))
 	if k == "calam" and a.size() > 1: a.reverse()
 	if k in ["calam", "route", "figure"] and a.size() > 1: a[1] = str(a[1]).left(1).to_lower() + str(a[1]).substr(1)
 	var t: Array = TX.get(k, ["%s|%s", "info"])
