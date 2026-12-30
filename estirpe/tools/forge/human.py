@@ -317,6 +317,9 @@ HTEX = {'culturalibre_hair_05': 'strand', 'elvs_french_braid_variation': 'braid0
 fw = np.array([0, 0, 1.])
 def beard(m, N, L, w, dy=-1., out=.35, seg=4, seed=11, curl=.15, droop=.5, ctr=.25, lift=.012, puff=.6): return cards(m > .35, N, L, w, lambda p, n, r: n * out + np.array([0, dy, 0]) + np.c_[-np.sign(p[:, 0]) * np.minimum(np.abs(p[:, 0]), .4) * ctr * 2, np.zeros((len(p), 2))] + r.normal(0, .16, p.shape), seg, seed, 0, curl, lift, droop=droop, puff=puff)
 def mous(N, L, w, up=0., seed=21): return cards(MOUST > .3, N, L, w, lambda p, n, r: n * .30 + np.c_[np.sign(p[:, 0] + r.normal(0, .02, len(p))) * (.35 + np.abs(p[:, 0]) * 2.6), np.full(len(p), -.62 + up), np.zeros(len(p))] + r.normal(0, .10, p.shape), 4, seed, 0, .1, .014, droop=.25 - up * .5)
+def tips(N, L, w, seed=23):
+    """puntas del mostacho: salen de las comisuras y se rizan hacia arriba"""
+    mx = np.abs(B0[MOUST > .3][:, 0]).max(); return cards((MOUST > .3) & (np.abs(B0[:, 0]) > mx * .42), N, L, w, lambda p, n, r: n * .16 + np.c_[np.sign(p[:, 0]) * 1.0, np.full(len(p), -.42), np.zeros(len(p))] + r.normal(0, .045, p.shape), 7, seed, 0, .03, .016, droop=-1.55)
 def braid(x0, L, r0, seed=1):
     n = 46; t = np.linspace(0, 1, n); I = []
     def path(ph):
@@ -348,7 +351,7 @@ def build(only=None):
     full = BEARD; ch = np.maximum(GOAT, 0)
     BD = {2: [mous(561, .20, 0.041)], 3: [mous(442, .15, 0.039), beard(ch, 714, .26, 0.047, ctr=.35)], 4: [mous(442, .13, 0.039), beard(full, 2890, .15, 0.044, -.8, .30, 3)], 5: [mous(544, .19, 0.044), beard(full, 3230, .36, 0.055, -1., .42)],
           6: [mous(612, .28, 0.050), beard(full, 2210, .42, 0.061, -1, .40), beard(np.maximum(GOAT, BEARD * (np.abs(B0[:, 0]) < .55) * (B0[:, 1] < mou[1] - .1)), 1530, 1.30, 0.083, -1.3, .28, 6, 13, .12, .7, .5)],
-          7: [mous(544, .24, 0.044), beard(full, 2890, .34, 0.055, -1., .38), beard(ch, 714, .55, 0.066, -1.2, .25, 4, 14, .1, .6, .9)] + braid(-.17, 1.25, .10) + braid(.17, 1.25, .10), 8: [mous(578, .27, 0.047), beard(SIDEB, 1700, .27, 0.055, -.75, .55)], 9: [mous(714, .40, 0.047, .75)]}
+          7: [mous(544, .24, 0.044), beard(full, 2890, .34, 0.055, -1., .38), beard(ch, 714, .55, 0.066, -1.2, .25, 4, 14, .1, .6, .9)] + braid(-.17, 1.25, .10) + braid(.17, 1.25, .10), 8: [mous(578, .27, 0.047), beard(SIDEB, 1700, .27, 0.055, -.75, .55)], 9: [mous(560, .17, 0.040), tips(260, .40, 0.036)]}
     for i, b in BD.items(): add(f'beard{i}', 'hair', lambda b=b: join('', 1, b, tex='strand', shapes=BRD))
     rg = lambda i: balls(lambda V: V[J['jaw____tail']].mean(0) + np.array([[-.17, -1.05, .32], [.17, -1.05, .32], [0, -1, .3]]), [0, 1], .10, GOLD, sq=(1, .8, 1)); add('beard7_ring', 'wear', lambda: join('', 3, [rg(0)], shapes=BODY))
     for n, o in OUT.items():

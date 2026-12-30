@@ -709,7 +709,7 @@ func set_gov(g: String) -> bool:
 	if gov_block(g) != "": return false
 	var r := R(); r.res.prestige -= gov_cost(); r.gov = g; r.law_year["gov"] = year; r.stab = maxf(10, r.stab - 12); r.in_office = true
 	if DB.GOVS[g].has("elect"): r.next_vote = year + int(DB.GOVS[g].elect)
-	add_log("gov", [ME().full(), DB.GOVS[g].n], true, DB.GOVS[g].icon); recalc(); map_changed.emit()
+	add_log("gov", [ME().full2(), DB.GOVS[g].n], true, DB.GOVS[g].icon); recalc(); map_changed.emit()
 	return true
 func set_law(l: String, i: int) -> String:
 	var r := R()
@@ -745,7 +745,7 @@ func stab_target() -> Array:
 # ------------------------------------------------------------------ TICK
 func tick() -> void:
 	if over: return
-	year += 1
+	year += 1; DNA.wild = era == 1 or era >= 9
 	if (year - 1) % 1000 == 0:
 		_end_chapter(); return
 	var r := R()
@@ -1031,7 +1031,7 @@ func _succession(old: Person) -> void:
 		elif r.res.money > 900 * es(): k = "rich"
 		if k != "" and rng.randf() < .8: old.nick = N[k][rng.randi() % N[k].size()]
 	great.append({id=old.id, name=old.first, nick=old.nick, from=old.ruled.x, to=year, dna=old.dna, female=old.female, era=era, cause=old.cause, age=old.age(year), tr=old.traits, born=old.born})
-	add_log("death", [old.full(), str(old.age(year)), old.cause], true, "tombstone")
+	add_log("death", [old.full2(), str(old.age(year)), old.cause], true, "tombstone")
 	flags["reign_prov"] = 0; flags["reign_built"] = stats.built; court.after_ruler(old)
 	var h := heir_of(old)
 	if h == 0:

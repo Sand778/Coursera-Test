@@ -27,7 +27,8 @@ void vertex() {
 void fragment() {
 	vec4 a = texture(ta, vec3(UV, layer)); vec2 tx = UV * 512.0; vec2 tdx = dFdx(tx); vec2 tdy = dFdy(tx);
 	a.a *= 1.0 + (layer > 3.5 && layer < 6.5 ? .06 : .13) * max(0.0, .5 * log2(max(dot(tdx, tdx), dot(tdy, tdy))));   // de lejos el recorte no adelgaza las hojas
-	 vec2 n = texture(tn, vec3(UV, layer)).rg;
+	if (!IN_SHADOW_PASS && (layer < 3.5 || layer > 6.5)) a.a *= smoothstep(.9, 2.2, -VERTEX.z);   // las copas pegadas a la camara se abren
+	vec2 n = texture(tn, vec3(UV, layer)).rg;
 	vec3 c = a.rgb * tint; float s = smoothstep(.25, .7, up * .8 + a.g * .4) * g_snow; c = mix(c, vec3(.86, .9, .95), s * .85);
 	ALBEDO = c * mix(1.0, .8, g_wet); ALPHA = a.a; ALPHA_SCISSOR_THRESHOLD = .42; ALPHA_ANTIALIASING_EDGE = .3; ALPHA_TEXTURE_COORDINATE = UV * vec2(512.0);
 	ROUGHNESS = mix(.72, .42, g_wet); SPECULAR = .3; if (!FRONT_FACING) NORMAL = -NORMAL;   // el motor ya la invirtio en la cara trasera: se deshace

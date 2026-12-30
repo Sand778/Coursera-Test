@@ -88,7 +88,7 @@ func _build_terrain() -> void:
 	var ptex: Texture2D = load("res://assets/map/provinces.png"); _pid_img = ptex.get_image()
 	if _pid_img.is_compressed(): _pid_img.decompress()
 	var nt := noise()
-	lut_img = Image.create_empty(256, 3, false, Image.FORMAT_RGBA8); lut_tex = ImageTexture.create_from_image(lut_img)
+	lut_img = Image.create_empty(256, 4, false, Image.FORMAT_RGBA8); lut_tex = ImageTexture.create_from_image(lut_img)
 	seen_img = Image.create_empty(256, 116, false, Image.FORMAT_R8); seen_tex = ImageTexture.create_from_image(seen_img)
 	Mat.ready(); tmat = ShaderMaterial.new(); tmat.shader = load("res://shaders/terrain.gdshader")
 	for k in [["height_tex", htex], ["albedo_tex", load("res://assets/map/albedo.jpg")], ["normal_tex", load("res://assets/map/normal.png")], ["prov_id", ptex], ["prov_sdf", ptex], ["lut", lut_tex], ["noise_tex", nt], ["ta", Mat.arr[0]], ["tn", Mat.arr[1]], ["clouds", Mat.noise()]]: tmat.set_shader_parameter(k[0], k[1])
@@ -230,6 +230,7 @@ func refresh() -> void:
 		lut_img.set_pixel(i, 0, c)
 		lut_img.set_pixel(i, 1, Color(1.0 if p.known else 0.0, 0, 1.0 if p.occ else 0.0, clampf((s.era - 5) * .2, 0, 1) * clampf(p.dev / 70.0, 0, 1)))
 		lut_img.set_pixel(i, 2, s.realms[p.occ].color if p.occ and s.realms.has(p.occ) else Color.BLACK)
+		var cx := int(p._pos.x / W * 65535.0); var cy := int(p._pos.y / H * 65535.0); lut_img.set_pixel(i, 3, Color8(cx >> 8, cx & 255, cy >> 8, cy & 255))
 	lut_tex.update(lut_img); tmat.set_shader_parameter("political", {terreno=0.0}.get(mode, .85)); tmat.set_shader_parameter("era", s.era)
 	# lo caro solo se rehace cuando cambia lo que muestra
 	var kn := 0; var ow := 0
@@ -258,29 +259,37 @@ func _seen() -> void:
 func _labels() -> void:
 	for c in labels_node.get_children(): c.queue_free()
 	var s := G.sim
-	for r in s.alive_realms():
-		if r.provs.is_empty(): continue
-		# componente mayor alrededor de la capital
-		var comp := {}; var fr: Array = [r.capital]
-		while fr.size():
-			var x: int = fr.pop_back()
-			if comp.has(x): continue
-			comp[x] = true
-			for a in s.provs[x]._adj: if s.provs[a].owner == r.id and not comp.has(a): fr.append(a)
-		var c := Vector2.ZERO; var tot := 0.0; var kn := false
-		for x in comp: var q := s.provs[x]; var w := sqrt(q._area); c += q._pos * w; tot += w; if q.known: kn = true
-		if not kn: continue
-		c /= tot
-		var mxx := 0.0; var mxy := 0.0; var myy := 0.0
-		for x in comp: var d := s.provs[x]._pos - c; mxx += d.x * d.x; mxy += d.x * d.y; myy += d.y * d.y
-		var ang := 0.0 if comp.size() < 2 else .5 * atan2(2 * mxy, mxx - myy)
-		if ang > PI * .32 or ang < -PI * .32: ang = signf(ang) * PI * .32
-		var span := 0.0
-		for x in comp: span = maxf(span, absf((s.provs[x]._pos - c).rotated(-ang).x) + sqrt(s.provs[x]._area) / 14.0)
-		var nm := T.s(r.name); var l := Label3D.new(); l.text = nm.to_upper(); l.font = Ui.title_font(); l.font_size = 72; l.outline_size = 14
-		l.modulate = Color(1, .96, .85, .93) if not r.player else Color(1, .87, .5); l.outline_modulate = Color(.05, .03, .02, .75)
-		l.pixel_size = clampf(span * SX * 1.7 / (nm.length() * 52.0 + 30.0), .006, .05); l.rotation = Vector3(-PI / 2, -ang, 0); l.no_depth_test = true; l.render_priority = 5; l.outline_render_priority = 4
-		l.position = Vector3(c.x * SX, 1.6, c.y * SX); l.double_sided = false; l.set_meta("sz", l.pixel_size); labels_node.add_child(l)
+	if mode == "fe":   # un rotulo por cada region grande que comparte creencia
+		var seen := {}
+		for i in range(1, s.provs.size()):
+			if seen.has(i) or not s.provs[i].owner: continue
+			var f: int = s.provs[i].faith; var comp := _region(i, func(q: Prov) -> bool: return q.owner > 0 and q.faith == f); seen.merge(comp)
+			if comp.size() >= 3 and s.faith.get_(f).size(): _label(comp, s.faith.title(f), f == s.R().faith)
+		return
+	for r in s.alive_realms(): if r.provs.size(): _label(_region(r.capital, func(q: Prov) -> bool: return q.owner == r.id), T.s(r.name), r.player)
+func _region(from: int, same: Callable) -> Dictionary:
+	var comp := {}; var fr: Array = [from]
+	while fr.size():
+		var x: int = fr.pop_back()
+		if comp.has(x): continue
+		comp[x] = true
+		for a in G.sim.provs[x]._adj: if not comp.has(a) and same.call(G.sim.provs[a]): fr.append(a)
+	return comp
+func _label(comp: Dictionary, nm: String, mine: bool) -> void:
+	var s := G.sim; var c := Vector2.ZERO; var tot := 0.0; var kn := false
+	for x in comp: var q := s.provs[x]; var w := sqrt(q._area); c += q._pos * w; tot += w; if q.known: kn = true
+	if not kn: return
+	c /= tot
+	var mxx := 0.0; var mxy := 0.0; var myy := 0.0
+	for x in comp: var d := s.provs[x]._pos - c; mxx += d.x * d.x; mxy += d.x * d.y; myy += d.y * d.y
+	var ang := 0.0 if comp.size() < 2 else .5 * atan2(2 * mxy, mxx - myy)
+	if ang > PI * .32 or ang < -PI * .32: ang = signf(ang) * PI * .32
+	var span := 0.0
+	for x in comp: span = maxf(span, absf((s.provs[x]._pos - c).rotated(-ang).x) + sqrt(s.provs[x]._area) / 14.0)
+	var l := Label3D.new(); l.text = nm.to_upper(); l.font = Ui.title_font(); l.font_size = 72; l.outline_size = 14
+	l.modulate = Color(1, .96, .85, .93) if not mine else Color(1, .87, .5); l.outline_modulate = Color(.05, .03, .02, .75)
+	l.pixel_size = clampf(span * SX * 1.7 / (nm.length() * 52.0 + 30.0), .006, .05); l.rotation = Vector3(-PI / 2, -ang, 0); l.no_depth_test = true; l.render_priority = 5; l.outline_render_priority = 4
+	l.position = Vector3(c.x * SX, 1.6, c.y * SX); l.double_sided = false; l.set_meta("sz", l.pixel_size); labels_node.add_child(l)
 
 ## arboles por terreno (se usa el nivel de detalle mas ligero)
 const WOOD := {forest=["tr_oak0", "tr_oak1", "tr_birch0", "tr_oak2"], jungle=["tr_jungle0", "tr_jungle1", "tr_palm0", "tr_jungle1"], plains=["tr_oak0", "tr_bush0", "tr_birch1"], hills=["tr_oak1", "tr_cypress0", "tr_bush1"], mountain=["tr_pine0", "tr_pine1", "tr_pine2"], tundra=["tr_pine1", "tr_pine0"], steppe=["tr_acacia0", "tr_acacia1", "tr_bush1"], desert=["tr_palm0", "tr_palm1"]}
@@ -438,4 +447,4 @@ func _anim(dt: float) -> void:
 		var w: float = l.get_meta("sz") * l.text.length() * 52.0 / dist
 		l.modulate.a = clampf((w - .035) * 22.0, 0, 1) * clampf((dist - 26) / 20.0, 0, .95); l.outline_modulate.a = l.modulate.a * .8; l.visible = l.modulate.a > .02
 	if G.sim and routes_node.get_child_count() and (dist > _rdist * 1.5 or dist < _rdist / 1.5): _routes()
-	if G.sim and G.sim.era >= 6: _lights_t += dt; tmat.set_shader_parameter("night", .35 + .25 * sin(_lights_t * .05)); 
+	_lights_t += dt; var nl := .35 + .25 * sin(_lights_t * .05) if G.sim and G.sim.era >= 6 else 0.0; tmat.set_shader_parameter("night", nl); sun.light_energy = 1.45 - nl * .45 

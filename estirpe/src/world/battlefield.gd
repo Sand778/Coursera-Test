@@ -44,7 +44,7 @@ func _ground(ter: String, q: int) -> void:
 	m.set_shader_parameter("mask", ImageTexture.create_from_image(im)); var o := {}; var gr := {}; var bag := []
 	for t in City.TREES[ter]: for i in t[1]: bag.append(t[0])
 	for i in int(City.DENS[ter] * [.3, .5, .7, .9][q]):
-		var x := rn.randf_range(-34, 34); var z := rn.randf_range(-36, 9); var d := Vector2(x * .62, z).length(); if d < 4.6: continue
+		var x := rn.randf_range(-34, 34); var z := rn.randf_range(-36, 9); var d := Vector2(x * .62, z).length(); if d < 4.6 or (z > -3.5 and Vector2(x, z).length() < 13.0): continue   # nada tapa la vista desde la camara
 		o.get_or_add(bag[rn.randi() % bag.size()], []).append(Transform3D(Basis(Vector3.UP, rn.randf() * TAU).scaled(Vector3.ONE * rn.randf_range(.7, 1.25)), Vector3(x, hf.call(x, z) - .03, z)))
 	for i in int([500, 1100, 2000, 3000][q] * (.35 if ter in ["desert", "tundra"] else 1.0)):
 		var x := rn.randf_range(-11, 11); var z := rn.randf_range(-10, 5); if rn.randf() < .7 * float(absf(x) < 3.2 and absf(z) < 1.9): continue

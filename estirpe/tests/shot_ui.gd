@@ -37,7 +37,8 @@ func step(p: PackedStringArray) -> void:
 		"cam": var ct: City = m.screen.city; ct.tdist = float(p[1]); ct.dist = ct.tdist; ct.yaw = float(p[2]); await frames(4)
 		"rtab": m.screen.win.tab = int(p[1]); m.screen.win.draft = {}; m.screen.win.fill(); await frames(6)
 		"battle":
-			var s: Sim = G.sim; var e: Realm = s.alive_realms().filter(func(r): return not r.player and r.provs.size() > 2)[0]; var a := s.war.new_army(s.pr, e.capital); a.units = {inf=6.0, rng=3.0, cav=4.0}; var b := s.war.new_army(e.id, e.capital); b.units = {inf=7.0, rng=3.0, cav=2.0}
+			var s: Sim = G.sim; var e: Realm = s.alive_realms().filter(func(r): return not r.player and r.provs.size() > 2)[0]; var at: int = int(p[1]) if p.size() > 1 else e.capital; if p.size() > 1 and s.provs[at].owner != s.pr and s.provs[at].owner: e = s.realms[s.provs[at].owner]
+			var a := s.war.new_army(s.pr, at); a.units = {inf=6.0, rng=3.0, cav=4.0}; var b := s.war.new_army(e.id, at); b.units = {inf=7.0, rng=3.0, cav=2.0}
 			m.screen.open("battle", s.war.make_battle(a, b)); await frames(8)
 		"event": G.sim.queue.append({id="x", icon="campfire", title="La noche larga|The long night", text="Tres días sin caza. Los mayores piden volver al valle; los jóvenes miran las montañas.|Three days without game. The elders ask to return to the valley; the young look at the mountains.", who=G.sim.me, opts=[{t="Volver al valle|Return to the valley", e={food=30, stab=2}}, {t="Cruzar las montañas|Cross the mountains", e={prestige=10, p=.6, win={rp=20}, lose={food=-20}, wt="Al otro lado había ciervos y agua clara.|On the other side there were deer and clear water.", lt="La nieve se cobró su precio.|The snow took its toll."}}], c={}}); m.screen.open("event", G.sim.queue[-1]); await frames(6)
 		"succ": m.screen.open("succession", [0, G.sim.me]); await frames(6)

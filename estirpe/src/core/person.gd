@@ -46,6 +46,7 @@ func trait_sum(k: String) -> float:
 	for t in traits: v += float(DB.TRAITS[t].e.get(k, 0.0))
 	return v
 func full() -> String: return first if nick == "" else first + " " + T.s(nick)
+func full2() -> String: return first if nick == "" else "%s %s|%s %s" % [first, nick.get_slice("|", 0), first, nick.get_slice("|", 1)]   ## en los dos idiomas, para guardar
 func trait_name(t: String) -> String:
 	var n := T.s(DB.TRAITS[t].n)
 	if T.lang == 0 and female and n.ends_with("o") and t != "genio": n = n.substr(0, n.length() - 1) + "a"

@@ -6,7 +6,7 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D normal_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D prov_id : filter_nearest, repeat_disable;
 uniform sampler2D prov_sdf : filter_linear, repeat_disable;
-uniform sampler2D lut : filter_nearest, repeat_disable;     // x=provincia; fila 0 color politico, 1 estado (conocida, seleccion, ocupada, luces), 2 color ocupante
+uniform sampler2D lut : filter_nearest, repeat_disable;     // x=provincia; fila 0 color politico, 1 estado (conocida, seleccion, ocupada, luces), 2 color ocupante, 3 sitio de la ciudad (x e y en 16 bits)
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform vec2 map_size = vec2(409.6, 185.6);
 uniform float hscale = 0.00055;
@@ -94,9 +94,13 @@ void fragment() {
 	float fog = 1.0 - mix(known, mix(known, kn, 0.5), exp(-bd * 0.35));
 	vec3 parch = vec3(0.33, 0.27, 0.19) * (0.74 + 0.4 * n1) * (0.90 + 0.16 * n2);
 	col = mix(col, parch, fog * 0.93);
-	// luces nocturnas de las ciudades
-	float lights = st1.a * night * smoothstep(0.52, 0.78, n2 * 0.7 + n1 * 0.5) * known;
-	EMISSION += vec3(1.0, 0.72, 0.36) * lights * 1.6;
+	// luces de las eras modernas: resplandor en cada ciudad y pueblos que se apagan con la distancia
+	float lights = st1.a * night * known;
+	if (lights > 0.003) {
+		vec4 cp = floor(st(id, 3) * 255.0 + 0.5); float cd = length((muv - vec2(cp.r * 256.0 + cp.g, cp.b * 256.0 + cp.a) / 65535.0) * map_size);
+		float town = smoothstep(0.64, 0.80, texture(noise_tex, muv * vec2(560.0, 254.0)).r);
+		EMISSION += vec3(1.0, 0.68, 0.32) * lights * (exp(-cd * cd * 0.30) * 0.60 + town * exp(-cd * 0.40) * 1.3) * land_edge;
+	}
 	{ vec2 cu = muv * map_size * 0.011 + vec2(drift, drift * 0.3); float c = texture(clouds, cu).r * 0.62 + texture(clouds, cu * 2.7 + 3.1).g * 0.38; col *= 1.0 - 0.30 * smoothstep(0.52, 0.70, c) * smoothstep(0.05, 0.4, zoom) * (1.0 - fog); }
 	ALBEDO = pow(col, vec3(1.04));
 	vec3 nm = texture(normal_tex, muv).rgb * 2.0 - 1.0;

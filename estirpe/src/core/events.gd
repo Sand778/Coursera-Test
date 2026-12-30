@@ -264,7 +264,7 @@ func election() -> void:
 	var r := s.R(); var g: Dictionary = DB.GOVS[r.gov]; r.next_vote = s.year + int(g.elect)
 	var p := election_odds()
 	var ok := s.rng.randf() < p; var was := r.in_office; r.in_office = ok
-	if ok != was or s.rng.randf() < .12: s.add_log("election" if ok else "election_lost", [s.ME().full()], ok != was, "vote")
+	if ok != was or s.rng.randf() < .12: s.add_log("election" if ok else "election_lost", [s.ME().full2()], ok != was, "vote")
 	if ok != was: s.say(T.s("Tu familia vuelve al poder.|Your family returns to office.") if ok else T.s("Pierdes las elecciones. Tu familia pasa a la oposición.|You lose the election. Your family goes into opposition."), "vote")
 	s.recalc()
 func election_odds() -> float:

@@ -36,9 +36,11 @@ static func random(rng: RandomNumberGenerator, cul: String, female: bool) -> Dic
 	style(rng, d, female)
 	return d
 
+static var wild := true     ## crestas: solo en la prehistoria y desde la era digital
 static func style(rng: RandomNumberGenerator, d: Dictionary, female: bool) -> void:
 	d.hair = [3,4,5,6,9,10,15,16,17,18,19,20][rng.randi() % 12] if female else [0,1,1,2,2,3,4,7,12,12,13,14,14,20][rng.randi() % 14]
 	if gene(d, "afri") > .6: d.hair = [8,8,5,6,17][rng.randi() % 5] if female else [0,0,8,8,14][rng.randi() % 5]
+	if d.hair == 7 and not wild: d.hair = 14
 	d.beard = 0 if female else [0,0,1,2,3,4,4,5,5,6,7,8,9][rng.randi() % 13]
 	d.mark = 0 if rng.randf() < .8 else 1 + rng.randi() % 5
 

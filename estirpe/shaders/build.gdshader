@@ -8,12 +8,15 @@ global uniform float g_night;
 global uniform float g_snow;
 global uniform float g_wet;
 global uniform float g_wind;
+const float CURTAIN = 36.0;   // capas de art/mat/mats.json
+const float BANDWIN = 37.0;
 varying flat float layer;
+varying flat vec2 org;
 varying flat float flag;
 varying vec3 wn;
 varying vec3 wp;
 void vertex() {
-	layer = floor(UV2.x + .5); flag = UV2.y;
+	layer = floor(UV2.x + .5); flag = UV2.y; org = floor(MODEL_MATRIX[3].xz * 8.0);
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = mat3(MODEL_MATRIX) * NORMAL;
 	if (UV2.y > 0.0) {
 		float t = TIME * 2.6 + wp.x * 1.7 + wp.z * 2.3; float w = UV2.y * g_wind;
@@ -36,5 +39,12 @@ void fragment() {
 	float glass = step(flag, -.0001);
 	float lit = glass * smoothstep(.25, .75, g_night) * step(-flag, .62) * (.55 + .45 * fract(flag * 37.7));
 	vec3 warm = mix(vec3(1.0, .62, .26), vec3(1.0, .82, .55), fract(flag * 91.3));
-	EMISSION = o.a * (warm * lit * 2.4 + (1.0 - glass) * a * mix(1.5, 3.2, g_night)) * (1.0 - s * .8);
+	vec3 glow = warm * lit * 2.4 + (1.0 - glass) * a * mix(1.5, 3.2, g_night);
+	// muro cortina y ventanas corridas: cada ventana se enciende a su hora, con luz calida o fria
+	if (abs(layer - CURTAIN) < .5 || abs(layer - BANDWIN) < .5) {
+		vec2 c = floor(UV * (abs(layer - CURTAIN) < .5 ? vec2(10.0, 12.0) : vec2(14.0, 8.0))) + mod(org, 64.0) * 17.0; vec2 h = fract(sin(vec2(dot(c, vec2(12.99, 78.23)), dot(c, vec2(39.35, 11.14)))) * 43758.55);
+		vec3 win = mix(vec3(1.0, .68, .34), vec3(.74, .88, 1.0), smoothstep(.55, .75, h.y)) * smoothstep(.10, .26, g_night - h.x * 1.05) * 1.1;
+		glow = mix(win, glow, step(1.22, COLOR.b / max(COLOR.g, .01)));   // los cristales de energia (tinte violeta) si brillan siempre
+	}
+	EMISSION = o.a * glow * (1.0 - s * .8);
 }
