@@ -32,7 +32,9 @@ func step(p: PackedStringArray) -> void:
 		"call": m.screen.callv(p[1], Array(p.slice(2)).map(func(x): return int(x) if x.is_valid_int() else x)); await frames(6)
 		"win": var w = m.screen.win; w.callv(p[1], Array(p.slice(2)).map(func(x): return int(x) if x.is_valid_int() else x)); await frames(6)
 		"sel": m.screen._on_prov(int(p[1]), false); await frames(4)
-		"city": m.screen.enter_city(m.screen.s.R().capital); await frames(8)
+		"city": m.screen.enter_city(m.screen.s.R().capital if p.size() < 2 else int(p[1])); await frames(8)
+		"hour": var sg: Stage = m.screen.city.stage; sg.hour = float(p[1]); sg.speed = 0; sg.weather = 0 if p.size() < 3 else int(p[2]); sg.w_t = 9999; sg.season = 1.0 if p.size() < 4 else float(p[3]); sg.cover = [.30, .72, .88, 1.0, .85, .55][sg.weather]; sg.rain = [0, 0, .7, 1.0, 0, 0][sg.weather]; sg.snow = 1.0 if sg.weather == 4 else 0.0; sg.mist = 0.0
+		"cam": var ct: City = m.screen.city; ct.tdist = float(p[1]); ct.dist = ct.tdist; ct.yaw = float(p[2]); await frames(4)
 		"rtab": m.screen.win.tab = int(p[1]); m.screen.win.draft = {}; m.screen.win.fill(); await frames(6)
 		"battle":
 			var s: Sim = G.sim; var e: Realm = s.alive_realms().filter(func(r): return not r.player and r.provs.size() > 2)[0]; var a := s.war.new_army(s.pr, e.capital); a.units = {inf=6.0, rng=3.0, cav=4.0}; var b := s.war.new_army(e.id, e.capital); b.units = {inf=7.0, rng=3.0, cav=2.0}

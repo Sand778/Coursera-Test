@@ -19,7 +19,7 @@ func _ready() -> void:
 		if k[0] == "b": o.reverse(); Ui.right(nm); Ui.right(sub); mb.fill_mode = ProgressBar.FILL_END_TO_BEGIN
 		for x in o: h.add_child(x)
 		hh.add_child(h)
-	var vc := SubViewportContainer.new(); vc.stretch = true; Ui.fill(vc); vc.custom_minimum_size.y = 520; vp = SubViewport.new(); vp.own_world_3d = true; vp.msaa_3d = get_viewport().msaa_3d; vc.add_child(vp); vc.gui_input.connect(func(ev): field.input(ev)); vc.tooltip_text = T.s("Arrastra para girar y usa la rueda para acercarte.|Drag to rotate, scroll to zoom."); body.add_child(vc); _scene(a, b)
+	var vc := SubViewportContainer.new(); vc.stretch = true; Ui.fill(vc); vc.custom_minimum_size.y = 520; vp = SubViewport.new(); vp.own_world_3d = true; vc.add_child(vp); G.take_view(vp); tree_exiting.connect(G.drop_view); vc.gui_input.connect(func(ev): field.input(ev)); vc.tooltip_text = T.s("Arrastra para girar y usa la rueda para acercarte.|Drag to rotate, scroll to zoom."); body.add_child(vc); _scene(a, b)
 	txt = Ui.center(Ui.para(T.s("Elige cómo empieza el combate.|Choose how the fight begins."), 21)); txt.custom_minimum_size.y = 34; body.add_child(txt); btns = Ui.h(14); btns.alignment = BoxContainer.ALIGNMENT_CENTER; body.add_child(btns); _upd(); _choices()
 func _upd() -> void:
 	var s := G.sim

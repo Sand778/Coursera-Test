@@ -59,7 +59,7 @@ Los precios están en `server/prices.json` (12 monedas). Son una propuesta: dec�
 
 Steam pregunta por el contenido creado con IA que llega al jugador: arte, sonido, textos y traducción ([encuesta](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)). En este juego los modelos, la música, los textos y las imágenes de la tienda se hicieron con ayuda de IA, así que **hay que declararlo** como *Pre-Generated*. El juego no genera nada con IA mientras se juega (*Live-Generated*: no). Texto propuesto:
 
-> The game's 3D models, music, sound effects, interface art, store images and texts (Spanish and English) were created through code written with the help of an AI assistant (Claude), under the direction of the developer. No AI-generated content is produced while the game is running.
+> The game's 3D models, music, sound effects, interface art, store images and texts (Spanish and English) were created through code written with the help of an AI assistant (Claude), under the direction of the developer. Some surface textures and the base human body come from public-domain (CC0) libraries. No AI-generated content is produced while the game is running.
 
 ### Edades
 
@@ -83,7 +83,7 @@ Falta un **tráiler**. No es obligatorio para la revisión de la página, pero a
 ## 6. Antes de pulsar «Enviar a revisión»
 
 - [ ] Jugar al menos una hora en un PC con Windows y tarjeta gráfica real.
-- [ ] Probar en un PC modesto y corregir los requisitos mínimos de `TEXTOS.md`.
+- [ ] Probar en un PC con una GTX 1050 Ti y 16 GB de RAM, con la calidad «Alta», y corregir los requisitos de `TEXTOS.md` si hace falta.
 - [ ] Escuchar la música y los efectos con altavoces.
 - [ ] Comprobar que un logro se desbloquea en Steam.
 - [ ] Hacer una compra completa en modo de pruebas.
@@ -94,6 +94,7 @@ Falta un **tráiler**. No es obligatorio para la revisión de la página, pero a
 ## 7. Volver a generar el juego
 
 ```
+pip install -r tools/requirements.txt && sh tools/build_all.sh    # fabrica modelos y texturas en gen/ (unos minutos)
 godot --headless --path . --import
 godot --headless --path . --export-release Windows build/windows/Estirpe.exe
 cp docs/LICENCIAS.txt build/windows/

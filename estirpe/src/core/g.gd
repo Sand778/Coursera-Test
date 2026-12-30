@@ -39,7 +39,7 @@ func _process(dt: float) -> void:
 	if not settings.dyn or DisplayServer.get_name() == "headless": return
 	dyn_t += dt
 	if dyn_t < 1.5: return
-	dyn_t = 0.0; var vp := get_viewport()
+	dyn_t = 0.0; var vp: Viewport = view if is_instance_valid(view) else get_viewport()
 	if vp.disable_3d or not get_window().has_focus(): return
 	var ms := RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid()); var goal: float = 1000.0 / (settings.fps if int(settings.fps) > 0 else 60); var s: float = vp.scaling_3d_scale; var top := 1.0
 	if ms > goal * .95: s = maxf(.5, s - clampf((ms / goal - .85) * .25, .04, .15))
@@ -59,13 +59,23 @@ func apply_settings() -> void:
 		if DisplayServer.window_get_mode() != want: DisplayServer.window_set_mode(want)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED)
 	get_window().content_scale_factor = clampf(settings.ui_scale, .75, 1.5)
-	var vp := get_viewport()
-	var qu := q(); vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X][qu]; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if qu < 3 else Viewport.SCREEN_SPACE_AA_DISABLED
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if settings.res < .99 or settings.dyn else Viewport.SCALING_3D_MODE_BILINEAR; vp.scaling_3d_scale = clampf(settings.res, .4, 1.0); vp.fsr_sharpness = .35; vp.mesh_lod_threshold = [3.0, 2.0, 1.0, 1.0][qu]; vp.anisotropic_filtering_level = [Viewport.ANISOTROPY_2X, Viewport.ANISOTROPY_4X, Viewport.ANISOTROPY_8X, Viewport.ANISOTROPY_16X][qu]
-	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), settings.dyn); Engine.max_fps = int(settings.fps)
+	var qu := q(); tune(get_viewport())
+	if is_instance_valid(view): tune(view)
+	Engine.max_fps = int(settings.fps)
 	var sh := clampi(int(settings.shadows), 0, 3); RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 3072, 4096][sh], true); RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][sh])
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_LOW if qu < 3 else RenderingServer.ENV_SSAO_QUALITY_MEDIUM, qu < 3, .5, 2, 50, 300)
 	settings_changed.emit()
+
+## calidad de una vista 3D: la principal o la de una batalla
+func tune(vp: Viewport) -> void:
+	var qu := q()
+	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X][qu]; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if qu < 3 else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if settings.res < .99 or settings.dyn else Viewport.SCALING_3D_MODE_BILINEAR; vp.scaling_3d_scale = clampf(settings.res, .4, 1.0); vp.fsr_sharpness = .35; vp.mesh_lod_threshold = [3.0, 2.0, 1.0, 1.0][qu]; vp.anisotropic_filtering_level = [Viewport.ANISOTROPY_2X, Viewport.ANISOTROPY_4X, Viewport.ANISOTROPY_8X, Viewport.ANISOTROPY_16X][qu]
+	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), settings.dyn)
+## mientras haya una batalla, la tarjeta solo dibuja la batalla y no el mapa que queda detras
+var view: Viewport
+func take_view(vp: Viewport) -> void: view = vp; tune(vp); get_viewport().disable_3d = true
+func drop_view() -> void: view = null; get_viewport().disable_3d = false
 
 func set_lang(i: int) -> void: settings.lang = i; T.lang = i; save_settings(); lang_changed.emit()
 
