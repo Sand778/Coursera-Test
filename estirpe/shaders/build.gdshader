@@ -43,7 +43,10 @@ void fragment() {
 	// muro cortina y ventanas corridas: cada ventana se enciende a su hora, con luz calida o fria
 	if (abs(layer - CURTAIN) < .5 || abs(layer - BANDWIN) < .5) {
 		vec2 c = floor(UV * (abs(layer - CURTAIN) < .5 ? vec2(10.0, 12.0) : vec2(14.0, 8.0))) + mod(org, 64.0) * 17.0; vec2 h = fract(sin(vec2(dot(c, vec2(12.99, 78.23)), dot(c, vec2(39.35, 11.14)))) * 43758.55);
-		vec3 win = mix(vec3(1.0, .68, .34), vec3(.74, .88, 1.0), smoothstep(.55, .75, h.y)) * smoothstep(.10, .26, g_night - h.x * 1.05) * 1.1;
+		// las oficinas se encienden por plantas y por tramos, no ventana a ventana
+		vec2 r = vec2(floor(c.x / 5.0), c.y); vec2 g = fract(sin(vec2(dot(r, vec2(26.65, 48.17)), dot(r, vec2(61.7, 17.93)))) * 24634.63);
+		float on = smoothstep(.04, .16, g_night * .52 - mix(h.x, g.x, .72)) * mix(.35, 1.0, h.y * h.y);
+		vec3 win = mix(vec3(1.0, .74, .44), vec3(.80, .90, 1.0), smoothstep(.5, .8, g.y)) * on * 1.15;
 		glow = mix(win, glow, step(1.22, COLOR.b / max(COLOR.g, .01)));   // los cristales de energia (tinte violeta) si brillan siempre
 	}
 	EMISSION = o.a * glow * (1.0 - s * .8);

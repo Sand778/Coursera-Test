@@ -101,7 +101,7 @@ func apply(d: Dictionary) -> void:
 		if royal: _part("royal", "wear", "wear"); _part("royal_fur", "fur", "hair")
 		if hn: _part("hat_" + hn, "wear", "wear")
 		if mats.has("hair"): mats.hair.set_shader_parameter("tx", res("hair_" + String(parts["hair%d" % hr].mesh.get_meta("tex"))))
-		if mats.has("beard"): mats.beard.set_shader_parameter("tx", res("hair_strand")); mats.beard.set_shader_parameter("cut", .3)
+		if mats.has("beard"): mats.beard.set_shader_parameter("tx", res("hair_strand")); mats.beard.set_shader_parameter("cut", .3); mats.beard.set_shader_parameter("front", .05)
 		if mats.has("fur"): mats.fur.set_shader_parameter("tx", res("hair_strand")); mats.fur.set_shader_parameter("own", 1.0); mats.fur.set_shader_parameter("cut", .3)
 		mats.brow.set_shader_parameter("tx", res("browt%d" % (br - 1))); mats.brow.set_shader_parameter("cut", .25); mats.lash.set_shader_parameter("tx", res("lasht%d" % (1 if d.female else 0))); mats.lash.set_shader_parameter("cut", .2); mats.lash.set_shader_parameter("hairc", Color("0a0807"))
 		if mats.has("wear"): Mat.ready(); Mat.bind(mats.wear)

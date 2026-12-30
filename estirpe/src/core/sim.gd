@@ -161,7 +161,9 @@ func _shuffle(a: Array) -> void:
 
 func make_person(house: int, cul: String, female: bool, born: int, fa: Person = null, mo: Person = null) -> Person:
 	var p := Person.new(); p.id = nid(); p.house = house; p.cul = cul; p.female = female; p.born = born
-	p.first = Names.first(rng, cul, female)
+	p.first = Names.first(rng, cul, female); var near := {}
+	for x in [fa, mo]: if x: near[x.first] = true; for k in x.kids: if people.has(k) and people[k].alive(): near[people[k].first] = true
+	for i in 12: if near.has(p.first): p.first = Names.first(rng, cul, female)   # dos hermanos vivos no comparten nombre
 	for k in ["dip","mar","ste","int_","lea"]:
 		var b := rng.randfn(5.0, 2.4)
 		if fa and mo: b = (fa.get(k) + mo.get(k)) * .3 + rng.randfn(2.2, 2.0)
@@ -1142,6 +1144,7 @@ func save_dict() -> Dictionary:
 
 func load_dict(d: Dictionary) -> bool:
 	if int(d.get("v", 0)) != SAVE_VERSION: return false
+	DNA.wild = int(d.get("era", 1)) == 1 or int(d.get("era", 1)) >= 9
 	_make_provs()
 	for k in ["year","era","seed_","difficulty","next_id","pr","ph","me","band","chron","chapters","great","flags","stats","history","prices","used_names","queue","cooldown","over"]:
 		if d.has(k): set(k, d[k])

@@ -43,7 +43,8 @@ static func hat_of(s: Sim, p: Person) -> int:
 static func params(dna: Dictionary, female: bool, age: float, era: int, c1: String, c2: String, hat := 0) -> Dictionary:
 	var d := {}
 	for g in DNA.GENES: d[g] = DNA.gene(dna, g)
-	d.merge({hair=int(dna.get("hair", 1)), beard=int(dna.get("beard", 0)) if age >= 18 else 0, mark=int(dna.get("mark", 0)) if age >= 14 else 0, female=female, age=float(age), era=era, c1=Color(c1), c2=Color(c2), hat=hat, yaw=.38, dead=false}, true)
+	var hr := int(dna.get("hair", 1)); if hr == 7 and era > 1 and era < 9: hr = 14   # la cresta solo se lleva en la prehistoria y en el futuro
+	d.merge({hair=hr, beard=int(dna.get("beard", 0)) if age >= 18 else 0, mark=int(dna.get("mark", 0)) if age >= 14 else 0, female=female, age=float(age), era=era, c1=Color(c1), c2=Color(c2), hat=hat, yaw=.38, dead=false}, true)
 	return d
 static func make(d: Dictionary, sz: Vector2) -> Portrait:
 	var t := Portrait.new(); t.custom_minimum_size = sz; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; t.clip_contents = true; t.mouse_filter = Control.MOUSE_FILTER_PASS; t.set_dna(d); return t

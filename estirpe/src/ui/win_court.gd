@@ -10,6 +10,7 @@ func _init(t := 0) -> void: tab = t
 func _ready() -> void:
 	setup(T.s("La corte|The court"), Vector2(1500, 900), "throne-king", false); tb = Ui.h(8); body.add_child(tb); fill()
 func fill() -> void:
+	if G.sim.court.auto: G.sim.court.fill_auto()
 	while body.get_child_count() > 1: var c := body.get_child(1); body.remove_child(c); c.queue_free()
 	Ui.clear(tb); Ui.clear(foot)
 	for i in 4: tb.add_child(Ui.btn(T.s(TABS[i][0]), func(): tab = i; sel = 0; fill(), TABS[i][1], "Primary" if tab == i else ""))

@@ -274,7 +274,7 @@ for g in 'mf':
     outfit('wk' + g, belt(10.6, .42, .22, VEL, 2, (1, 1, 1), None) + SAND, [('outfit_mindfront_kimono', 'kimono', 1)])
 # prendas de rango que se superponen
 def royal():
-    m = shell(body(.42, 1.0, 12.3), .40, 22, 10, VEL, 0, WHITE); return cloak(2, VEL, .6, trim=(GOLD,), off=.42) + m[:1] + [necklace(.18, -.55, 2, .10, GOLD, n=64, on=[m[0]]), medal(.22, -.85, .3, on=[m[0]])], [fur(m[0], None, 2600, .30, (1.75, 1.75, 1.7), .075, .7)]
+    m = shell(body(.42, 1.0, 12.3) & ~bn('head', 'jaw', 'levator', 'orbicularis', 'oris', 'risorius', 'special', 'temporalis', 'tongue'), .40, 22, 10, VEL, 0, WHITE); return cloak(2, VEL, .6, trim=(GOLD,), off=.42) + m[:1] + [necklace(.18, -.55, 2, .10, GOLD, n=64, on=[m[0]]), medal(.22, -.85, .3, on=[m[0]])], [fur(m[0], None, 2600, .30, (1.75, 1.75, 1.7), .075, .7)]
 def headring(off, dy, tilt=-.12, m=None, **k): return ring(HEAD & isU & ~EAR, lambda V: V[J['eye.L____head']].mean(0) * np.array([0, 1, 0]) + np.array([0, dy, .35]) * (V[UN, 1].max() / 17.48), (0, 1, tilt), off, **k)
 def crown():
     n = 96; p = headring(.17, .72, n=n); a = np.arange(n)

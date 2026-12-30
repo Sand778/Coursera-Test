@@ -39,13 +39,8 @@ func _row(c: Control, t: String, ids: Array, w := 96.0) -> void:
 	c.add_child(Ui.head(t, 18)); var f := Ui.flow(8); c.add_child(f)
 	for x in l: f.add_child(PCell.make(s, s.people[x], _go.bind(x), w))
 func _tree(c: Control, p: Person) -> void:
-	var s := G.sim; var gp := []; var sib := []; var gk := []
-	for x in [p.father, p.mother]:
-		if s.people.has(x): gp += [s.people[x].father, s.people[x].mother]; sib += s.people[x].kids
-	sib = sib.filter(func(x): return x != p.id)
-	for k in p.kids: if s.people.has(k): gk += s.people[k].kids
-	_row(c, T.s("Abuelos|Grandparents"), gp, 76); _row(c, T.s("Padres|Parents"), [p.father, p.mother], 92); _row(c, T.s("Pareja|Partner"), [p.spouse] + p.exes, 104); _row(c, T.s("Hermanos|Siblings"), sib, 80); _row(c, T.s("Hijos|Children"), p.kids, 100); _row(c, T.s("Nietos|Grandchildren"), gk, 76)
-	if c.get_child_count() == 0: c.add_child(Ui.para(T.s("El principio de todo: aún no hay nadie antes ni después.|The beginning of it all: no one before, no one after yet."), 20, Ui.DIM))
+	if not [p.father, p.mother, p.spouse].any(func(x: int) -> bool: return G.sim.people.has(x)) and p.kids.is_empty() and p.exes.is_empty(): c.add_child(Ui.para(T.s("El principio de todo: aún no hay nadie antes ni después.|The beginning of it all: no one before, no one after yet."), 20, Ui.DIM))
+	var t := FamTree.make(G.sim, p, _go); Ui.grow(t); c.add_child(t)
 func _living(c: Control) -> void:
 	var s := G.sim; var f := s.family(); f.sort_custom(func(a, b): return a.born < b.born); _row(c, T.f("Familia viva: %d|Living family: %d", [f.size()]), f.map(func(x): return x.id), 100)
 func _line(c: Control) -> void:

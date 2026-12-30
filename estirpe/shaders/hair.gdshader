@@ -7,9 +7,12 @@ uniform float grey = 0.0;
 uniform float own = 0.0;       // 1: pieles, el color viaja en el vertice
 uniform float cut = .42;
 uniform float bald = 0.0;
+uniform float front = 0.0;     // las puntas de la barba caen por delante del cuello de la ropa
 varying float sh;
 varying vec3 tg;
-void vertex() { vec3 o = vec3(UV2, 1.0 - abs(UV2.x) - abs(UV2.y)); if (o.z < 0.0) o.xy = (1.0 - abs(o.yx)) * vec2(o.x >= 0.0 ? 1.0 : -1.0, o.y >= 0.0 ? 1.0 : -1.0); tg = mat3(MODELVIEW_MATRIX) * normalize(o); sh = fract(sin(dot(floor(VERTEX * 90.0), vec3(12.99, 78.23, 37.7))) * 43758.5); }
+void vertex() { vec3 o = vec3(UV2, 1.0 - abs(UV2.x) - abs(UV2.y)); if (o.z < 0.0) o.xy = (1.0 - abs(o.yx)) * vec2(o.x >= 0.0 ? 1.0 : -1.0, o.y >= 0.0 ? 1.0 : -1.0); tg = mat3(MODELVIEW_MATRIX) * normalize(o); sh = fract(sin(dot(floor(VERTEX * 90.0), vec3(12.99, 78.23, 37.7))) * 43758.5);
+	vec4 p = MODELVIEW_MATRIX * vec4(VERTEX, 1.0); vec4 q = PROJECTION_MATRIX * p; vec4 k = PROJECTION_MATRIX * vec4(p.xyz * (1.0 - front * clamp((COLOR.a - .45) / .55, 0.0, 1.0) / max(length(p.xyz), .1)), 1.0); q.z = k.z / k.w * q.w; POSITION = q;
+}
 void fragment() {
 	vec4 t = texture(tx, UV); float l = t.r / .55; vec3 c = mix(hairc, vec3(.62, .60, .57), clamp(grey * 1.25 - (1.0 - t.r) * .5 * (1.0 - grey), 0.0, 1.0));
 	c = mix(c * COLOR.rgb * 2.0, COLOR.rgb * COLOR.rgb * 4.0 * vec3(.42, .36, .30), own); ALBEDO = c * mix(.35, 1.25, clamp(l * .62, 0.0, 1.0)) * mix(.7, 1.0, COLOR.a);

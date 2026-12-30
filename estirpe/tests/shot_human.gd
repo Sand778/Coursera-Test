@@ -7,6 +7,7 @@ func _ready() -> void:
 		"pre": for i in 16: L.append(mk.call(i, 26, 1 + i % 10))
 		"hair": for i in DNA.HAIRS.size(): L.append(mk.call([2, 3][i % 2], 26, 2, {hair=i, beard=0}))
 		"beard": for i in DNA.BEARDS.size(): L.append(mk.call([3, 1, 11, 5][i % 4], 34, 3, {beard=i, hair=1, mark=0}))
+		"king": for i in DNA.BEARDS.size(): L.append(mk.call([3, 1, 11, 5][i % 4], 44, 5, {beard=i, hair=1, mark=0, hat=1}))
 		"age": for g in [3, 2]: for q in [2, 6, 11, 17, 30, 45, 62, 80]: L.append(mk.call(g, q, 5))
 		"mark": for i in 6: L.append(mk.call([1, 2, 5, 9][i % 4], 28, 2, {mark=i, hair=1}))
 		"hat": for i in range(1, 5): for e in [1, 3, 5, 7]: L.append(mk.call([3, 2, 5, 6][i - 1], 40, e, {hat=i}))

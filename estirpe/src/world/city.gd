@@ -319,7 +319,7 @@ func _live(dt: float, k: float) -> void:
 		b.x += b.d * b.s * dt; if absf(b.x) > 62: b.x = -62 * b.d
 		b.n.position = Vector3(b.x, WATER + sin(tm * 1.1 + b.z) * .03, b.z); b.n.rotation = Vector3(sin(tm * .9 + b.z) * .02, PI / 2 * b.d, sin(tm * 1.3 + b.z) * .035)
 	if birds:
-		for i in birds.multimesh.instance_count: var a := tm * .16 + (i % 7) * .07 + (PI if i > 6 else 0.0); var r := 13.0 + (i % 4) * .8; var q := Vector3(cos(a) * r, 5.5 + sin(tm * .4 + i) * .5 + (i % 3) * .3, sin(a) * r - 4.0); birds.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, -a) .scaled(Vector3(1.5, .4 + 1.6 * absf(sin(tm * 7.0 + i * 1.7)), 1.5)), q))
+		for i in birds.multimesh.instance_count: var a := tm * .16 + (i % 7) * .07 + (PI if i > 6 else 0.0); var r := 13.0 + (i % 4) * .8; var q := Vector3(cos(a) * r, 5.5 + sin(tm * .4 + i) * .5 + (i % 3) * .3, sin(a) * r - 4.0); birds.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, -a).scaled(Vector3(1.5, .4 + 1.6 * absf(sin(tm * 7.0 + i * 1.7)), 1.5) * maxf(.001, smoothstep(5.0, 8.0, q.distance_to(cam.position)))), q))
 	var nl := smoothstep(6.6, 5.6, stage.hour) + smoothstep(18.0, 19.0, stage.hour)
 	for i in lights.size(): lights[i].light_energy = nl * (1.5 + .22 * sin(tm * 9.0 + i * 5.0) * float(G.sim.era < 7)); lights[i].visible = nl > .01
 

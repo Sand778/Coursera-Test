@@ -2,14 +2,14 @@ class_name PCell
 ## Tarjeta de persona: retrato, nombre y edad.
 static func make(s: Sim, p: Person, cb: Callable, w := 96.0, sub := "") -> Button:
 	var b := Button.new(); b.custom_minimum_size = Vector2(w, w * 1.25 + 44); b.theme_type_variation = "Ghost"; b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var v := Ui.v(1); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; Ui.full(v); b.add_child(v); var t := Portrait.of(s, p, Vector2(w, w * 1.25)); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(t)
+	var v := Ui.v(1); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; Ui.full(v); v.grow_horizontal = Control.GROW_DIRECTION_BOTH; b.add_child(v); var t := Portrait.of(s, p, Vector2(w, w * 1.25)); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(t)
 	if not p.alive(): t.modulate = Color(.62, .6, .58)
 	var tag := ""
 	if p.id == s.me: tag = "crown"
 	elif p.id == s.heir_id(): tag = "star-formation"
 	var h := Ui.h(3); h.alignment = BoxContainer.ALIGNMENT_CENTER; h.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(h)
 	if tag: h.add_child(Ui.ico(tag, 16, Ui.GOLD))
-	var n := Ui.lab(p.first, 17, Ui.TEXT if p.alive() else Ui.DIM); h.add_child(n)
+	var n := Ui.lab(p.first, 17 if w >= 74 else 15, Ui.TEXT if p.alive() else Ui.DIM); h.add_child(n)
 	v.add_child(Ui.center(Ui.lab(sub if sub else (str(p.age(s.year)) if p.alive() else "† %d" % p.died), 15, Ui.DIM)))
 	for x in v.find_children("*", "Control", true, false): x.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.tooltip_text = tip(s, p)
