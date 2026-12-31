@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.RutaMall" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#101B3B</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_marca</item>
+        <item name="android:windowBackground">#101B3B</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

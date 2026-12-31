@@ -1,0 +1,105 @@
+package com.rutamall.app
+
+import com.rutamall.app.datos.*
+import com.rutamall.app.puntos.LectorFactura
+import com.rutamall.app.puntos.Puntos
+import com.rutamall.app.puntos.dolares
+import com.rutamall.app.rutas.*
+import kotlinx.serialization.json.Json
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+import java.time.*
+
+val json = Json { ignoreUnknownKeys = true }
+fun mall(id: String): Mall = json.decodeFromString(File("src/main/assets/datos/$id.json").readText())
+val TODOS = listOf("albrook", "metromall", "multiplaza", "altaplaza", "soho")
+
+class PuntosTest {
+    @Test fun `un centavo es un punto y mil puntos un dolar`() {
+        assertEquals(2550L, Puntos.porCompra(2550)); assertEquals(100L, Puntos.descuentoCentavos(1000)); assertEquals(1000L, Puntos.descuentoCentavos(10_000))
+        assertEquals(9000L, Puntos.canjeables(9_999)); assertEquals(0L, Puntos.descuentoCentavos(999)); assertEquals("$1,234.05", dolares(123405))
+    }
+    @Test fun `sobrante se vuelve cupones`() {
+        assertEquals(listOf(10), Puntos.cupones(10_000)); assertEquals(listOf(50), Puntos.cupones(50_000)); assertEquals(listOf(50, 30), Puntos.cupones(80_500)); assertEquals(emptyList<Int>(), Puntos.cupones(999))
+        assertEquals(LocalDate.of(2027, 4, 30), Puntos.vencimiento(2026))
+    }
+    @Test fun `el cierre reinicia el 1 de enero y recupera anios sin abrir`() {
+        val m = listOf(Puntos.Movimiento(30_000, LocalDateTime.of(2024, 5, 1, 10, 0)), Puntos.Movimiento(-5_000, LocalDateTime.of(2024, 12, 31, 23, 59)), Puntos.Movimiento(12_000, LocalDateTime.of(2026, 1, 1, 0, 0)))
+        assertEquals(12_000L, Puntos.saldo(m, 2026))
+        assertTrue(Puntos.cierresPendientes(m, emptySet(), LocalDate.of(2024, 12, 31)).isEmpty())
+        val c = Puntos.cierresPendientes(m, emptySet(), LocalDate.of(2027, 1, 1))
+        assertEquals(listOf(2024, 2026), c.map { it.anio }); assertEquals(listOf(25), c[0].cupones); assertEquals(LocalDate.of(2025, 4, 30), c[0].vence); assertEquals(listOf(12), c[1].cupones)
+        assertEquals(listOf(2026), Puntos.cierresPendientes(m, setOf(2024), LocalDate.of(2027, 1, 1)).map { it.anio })
+    }
+}
+
+class LectorFacturaTest {
+    private val fiscal = """
+        TACONTENTO METROMALL
+        RUC 155612345-2-2015 DV 60
+        FACTURA No. 00012345
+        FECHA: 14/11/2026  HORA: 13:22
+        2 TACO AL PASTOR      B/. 7.50
+        1 SODA                B/. 1.75
+        SUBTOTAL              B/. 9.25
+        ITBMS 7%              B/. 0.65
+        TOTAL                 B/. 9.90
+        EFECTIVO              B/. 20.00
+        CAMBIO                B/. 10.10
+    """.trimIndent()
+    @Test fun `lee total fecha y numero sin confundir efectivo ni cambio`() {
+        val d = LectorFactura.leer(fiscal)
+        assertEquals(990L, d.totalCentavos); assertEquals(LocalDate.of(2026, 11, 14), d.fecha); assertEquals("00012345", d.numero); assertEquals("155612345-2-2015", d.ruc); assertEquals("TACONTENTO METROMALL", d.comercio)
+    }
+    @Test fun `total en la linea siguiente y miles con coma`() {
+        assertEquals(123456L, LectorFactura.leer("SUPER X\nTotal a pagar\nUSD 1,234.56\nTarjeta 1,234.56").totalCentavos)
+        assertEquals(4500L, LectorFactura.leer("TIENDA\nT0TAL: 45,00").totalCentavos)
+        assertNull(LectorFactura.leer("sin numeros").totalCentavos)
+    }
+    @Test fun `huella detecta duplicados y revision protege los puntos`() {
+        val h = LocalDate.of(2026, 11, 15); val f = LocalDate.of(2026, 11, 14); val d = LectorFactura.leer(fiscal)
+        assertEquals(LectorFactura.huella("a", 990, f, "00012345"), LectorFactura.huella("a", 990, f, "00012345")); assertNotEquals(LectorFactura.huella("a", 990, f, "1"), LectorFactura.huella("a", 990, f, "2"))
+        assertEquals(LectorFactura.Revision.Aprobada, LectorFactura.revisar(990, f, d, h, 0))
+        assertTrue(LectorFactura.revisar(99000, f, d, h, 0) is LectorFactura.Revision.EnRevision)
+        assertTrue(LectorFactura.revisar(990, f, null, h, 0) is LectorFactura.Revision.EnRevision)
+        assertTrue(LectorFactura.revisar(990, f.minusDays(60), d, h, 0) is LectorFactura.Revision.Rechazada)
+        assertTrue(LectorFactura.revisar(990, LocalDate.of(2026, 12, 30), d, LocalDate.of(2027, 1, 2), 0) is LectorFactura.Revision.Rechazada)
+    }
+}
+
+class MapasTest {
+    @Test fun `contento encuentra Tacontento y perdona acentos y errores`() {
+        val b = Buscador(mall("metromall").locales)
+        assertEquals("Tacontento", b.buscar("Contento").first().name); assertEquals("Tacontento", b.buscar("tacontneto").first().name); assertEquals("Cinépolis", b.buscar("cinepolis").first().name)
+        assertTrue(Buscador(mall("albrook").locales).buscar("ferretería").any { it.name == "Do It Center" })
+        assertTrue(b.buscar("zzzzqqq").isEmpty())
+    }
+    @Test fun `hay ruta desde cada entrada hasta cada local tambien con elevador`() {
+        for (id in TODOS) { val m = mall(id); val r = Rutas(m); val e = m.servicios.first { it.kind == "exit" }; val o = Lugar(e.name, listOf(e.nodo), Punto(e.x, e.y), e.piso)
+            for (l in m.locales) { val a = r.calcular(o, Lugar.de(l)); assertNotNull("$id ${l.name}", a); assertEquals(Giro.LLEGADA, a!!.pasos.last().giro); assertTrue("$id ${l.name} ${a.metros}", a.metros in 0..2200)
+                assertEquals(a.largo, a.pasos.last().hasta, 1.0)
+                val acc = r.calcular(o, Lugar.de(l), true); assertNotNull("$id accesible ${l.name}", acc); assertTrue(acc!!.pasos.none { it.giro == Giro.ESCALERA_SUBE || it.giro == Giro.ESCALERA_BAJA }) } }
+    }
+    @Test fun `la ruta de los dos ejemplos cambia de piso y se explica en espaniol`() {
+        for ((id, q) in listOf("metromall" to "contento", "altaplaza" to "cinépolis")) { val m = mall(id); val l = Buscador(m.locales).buscar(q).first(); val e = m.servicios.first { it.kind == "exit" && it.piso == 1 }
+            val r = Rutas(m).calcular(Lugar(e.name, listOf(e.nodo), Punto(e.x, e.y), e.piso), Lugar.de(l))!!
+            println("== ${m.name}: ${e.name} → ${l.name} · ${r.metros} m · ${r.minutos} min"); r.pasos.forEach { println("   [${it.giro}] ${it.texto} ${it.detalle}") }
+            assertTrue(r.pasos.any { it.giro == Giro.ESCALERA_SUBE || it.giro == Giro.ELEVADOR }); assertTrue(r.pasos.last().texto.startsWith("Llegaste")) }
+        val m = mall("albrook"); val r = Rutas(m); val a = m.locales.first { it.name == "Súper 99" }; val b = m.locales.first { it.name == "Super Xtra" }; val x = r.calcular(Lugar.de(a), Lugar.de(b))!!
+        println("== Albrook de punta a punta · ${x.metros} m"); x.pasos.forEach { println("   [${it.giro}] ${it.texto} ${it.detalle}") }
+    }
+    @Test fun `la ruta encontrada es la mas corta`() {
+        val m = mall("soho"); val r = Rutas(m); val n = m.nodos.size; val inf = 1e9
+        val d = Array(n) { i -> DoubleArray(n) { j -> if (i == j) 0.0 else inf } }
+        for ((a, b, t) in m.tramos) { val c = if (t == 0) Punto(m.nodos[a][1], m.nodos[a][2]).distancia(Punto(m.nodos[b][1], m.nodos[b][2])) else if (t == 1) 22.0 else 48.0; d[a][b] = minOf(d[a][b], c); d[b][a] = d[a][b] }
+        for (k in 0 until n) for (i in 0 until n) for (j in 0 until n) if (d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j]
+        for (l in m.locales) { val c = r.costos(Lugar.de(l)); for (j in 0 until n) assertEquals(d[l.nodo][j], c[j], 0.01) }
+    }
+    @Test fun `gps y metros son inversos y la apertura usa la hora local`() {
+        val m = mall("metromall"); val l = m.porId.values.first { it.name == "Tacontento" }; val p = m.aMetros(l.lat, l.lon); assertEquals(l.x, p.x, 0.15); assertEquals(l.y, p.y, 0.15)
+        val h = m.hours; fun z(d: Int, hh: Int, mm: Int = 0) = ZonedDateTime.of(2026, 11, d, hh, mm, 0, 0, ZONA_PANAMA)   // 16-nov-2026 es lunes
+        assertTrue(apertura(h, z(16, 12))!!.abierto); assertEquals("Abierto · cierra en 30 min", apertura(h, z(16, 19, 30))!!.texto); assertEquals("Cerrado · abre mañana 11 a. m.", apertura(h, z(21, 21))!!.texto); assertFalse(apertura(h, z(16, 9))!!.abierto)
+        assertEquals("Lunes a sábado" to "10 a. m. – 8 p. m.", horarioTexto(h).first())
+    }
+}
