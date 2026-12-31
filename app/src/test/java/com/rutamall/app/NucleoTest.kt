@@ -103,3 +103,13 @@ class MapasTest {
         assertEquals("Lunes a sábado" to "10 a. m. – 8 p. m.", horarioTexto(h).first())
     }
 }
+
+class InstruccionesTest {
+    @Test fun `las indicaciones son pocas y sin tramos minusculos`() { for (id in TODOS) { val m = mall(id); val r = Rutas(m); val az = java.util.Random(7); val ls = m.locales.filter { !it.kiosk }; var cortos = 0; var total = 0; var max = 0
+        repeat(250) { val a = ls[az.nextInt(ls.size)]; val b = ls[az.nextInt(ls.size)]; if (a.id == b.id) return@repeat; val x = r.calcular(Lugar.de(a), Lugar.de(b))!!; assertEquals(Giro.LLEGADA, x.pasos.last().giro); val c = x.pasos.filter { it.metros > 0 }; total += c.size; cortos += c.count { it.metros < 5 }; max = maxOf(max, x.pasos.size)
+            x.pasos.zipWithNext { p, q -> assertEquals("tramos seguidos en $id", p.hasta, q.desde, 2.5) } }
+        println("INSTR $id pasos/ruta=" + total / 250.0 + " max=$max cortos=$cortos/$total")
+        assertTrue("$id tiene $cortos tramos cortos de $total", cortos < total * .12); assertTrue(max < 26) } }
+    @Test fun `ejemplo de albrook`() { val m = mall("albrook"); val r = Rutas(m); fun l(n: String) = m.locales.first { it.name.normalizado().contains(n.normalizado()) }
+        for ((a, b) in listOf("Novey" to "Super 99", "Dorian" to "Koala")) { val o = l(a); val d = m.locales.firstOrNull { it.name.contains(b) } ?: m.locales.first { it.zone.contains("Koala") }; r.calcular(Lugar.de(o), Lugar.de(d))!!.pasos.forEach { println("EJ ${it.giro} ${it.texto} | ${it.detalle}") } } }
+}

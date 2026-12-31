@@ -29,9 +29,9 @@ class Estado(app: Application, val z: Piezas) : AndroidViewModel(app) {
     private val q get() = z.db.q()
 
     val prefs = z.ajustes.valor; val manifiesto = z.mapas.manifiesto
-    val usuario: StateFlow<Usuario?> = z.cuentas.actual.mantener(null)
+    val usuario: StateFlow<Usuario?> = z.cuentas.actual.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val mallId = prefs.map { it.mallId ?: "albrook" }.distinctUntilChanged()
-    val abierto: StateFlow<MallAbierto?> = combine(mallId, manifiesto) { id, _ -> id }.flatMapLatest { id -> q.correcciones(id).map { MallAbierto(z.mapas.mall(id).conCorrecciones(it)) } }.mantener(null)
+    val abierto: StateFlow<MallAbierto?> = combine(mallId, manifiesto) { id, _ -> id }.flatMapLatest { id -> q.correcciones(id).map { MallAbierto(z.mapas.mall(id).conCorrecciones(it)) } }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val resumenes = mallId.flatMapLatest { q.resumenes(it) }.map { l -> l.associateBy { it.localId } }.mantener(emptyMap())
     val precios = mallId.flatMapLatest { q.resumenPrecios(it) }.map { l -> l.associateBy { it.localId } }.mantener(emptyMap())
     val promos: StateFlow<List<Promo>> = q.promos(System.currentTimeMillis()).mantener(emptyList())

@@ -95,21 +95,38 @@ class Rutas(private val mall: Mall) {
         fun rumbo(i: Int, j: Int) = atan2(p[j].y - p[i].y, p[j].x - p[i].x)
         fun ref(desde: Double, hasta: Double, piso: Int, evita: Set<String>): String? = referencia(p, ac, desde, hasta, piso, evita)
         val usadas = HashSet<String>().apply { add(destino.nombre); add(origen.nombre) }
-        var i = 0; var giroPend = Giro.SALIDA; var textoPend = ""
+        var i = 0; var giroPend = Giro.SALIDA; var textoPend = ""; val tramos = ArrayList<Tramo>()
+        // al salir de una tienda no hace falta brújula: basta decir hacia qué lado
+        if (origen.localId != null && p.size > 1 && p[1].piso == p[0].piso) origen.punto?.let { q -> if (hypot(p[0].x - q.x, p[0].y - q.y) > 1.5) { val v = normal(rumbo(0, adelante(p, ac, 0)) - atan2(p[0].y - q.y, p[0].x - q.x))
+            if (abs(v) in .6..2.6) { giroPend = if (v > 0) Giro.IZQUIERDA else Giro.DERECHA; textoPend = "Con ${origen.nombre} a tu espalda, ve a la ${if (v > 0) "izquierda" else "derecha"}" } } }
         fun cerrar(fin: Int) {
             val m = (ac[fin] - ac[ini]).roundToInt(); if (m < 2 && !primero && giroPend != Giro.ESCALERA_SUBE && giroPend != Giro.ESCALERA_BAJA && giroPend != Giro.ELEVADOR) { ini = fin; return }
+            tramos += Tramo(giroPend, textoPend, ini, fin); ini = fin; primero = false
+        }
+        fun emitir(t: Tramo) {
+            val ini = t.ini; val fin = t.fin; val giroPend = t.giro; val textoPend = t.texto; val m = (ac[fin] - ac[ini]).roundToInt()
             val pasillo = pasilloEn(p, ini, fin); val r = ref(ac[ini], ac[fin], p[ini].piso, usadas)?.also { usadas.add(it) }
             val camina = if (m >= 2) "camina ${redondea(m)}" + (pasillo?.let { " por $it" } ?: "") else ""
             val texto = when (giroPend) {
-                Giro.SALIDA -> if (camina.isEmpty()) "Ya estás muy cerca" else "Sigue recto y $camina"
+                Giro.SALIDA -> if (camina.isEmpty()) "Ya estás muy cerca" else if (origen.nombre.startsWith("Entrada")) "Entra y $camina" else "Sigue recto y $camina"
                 Giro.RECTO -> "Sigue recto" + if (camina.isEmpty()) "" else " y $camina"
                 else -> textoPend + if (camina.isEmpty()) "" else " y $camina"
             }
-            out += Paso(giroPend, texto, r?.let { "Pasarás por $it" } ?: "", m, p[ini].piso, ac[ini], ac[fin], p[ini].x, p[ini].y); ini = fin; primero = false
+            out += Paso(giroPend, texto, r?.let { "Pasarás por $it" } ?: "", m, p[ini].piso, ac[ini], ac[fin], p[ini].x, p[ini].y)
+        }
+        /** Une las curvas de un mismo pasillo y los giros separados por pocos metros: menos avisos y más claros. */
+        fun vaciar() {
+            var k = 1
+            while (k < tramos.size) { val a = tramos[k - 1]; val t = tramos[k]; val leve = t.giro == Giro.LEVE_DERECHA || t.giro == Giro.LEVE_IZQUIERDA || t.giro == Giro.RECTO
+                if (leve && pasilloEn(p, t.ini, t.fin).let { it != null && it == pasilloEn(p, a.fin - 1, a.fin) }) { tramos[k - 1] = a.copy(fin = t.fin); tramos.removeAt(k); continue }
+                if (k + 1 < tramos.size && ac[t.fin] - ac[t.ini] < 8) { val s = tramos[k + 1]; val g = clasifica(normal(rumbo(s.ini, adelante(p, ac, s.ini)) - rumbo(atras(p, ac, t.ini), t.ini))); tramos.removeAt(k + 1)
+                    if (g == Giro.RECTO) { tramos[k - 1] = a.copy(fin = s.fin); tramos.removeAt(k) } else tramos[k] = Tramo(g, frase(g), t.ini, s.fin); continue }
+                k++ }
+            tramos.forEach { emitir(it) }; tramos.clear()
         }
         while (i < p.size - 1) {
             if (p[i + 1].piso != p[i].piso) {
-                if (i > ini || primero && ac[i] > 0) cerrar(i)
+                if (i > ini || primero && ac[i] > 0) cerrar(i); vaciar()
                 var j = i + 1; while (j < p.size - 1 && p[j + 1].piso != p[j].piso && tipo(p[j], p[j + 1]) == tipo(p[i], p[i + 1])) j++
                 val t = tipo(p[i], p[i + 1]); val sube = nivel(p[j].piso) > nivel(p[i].piso); val nombre = mall.nombrePiso(p[j].piso)
                 val (g, tx) = when (t) {
@@ -126,12 +143,13 @@ class Rutas(private val mall: Mall) {
                 val g = clasifica(d)
                 if (g != Giro.RECTO && ac[i + 1] - ac[ini] >= 4.0) {
                     cerrar(i + 1); giroPend = g
-                    textoPend = when (g) { Giro.DERECHA -> "Gira a la derecha"; Giro.IZQUIERDA -> "Gira a la izquierda"; Giro.LEVE_DERECHA -> "Mantente a la derecha"; Giro.LEVE_IZQUIERDA -> "Mantente a la izquierda"; else -> "Da la vuelta" }
+                    textoPend = frase(g)
                 }
             }
             i++
         }
         if (ini < p.size - 1) cerrar(p.size - 1) else if (primero) cerrar(p.size - 1)
+        vaciar()
         var lado: Giro? = null
         destino.punto?.let { q ->
             var k = p.size - 2; while (k >= 0 && (p[k].piso != p.last().piso || hypot(p.last().x - p[k].x, p.last().y - p[k].y) < 1.0)) k--
@@ -143,6 +161,8 @@ class Rutas(private val mall: Mall) {
         return out to lado
     }
 
+    private data class Tramo(val giro: Giro, val texto: String, val ini: Int, val fin: Int)
+    private fun frase(g: Giro) = when (g) { Giro.DERECHA -> "Gira a la derecha"; Giro.IZQUIERDA -> "Gira a la izquierda"; Giro.LEVE_DERECHA -> "Mantente a la derecha"; Giro.LEVE_IZQUIERDA -> "Mantente a la izquierda"; Giro.RECTO -> ""; else -> "Da la vuelta" }
     private fun tipo(a: PuntoRuta, b: PuntoRuta) = ady[a.nodo].filter { it.a == b.nodo }.minBy { it.costo }.tipo
     private fun nivel(piso: Int) = mall.pisos.indexOfFirst { it.id == piso }.let { i -> if (i < 0) piso else mall.pisos[i].id }
     private fun atras(p: List<PuntoRuta>, ac: DoubleArray, i: Int): Int { var k = i - 1; while (k > 0 && ac[i] - ac[k] < 6 && p[k - 1].piso == p[i].piso) k--; return k }
@@ -150,10 +170,11 @@ class Rutas(private val mall: Mall) {
 
     private fun pasilloEn(p: List<PuntoRuta>, a: Int, b: Int): String? {
         if (a >= b) return null
-        val mx = (p[a].x + p[(a + 1).coerceAtMost(b)].x) / 2; val my = (p[a].y + p[(a + 1).coerceAtMost(b)].y) / 2
-        val l = mall.pisos.firstOrNull { it.id == p[a].piso }?.lines?.minByOrNull { d2(it.pts, mx, my) } ?: return null
-        if (d2(l.pts, mx, my) > 4) return null
-        val n = l.name; return when { n.startsWith("Pasillo") -> "el $n"; n.startsWith("Ala") || n.startsWith("Plaza") || n.startsWith("Entrada") || n.startsWith("Salida") -> "la $n".replace("la Ala", "el Ala"); n.startsWith("Terrazas") -> "las terrazas"; else -> "el $n" }
+        val lineas = mall.pisos.firstOrNull { it.id == p[a].piso }?.lines ?: return null; val largo = HashMap<String, Double>()
+        for (k in a until b) { val mx = (p[k].x + p[k + 1].x) / 2; val my = (p[k].y + p[k + 1].y) / 2; val l = lineas.minByOrNull { d2(it.pts, mx, my) } ?: return null
+            if (d2(l.pts, mx, my) <= 4) largo[l.name] = (largo[l.name] ?: 0.0) + hypot(p[k + 1].x - p[k].x, p[k + 1].y - p[k].y) }
+        val n = largo.maxByOrNull { it.value }?.key ?: return null
+        return when { n.startsWith("Pasillo") -> "el $n"; n.startsWith("Ala") || n.startsWith("Plaza") || n.startsWith("Entrada") || n.startsWith("Salida") -> "la $n".replace("la Ala", "el Ala"); n.startsWith("Terrazas") -> "las terrazas"; else -> "el $n" }
     }
     private fun d2(l: List<Double>, x: Double, y: Double): Double { var m = Double.MAX_VALUE
         for (i in 0 until l.size / 2 - 1) { val ax = l[2 * i]; val ay = l[2 * i + 1]; val bx = l[2 * i + 2]; val by = l[2 * i + 3]; val dx = bx - ax; val dy = by - ay

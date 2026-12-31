@@ -42,7 +42,7 @@ import androidx.compose.material.icons.automirrored.rounded.*
     fun enviar() { if (ocupado) return; foco.clearFocus(); error = null; ocupado = true; alcance.launch { try { if (nueva) e.z.cuentas.registrar(usuario, correo, clave) else e.z.cuentas.entrar(correo, clave) } catch (x: com.rutamall.app.cuenta.ErrorCuenta) { error = x.message } catch (x: com.rutamall.app.servidor.ErrorServidor) { error = x.message } finally { ocupado = false } } }
     fun social(p: String, nombre: String) { if (e.z.cuentas.socialDisponible) runCatching { CustomTabsIntent.Builder().build().launchUrl(ctx, e.z.cuentas.paginaSocial(p)) }.onFailure { error = "No encontramos un navegador para entrar con $nombre." } else avisoSocial = nombre }
     Column(Modifier.fillMaxSize().background(Tono.Tinta).verticalScroll(rememberScrollState()).imePadding()) {
-        Column(Modifier.fillMaxWidth().mola(grosor = 11.dp).statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 118.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().mola(grosor = 8.5.dp).statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 142.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("RutaMall", color = Color.White, style = MaterialTheme.typography.displayLarge, modifier = Modifier.semantics { heading() })
             Text("Encuentra cualquier local, llega por el camino más corto y convierte tus compras en descuentos.", color = Color(0xFFD5DEFA), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.widthIn(max = 420.dp)) }
         Surface(Modifier.fillMaxWidth().weight(1f), shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp), color = MaterialTheme.colorScheme.background) {

@@ -61,11 +61,11 @@ fun animal(zona: String) = when (zona) { "Dino" -> "🦕"; "Cebra" -> "🦓"; "L
 fun Local.donde(m: Mall?) = listOfNotNull(m?.nombrePiso(piso), zone.takeIf { it.isNotEmpty() }?.let { z -> if (animal(z).isEmpty()) z else "Pasillo $z ${animal(z)}" }, unit.takeIf { it.isNotEmpty() }?.let { "Local $it" }).joinToString(" · ")
 
 /** Motivo de líneas concéntricas que se asoma por la esquina de las cabeceras. */
-fun Modifier.mola(colores: List<Color> = listOf(Tono.Coral, Tono.Sol, Tono.Turquesa), grosor: Dp = 7.dp, alfa: Float = 1f, izquierda: Boolean = false) = drawBehind {
+fun Modifier.mola(colores: List<Color> = listOf(Tono.Coral, Tono.Sol, Tono.Turquesa), grosor: Dp = 7.dp, alfa: Float = 1f, izquierda: Boolean = false, anillos: Int = 6) = drawBehind {
     val g = grosor.toPx(); val paso = g * 2.1f; val base = Size(size.height * .16f, size.height * .16f)
     val cx = if (izquierda) size.height * .1f else size.width - size.height * .18f; val cy = size.height * .22f
-    for (i in 0 until 9) { val w = base.width + i * paso * 2; val h = base.height + i * paso * 2
-        drawRoundRect(colores[i % colores.size].copy(alpha = alfa * (1f - i * .085f)), Offset(cx - w / 2, cy - h / 2), Size(w, h), CornerRadius(w * .32f), style = Stroke(g)) }
+    for (i in 0 until anillos) { val w = base.width + i * paso * 2; val h = base.height + i * paso * 2
+        drawRoundRect(colores[i % colores.size].copy(alpha = alfa * (1f - i * .11f)), Offset(cx - w / 2, cy - h / 2), Size(w, h), CornerRadius(w * .32f), style = Stroke(g)) }
 }
 
 @Composable fun Encabezado(titulo: String, atras: (() -> Unit)? = null, color: Color = Tono.Tinta, acciones: @Composable RowScope.() -> Unit = {}) = Surface(color = color, contentColor = color.encima()) {
@@ -99,7 +99,7 @@ fun Modifier.mola(colores: List<Color> = listOf(Tono.Coral, Tono.Sol, Tono.Turqu
     Text(titulo, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center); Text(texto, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     if (boton != null) Button(alTocar, Modifier.padding(top = 6.dp)) { Text(boton) } }
 
-@Composable fun BotonSol(texto: String, icono: ImageVector? = null, modifier: Modifier = Modifier, activo: Boolean = true, alTocar: () -> Unit) = Button(alTocar, modifier.heightIn(min = 52.dp), enabled = activo, shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(Tono.Sol, Tono.Tinta), contentPadding = PaddingValues(horizontal = 20.dp)) {
+@Composable fun BotonSol(texto: String, icono: ImageVector? = null, modifier: Modifier = Modifier, activo: Boolean = true, alTocar: () -> Unit) = Button(alTocar, modifier.heightIn(min = 52.dp), enabled = activo, shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(Tono.Sol, Tono.Tinta, MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant), contentPadding = PaddingValues(horizontal = 20.dp)) {
     if (icono != null) { Icon(icono, null, Modifier.size(21.dp)); Spacer(Modifier.width(9.dp)) }; Text(texto, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 
 @Composable fun Dato(texto: String, icono: ImageVector, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Icon(icono, null, Modifier.size(18.dp), tint = color); Text(texto, style = MaterialTheme.typography.bodyMedium, color = color) }

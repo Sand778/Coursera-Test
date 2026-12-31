@@ -1,0 +1,284 @@
+-- RutaMall · servidor en Supabase (plan gratuito).
+-- Pégalo completo en el editor SQL del proyecto. Se puede volver a ejecutar sin perder datos.
+-- Regla de oro: la app nunca escribe puntos, cupones, códigos ni facturas; solo pide y estas funciones deciden.
+
+create extension if not exists pgcrypto with schema extensions;
+
+-- ─────────────────────────── tablas ───────────────────────────
+create table if not exists public.config (clave text primary key, valor text not null);
+insert into public.config values
+  ('auto_aprobar', 'si'),            -- 'no' = todas las facturas esperan al comercio
+  ('revisar_desde', '20000'),        -- centavos: por encima de $200 siempre se revisa
+  ('facturas_por_dia', '15'),
+  ('puntos_por_dia', '100000')       -- lo que pase de $1,000 al día queda en revisión
+on conflict do nothing;
+
+create table if not exists public.perfil (id uuid primary key references auth.users on delete cascade, usuario text not null check (char_length(usuario) between 3 and 20), creado timestamptz not null default now());
+create unique index if not exists perfil_usuario on public.perfil (lower(usuario));
+
+create table if not exists public.comercio (
+  id uuid primary key, usuario_id uuid not null default auth.uid() references auth.users on delete cascade, local_id text not null, mall_id text not null,
+  nombre text not null check (char_length(nombre) <= 80), contacto text not null check (char_length(contacto) between 5 and 80),
+  estado text not null default 'PENDIENTE' check (estado in ('PENDIENTE', 'APROBADO', 'RECHAZADO')), creado bigint not null, unique (usuario_id, local_id));
+
+create table if not exists public.resena (
+  id uuid primary key, local_id text not null, mall_id text not null, usuario_id uuid not null default auth.uid() references auth.users on delete cascade,
+  nombre text not null, estrellas int not null check (estrellas between 1 and 5), texto text not null default '' check (char_length(texto) <= 600), fecha bigint not null, unique (local_id, usuario_id));
+create index if not exists resena_mall on public.resena (mall_id, fecha desc);
+
+create table if not exists public.comentario (
+  id uuid primary key, local_id text not null, mall_id text not null, respuesta_a uuid references public.comentario on delete cascade,
+  usuario_id uuid not null default auth.uid() references auth.users on delete cascade, nombre text not null, texto text not null check (char_length(texto) between 1 and 400), fecha bigint not null);
+create index if not exists comentario_mall on public.comentario (mall_id, fecha desc);
+
+create table if not exists public.precio (
+  id uuid primary key, local_id text not null, mall_id text not null, producto text not null check (char_length(producto) between 1 and 60), centavos bigint not null check (centavos between 1 and 10000000),
+  usuario_id uuid not null default auth.uid() references auth.users on delete cascade, nombre text not null, fecha bigint not null, oficial boolean not null default false);
+create index if not exists precio_mall on public.precio (mall_id, fecha desc);
+
+create table if not exists public.promo (
+  id uuid primary key, local_id text not null, mall_id text not null, titulo text not null check (char_length(titulo) between 1 and 60), detalle text not null default '' check (char_length(detalle) <= 240),
+  tipo text not null check (tipo in ('PORCENTAJE', 'MONTO', 'DOS_POR_UNO', 'REGALO')), valor bigint not null default 0 check (valor >= 0 and (tipo <> 'PORCENTAJE' or valor between 1 and 90)), minimo bigint not null default 0 check (minimo >= 0),
+  desde bigint not null, hasta bigint not null check (hasta > desde), solo_app boolean not null default true, comercio_id uuid not null default auth.uid() references auth.users on delete cascade, activa boolean not null default true);
+create index if not exists promo_mall on public.promo (mall_id, hasta);
+
+create table if not exists public.correccion (
+  usuario_id uuid not null default auth.uid() references auth.users on delete cascade, local_id text not null, mall_id text not null, piso int not null, x double precision not null, y double precision not null, fecha timestamptz not null default now(), primary key (usuario_id, local_id));
+
+create table if not exists public.factura (
+  id uuid primary key, usuario_id uuid not null references auth.users on delete cascade, local_id text not null, mall_id text not null, comercio text not null, centavos bigint not null check (centavos between 1 and 9999999),
+  fecha date not null, numero text, huella text not null unique, estado text not null check (estado in ('APROBADA', 'REVISION', 'RECHAZADA')), motivo text not null default '', creado bigint not null);
+create index if not exists factura_usuario on public.factura (usuario_id, creado desc);
+create index if not exists factura_local on public.factura (local_id) where estado = 'REVISION';
+
+create table if not exists public.movimiento (id uuid primary key default gen_random_uuid(), usuario_id uuid not null references auth.users on delete cascade, puntos bigint not null, fecha timestamp not null, tipo text not null, detalle text not null default '', ref uuid);
+create index if not exists movimiento_usuario on public.movimiento (usuario_id, fecha);
+create unique index if not exists movimiento_unico on public.movimiento (ref, tipo) where ref is not null;   -- ni una factura ni un código cuentan dos veces
+
+create table if not exists public.cupon (id uuid primary key default gen_random_uuid(), usuario_id uuid not null references auth.users on delete cascade, porcentaje int not null check (porcentaje between 1 and 50), anio int not null, vence date not null, usado bigint, donde text not null default '');
+create table if not exists public.cierre (usuario_id uuid references auth.users on delete cascade, anio int, sobrante bigint not null, primary key (usuario_id, anio));
+create table if not exists public.canje (
+  id uuid primary key default gen_random_uuid(), codigo text not null unique, usuario_id uuid not null references auth.users on delete cascade, tipo text not null check (tipo in ('PUNTOS', 'CUPON', 'PROMO')), valor bigint not null, puntos bigint not null default 0,
+  ref uuid, titulo text not null, local_id text, creado bigint not null, vence bigint not null, estado text not null default 'ACTIVO' check (estado in ('ACTIVO', 'USADO', 'VENCIDO')), usado_en text not null default '');
+create index if not exists canje_usuario on public.canje (usuario_id, creado desc);
+create unique index if not exists canje_vivo on public.canje (usuario_id, ref) where estado = 'ACTIVO' and ref is not null;
+
+-- ─────────────────────────── ayudas ───────────────────────────
+create or replace function public.ahora_ms() returns bigint language sql stable as $$ select (extract(epoch from now()) * 1000)::bigint $$;
+create or replace function public.ahora_pa() returns timestamp language sql stable as $$ select now() at time zone 'America/Panama' $$;
+create or replace function public.ajuste(k text) returns text language sql stable security definer set search_path = '' as $$ select valor from public.config where clave = k $$;
+create or replace function public.dolares(c bigint) returns text language sql immutable as $$ select '$' || trim(to_char(c / 100.0, 'FM999,999,990.00')) $$;
+create or replace function public.yo() returns uuid language plpgsql stable as $$ begin if auth.uid() is null then raise exception 'Entra a tu cuenta para continuar.'; end if; return auth.uid(); end $$;
+create or replace function public.administra(p_local text) returns boolean language sql stable security definer set search_path = '' as $$ select exists (select 1 from public.comercio where usuario_id = auth.uid() and local_id = p_local and estado = 'APROBADO') $$;
+
+-- cuenta nueva (correo, Google o Facebook): crea el perfil con un nombre libre
+create or replace function public.al_registrar() returns trigger language plpgsql security definer set search_path = '' as $$
+declare base text; n text; i int := 0;
+begin
+  base := left(regexp_replace(coalesce(new.raw_user_meta_data ->> 'usuario', new.raw_user_meta_data ->> 'name', split_part(coalesce(new.email, ''), '@', 1), ''), '[^[:alnum:]_.]+', '_', 'g'), 20);
+  if char_length(base) < 3 then base := 'usuario'; end if; n := base;
+  while exists (select 1 from public.perfil where lower(usuario) = lower(n)) loop i := i + 1; n := left(base, 15) || '_' || substr(md5(new.id::text || i), 1, 4); end loop;
+  insert into public.perfil (id, usuario) values (new.id, n) on conflict do nothing; return new;
+end $$;
+drop trigger if exists rutamall_perfil on auth.users; create trigger rutamall_perfil after insert on auth.users for each row execute function public.al_registrar();
+
+-- lo que escribe la gente: el servidor pone la firma, la hora y un límite diario
+create or replace function public.sella() returns trigger language plpgsql security definer set search_path = '' as $$
+declare n int; c text;
+begin
+  if auth.uid() is null then return new; end if;            -- cambios hechos desde el panel de Supabase
+  new.usuario_id := auth.uid(); new.fecha := public.ahora_ms();
+  select usuario into new.nombre from public.perfil where id = auth.uid();
+  if tg_op = 'INSERT' then
+    execute format('select count(*) from public.%I where usuario_id = $1 and fecha > $2 and id <> $3', tg_table_name) into n using auth.uid(), new.fecha - 86400000, new.id;
+    if n >= 60 then raise exception 'Escribiste mucho hoy. Sigue mañana.'; end if;
+  end if;
+  if tg_table_name = 'resena' and tg_op = 'INSERT' then delete from public.resena where local_id = new.local_id and usuario_id = new.usuario_id and id <> new.id; end if;
+  if tg_table_name = 'precio' then
+    select nombre into c from public.comercio where usuario_id = auth.uid() and local_id = new.local_id and estado = 'APROBADO';
+    if new.oficial and c is not null then new.nombre := c; else new.oficial := false; end if;
+  end if;
+  return new;
+end $$;
+do $$ declare t text; begin foreach t in array array['resena', 'comentario', 'precio'] loop
+  execute format('drop trigger if exists sella on public.%I; create trigger sella before insert or update on public.%I for each row execute function public.sella()', t, t); end loop; end $$;
+
+-- una solicitud de comercio siempre entra pendiente; solo se aprueba desde el panel
+create or replace function public.cuida_comercio() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then return new; end if;
+  new.usuario_id := auth.uid();
+  if tg_op = 'INSERT' then new.estado := 'PENDIENTE'; new.creado := public.ahora_ms(); else new.estado := old.estado; new.local_id := old.local_id; new.mall_id := old.mall_id; new.creado := old.creado; end if;
+  return new;
+end $$;
+drop trigger if exists cuida on public.comercio; create trigger cuida before insert or update on public.comercio for each row execute function public.cuida_comercio();
+
+-- ─────────────────────────── permisos ───────────────────────────
+do $$ declare t text; begin foreach t in array array['config', 'perfil', 'comercio', 'resena', 'comentario', 'precio', 'promo', 'correccion', 'factura', 'movimiento', 'cupon', 'cierre', 'canje'] loop
+  execute format('alter table public.%I enable row level security; revoke all on public.%I from anon, authenticated', t, t); end loop;
+  foreach t in array array['resena', 'comentario', 'precio'] loop
+    execute format('grant select on public.%I to anon, authenticated; grant insert, update, delete on public.%I to authenticated', t, t);
+    execute format('drop policy if exists ver on public.%I; create policy ver on public.%I for select using (true)', t, t);
+    execute format('drop policy if exists crear on public.%I; create policy crear on public.%I for insert to authenticated with check (usuario_id = (select auth.uid()))', t, t);
+    execute format('drop policy if exists editar on public.%I; create policy editar on public.%I for update to authenticated using (usuario_id = (select auth.uid())) with check (usuario_id = (select auth.uid()))', t, t);
+    execute format('drop policy if exists quitar on public.%I; create policy quitar on public.%I for delete to authenticated using (usuario_id = (select auth.uid()))', t, t);
+  end loop;
+end $$;
+grant select, insert, update, delete on public.comercio to authenticated;
+drop policy if exists propio on public.comercio; create policy propio on public.comercio for all to authenticated using (usuario_id = (select auth.uid())) with check (usuario_id = (select auth.uid()));
+grant select on public.promo to anon, authenticated; grant insert, update, delete on public.promo to authenticated;
+drop policy if exists ver on public.promo; create policy ver on public.promo for select using (activa or comercio_id = (select auth.uid()));
+drop policy if exists crear on public.promo; create policy crear on public.promo for insert to authenticated with check (comercio_id = (select auth.uid()) and public.administra(local_id));
+drop policy if exists editar on public.promo; create policy editar on public.promo for update to authenticated using (comercio_id = (select auth.uid())) with check (comercio_id = (select auth.uid()) and public.administra(local_id));
+drop policy if exists quitar on public.promo; create policy quitar on public.promo for delete to authenticated using (comercio_id = (select auth.uid()));
+grant select on public.factura to authenticated;             -- solo lectura: la suya o la de un local que administra
+drop policy if exists ver on public.factura; create policy ver on public.factura for select to authenticated using (usuario_id = (select auth.uid()) or (estado = 'REVISION' and public.administra(local_id)));
+
+-- ─────────────────────────── puntos ───────────────────────────
+-- Vence códigos sin usar (devuelve sus puntos) y cierra los años terminados.
+create or replace function public.poner_al_dia(u uuid) returns void language plpgsql security definer set search_path = '' as $$
+declare c record; a int; s bigint; p int; hoy date := public.ahora_pa()::date;
+begin
+  perform pg_advisory_xact_lock(hashtextextended(u::text, 7));
+  for c in update public.canje set estado = 'VENCIDO' where usuario_id = u and estado = 'ACTIVO' and vence < public.ahora_ms() returning * loop
+    if c.tipo = 'PUNTOS' and c.puntos > 0 then
+      insert into public.movimiento (usuario_id, puntos, fecha, tipo, detalle, ref) values (u, c.puntos, to_timestamp(c.creado / 1000.0) at time zone 'America/Panama', 'DEVOLUCION', 'Código ' || c.codigo || ' sin usar', c.id) on conflict do nothing;
+    end if;
+  end loop;
+  for a in select distinct extract(year from fecha)::int from public.movimiento m where usuario_id = u and extract(year from fecha) < extract(year from hoy)
+           and not exists (select 1 from public.cierre x where x.usuario_id = u and x.anio = extract(year from m.fecha)::int) order by 1 loop
+    select greatest(coalesce(sum(puntos), 0), 0) into s from public.movimiento where usuario_id = u and extract(year from fecha) = a;
+    p := least(s / 1000, 100000)::int;                      -- 1,000 puntos = 1 %
+    while p > 0 loop insert into public.cupon (usuario_id, porcentaje, anio, vence) values (u, least(p, 50), a, make_date(a + 1, 4, 30)); p := p - least(p, 50); end loop;
+    if s > 0 then insert into public.movimiento (usuario_id, puntos, fecha, tipo, detalle) values (u, -s, make_timestamp(a, 12, 31, 23, 59, 59), 'CIERRE', 'Cierre ' || a || ': puntos convertidos en cupones'); end if;
+    insert into public.cierre values (u, a, s);
+  end loop;
+end $$;
+
+create or replace function public.saldo(u uuid) returns bigint language sql stable security definer set search_path = '' as $$
+  select coalesce(sum(puntos), 0)::bigint from public.movimiento where usuario_id = u and extract(year from fecha) = extract(year from public.ahora_pa()) $$;
+
+create or replace function public.registrar_factura(p_id uuid, p_local text, p_mall text, p_comercio text, p_centavos bigint, p_fecha date, p_leido boolean, p_numero text default null, p_motivo text default '', p_huella text default null) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare u uuid := public.yo(); hoy date := public.ahora_pa()::date; h text; est text; mot text := coalesce(p_motivo, ''); hechas int; pts bigint; inicio bigint;
+begin
+  perform public.poner_al_dia(u);
+  if coalesce(p_centavos, 0) <= 0 or p_centavos > 9999999 then raise exception 'Escribe el total de la compra.'; end if;
+  if p_fecha > hoy then raise exception 'La fecha de la factura todavía no llega.'; end if;
+  if p_fecha < hoy - 30 then raise exception 'Solo aceptamos facturas de los últimos 30 días.'; end if;
+  if extract(year from p_fecha) < extract(year from hoy) then raise exception 'Esta compra es del año pasado y esos puntos ya cerraron.'; end if;
+  inicio := (extract(epoch from hoy::timestamp at time zone 'America/Panama') * 1000)::bigint;
+  select count(*), coalesce(sum(centavos) filter (where estado = 'APROBADA'), 0) into hechas, pts from public.factura where usuario_id = u and creado >= inicio;
+  if hechas >= public.ajuste('facturas_por_dia')::int then raise exception 'Ya registraste % facturas hoy. Vuelve mañana.', hechas; end if;
+  -- la huella se calcula aquí: la del teléfono no se cree
+  h := encode(extensions.digest(case when char_length(coalesce(p_numero, '')) >= 20 then p_numero else concat_ws('|', p_local, p_centavos, p_fecha, upper(coalesce(p_numero, ''))) end, 'sha256'), 'hex');
+  if exists (select 1 from public.factura where huella = h) then raise exception 'Esta factura ya fue registrada.'; end if;
+  est := case when p_leido then 'APROBADA' else 'REVISION' end;
+  if est = 'APROBADA' and public.ajuste('auto_aprobar') <> 'si' then est := 'REVISION'; mot := 'El local la confirma antes de sumar.'; end if;
+  if est = 'APROBADA' and p_centavos > public.ajuste('revisar_desde')::bigint then est := 'REVISION'; mot := 'Las compras grandes se revisan a mano.'; end if;
+  if est = 'APROBADA' and pts + p_centavos > public.ajuste('puntos_por_dia')::bigint then est := 'REVISION'; mot := 'Pasaste el límite de puntos de hoy.'; end if;
+  if est = 'APROBADA' and public.administra(p_local) then est := 'REVISION'; mot := 'Compraste en un local que administras.'; end if;
+  insert into public.factura values (p_id, u, p_local, p_mall, left(p_comercio, 80), p_centavos, p_fecha, p_numero, h, est, mot, public.ahora_ms());
+  if est = 'APROBADA' then insert into public.movimiento (usuario_id, puntos, fecha, tipo, detalle, ref) values (u, p_centavos, public.ahora_pa(), 'COMPRA', left(p_comercio, 80), p_id); end if;
+  return jsonb_build_object('estado', est, 'motivo', mot);
+end $$;
+
+create or replace function public.revisar_factura(p_id uuid, p_aprobar boolean) returns void language plpgsql security definer set search_path = '' as $$
+declare u uuid := public.yo(); f public.factura;
+begin
+  select * into f from public.factura where id = p_id for update;
+  if f.id is null or not public.administra(f.local_id) then raise exception 'Solo el local puede revisar esta factura.'; end if;
+  if f.usuario_id = u then raise exception 'No puedes aprobar tus propias facturas.'; end if;
+  if f.estado <> 'REVISION' then return; end if;
+  update public.factura set estado = case when p_aprobar then 'APROBADA' else 'RECHAZADA' end, motivo = case when p_aprobar then '' else 'El comercio no la reconoció.' end where id = p_id;
+  if p_aprobar then perform public.poner_al_dia(f.usuario_id); insert into public.movimiento (usuario_id, puntos, fecha, tipo, detalle, ref) values (f.usuario_id, f.centavos, public.ahora_pa(), 'COMPRA', f.comercio, f.id) on conflict do nothing; end if;
+end $$;
+
+create or replace function public.codigo_nuevo() returns text language plpgsql volatile set search_path = '' as $$
+declare letras constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; b bytea := extensions.gen_random_bytes(16); r text := ''; i int := 0;
+begin while char_length(r) < 8 loop if i > 15 then b := extensions.gen_random_bytes(16); i := 0; end if; if get_byte(b, i) < 248 then r := r || substr(letras, get_byte(b, i) % 31 + 1, 1); end if; i := i + 1; end loop;
+  return 'RM-' || left(r, 4) || '-' || right(r, 4); end $$;
+
+create or replace function public.crear_canje(p_tipo text, p_puntos bigint default 0, p_ref uuid default null) returns text language plpgsql security definer set search_path = '' as $$
+declare u uuid := public.yo(); ms bigint := public.ahora_ms(); fin bigint; c public.cupon; p public.promo; v text; cid uuid := gen_random_uuid(); cod text := public.codigo_nuevo();
+begin
+  perform public.poner_al_dia(u);
+  if p_tipo = 'PUNTOS' then
+    if coalesce(p_puntos, 0) < 1000 or p_puntos % 1000 <> 0 then raise exception 'Los puntos se canjean de 1,000 en 1,000.'; end if;
+    if public.saldo(u) < p_puntos then raise exception 'No tienes suficientes puntos.'; end if;
+    fin := (extract(epoch from make_timestamp(extract(year from public.ahora_pa())::int, 12, 31, 23, 59, 0) at time zone 'America/Panama') * 1000)::bigint;
+    insert into public.canje (id, codigo, usuario_id, tipo, valor, puntos, titulo, creado, vence) values (cid, cod, u, 'PUNTOS', p_puntos / 10, p_puntos, public.dolares(p_puntos / 10) || ' de descuento', ms, greatest(least(ms + 86400000, fin), ms + 60000));
+    insert into public.movimiento (usuario_id, puntos, fecha, tipo, detalle, ref) values (u, -p_puntos, public.ahora_pa(), 'CANJE', 'Código ' || cod, cid);
+    return cod;
+  end if;
+  select codigo into v from public.canje where usuario_id = u and ref = p_ref and estado = 'ACTIVO'; if v is not null then return v; end if;
+  if p_tipo = 'CUPON' then
+    select * into c from public.cupon where id = p_ref and usuario_id = u; if c.id is null then raise exception 'Ese cupón ya no existe.'; end if;
+    if c.usado is not null then raise exception 'Ese cupón ya se usó.'; end if; if c.vence < public.ahora_pa()::date then raise exception 'Ese cupón venció el 30 de abril.'; end if;
+    insert into public.canje (codigo, usuario_id, tipo, valor, ref, titulo, creado, vence) values (cod, u, 'CUPON', c.porcentaje, c.id, c.porcentaje || ' % de descuento', ms, ms + 86400000);
+  elsif p_tipo = 'PROMO' then
+    select * into p from public.promo where id = p_ref; if p.id is null or not p.activa or p.hasta < ms or p.desde > ms then raise exception 'Esta promoción ya terminó.'; end if;
+    insert into public.canje (codigo, usuario_id, tipo, valor, ref, titulo, local_id, creado, vence) values (cod, u, 'PROMO', p.valor, p.id, p.titulo, p.local_id, ms, least(ms + 7200000, p.hasta));
+  else raise exception 'Tipo de canje desconocido.'; end if;
+  return cod;
+end $$;
+
+create or replace function public.validar_codigo(p_codigo text, p_local text, p_compra bigint default 0) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare u uuid := public.yo(); c public.canje; n text; m bigint;
+begin
+  select nombre into n from public.comercio where usuario_id = u and local_id = p_local and estado = 'APROBADO'; if n is null then raise exception 'Tu local todavía no está aprobado.'; end if;
+  select * into c from public.canje where codigo = upper(p_codigo) for update;
+  if c.id is null then raise exception 'Ese código no existe.'; end if; if c.estado = 'USADO' then raise exception 'Ese código ya se usó.'; end if;
+  if c.estado = 'VENCIDO' or c.vence < public.ahora_ms() then raise exception 'Ese código venció.'; end if;
+  if c.local_id is not null and c.local_id <> p_local then raise exception 'Ese código es de otra tienda.'; end if;
+  if c.tipo = 'PROMO' then select minimo into m from public.promo where id = c.ref; if coalesce(p_compra, 0) < coalesce(m, 0) then raise exception 'Esta promoción pide una compra mínima de %.', public.dolares(m); end if; end if;
+  update public.canje set estado = 'USADO', usado_en = n where id = c.id;
+  if c.tipo = 'CUPON' then update public.cupon set usado = public.ahora_ms(), donde = n where id = c.ref; end if;
+  return jsonb_build_object('tipo', c.tipo, 'valor', c.valor, 'titulo', c.titulo);
+end $$;
+
+create or replace function public.mi_estado() returns jsonb language plpgsql security definer set search_path = '' as $$
+declare u uuid := public.yo();
+begin
+  perform public.poner_al_dia(u);
+  return jsonb_build_object(
+    'movimientos', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'puntos', puntos, 'fecha', to_char(fecha, 'YYYY-MM-DD"T"HH24:MI:SS'), 'tipo', tipo, 'detalle', detalle, 'ref', ref)), '[]') from public.movimiento where usuario_id = u and extract(year from fecha) >= extract(year from public.ahora_pa()) - 1),
+    'cupones', (select coalesce(jsonb_agg(to_jsonb(x) - 'usuario_id'), '[]') from public.cupon x where usuario_id = u and vence >= public.ahora_pa()::date - 60),
+    'canjes', (select coalesce(jsonb_agg(to_jsonb(x) - 'usuario_id'), '[]') from (select * from public.canje where usuario_id = u order by creado desc limit 60) x),
+    'cierres', (select coalesce(jsonb_agg(jsonb_build_object('anio', anio, 'sobrante', sobrante)), '[]') from public.cierre where usuario_id = u),
+    'facturas', (select coalesce(jsonb_agg(to_jsonb(x) - 'usuario_id'), '[]') from (select * from public.factura where usuario_id = u order by creado desc limit 200) x));
+end $$;
+
+-- ─────────────────────────── cuenta y mapa ───────────────────────────
+create or replace function public.cambiar_usuario(p_usuario text) returns void language plpgsql security definer set search_path = '' as $$
+declare u uuid := public.yo(); n text := trim(p_usuario);
+begin
+  if n !~ '^[[:alnum:]_.]{3,20}$' then raise exception 'Usa de 3 a 20 letras, números, punto o guion bajo.'; end if;
+  if exists (select 1 from public.perfil where lower(usuario) = lower(n) and id <> u) then raise exception 'Ese nombre de usuario ya está tomado.'; end if;
+  update public.perfil set usuario = n where id = u;
+  update public.resena set nombre = n where usuario_id = u; update public.comentario set nombre = n where usuario_id = u; update public.precio set nombre = n where usuario_id = u and not oficial;
+end $$;
+create or replace function public.mi_usuario() returns text language sql stable security definer set search_path = '' as $$ select usuario from public.perfil where id = auth.uid() $$;
+create or replace function public.borrar_mi_cuenta() returns void language plpgsql security definer set search_path = '' as $$ begin delete from auth.users where id = public.yo(); end $$;
+
+create or replace function public.proponer_posicion(p_local text, p_mall text, p_piso int, p_x double precision, p_y double precision) returns void language sql security definer set search_path = '' as $$
+  insert into public.correccion values (public.yo(), p_local, p_mall, p_piso, p_x, p_y, now()) on conflict (usuario_id, local_id) do update set piso = excluded.piso, x = excluded.x, y = excluded.y, fecha = now() $$;
+-- una posición se comparte cuando 3 personas distintas coinciden (mismo piso, a menos de 10 m); vale también la del propio local
+create or replace function public.posiciones_confirmadas(p_mall text) returns jsonb language sql stable security definer set search_path = '' as $$
+  with grupo as (select a.local_id, a.piso, a.usuario_id, count(*) n, avg(b.x) x, avg(b.y) y, exists (select 1 from public.comercio c where c.usuario_id = a.usuario_id and c.local_id = a.local_id and c.estado = 'APROBADO') dueno
+      from public.correccion a join public.correccion b on b.local_id = a.local_id and b.piso = a.piso and (b.x - a.x) ^ 2 + (b.y - a.y) ^ 2 <= 100 where a.mall_id = p_mall group by a.local_id, a.piso, a.usuario_id),
+  mejor as (select distinct on (local_id) * from grupo where n >= 3 or dueno order by local_id, dueno desc, n desc)
+  select coalesce(jsonb_agg(jsonb_build_object('local_id', local_id, 'piso', piso, 'x', x, 'y', y)), '[]') from mejor $$;
+
+-- nadie ejecuta nada salvo lo que la app necesita
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('ahora_ms', 'ahora_pa', 'ajuste', 'dolares', 'yo', 'administra', 'al_registrar', 'sella', 'cuida_comercio', 'poner_al_dia', 'saldo', 'registrar_factura', 'revisar_factura', 'codigo_nuevo', 'crear_canje', 'validar_codigo', 'mi_estado', 'cambiar_usuario', 'mi_usuario', 'borrar_mi_cuenta', 'proponer_posicion', 'posiciones_confirmadas') loop
+    execute format('revoke all on function %s from public, anon, authenticated', f.s);
+    if f.n in ('registrar_factura', 'revisar_factura', 'crear_canje', 'validar_codigo', 'mi_estado', 'cambiar_usuario', 'mi_usuario', 'borrar_mi_cuenta', 'proponer_posicion', 'administra') then execute format('grant execute on function %s to authenticated', f.s); end if;
+    if f.n = 'posiciones_confirmadas' then execute format('grant execute on function %s to anon, authenticated', f.s); end if;
+  end loop;
+end $$;
+
+-- ─────────────────────────── fotos de facturas (privadas) ───────────────────────────
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('facturas', 'facturas', false, 6291456, array['image/jpeg']) on conflict (id) do nothing;
+drop policy if exists rutamall_suya on storage.objects; create policy rutamall_suya on storage.objects for all to authenticated using (bucket_id = 'facturas' and (storage.foldername(name))[1] = (select auth.uid())::text) with check (bucket_id = 'facturas' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists rutamall_revisa on storage.objects; create policy rutamall_revisa on storage.objects for select to authenticated using (bucket_id = 'facturas' and exists (select 1 from public.factura f where f.usuario_id || '/' || f.id || '.jpg' = name and f.estado = 'REVISION' and public.administra(f.local_id)));
