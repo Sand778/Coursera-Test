@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Demiurgo</string>
+    <string name="sin_webview">Este juego necesita Android System WebView actualizado. Actualízalo en Google Play y vuelve a abrirlo.</string>
+</resources>

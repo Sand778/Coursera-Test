@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.demiurgo.juego'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.demiurgo.juego'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // El juego vive en ../../web y se empaqueta tal cual en los assets del APK.
+    sourceSets { main { assets.srcDirs = ['../../web'] } }
+
+    signingConfigs {
+        // Clave de desarrollo pública (contraseña estándar): sirve para instalar el APK a mano y
+        // actualizarlo encima. Para Google Play hay que crear una clave propia y NO subirla al repo.
+        lateral {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.lateral }
+        release {
+            signingConfig signingConfigs.lateral
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; checkReleaseBuilds true }
+}

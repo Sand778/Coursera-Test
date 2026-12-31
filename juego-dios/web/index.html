@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Demiurgo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-era="cielo" data-screen="title">
+<canvas id="world"></canvas>
+<canvas id="stars"></canvas>
+<div id="hud" class="layer">
+  <div class="top">
+    <button class="panel faith" data-a="faith" aria-label="Fe"><span id="feIc"></span><b id="feN">0</b><i class="fbar"><i id="feB"></i></i></button>
+    <button class="panel when" data-a="history"><b id="year"></b><span id="eraN"></span><span class="line" id="eraL"></span></button>
+    <button class="panel sq" data-a="menu" aria-label="Menú" id="menuB"></button>
+  </div>
+  <button class="panel news" id="news" data-a="news"><span id="newsI"></span><span id="newsT"></span></button>
+  <div id="prayers"></div>
+  <div class="grow"></div>
+  <div id="info" class="panel info" hidden></div>
+  <div class="tools">
+    <div class="panel seg" id="speed"></div>
+    <div class="right"><button class="panel sq" data-a="layer" id="layerB" aria-label="Fronteras"></button><button class="panel sq" data-a="peoples" id="peopleB" aria-label="Pueblos"></button><button class="panel sq" data-a="history" id="histB" aria-label="Crónica"></button></div>
+  </div>
+  <div id="tray" class="panel tray" hidden></div>
+  <div id="hint" class="panel hint" hidden></div>
+  <nav id="dock" class="panel dock"></nav>
+</div>
+<div id="front" class="layer"></div>
+<div id="era" hidden></div>
+<div id="shade" data-a="closeSheet" hidden></div>
+<section id="sheet" class="panel sheet" hidden></section>
+<script type="module" src="js/main.js"></script>
+<script>
+// Si el motor web del teléfono es demasiado antiguo, main.js no llega a ejecutarse: se avisa.
+setTimeout(function () {
+  if (window.__app) return;
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99;background:#0b0d1c;color:#fff;font:18px/1.5 sans-serif;padding:30vh 28px 0;text-align:center';
+  d.textContent = 'Este teléfono necesita una versión más nueva de «Android System WebView» (80 o posterior). Actualízala en Google Play y vuelve a abrir Demiurgo.';
+  document.body.appendChild(d);
+}, 7000);
+</script>
+</body>
+</html>
