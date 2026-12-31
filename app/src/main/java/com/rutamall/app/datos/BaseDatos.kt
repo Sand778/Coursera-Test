@@ -81,6 +81,8 @@ data class ResumenPrecio(val localId: String, val promedio: Double, val cuantos:
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun inserta(f: Factura); @Upsert suspend fun guarda(f: Factura)
     @Query("SELECT * FROM Factura WHERE usuarioId=:u ORDER BY creado DESC") fun facturas(u: String): Flow<List<Factura>>
     @Query("SELECT * FROM Factura WHERE localId=:l AND estado='REVISION' ORDER BY creado") fun porRevisar(l: String): Flow<List<Factura>>
+    @Query("SELECT id FROM Factura WHERE usuarioId=:u") suspend fun idsFacturas(u: String): List<String>
+    @Query("DELETE FROM Factura WHERE localId=:l AND usuarioId<>:u") suspend fun vaciaAjenas(l: String, u: String)
     @Query("SELECT * FROM Factura WHERE id=:id") suspend fun factura(id: String): Factura?
     @Query("SELECT COUNT(*) FROM Factura WHERE huella=:h") suspend fun existeHuella(h: String): Int
     @Query("SELECT COUNT(*) FROM Factura WHERE usuarioId=:u AND creado>=:desde") suspend fun facturasDesde(u: String, desde: Long): Int
@@ -117,6 +119,11 @@ data class ResumenPrecio(val localId: String, val promedio: Double, val cuantos:
 
     @Query("DELETE FROM Resena WHERE demo=1") suspend fun sinDemoR(); @Query("DELETE FROM Comentario WHERE demo=1") suspend fun sinDemoC()
     @Query("DELETE FROM Precio WHERE demo=1") suspend fun sinDemoP(); @Query("DELETE FROM Promo WHERE demo=1") suspend fun sinDemoO()
+
+    // copia de lo que hay en el servidor: se reemplaza completa para que también se note lo borrado
+    @Query("DELETE FROM Resena WHERE mallId=:m AND sinc=1") suspend fun sinCopiaR(m: String); @Query("DELETE FROM Comentario WHERE mallId=:m AND sinc=1") suspend fun sinCopiaC(m: String)
+    @Query("DELETE FROM Precio WHERE mallId=:m AND sinc=1") suspend fun sinCopiaP(m: String); @Query("DELETE FROM Promo WHERE mallId=:m AND sinc=1") suspend fun sinCopiaO(m: String)
+    @Query("SELECT localId FROM Correccion WHERE mallId=:m AND sinc=0") suspend fun misCorrecciones(m: String): List<String>
 
     // pendientes de enviar al servidor
     @Query("SELECT * FROM Resena WHERE sinc=0 AND demo=0 AND usuarioId=:u") suspend fun envioResenas(u: String): List<Resena>

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.*
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -61,18 +62,20 @@ class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private v
     suspend fun completarSocial(u: Uri) = abrir(servidor.completarSocial(u))
     suspend fun recuperar(correo: String) { Clave.problemaCorreo(correo.trim())?.let { throw ErrorCuenta(it) }; servidor.recuperar(correo.trim().lowercase()) }
 
-    private suspend fun abrir(s: SesionRemota) {
+    private suspend fun abrir(r: SesionRemota) {
+        val s = r.copy(usuario = runCatching { servidor.llamar("mi_usuario", JsonObject(emptyMap())).jsonPrimitive.contentOrNull }.getOrNull() ?: r.usuario)   // el nombre definitivo lo asigna el servidor
         val otro = db.q().usuarioPor(s.usuario)?.takeIf { it.id != s.id }; db.q().usuarioPor(s.correo)?.takeIf { it.id != s.id }?.let { db.q().borraUsuario(it.id) }
         db.q().guarda(Usuario(s.id, if (otro != null && otro.correo != s.correo) "${s.usuario}_${s.id.take(4)}" else s.usuario, s.correo, s.metodo, color = s.usuario.sumOf { it.code } % 6, creado = System.currentTimeMillis())); ajustes.cambia { it.copy(sesion = s.id) }
     }
     suspend fun cambiarNombre(nuevo: String) { val u = db.q().usuarioYa(id ?: return) ?: return; val n = nuevo.trim(); Clave.problemaUsuario(n)?.let { throw ErrorCuenta(it) }
-        if (db.q().usuarioPor(n)?.let { it.id != u.id } == true) throw ErrorCuenta("Ese nombre de usuario ya está tomado."); db.q().guarda(u.copy(usuario = n)) }
+        if (db.q().usuarioPor(n)?.let { it.id != u.id } == true) throw ErrorCuenta("Ese nombre de usuario ya está tomado.")
+        if (servidor.conSesion) servidor.llamar("cambiar_usuario", buildJsonObject { put("p_usuario", n) }); db.q().guarda(u.copy(usuario = n)) }
 
     fun salir() { servidor.salir(); ajustes.cambia { it.copy(sesion = null) } }
 
     /** Borra la cuenta y todo lo que guardó, también en el servidor si está conectado. */
     suspend fun borrar() {
-        val u = id ?: return; if (servidor.conSesion) servidor.llamar("borrar_mi_cuenta", kotlinx.serialization.json.JsonObject(emptyMap()))
+        val u = id ?: return; if (servidor.conSesion) { db.q().idsFacturas(u).takeIf { it.isNotEmpty() }?.let { l -> servidor.borrarFotos(l.map { "$u/$it.jpg" }) }; servidor.llamar("borrar_mi_cuenta", JsonObject(emptyMap())) }
         with(db.q()) { vaciaMovimientos(u); vaciaCupones(u); vaciaCanjes(u); vaciaFacturas(u); vaciaFavoritos(u); vaciaComercios(u); vaciaResenas(u); vaciaComentarios(u); vaciaPrecios(u); vaciaCierres(u); vaciaPromos(u); borraUsuario(u) }
         salir()
     }

@@ -1,0 +1,66 @@
+# Encender el servidor
+
+Sin servidor, RutaMall funciona completa en un solo teléfono: mapas, rutas, cuenta con correo, reseñas, precios y puntos se guardan ahí mismo. Con servidor, todo eso se **comparte** entre usuarios, y se activan Google y Facebook. Se usa [Supabase](https://supabase.com), que tiene plan gratuito.
+
+## 1. Crear el proyecto
+
+1. Crea una cuenta y un proyecto en Supabase. Elige la región más cercana a Panamá.
+2. Abre **SQL Editor**, pega todo [`servidor/esquema.sql`](../servidor/esquema.sql) y ejecútalo. Se puede repetir sin perder datos.
+3. En **Authentication > URL Configuration** agrega `rutamall://entrar` a las direcciones de retorno (Redirect URLs).
+4. En los ajustes de API copia la dirección del proyecto y la clave pública (`anon` o `publishable`). Nunca uses la clave `service_role` en la app.
+
+## 2. Conectar la app
+
+Crea `servidor.properties` en la raíz del proyecto (no se sube a GitHub):
+
+```properties
+url=https://TU-PROYECTO.supabase.co
+anonKey=TU_CLAVE_PUBLICA
+```
+
+Compila otra vez con `./gradlew :app:assembleRelease`. Para que GitHub también lo haga, guarda `SUPABASE_URL` y `SUPABASE_ANON_KEY` en **Settings > Secrets and variables > Actions > Variables**.
+
+## 3. Google y Facebook
+
+En **Authentication > Providers** activa cada uno y pega sus credenciales:
+
+| Proveedor | Dónde se sacan | Qué dirección pide |
+|---|---|---|
+| Google | Google Cloud Console, cliente OAuth de tipo «Aplicación web» | `https://TU-PROYECTO.supabase.co/auth/v1/callback` |
+| Facebook | Meta for Developers, producto «Inicio de sesión con Facebook» | la misma |
+
+La app no necesita más cambios: los dos botones empiezan a funcionar.
+
+## 4. Aprobar comercios aliados
+
+Cuando una tienda se registra desde **Cuenta > Soy un comercio**, entra como pendiente. Confirma por teléfono que es el dueño y apruébala en el editor SQL:
+
+```sql
+select id, nombre, local_id, contacto from comercio where estado = 'PENDIENTE';
+update comercio set estado = 'APROBADO' where id = 'EL-ID';
+```
+
+Desde ese momento puede publicar promociones y precios oficiales, validar códigos y revisar facturas de su local.
+
+## 5. Ajustes del programa de puntos
+
+Están en la tabla `config`:
+
+| Clave | Inicial | Qué hace |
+|---|---|---|
+| `auto_aprobar` | `si` | Con `no`, ninguna factura suma hasta que el comercio la confirme |
+| `revisar_desde` | `20000` | Compras desde este monto (en centavos) siempre se revisan |
+| `facturas_por_dia` | `15` | Máximo por persona |
+| `puntos_por_dia` | `100000` | Lo que pase de aquí queda en revisión |
+
+**Antes de abrirlo al público pon `auto_aprobar` en `no`.** Una foto se puede alterar y hoy la app no consulta a la DGI si la factura es real. La lectura en el teléfono agiliza el registro, pero no es una prueba.
+
+## 6. Qué está protegido
+
+- Puntos, cupones, códigos y facturas solo cambian dentro de funciones de la base de datos. La app no puede escribirlos.
+- Cada factura entra una sola vez, aunque la registren dos personas.
+- Un código se usa una sola vez y solo lo valida un comercio aprobado. Nadie aprueba sus propias facturas.
+- Las fotos son privadas: las ve su dueño y, mientras esté en revisión, el comercio de esa compra.
+- Borrar la cuenta elimina sus datos y sus fotos.
+
+Prueba todo en tu computadora con `servidor/probar.sh` (necesita PostgreSQL instalado).

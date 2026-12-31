@@ -31,6 +31,9 @@ class Servidor(c: Context, private val url: String = BuildConfig.SERVIDOR_URL.tr
     @OptIn(ExperimentalSerializationApi::class)
     val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false; namingStrategy = JsonNamingStrategy.SnakeCase }
 
+    @OptIn(ExperimentalSerializationApi::class)
+    private val jsonFilas = Json(json) { explicitNulls = true }   // PostgREST pide las mismas columnas en todas las filas
+
     // ── sesión ──
     suspend fun registrar(correo: String, contrasena: String, usuario: String): SesionRemota {
         val r = post("/auth/v1/signup", buildJsonObject { put("email", correo); put("password", contrasena); putJsonObject("data") { put("usuario", usuario) } }, sesion = false)
@@ -71,17 +74,23 @@ class Servidor(c: Context, private val url: String = BuildConfig.SERVIDOR_URL.tr
     // ── datos ──
     suspend fun <T> subir(tabla: String, s: KSerializer<T>, filas: List<T>) {
         if (filas.isEmpty()) return
-        val cuerpo = JsonArray(filas.map { f -> JsonObject(json.encodeToJsonElement(s, f).jsonObject.filterKeys { it !in LOCALES }) })
+        val cuerpo = JsonArray(filas.map { f -> JsonObject(jsonFilas.encodeToJsonElement(s, f).jsonObject.filterKeys { it !in LOCALES }) })
         pedir("POST", "/rest/v1/$tabla", cuerpo.toString().toByteArray(), true, mapOf("Prefer" to "resolution=merge-duplicates,return=minimal"))
     }
     suspend fun <T> bajar(tabla: String, s: KSerializer<T>, filtro: String): List<T> = json.decodeFromString(ListSerializer(s), pedir("GET", "/rest/v1/$tabla?$filtro", null, conSesion).ifEmpty { "[]" })
     suspend fun borrar(tabla: String, id: String) { pedir("DELETE", "/rest/v1/$tabla?id=eq.$id", null, true) }
     suspend fun llamar(funcion: String, datos: JsonObject): JsonElement = post("/rest/v1/rpc/$funcion", datos, sesion = true)
+    /** Función que no necesita cuenta. */
+    suspend fun publica(funcion: String, datos: JsonObject): JsonElement = post("/rest/v1/rpc/$funcion", datos, sesion = false)
     suspend fun subirFoto(ruta: String, jpg: ByteArray) { pedir("POST", "/storage/v1/object/facturas/$ruta", jpg, true, mapOf("x-upsert" to "true"), "image/jpeg") }
+
+    suspend fun bajarFoto(ruta: String): ByteArray = pedirBytes("GET", "/storage/v1/object/authenticated/facturas/$ruta", null, true)
+    suspend fun borrarFotos(rutas: List<String>) { rutas.chunked(100).forEach { l -> pedir("DELETE", "/storage/v1/object/facturas", buildJsonObject { putJsonArray("prefixes") { l.forEach { add(it) } } }.toString().toByteArray(), true) } }
 
     private suspend fun post(ruta: String, d: JsonObject, sesion: Boolean): JsonElement { val r = pedir("POST", ruta, d.toString().toByteArray(), sesion); return if (r.isBlank()) JsonNull else json.parseToJsonElement(r) }
 
-    private suspend fun pedir(metodo: String, ruta: String, cuerpo: ByteArray?, sesion: Boolean, extra: Map<String, String> = emptyMap(), tipo: String = "application/json"): String {
+    private suspend fun pedir(metodo: String, ruta: String, cuerpo: ByteArray?, sesion: Boolean, extra: Map<String, String> = emptyMap(), tipo: String = "application/json"): String = pedirBytes(metodo, ruta, cuerpo, sesion, extra, tipo).decodeToString()
+    private suspend fun pedirBytes(metodo: String, ruta: String, cuerpo: ByteArray?, sesion: Boolean, extra: Map<String, String> = emptyMap(), tipo: String = "application/json"): ByteArray {
         if (!activo) throw ErrorServidor("Esta versión no tiene servidor conectado.")
         val token = if (sesion) acceso() else clave
         return withContext(Dispatchers.IO) {
@@ -90,8 +99,8 @@ class Servidor(c: Context, private val url: String = BuildConfig.SERVIDOR_URL.tr
                 c.requestMethod = metodo; c.connectTimeout = 12_000; c.readTimeout = 25_000
                 c.setRequestProperty("apikey", clave); c.setRequestProperty("Authorization", "Bearer $token"); c.setRequestProperty("Content-Type", tipo); extra.forEach { (k, v) -> c.setRequestProperty(k, v) }
                 if (cuerpo != null) { c.doOutput = true; c.outputStream.use { it.write(cuerpo) } }
-                val cod = c.responseCode; val txt = (if (cod < 400) c.inputStream else c.errorStream)?.use { it.readBytes().decodeToString() }.orEmpty()
-                if (cod >= 400) throw ErrorServidor(mensaje(cod, txt), cod); txt
+                val cod = c.responseCode; val b = (if (cod < 400) c.inputStream else c.errorStream)?.use { it.readBytes() } ?: ByteArray(0)
+                if (cod >= 400) throw ErrorServidor(mensaje(cod, b.decodeToString()), cod); b
             } catch (e: ErrorServidor) { throw e } catch (e: IOException) { throw ErrorServidor("No hay conexión a internet.") } finally { c.disconnect() }
         }
     }

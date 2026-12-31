@@ -95,7 +95,7 @@ class Programa(private val db: BaseDatos, private val servidor: Servidor, privat
     suspend fun validar(codigo: String, local: Local, compraCentavos: Long): Validado {
         val limpio = codigo.uppercase().filter { it.isLetterOrDigit() }.removePrefix("RM"); if (limpio.length != 8) throw ErrorPuntos("El código tiene 8 letras y números.")
         val cod = "RM-${limpio.take(4)}-${limpio.drop(4)}"
-        if (servidor.conSesion) { val r = servidor.llamar("validar_codigo", buildJsonObject { put("p_codigo", cod); put("p_local", local.id) }).jsonObject
+        if (servidor.conSesion) { val r = servidor.llamar("validar_codigo", buildJsonObject { put("p_codigo", cod); put("p_local", local.id); put("p_compra", compraCentavos) }).jsonObject
             val c = Canje("", cod, "", r["tipo"]!!.jsonPrimitive.content, r["valor"]!!.jsonPrimitive.long, titulo = r["titulo"]!!.jsonPrimitive.content, creado = 0, vence = 0, estado = "USADO"); return Validado(c, explica(c, compraCentavos)) }
         return db.withTransaction {
             val c = q.canjePor(cod) ?: throw ErrorPuntos("Ese código no existe.")

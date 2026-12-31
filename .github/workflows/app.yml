@@ -1,0 +1,27 @@
+# Prueba la app y deja el APK listo para descargar en cada cambio.
+name: App
+on:
+  push: { branches: [master], paths: ['app/**', 'servidor/**', 'tools/**', 'data/**', '*.gradle.kts', 'gradle/**', '.github/workflows/app.yml'] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  servidor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ls /usr/lib/postgresql/*/bin/initdb || (sudo apt-get update && sudo apt-get install -y postgresql)
+      - run: sudo servidor/probar.sh
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      - uses: actions/upload-artifact@v4
+        with: { name: RutaMall-apk, path: app/build/outputs/apk/release/*.apk }
