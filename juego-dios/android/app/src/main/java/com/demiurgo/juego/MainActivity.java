@@ -2,6 +2,7 @@ package com.demiurgo.juego;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.pm.ApplicationInfo;
 import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
@@ -40,6 +41,9 @@ public class MainActivity extends Activity {
             Toast.makeText(this, R.string.sin_webview, Toast.LENGTH_LONG).show();
             finish();
             return;
+        }
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            WebView.setWebContentsDebuggingEnabled(true);
         }
         web.setBackgroundColor(getColorCielo());
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);

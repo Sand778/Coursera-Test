@@ -8,7 +8,7 @@ Piedra hasta la Era Estelar. Funciona sin conexión, sin anuncios y sin pedir da
 1. Copia [`apk/Demiurgo.apk`](apk/Demiurgo.apk) al teléfono y ábrelo.
 2. Si Android lo pide, permite «instalar aplicaciones desconocidas» para la app con la que lo abres.
 
-Necesita Android 7.0 o posterior, con Android System WebView 80 o posterior.
+Necesita Android 7.0 o posterior, con Android System WebView 80 o posterior. Probado en Android 11 emulado.
 
 ## Jugar
 
