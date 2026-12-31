@@ -35,6 +35,7 @@ class PuntosTest {
 }
 
 class LectorFacturaTest {
+    @Test fun `numero partido por la camara`() { val n = { t: String -> LectorFactura.leer(t).numero }; assertEquals("0000048213", n("FACTURA NO. 00000482 13")); assertEquals("48213", n("Factura 48213 31/12/2026")); assertEquals("48213", n("Factura 48213 12:42")) }
     private val fiscal = """
         TACONTENTO METROMALL
         RUC 155612345-2-2015 DV 60

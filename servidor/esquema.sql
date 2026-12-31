@@ -173,6 +173,8 @@ begin
   h := encode(extensions.digest(case when char_length(coalesce(p_numero, '')) >= 20 then p_numero else concat_ws('|', p_local, p_centavos, p_fecha, upper(coalesce(p_numero, ''))) end, 'sha256'), 'hex');
   if exists (select 1 from public.factura where huella = h) then raise exception 'Esta factura ya fue registrada.'; end if;
   est := case when p_leido then 'APROBADA' else 'REVISION' end;
+  -- mismo local, día y monto: puede ser la misma factura con el número mal leído (la factura electrónica, de 20 o más caracteres, no se confunde)
+  if est = 'APROBADA' and char_length(coalesce(p_numero, '')) < 20 and exists (select 1 from public.factura where local_id = p_local and centavos = p_centavos and fecha = p_fecha and estado <> 'RECHAZADA') then est := 'REVISION'; mot := 'Ya hay otra factura del mismo local, día y monto.'; end if;
   if est = 'APROBADA' and public.ajuste('auto_aprobar') <> 'si' then est := 'REVISION'; mot := 'El local la confirma antes de sumar.'; end if;
   if est = 'APROBADA' and p_centavos > public.ajuste('revisar_desde')::bigint then est := 'REVISION'; mot := 'Las compras grandes se revisan a mano.'; end if;
   if est = 'APROBADA' and pts + p_centavos > public.ajuste('puntos_por_dia')::bigint then est := 'REVISION'; mot := 'Pasaste el límite de puntos de hoy.'; end if;

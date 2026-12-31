@@ -31,6 +31,7 @@ class ProgramaTest {
     private suspend fun saldo() = q.saldo("u", reloj.t.year.toString())
     private fun falla(texto: String, b: suspend () -> Unit) { try { runBlocking { b() }; fail("debía fallar: $texto") } catch (e: ErrorPuntos) { assertTrue(e.message, e.message!!.contains(texto)) } }
 
+    @Test fun `la misma factura con el numero mal leido espera revision`() = runBlocking { compra(2550, "0000048213"); val f = compra(2550, "00000482"); assertEquals("REVISION", f.estado); assertEquals(2550, saldo()); assertEquals("APROBADA", compra(2551, "00000482").estado) }
     @Test fun `la compra suma un punto por centavo y no se repite`() { runBlocking { val f = compra(2550); assertEquals("APROBADA", f.estado); assertEquals(2550, saldo()) }; falla("ya fue registrada") { compra(2550) } }
     @Test fun `una factura que no coincide espera al comercio`() = runBlocking {
         val f = p.registrarFactura("u", tienda, "metromall", 90_00, reloj.t.toLocalDate(), "X9", leido(20_00), null); assertEquals("REVISION", f.estado); assertEquals(0, saldo())

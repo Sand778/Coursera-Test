@@ -42,7 +42,7 @@ class Programa(private val db: BaseDatos, private val servidor: Servidor, privat
         val h = LectorFactura.huella(local.id, centavos, fecha, numero)
         if (q.existeHuella(h) > 0) throw ErrorPuntos("Esta factura ya fue registrada.")
         val desde = hoy().atStartOfDay(ZONA_PANAMA).toInstant().toEpochMilli()
-        val rev = LectorFactura.revisar(centavos, fecha, leido, hoy(), q.facturasDesde(u, desde))
+        val rev = LectorFactura.revisar(centavos, fecha, leido, hoy(), q.facturasDesde(u, desde)).let { if (it is LectorFactura.Revision.Aprobada && (numero?.length ?: 0) < 20 && q.parecidas(local.id, centavos, fecha.toString()) > 0) LectorFactura.Revision.EnRevision("Ya hay otra factura del mismo local, día y monto.") else it }
         if (rev is LectorFactura.Revision.Rechazada) throw ErrorPuntos(rev.motivo)
         val f = Factura(nuevoId(), u, local.id, mallId, local.name, centavos, fecha.toString(), numero, h, foto, if (rev is LectorFactura.Revision.EnRevision) "REVISION" else "APROBADA", (rev as? LectorFactura.Revision.EnRevision)?.motivo.orEmpty(), ms())
         if (servidor.conSesion) {

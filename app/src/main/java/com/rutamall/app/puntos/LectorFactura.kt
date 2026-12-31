@@ -49,7 +49,7 @@ object LectorFactura {
 
     private fun buscarNumero(l: List<String>): String? {
         Regex("""\bFE[0-9A-Z-]{20,}\b""").find(l.joinToString("\n"))?.let { return it.value }   // CUFE de factura electrónica
-        for (x in l) { val m = Regex("""(?:FACTURA|FACT|COMPROBANTE|DOC(?:UMENTO)?|TICKET|RECIBO)[^0-9\n]{0,14}([0-9][0-9A-Z-]{2,24})""", RegexOption.IGNORE_CASE).find(x); if (m != null) return m.groupValues[1] }
+        for (x in l) { val m = Regex("""(?:FACTURA|FACT|COMPROBANTE|DOC(?:UMENTO)?|TICKET|RECIBO)[^0-9\n]{0,14}([0-9][0-9A-Z-]{2,24}(?: [0-9]{1,6}(?![0-9.,/:-]))?)""", RegexOption.IGNORE_CASE).find(x); if (m != null) return m.groupValues[1].replace(" ", "") }   // la cámara a veces parte el número en dos
         return null
     }
 

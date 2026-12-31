@@ -85,6 +85,7 @@ data class ResumenPrecio(val localId: String, val promedio: Double, val cuantos:
     @Query("DELETE FROM Factura WHERE localId=:l AND usuarioId<>:u") suspend fun vaciaAjenas(l: String, u: String)
     @Query("SELECT * FROM Factura WHERE id=:id") suspend fun factura(id: String): Factura?
     @Query("SELECT COUNT(*) FROM Factura WHERE huella=:h") suspend fun existeHuella(h: String): Int
+    @Query("SELECT COUNT(*) FROM Factura WHERE localId=:l AND centavos=:c AND fecha=:f AND estado<>'RECHAZADA'") suspend fun parecidas(l: String, c: Long, f: String): Int
     @Query("SELECT COUNT(*) FROM Factura WHERE usuarioId=:u AND creado>=:desde") suspend fun facturasDesde(u: String, desde: Long): Int
 
     @Upsert suspend fun guarda(m: Movimiento)

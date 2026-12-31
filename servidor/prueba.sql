@@ -26,6 +26,7 @@ select pg_temp.falla('promo sin comercio', $$insert into promo (id, local_id, ma
 -- facturas
 select pg_temp.igual('factura leída suma', registrar_factura('11111111-1111-1111-1111-111111111111', 'l1', 'metromall', 'Tacos', 12345, (now() at time zone 'America/Panama')::date, true, 'F1') ->> 'estado', 'APROBADA');
 select pg_temp.falla('factura repetida', $$select registrar_factura(gen_random_uuid(), 'l1', 'metromall', 'Tacos', 12345, (now() at time zone 'America/Panama')::date, true, 'f1', '', 'otra-huella')$$, 'ya fue registrada');
+select pg_temp.igual('la misma factura con el número mal leído se revisa', registrar_factura(gen_random_uuid(), 'l1', 'metromall', 'Tacos', 12345, (now() at time zone 'America/Panama')::date, true, 'F7') ->> 'estado', 'REVISION');
 select pg_temp.falla('fecha futura', $$select registrar_factura(gen_random_uuid(), 'l1', 'm', 'T', 1, (now() at time zone 'America/Panama')::date + 1, true)$$, 'todavía no llega');
 select pg_temp.igual('factura grande se revisa', registrar_factura('22222222-2222-2222-2222-222222222222', 'l1', 'metromall', 'Tacos', 50000, (now() at time zone 'America/Panama')::date, true, 'F2') ->> 'estado', 'REVISION');
 select pg_temp.igual('un punto por centavo', (select sum((m ->> 'puntos')::int)::int from jsonb_array_elements(mi_estado() -> 'movimientos') m), 12345);
@@ -40,7 +41,7 @@ select pg_temp.igual('la solicitud entra pendiente', (select estado from comerci
 update comercio set estado = 'APROBADO'; select pg_temp.igual('nadie se aprueba solo', (select estado from comercio), 'PENDIENTE');
 select pg_temp.falla('revisar sin permiso', $$select revisar_factura('22222222-2222-2222-2222-222222222222', true)$$, 'Solo el local');
 reset role; select pg_temp.soy(''); update comercio set estado = 'APROBADO'; set role authenticated; select pg_temp.soy(:C);
-select pg_temp.igual('el local ve las dudosas', (select count(*)::int from factura), 1);
+select pg_temp.igual('el local ve las dudosas', (select count(*)::int from factura), 2);
 select revisar_factura('22222222-2222-2222-2222-222222222222', true); select revisar_factura('22222222-2222-2222-2222-222222222222', true);
 select pg_temp.igual('valida el código', validar_codigo(lower(:'cod'), 'l1') ->> 'valor', '1000');
 select pg_temp.falla('un código se usa una vez', format($$select validar_codigo(%L, 'l1')$$, :'cod'), 'ya se usó');
