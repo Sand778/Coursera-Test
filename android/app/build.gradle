@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.puntoycorona.juego'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.puntoycorona.juego'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // El juego vive en /web y se empaqueta tal cual dentro del APK
+    sourceSets { main { assets.srcDirs = ['../../web'] } }
+
+    signingConfigs {
+        // Clave de pruebas con la contraseña estándar de Android: sirve para instalar el APK a mano y poder
+        // actualizarlo encima. Para publicar en Google Play hay que usar una clave privada propia.
+        pruebas {
+            storeFile file('pruebas.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig signingConfigs.pruebas
+        }
+        debug { signingConfig signingConfigs.pruebas }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    androidResources { ignoreAssetsPattern '!package.json:!.*' }
+}

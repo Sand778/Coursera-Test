@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#092526">
+<title>Punto y Corona</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="tx"></canvas>
+<div id="hud"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="hint"></div>
+<section id="sheet" aria-hidden="true"><header id="shead"></header><div id="sbody"></div></section>
+<nav id="nav"></nav>
+<div id="over"></div>
+<p id="old" hidden style="position:fixed;left:24px;right:24px;top:35%;z-index:99;font:18px/1.4 sans-serif">Este teléfono tiene un motor web muy antiguo. Actualiza «WebView del sistema Android» o «Chrome» en Play Store y vuelve a abrir el juego.</p>
+<script>setTimeout(function(){if(!window.juego)document.getElementById('old').hidden=false},20000)</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
