@@ -1,0 +1,21 @@
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+!/dist/*.apk
+.idea/
+*.iml
+.kotlin/
+# Firma real de producción: nunca se sube
+keystore.properties
+*.jks
+*.keystore
+!/firma/desarrollo.keystore
+# Configuración del servidor
+servidor.properties
+# Salidas temporales
+tools/render/
+__pycache__/
+*.pyc

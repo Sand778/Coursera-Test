@@ -1,0 +1,236 @@
+{
+ "schema": 1,
+ "generated": "2026-12-31",
+ "malls": [
+  {
+   "id": "albrook",
+   "name": "Albrook Mall",
+   "short": "Albrook",
+   "color": "#0EA5A4",
+   "file": "albrook.json",
+   "sha256": "766203a749ab31b57eb07d49219d4c994f05195c40a493a4af1596cd47cd8836",
+   "updated": "2026-12-31",
+   "stores": 442,
+   "floors": 3,
+   "lat": 8.9729,
+   "lon": -79.552386,
+   "address": "Av. Marginal, Ancón, Ciudad de Panamá",
+   "blurb": "El mall más grande de América Latina: 13 pasillos con nombre de animal.",
+   "hours": [
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     660,
+     1140
+    ]
+   ],
+   "precision": 2
+  },
+  {
+   "id": "metromall",
+   "name": "Metromall",
+   "short": "Metromall",
+   "color": "#E5484D",
+   "file": "metromall.json",
+   "sha256": "3fbdc74c8d8834f8124e4abcc558eee7def45a6a64c0c16ceb4ccd0d9723c2b7",
+   "updated": "2026-12-31",
+   "stores": 216,
+   "floors": 3,
+   "lat": 9.052631,
+   "lon": -79.451639,
+   "address": "Av. Domingo Díaz, Ciudad de Panamá",
+   "blurb": "Tres niveles a 10 minutos del aeropuerto de Tocumen.",
+   "hours": [
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     660,
+     1140
+    ]
+   ],
+   "precision": 2
+  },
+  {
+   "id": "multiplaza",
+   "name": "Multiplaza Pacific",
+   "short": "Multiplaza",
+   "color": "#7C3AED",
+   "file": "multiplaza.json",
+   "sha256": "7c8fdb44692f4d629707e2929f65c2bc672408fcd606ba8cd90172b5fa4958dc",
+   "updated": "2026-12-31",
+   "stores": 312,
+   "floors": 3,
+   "lat": 8.985463,
+   "lon": -79.510989,
+   "address": "Vía Israel, Punta Pacífica, Ciudad de Panamá",
+   "blurb": "Más de 300 locales y la Luxury Avenue.",
+   "hours": [
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ]
+   ],
+   "precision": 1
+  },
+  {
+   "id": "altaplaza",
+   "name": "Altaplaza Mall",
+   "short": "Altaplaza",
+   "color": "#F07F1D",
+   "file": "altaplaza.json",
+   "sha256": "2eddd65f004719dcb93bd4a3ac1a16037a02d76a7980d751775da55b2d54c57a",
+   "updated": "2026-12-31",
+   "stores": 126,
+   "floors": 4,
+   "lat": 9.02952,
+   "lon": -79.534526,
+   "address": "Vía Centenario, Ciudad de Panamá",
+   "blurb": "Cine, food court y tiendas sobre la Vía Centenario.",
+   "hours": [
+    [
+     660,
+     1200
+    ],
+    [
+     660,
+     1200
+    ],
+    [
+     660,
+     1200
+    ],
+    [
+     660,
+     1200
+    ],
+    [
+     660,
+     1260
+    ],
+    [
+     660,
+     1260
+    ],
+    [
+     660,
+     1140
+    ]
+   ],
+   "precision": 1
+  },
+  {
+   "id": "soho",
+   "name": "Soho Mall",
+   "short": "Soho",
+   "color": "#DB2777",
+   "file": "soho.json",
+   "sha256": "f4a74516dc695414b15b9dc297e479957bc2fa7e6b5fb885c151d0ab7f264b95",
+   "updated": "2026-12-31",
+   "stores": 28,
+   "floors": 3,
+   "lat": 8.983761,
+   "lon": -79.519655,
+   "address": "Calle 50, Ciudad de Panamá",
+   "blurb": "Marcas de lujo, cine VIP y restaurantes en Calle 50.",
+   "hours": [
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     1200
+    ]
+   ],
+   "precision": 1
+  }
+ ]
+}

@@ -1,0 +1,254 @@
+[
+ {
+  "name": "Louis Vuitton",
+  "level": 1,
+  "cat": "moda",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": true,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Chanel",
+  "level": 1,
+  "cat": "belleza",
+  "unit": "",
+  "src": "osm",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Bottega Veneta",
+  "level": 1,
+  "cat": "moda",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Prada",
+  "level": 1,
+  "cat": "moda",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "B&B Italia",
+  "level": 1,
+  "cat": "hogar",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Omoda-Jaecoo",
+  "level": 1,
+  "cat": "automotriz",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Banistmo",
+  "level": 1,
+  "cat": "bancos",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Allegro Tours",
+  "level": 1,
+  "cat": "servicios",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "L'Erbolario",
+  "level": 1,
+  "cat": "belleza",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Tim Hortons",
+  "level": 1,
+  "cat": "cafe",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Olga Recio",
+  "level": 2,
+  "cat": "moda",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Bacho",
+  "level": 2,
+  "cat": "moda",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Metro Hip",
+  "level": 2,
+  "cat": "moda",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Ciao Bella",
+  "level": 2,
+  "cat": "comida",
+  "unit": "C-38",
+  "src": "citelis",
+  "nivel_confirmado": true,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Foster's",
+  "level": 2,
+  "cat": "comida",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": true,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Nación Sushi",
+  "level": 2,
+  "cat": "comida",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Leños & Carbón",
+  "level": 2,
+  "cat": "comida",
+  "unit": "",
+  "src": "osm",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Saks Experience",
+  "level": 2,
+  "cat": "departamentos",
+  "unit": "",
+  "src": "web",
+  "nivel_confirmado": true,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Rockefeller Café Bistró",
+  "level": 2,
+  "cat": "comida",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Emporium Salón",
+  "level": 3,
+  "cat": "belleza",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": true,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Gelatiamo",
+  "level": 3,
+  "cat": "cafe",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": true,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Cinépolis VIP",
+  "level": 3,
+  "cat": "entretenimiento",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Playtown",
+  "level": 3,
+  "cat": "entretenimiento",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Artemisa Teatro",
+  "level": 3,
+  "cat": "entretenimiento",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Power Club",
+  "level": 3,
+  "cat": "deportes",
+  "unit": "",
+  "src": "citelis",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Calaca Chula",
+  "level": 3,
+  "cat": "comida",
+  "unit": "",
+  "src": "web",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Lidó Express",
+  "level": 3,
+  "cat": "comida",
+  "unit": "",
+  "src": "web",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ },
+ {
+  "name": "Cinnabon",
+  "level": 3,
+  "cat": "cafe",
+  "unit": "",
+  "src": "web",
+  "nivel_confirmado": false,
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+ }
+]
