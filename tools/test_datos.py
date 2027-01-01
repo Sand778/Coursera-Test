@@ -28,6 +28,7 @@ for m in man['malls']:
     todo, acc = alcance(d, ent[0], {0, 1, 2, 3}), alcance(d, ent[0], {0, 2})
     ok(len(todo) == len(d['nodes']), f"{d['id']}: {len(d['nodes']) - len(todo)} nodos aislados")
     ok(len(set(s['id'] for s in d['stores'])) == len(d['stores']), d['id'] + ' ids repetidos')
+    qr = [p['id'] for p in d['pois']]; ok(all(qr) and len(set(qr)) == len(qr), d['id'] + ': servicios sin id o con ids repetidos')
     sin_acc = [s['name'] for s in d['stores'] if s['node'] not in acc]; ok(not sin_acc, f"{d['id']}: sin ruta accesible {sin_acc[:5]}")
     solapes = fuera = lejos = 0
     for f in d['floors']:

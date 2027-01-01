@@ -1,0 +1,1209 @@
+{
+"albrook": {
+"escalator-1-1": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": 59.6,
+"y": 428.3
+},
+"escalator-2-1": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": 11.8,
+"y": 414.0
+},
+"escalator-1-2": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": -4.0,
+"y": 315.0
+},
+"escalator-2-2": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -5.6,
+"y": 317.9
+},
+"escalator-1-3": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": -9.9,
+"y": 149.9
+},
+"escalator-2-3": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -3.5,
+"y": 142.9
+},
+"escalator-1-4": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": -40.6,
+"y": 13.2
+},
+"escalator-2-4": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -49.7,
+"y": 10.4
+},
+"escalator-1-5": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": -61.7,
+"y": -160.4
+},
+"escalator-2-5": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -52.0,
+"y": -199.7
+},
+"escalator-1-6": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": 5.7,
+"y": -285.4
+},
+"escalator-2-6": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": 1.0,
+"y": -297.8
+},
+"escalator-1-7": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": -82.4,
+"y": -341.1
+},
+"escalator-2-7": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -137.8,
+"y": -375.2
+},
+"elevator-1-1": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": 111.6,
+"y": 464.9
+},
+"elevator-2-1": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": 100.9,
+"y": 471.6
+},
+"elevator-1-2": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": -5.4,
+"y": 285.7
+},
+"elevator-2-2": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": -10.7,
+"y": 282.4
+},
+"elevator-1-3": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": -61.6,
+"y": -35.0
+},
+"elevator-2-3": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": -50.8,
+"y": -40.8
+},
+"elevator-1-4": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": -9.9,
+"y": -192.8
+},
+"elevator-2-4": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": -25.9,
+"y": -219.3
+},
+"escalator-2-8": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -13.5,
+"y": 12.5
+},
+"escalator-3-1": {
+"kind": "escalator",
+"floor": 3,
+"name": "Escaleras eléctricas",
+"x": -15.3,
+"y": 6.7
+},
+"elevator-2-5": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": -18.7,
+"y": -29.8
+},
+"elevator-3-1": {
+"kind": "elevator",
+"floor": 3,
+"name": "Elevador",
+"x": -18.7,
+"y": -14.4
+},
+"exit-1-1": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Dino",
+"x": 168.2,
+"y": 493.4
+},
+"exit-1-2": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Cebra",
+"x": -6.4,
+"y": 470.2
+},
+"exit-1-3": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada León",
+"x": 118.8,
+"y": 395.2
+},
+"exit-1-4": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Hipopótamo",
+"x": -62.0,
+"y": 317.1
+},
+"exit-1-5": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Rinoceronte",
+"x": 44.4,
+"y": 216.4
+},
+"exit-1-6": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Elefante",
+"x": -118.1,
+"y": 156.7
+},
+"exit-1-7": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Tigre",
+"x": 32.5,
+"y": 42.5
+},
+"exit-1-8": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Canguro",
+"x": -112.2,
+"y": 4.3
+},
+"exit-1-9": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Pingüino",
+"x": -127.9,
+"y": -117.6
+},
+"exit-1-10": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Delfín",
+"x": -98.1,
+"y": -190.1
+},
+"exit-1-11": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Koala",
+"x": -97.0,
+"y": -302.8
+},
+"exit-1-12": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Orca",
+"x": -202.9,
+"y": -462.8
+},
+"exit-2-1": {
+"kind": "exit",
+"floor": 2,
+"name": "Salida Carrusel (planta alta)",
+"x": 47.0,
+"y": 147.8
+},
+"chapel-1-1": {
+"kind": "chapel",
+"floor": 1,
+"name": "Capilla San Juan Pablo II",
+"x": -168.0,
+"y": -136.0
+},
+"wc-1-1": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños Dino",
+"x": 125.3,
+"y": 470.1
+},
+"wc-1-2": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños Cebra",
+"x": 15.1,
+"y": 427.2
+},
+"wc-1-3": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños Rinoceronte norte",
+"x": 7.7,
+"y": 290.2
+},
+"wc-1-4": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños Rinoceronte sur",
+"x": 26.7,
+"y": 184.4
+},
+"wc-1-5": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños Tigre",
+"x": 22.6,
+"y": 110.8
+},
+"wc-1-6": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños Pingüino",
+"x": -49.8,
+"y": -34.9
+},
+"wc-1-7": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños Delfín norte",
+"x": -45.7,
+"y": -118.7
+},
+"wc-1-8": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños Delfín centro 1",
+"x": -21.0,
+"y": -185.9
+},
+"wc-1-9": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños Delfín centro 2",
+"x": 15.8,
+"y": -207.4
+},
+"wc-1-10": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños Delfín sur",
+"x": -41.1,
+"y": -232.2
+},
+"wc-1-11": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños Orca",
+"x": -79.6,
+"y": -356.5
+},
+"wc-2-1": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños Dino (planta alta)",
+"x": 162.6,
+"y": 523.3
+},
+"wc-2-2": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños Rinoceronte (planta alta)",
+"x": -4.7,
+"y": 282.6
+},
+"wc-2-3": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños Elefante (planta alta)",
+"x": 14.4,
+"y": 189.4
+},
+"wc-2-4": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños Tigre (planta alta)",
+"x": 12.2,
+"y": 115.8
+},
+"wc-2-5": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños Pingüino norte (planta alta)",
+"x": -52.6,
+"y": -39.2
+},
+"wc-2-6": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños Pingüino sur (planta alta)",
+"x": -56.2,
+"y": -117.6
+},
+"wc-2-7": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños Delfín norte (planta alta)",
+"x": -22.3,
+"y": -214.4
+},
+"wc-2-8": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños Delfín sur (planta alta)",
+"x": -59.5,
+"y": -215.7
+},
+"wc-2-9": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños Koala norte (planta alta)",
+"x": 9.1,
+"y": -228.1
+},
+"wc-2-10": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños Koala sur (planta alta)",
+"x": -53.6,
+"y": -308.7
+},
+"atm-1-1": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajero automático Dino",
+"x": 178.8,
+"y": 468.7
+},
+"atm-1-2": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajero automático Rinoceronte",
+"x": 6.9,
+"y": 347.2
+},
+"atm-1-3": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajero automático Hipopótamo norte",
+"x": -39.3,
+"y": 375.1
+},
+"atm-1-4": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajero automático Hipopótamo sur",
+"x": -22.5,
+"y": 368.1
+},
+"atm-1-5": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajero automático Tigre norte",
+"x": -4.0,
+"y": 118.9
+},
+"atm-1-6": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajero automático Tigre centro",
+"x": -11.6,
+"y": 69.7
+},
+"atm-1-7": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajero automático Tigre sur",
+"x": -32.9,
+"y": 48.5
+},
+"atm-1-8": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajero automático Koala",
+"x": 5.5,
+"y": -303.0
+},
+"atm-1-9": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajero automático Orca norte",
+"x": -95.2,
+"y": -361.7
+},
+"atm-1-10": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajero automático Orca sur",
+"x": -157.5,
+"y": -463.9
+},
+"atm-1-11": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajero automático Delfín",
+"x": -55.4,
+"y": -223.3
+},
+"atm-2-1": {
+"kind": "atm",
+"floor": 2,
+"name": "Cajero automático Dino (planta alta)",
+"x": 83.8,
+"y": 450.5
+},
+"atm-2-2": {
+"kind": "atm",
+"floor": 2,
+"name": "Cajero automático Tigre norte (planta alta)",
+"x": 32.9,
+"y": 154.8
+},
+"atm-2-3": {
+"kind": "atm",
+"floor": 2,
+"name": "Cajero automático Tigre sur (planta alta)",
+"x": 32.3,
+"y": 141.3
+},
+"atm-2-4": {
+"kind": "atm",
+"floor": 2,
+"name": "Cajero automático Oso Panda norte (planta alta)",
+"x": -62.7,
+"y": 17.2
+},
+"atm-2-5": {
+"kind": "atm",
+"floor": 2,
+"name": "Cajero automático Oso Panda sur (planta alta)",
+"x": -27.5,
+"y": -23.9
+},
+"atm-2-6": {
+"kind": "atm",
+"floor": 2,
+"name": "Cajero automático Canguro norte (planta alta)",
+"x": -84.4,
+"y": 15.0
+},
+"atm-2-7": {
+"kind": "atm",
+"floor": 2,
+"name": "Cajero automático Canguro sur (planta alta)",
+"x": -91.1,
+"y": -39.0
+},
+"atm-2-8": {
+"kind": "atm",
+"floor": 2,
+"name": "Cajero automático Pingüino (planta alta)",
+"x": -57.9,
+"y": -31.3
+},
+"atm-2-9": {
+"kind": "atm",
+"floor": 2,
+"name": "Cajero automático Delfín (planta alta)",
+"x": -78.0,
+"y": -249.1
+},
+"info-1-1": {
+"kind": "info",
+"floor": 1,
+"name": "Información León",
+"x": -7.0,
+"y": 375.6
+},
+"info-1-2": {
+"kind": "info",
+"floor": 1,
+"name": "Información Delfín",
+"x": -55.3,
+"y": -161.6
+}
+},
+"metromall": {
+"escalator-1-1": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": -56.0,
+"y": -64.5
+},
+"escalator-2-1": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -56.0,
+"y": -58.0
+},
+"escalator-2-2": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -56.0,
+"y": -40.0
+},
+"escalator-3-1": {
+"kind": "escalator",
+"floor": 3,
+"name": "Escaleras eléctricas",
+"x": -77.7,
+"y": -40.0
+},
+"escalator-1-2": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": -20.1,
+"y": 86.5
+},
+"escalator-2-3": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -20.1,
+"y": 86.5
+},
+"escalator-2-4": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -10.0,
+"y": 88.2
+},
+"escalator-3-2": {
+"kind": "escalator",
+"floor": 3,
+"name": "Escaleras eléctricas",
+"x": -10.0,
+"y": 88.2
+},
+"escalator-1-3": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": 67.3,
+"y": -30.0
+},
+"escalator-2-5": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": 70.7,
+"y": -28.3
+},
+"escalator-2-6": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": 70.4,
+"y": -38.0
+},
+"escalator-3-3": {
+"kind": "escalator",
+"floor": 3,
+"name": "Escaleras eléctricas",
+"x": 67.6,
+"y": -38.0
+},
+"elevator-1-1": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": 0.0,
+"y": -60.0
+},
+"elevator-2-1": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": 0.0,
+"y": -60.0
+},
+"elevator-3-1": {
+"kind": "elevator",
+"floor": 3,
+"name": "Elevador",
+"x": 0.0,
+"y": -60.0
+},
+"elevator-1-2": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": 30.0,
+"y": 89.5
+},
+"elevator-2-2": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": 30.0,
+"y": 89.5
+},
+"elevator-3-2": {
+"kind": "elevator",
+"floor": 3,
+"name": "Elevador",
+"x": 30.0,
+"y": 89.5
+},
+"exit-1-1": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada sur (Av. Domingo Díaz)",
+"x": 16.0,
+"y": -94.0
+},
+"exit-1-2": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada norte",
+"x": 2.0,
+"y": 114.0
+},
+"exit-1-3": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Machetazo",
+"x": 107.0,
+"y": -43.0
+},
+"exit-1-4": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada oeste",
+"x": -93.0,
+"y": -68.0
+},
+"wc-1-1": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños ala sur",
+"x": -10.0,
+"y": -61.0
+},
+"wc-2-1": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños ala norte",
+"x": 24.0,
+"y": 90.0
+},
+"wc-3-1": {
+"kind": "wc",
+"floor": 3,
+"name": "Baños food court",
+"x": 40.0,
+"y": 89.0
+},
+"info-1-1": {
+"kind": "info",
+"floor": 1,
+"name": "Información",
+"x": 48.0,
+"y": -10.0
+},
+"atm-1-1": {
+"kind": "atm",
+"floor": 1,
+"name": "Cajeros automáticos",
+"x": 75.0,
+"y": -48.0
+}
+},
+"multiplaza": {
+"escalator-1-1": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": -30.3,
+"y": 95.4
+},
+"escalator-2-1": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -29.4,
+"y": 95.8
+},
+"escalator-1-2": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": 5.6,
+"y": 2.1
+},
+"escalator-2-2": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": 5.6,
+"y": 2.1
+},
+"escalator-1-3": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": 40.6,
+"y": -91.6
+},
+"escalator-2-3": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": 40.6,
+"y": -91.6
+},
+"escalator-2-4": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": 14.7,
+"y": 5.5
+},
+"escalator-3-1": {
+"kind": "escalator",
+"floor": 3,
+"name": "Escaleras eléctricas",
+"x": 11.9,
+"y": 2.3
+},
+"escalator-2-5": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": 50.4,
+"y": -87.9
+},
+"escalator-3-2": {
+"kind": "escalator",
+"floor": 3,
+"name": "Escaleras eléctricas",
+"x": 43.5,
+"y": -82.2
+},
+"elevator-1-1": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": -13.1,
+"y": -4.9
+},
+"elevator-2-1": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": -13.1,
+"y": -4.9
+},
+"elevator-2-2": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": -3.7,
+"y": -1.4
+},
+"elevator-3-1": {
+"kind": "elevator",
+"floor": 3,
+"name": "Elevador",
+"x": 18.2,
+"y": -14.5
+},
+"elevator-1-2": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": 16.3,
+"y": -100.7
+},
+"elevator-2-3": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": 16.3,
+"y": -100.7
+},
+"elevator-1-3": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": -53.7,
+"y": 86.7
+},
+"elevator-2-4": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": -53.7,
+"y": 86.7
+},
+"exit-1-1": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada norte",
+"x": -60.4,
+"y": 176.0
+},
+"exit-1-2": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Do It Center",
+"x": 82.4,
+"y": 22.3
+},
+"exit-1-3": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada Courtyard",
+"x": -55.4,
+"y": -106.1
+},
+"exit-1-4": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada sur",
+"x": 65.8,
+"y": -176.2
+},
+"wc-1-1": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños plaza central",
+"x": 26.2,
+"y": 9.8
+},
+"wc-2-1": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños plaza central (nivel 2)",
+"x": 26.2,
+"y": 9.8
+},
+"wc-3-1": {
+"kind": "wc",
+"floor": 3,
+"name": "Baños food court",
+"x": 28.7,
+"y": -42.7
+},
+"info-1-1": {
+"kind": "info",
+"floor": 1,
+"name": "Información",
+"x": 0.0,
+"y": 0.0
+},
+"atm-3-1": {
+"kind": "atm",
+"floor": 3,
+"name": "Centro bancario",
+"x": -10.5,
+"y": 62.3
+}
+},
+"altaplaza": {
+"escalator-1-1": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": -20.0,
+"y": 52.0
+},
+"escalator-2-1": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -21.9,
+"y": 50.9
+},
+"escalator-2-2": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -10.0,
+"y": 49.1
+},
+"escalator-3-1": {
+"kind": "escalator",
+"floor": 3,
+"name": "Escaleras eléctricas",
+"x": -12.1,
+"y": 49.7
+},
+"escalator-1-2": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": 4.0,
+"y": -52.0
+},
+"escalator-2-3": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": 2.2,
+"y": -50.7
+},
+"escalator-2-4": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": 11.8,
+"y": -47.6
+},
+"escalator-3-2": {
+"kind": "escalator",
+"floor": 3,
+"name": "Escaleras eléctricas",
+"x": 11.8,
+"y": -47.6
+},
+"escalator-0-1": {
+"kind": "escalator",
+"floor": 0,
+"name": "Escaleras eléctricas",
+"x": -10.0,
+"y": 10.0
+},
+"escalator-1-3": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": -55.0,
+"y": 10.0
+},
+"elevator-1-1": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": 46.0,
+"y": 8.0
+},
+"elevator-2-1": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": 46.0,
+"y": 8.0
+},
+"elevator-3-1": {
+"kind": "elevator",
+"floor": 3,
+"name": "Elevador",
+"x": 46.0,
+"y": 8.0
+},
+"elevator-0-1": {
+"kind": "elevator",
+"floor": 0,
+"name": "Elevador",
+"x": 40.0,
+"y": 8.0
+},
+"elevator-1-2": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": 45.0,
+"y": 4.0
+},
+"exit-1-1": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada principal (Vía Centenario)",
+"x": 97.0,
+"y": 26.0
+},
+"exit-1-2": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada noroeste",
+"x": -87.0,
+"y": 67.0
+},
+"exit-1-3": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada sur",
+"x": 40.0,
+"y": -93.0
+},
+"exit-0-1": {
+"kind": "exit",
+"floor": 0,
+"name": "Estacionamiento sótano",
+"x": -51.0,
+"y": 10.0
+},
+"wc-1-1": {
+"kind": "wc",
+"floor": 1,
+"name": "Baños planta baja",
+"x": 22.0,
+"y": 40.0
+},
+"wc-2-1": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños nivel 1",
+"x": 22.0,
+"y": 40.0
+},
+"wc-3-1": {
+"kind": "wc",
+"floor": 3,
+"name": "Baños food court",
+"x": -46.0,
+"y": -14.0
+},
+"info-1-1": {
+"kind": "info",
+"floor": 1,
+"name": "Información",
+"x": 34.0,
+"y": 24.0
+}
+},
+"soho": {
+"escalator-1-1": {
+"kind": "escalator",
+"floor": 1,
+"name": "Escaleras eléctricas",
+"x": -6.4,
+"y": 21.9
+},
+"escalator-2-1": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": -8.6,
+"y": 20.6
+},
+"escalator-2-2": {
+"kind": "escalator",
+"floor": 2,
+"name": "Escaleras eléctricas",
+"x": 0.4,
+"y": 26.1
+},
+"escalator-3-1": {
+"kind": "escalator",
+"floor": 3,
+"name": "Escaleras eléctricas",
+"x": 0.4,
+"y": 26.1
+},
+"elevator-1-1": {
+"kind": "elevator",
+"floor": 1,
+"name": "Elevador",
+"x": 36.5,
+"y": 22.5
+},
+"elevator-2-1": {
+"kind": "elevator",
+"floor": 2,
+"name": "Elevador",
+"x": 36.5,
+"y": 22.5
+},
+"elevator-3-1": {
+"kind": "elevator",
+"floor": 3,
+"name": "Elevador",
+"x": 36.5,
+"y": 22.5
+},
+"exit-1-1": {
+"kind": "exit",
+"floor": 1,
+"name": "Entrada principal (Calle 50)",
+"x": 39.5,
+"y": -75.6
+},
+"wc-2-1": {
+"kind": "wc",
+"floor": 2,
+"name": "Baños nivel 2",
+"x": -32.1,
+"y": -12.7
+},
+"wc-3-1": {
+"kind": "wc",
+"floor": 3,
+"name": "Baños nivel 3",
+"x": -32.1,
+"y": -12.7
+},
+"info-1-1": {
+"kind": "info",
+"floor": 1,
+"name": "Información",
+"x": 26.2,
+"y": -42.6
+}
+}
+}

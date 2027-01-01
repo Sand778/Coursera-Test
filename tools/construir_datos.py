@@ -592,6 +592,19 @@ def construir(mall):
                 nodes=[[f, r1(x), r1(y)] for f, x, y in nodos], edges=[[a, b, t] for (a, b), t in sorted(ar.items())], stores=sorted(tl, key=lambda s: norm(s['name'])), pois=ps, zones=geo['zones'])
 
 
+def identifica(datos):
+    """Da a cada servicio un id que no cambia aunque el punto se mueva un poco o cambie el orden: va impreso en los QR."""
+    f = FUENTES / 'puntos.json'; todos = json.loads(f.read_text()) if f.exists() else {}
+    for d in datos:
+        previos = todos.setdefault(d['id'], {}); libres = dict(previos)
+        for p in d['pois']:
+            cerca = [(math.dist((p['x'], p['y']), (v['x'], v['y'])), k) for k, v in libres.items() if (v['kind'], v['floor']) == (p['kind'], p['floor'])]
+            m, k = min(cerca, default=(99, None))
+            if m > 12: k = next(c for n in range(1, 999) if (c := f"{p['kind']}-{p['floor']}-{n}") not in previos)
+            libres.pop(k, None); previos[k] = dict(kind=p['kind'], floor=p['floor'], name=p['name'], x=p['x'], y=p['y']); p['id'] = k
+    f.write_text(json.dumps(todos, ensure_ascii=False, indent=0) + '\n')
+
+
 def escribe(datos):
     hoy = datetime.date.today().isoformat(); SALIDA.mkdir(parents=True, exist_ok=True)
     man = dict(schema=VERSION_ESQUEMA, generated=hoy, malls=[]); previo = SALIDA / 'manifest.json'
@@ -642,6 +655,7 @@ if __name__ == '__main__':
     with ProcessPoolExecutor() as ex: datos = list(ex.map(construir, INFO))
     for d in datos:
         print(f"{d['name']:20s} {len(d['stores']):4d} locales  {len(d['nodes']):4d} nodos  {len(d['edges']):4d} tramos  {len(d['pois']):3d} servicios  conf {[sum(s['conf'] == c for s in d['stores']) for c in (3, 2, 1)]}")
+    identifica(datos)
     escribe(datos)
     if '--render' in sys.argv:
         with ProcessPoolExecutor() as ex: list(ex.map(render, [[d] for d in datos]))

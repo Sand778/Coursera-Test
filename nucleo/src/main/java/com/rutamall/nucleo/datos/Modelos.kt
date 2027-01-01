@@ -130,6 +130,8 @@ data class Servicio(
     val conf: Int = 1,
     val lat: Double = 0.0,
     val lon: Double = 0.0,
+    /** No cambia aunque el punto se mueva: va impreso en los QR «Usted está aquí». */
+    val id: String = "",
 )
 
 data class Punto(val x: Double, val y: Double) {
