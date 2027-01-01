@@ -49,6 +49,17 @@ from unnest(array['publico', 'pruebas']) canal, (select $json${
 }$json$::jsonb d) inicial
 where not exists (select 1 from public.config_version);
 
+-- Dueños y revisores de la app del Creador. Ninguna app escribe aquí directo; el primer dueño se agrega a mano.
+create table if not exists public.administrador (
+  usuario_id uuid primary key references auth.users on delete cascade,
+  rol text not null check (rol in ('DUENO', 'REVISOR')),
+  creado timestamptz not null default now());
+-- Quién hizo qué y cuándo
+create table if not exists public.bitacora (
+  id bigint generated always as identity primary key,
+  usuario_id uuid references auth.users on delete set null,
+  quien text not null default '', accion text not null, detalle jsonb not null default '{}', creado timestamptz not null default now());
+
 -- Límites internos del servidor, que la app no necesita conocer.
 create table if not exists public.config (clave text primary key, valor text not null);
 insert into public.config values ('puntos_por_dia', '100000') on conflict do nothing;  -- en centavos: lo que pase de $1,000 al día queda en revisión
@@ -132,6 +143,70 @@ create or replace function public.dolares(c bigint) returns text language sql im
 create or replace function public.yo() returns uuid language plpgsql stable as $$ begin if auth.uid() is null then raise exception 'Entra a tu cuenta para continuar.'; end if; return auth.uid(); end $$;
 create or replace function public.administra(p_local text) returns boolean language sql stable security definer set search_path = '' as $$ select exists (select 1 from public.comercio where usuario_id = auth.uid() and local_id = p_local and estado = 'APROBADO') $$;
 
+-- ─────────────────────────── dueños y revisores ───────────────────────────
+-- Cada función de administración empieza con exige_dueno() o exige_equipo(). La seguridad está aquí, no en la app.
+create or replace function public.mi_rol() returns text language sql stable security definer set search_path = '' as $$
+  select rol from public.administrador where usuario_id = auth.uid() $$;
+create or replace function public.exige_dueno() returns void language plpgsql stable security definer set search_path = '' as $$
+begin if public.mi_rol() is distinct from 'DUENO' then raise exception 'Esta cuenta no tiene acceso.'; end if; end $$;
+create or replace function public.exige_equipo() returns void language plpgsql stable security definer set search_path = '' as $$
+begin if public.mi_rol() is null then raise exception 'Esta cuenta no tiene acceso.'; end if; end $$;
+create or replace function public.anotar(p_accion text, p_detalle jsonb default '{}') returns void language sql security definer set search_path = '' as $$
+  insert into public.bitacora (usuario_id, quien, accion, detalle)
+  values (auth.uid(), coalesce((select usuario from public.perfil where id = auth.uid()), ''), p_accion, p_detalle) $$;
+
+-- La configuración que lee la app. El canal de pruebas es solo para el equipo.
+create or replace function public.config_publica(p_canal text default 'publico') returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if p_canal <> 'publico' then perform public.exige_equipo(); end if;
+  return public.config_actual(p_canal);
+end $$;
+-- Publica una configuración completa en un canal. Siempre pide una nota y sube el número de versión.
+create or replace function public.config_publicar(p_canal text, p_datos jsonb, p_nota text) returns int language plpgsql security definer set search_path = '' as $$
+declare v int;
+begin
+  perform public.exige_dueno();
+  if char_length(trim(coalesce(p_nota, ''))) < 3 then raise exception 'Escribe una nota que explique el cambio.'; end if;
+  perform public.config_valida(p_datos);
+  select coalesce(max((datos ->> 'version')::int), 0) + 1 into v from public.config_version;
+  insert into public.config_version (canal, datos, nota, autor) values (p_canal, jsonb_set(p_datos, '{version}', to_jsonb(v)), trim(p_nota), auth.uid());
+  perform public.anotar('CONFIG_' || upper(p_canal), jsonb_build_object('version', v, 'nota', trim(p_nota)));
+  return v;
+end $$;
+-- Las mismas comprobaciones que hace la app: un error aquí dejaría al público con la configuración anterior.
+create or replace function public.config_valida(d jsonb) returns void language plpgsql immutable set search_path = '' as $$
+declare p jsonb := d -> 'puntos'; k text;
+begin
+  if (d ->> 'esquema')::int is distinct from 1 then raise exception 'Esta configuración es para otra versión de la app.'; end if;
+  foreach k in array array['funciones', 'puntos', 'planes', 'inicio', 'textos', 'version_minima_app', 'codigo_usado_centavos', 'parte_mall_pct', 'url_base'] loop
+    if d -> k is null then raise exception 'Falta «%» en la configuración.', k; end if;
+  end loop;
+  foreach k in array array['puntos_por_dolar', 'puntos_por_dolar_descuento', 'solo_aliados', 'cupon_tope_porcentaje', 'cupon_tope_por_valor', 'auto_aprobar', 'revisar_desde_centavos', 'facturas_por_dia', 'aporte_fondo_pct', 'comision_pct'] loop
+    if p -> k is null then raise exception 'Falta «%» en las reglas de puntos.', k; end if;
+  end loop;
+  if (p ->> 'puntos_por_dolar')::int not between 1 and 1000 or (p ->> 'puntos_por_dolar_descuento')::int not between 100 and 1000000
+     or (p ->> 'puntos_por_dolar')::int * 2 > (p ->> 'puntos_por_dolar_descuento')::int then raise exception 'La regla de puntos no es válida.'; end if;
+  if (p ->> 'cupon_tope_porcentaje')::int not between 1 and 100 or (p ->> 'facturas_por_dia')::int not between 1 and 100
+     or (p ->> 'aporte_fondo_pct')::numeric not between 0 and 100 or (p ->> 'comision_pct')::numeric not between 0 and 100
+     or (d ->> 'parte_mall_pct')::numeric not between 0 and 100 then raise exception 'Hay un porcentaje o un límite fuera de rango.'; end if;
+  if (p ->> 'solo_aliados')::boolean is null or (p ->> 'auto_aprobar')::boolean is null or (p ->> 'cupon_tope_por_valor')::boolean is null
+     or (p ->> 'revisar_desde_centavos')::bigint < 0 or (d ->> 'codigo_usado_centavos')::bigint < 0 then raise exception 'La regla de puntos no es válida.'; end if;
+exception when invalid_text_representation or numeric_value_out_of_range then raise exception 'La configuración tiene un valor que no es del tipo correcto.';
+end $$;
+create or replace function public.config_historial() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.exige_dueno();
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', v.id, 'canal', v.canal, 'datos', v.datos, 'nota', v.nota, 'autor', coalesce(p.usuario, ''), 'creado', (extract(epoch from v.creado) * 1000)::bigint) order by v.id desc), '[]')
+    from (select * from public.config_version order by id desc limit 100) v left join public.perfil p on p.id = v.autor);
+end $$;
+-- Una función está abierta si está encendida para el público; el equipo puede probarla antes.
+create or replace function public.exige_funcion(k text) returns void language plpgsql stable security definer set search_path = '' as $$
+begin
+  if coalesce((public.config_actual('publico') -> 'funciones' ->> k)::boolean, false) then return; end if;
+  if public.mi_rol() is not null and coalesce((public.config_actual('pruebas') -> 'funciones' ->> k)::boolean, false) then return; end if;
+  raise exception 'Esta función todavía no está disponible.';
+end $$;
+
 -- cuenta nueva (correo, Google o Facebook): crea el perfil con un nombre libre
 create or replace function public.al_registrar() returns trigger language plpgsql security definer set search_path = '' as $$
 declare base text; n text; i int := 0;
@@ -175,7 +250,7 @@ end $$;
 drop trigger if exists cuida on public.comercio; create trigger cuida before insert or update on public.comercio for each row execute function public.cuida_comercio();
 
 -- ─────────────────────────── permisos ───────────────────────────
-do $$ declare t text; begin foreach t in array array['config', 'config_version', 'fondo_movimiento', 'perfil', 'comercio', 'resena', 'comentario', 'precio', 'promo', 'correccion', 'factura', 'movimiento', 'cupon', 'cierre', 'canje'] loop
+do $$ declare t text; begin foreach t in array array['config', 'config_version', 'administrador', 'bitacora', 'fondo_movimiento', 'perfil', 'comercio', 'resena', 'comentario', 'precio', 'promo', 'correccion', 'factura', 'movimiento', 'cupon', 'cierre', 'canje'] loop
   execute format('alter table public.%I enable row level security; revoke all on public.%I from anon, authenticated', t, t); end loop;
   foreach t in array array['resena', 'comentario', 'precio'] loop
     execute format('grant select on public.%I to anon, authenticated; grant insert, update, delete on public.%I to authenticated', t, t);
@@ -242,6 +317,7 @@ end $$;
 create or replace function public.registrar_factura(p_id uuid, p_local text, p_mall text, p_comercio text, p_centavos bigint, p_fecha date, p_leido boolean, p_numero text default null, p_motivo text default '', p_huella text default null) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare u uuid := public.yo(); hoy date := public.ahora_pa()::date; h text; est text; mot text := coalesce(p_motivo, ''); hechas int; pts bigint; inicio bigint; f public.factura;
 begin
+  perform public.exige_funcion('puntos');
   perform public.poner_al_dia(u);
   if public.ajuste('solo_aliados')::boolean and not public.es_aliado(p_local) then
     raise exception '% todavía no participa en el programa de puntos. Busca una tienda aliada.', coalesce(nullif(left(p_comercio, 80), ''), 'Esa tienda');
@@ -290,6 +366,7 @@ create or replace function public.crear_canje(p_tipo text, p_puntos bigint defau
 declare u uuid := public.yo(); ms bigint := public.ahora_ms(); fin bigint; c public.cupon; p public.promo; v text; cid uuid := gen_random_uuid(); cod text := public.codigo_nuevo();
   bloque int := public.ajuste('puntos_por_dolar_descuento')::int; vale bigint := coalesce(p_puntos, 0) / public.ajuste('puntos_por_dolar_descuento')::int * 100;
 begin
+  perform public.exige_funcion(case when p_tipo = 'PROMO' then 'promos' else 'puntos' end);
   perform public.poner_al_dia(u);
   if p_tipo = 'PUNTOS' then
     if coalesce(p_puntos, 0) < bloque or p_puntos % bloque <> 0 then raise exception 'Los puntos se canjean de % en %.', to_char(bloque, 'FM999,999'), to_char(bloque, 'FM999,999'); end if;
@@ -374,12 +451,17 @@ create or replace function public.posiciones_confirmadas(p_mall text) returns js
   mejor as (select distinct on (local_id) * from grupo where n >= 3 or dueno order by local_id, dueno desc, n desc)
   select coalesce(jsonb_agg(jsonb_build_object('local_id', local_id, 'piso', piso, 'x', x, 'y', y)), '[]') from mejor $$;
 
--- nadie ejecuta nada salvo lo que la app necesita
-do $$ declare f record; begin
-  for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('ahora_ms', 'ahora_pa', 'config_actual', 'es_aliado', 'sumar_factura', 'ajuste', 'dolares', 'yo', 'administra', 'al_registrar', 'sella', 'cuida_comercio', 'poner_al_dia', 'saldo', 'registrar_factura', 'revisar_factura', 'codigo_nuevo', 'crear_canje', 'validar_codigo', 'mi_estado', 'cambiar_usuario', 'mi_usuario', 'borrar_mi_cuenta', 'proponer_posicion', 'posiciones_confirmadas') loop
+-- Nadie ejecuta nada salvo lo que las apps necesitan. Las funciones nuevas nacen cerradas: hay que agregarlas aquí.
+do $$ declare f record;
+  con_cuenta constant text[] := array['registrar_factura', 'revisar_factura', 'crear_canje', 'validar_codigo', 'mi_estado', 'cambiar_usuario', 'mi_usuario',
+    'borrar_mi_cuenta', 'proponer_posicion', 'administra', 'mi_rol', 'config_publicar', 'config_historial'];
+  sin_cuenta constant text[] := array['posiciones_confirmadas', 'config_publica'];
+begin
+  for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f'
+      and pg_get_userbyid(p.proowner) = current_user and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
-    if f.n in ('registrar_factura', 'revisar_factura', 'crear_canje', 'validar_codigo', 'mi_estado', 'cambiar_usuario', 'mi_usuario', 'borrar_mi_cuenta', 'proponer_posicion', 'administra') then execute format('grant execute on function %s to authenticated', f.s); end if;
-    if f.n = 'posiciones_confirmadas' then execute format('grant execute on function %s to anon, authenticated', f.s); end if;
+    if f.n = any (con_cuenta) then execute format('grant execute on function %s to authenticated', f.s); end if;
+    if f.n = any (sin_cuenta) then execute format('grant execute on function %s to anon, authenticated', f.s); end if;
   end loop;
 end $$;
 

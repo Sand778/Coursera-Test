@@ -15,8 +15,11 @@ select pg_temp.igual('E7 · las facturas no se aprueban solas al empezar', ajust
 select pg_temp.igual('la regla inicial devuelve 1 %', ajuste('puntos_por_dolar'), '10');
 select pg_temp.igual('el programa de puntos nace apagado', config_actual('publico') -> 'funciones' ->> 'puntos', 'false');
 select pg_temp.igual('en pruebas todo nace encendido', (select bool_and(v::boolean) from jsonb_each_text(config_actual('pruebas') -> 'funciones') x (k, v)), true);
+set role authenticated; select pg_temp.soy(:A);
+select pg_temp.falla('con los puntos apagados no se registran facturas', $$select registrar_factura(gen_random_uuid(), 'l1', 'metromall', 'Tacos', 1000, (now() at time zone 'America/Panama')::date, true, 'N1')$$, 'no está disponible');
+reset role; select pg_temp.soy('');
 -- el resto usa la regla con la que nació la app: 1 centavo = 1 punto y aprobación automática
-insert into config_version (canal, datos) select 'publico', jsonb_set(config_actual('publico'), '{puntos}', config_actual('publico') -> 'puntos' || '{"puntos_por_dolar": 100, "auto_aprobar": true}');
+insert into config_version (canal, datos) select 'publico', config_actual('publico') || jsonb_build_object('puntos', config_actual('publico') -> 'puntos' || '{"puntos_por_dolar": 100, "auto_aprobar": true}', 'funciones', config_actual('publico') -> 'funciones' || '{"puntos": true, "promos": true}');
 insert into comercio values (gen_random_uuid(), '00000000-0000-0000-0000-00000000000d', 'l1', 'metromall', 'Tacos', '6000-0000', 'APROBADO', 1);
 
 set role authenticated; select pg_temp.soy(:A);
@@ -96,3 +99,32 @@ select pg_temp.soy(:C); select proponer_posicion('l7', 'soho', 1, 11, 13); selec
 select pg_temp.soy(:A); select pg_temp.falla('nombre tomado', $$select cambiar_usuario((select usuario from (select 'tienda' usuario) x))$$, 'tomado'); select cambiar_usuario('Anita'); select pg_temp.igual('cambia en sus reseñas', (select nombre from resena), 'Anita');
 select borrar_mi_cuenta(); reset role; select pg_temp.igual('borrar la cuenta se lleva todo', (select count(*)::int from (select usuario_id from factura union all select usuario_id from resena union all select usuario_id from movimiento union all select usuario_id from canje) t where usuario_id = :A), 0);
 set role anon; select pg_temp.soy(''); select pg_temp.igual('sin cuenta se leen precios y promos', (select count(*)::int from promo), 1); select pg_temp.falla('sin cuenta no se escribe', $$insert into comentario values (gen_random_uuid(), 'l', 'm', null, null, 'x', 'hola', 1)$$, 'permission denied');
+
+-- ─────────── configuración, dueños y revisores ───────────
+reset role; select pg_temp.soy('');
+insert into administrador (usuario_id, rol) values (:B, 'DUENO'), (:C, 'REVISOR');
+\set D '\'00000000-0000-0000-0000-00000000000d\''
+create or replace function pg_temp.conf(extra jsonb) returns jsonb language sql as $$ select config_publica('publico') || extra $$;
+set role anon; select pg_temp.soy('');
+select pg_temp.igual('sin cuenta se lee la configuración pública', config_publica() ->> 'esquema', '1');
+select pg_temp.falla('sin cuenta no se lee el canal de pruebas', $$select config_publica('pruebas')$$, 'no tiene acceso');
+select pg_temp.falla('sin cuenta no se publica', $$select config_publicar('publico', '{}', 'hola')$$, 'permission denied');
+set role authenticated; select pg_temp.soy(:D);
+select pg_temp.falla('un cliente no lee el canal de pruebas', $$select config_publica('pruebas')$$, 'no tiene acceso');
+select pg_temp.falla('un cliente no publica', $$select config_publicar('publico', config_publica(), 'hola')$$, 'no tiene acceso');
+select pg_temp.falla('un cliente no ve el historial', $$select config_historial()$$, 'no tiene acceso');
+select pg_temp.falla('nadie se hace dueño solo', $$insert into administrador values (auth.uid(), 'DUENO')$$, 'permission denied');
+select pg_temp.igual('un cliente no tiene rol', mi_rol(), null::text);
+select pg_temp.soy(:C);
+select pg_temp.igual('el revisor lee el canal de pruebas', config_publica('pruebas') -> 'funciones' ->> 'anuncios', 'true');
+select pg_temp.falla('el revisor no publica', $$select config_publicar('publico', config_publica(), 'hola')$$, 'no tiene acceso');
+select pg_temp.soy(:B);
+select pg_temp.falla('publicar exige una nota', $$select config_publicar('publico', config_publica(), ' ')$$, 'nota');
+select pg_temp.falla('no se publica algo incompleto', $$select config_publicar('publico', config_publica() - 'planes', 'hola')$$, 'planes');
+select pg_temp.falla('no se publica una regla absurda', $$select config_publicar('publico', jsonb_set(config_publica(), '{puntos,puntos_por_dolar}', '900'), 'hola')$$, 'no es válida');
+select pg_temp.falla('no se publica un valor del tipo equivocado', $$select config_publicar('publico', jsonb_set(config_publica(), '{puntos,auto_aprobar}', '"tal vez"'), 'hola')$$, 'tipo correcto');
+select config_publicar('publico', jsonb_set(config_publica(), '{funciones,empleos}', 'true'), 'Abrimos empleos') as v \gset
+select pg_temp.igual('el dueño publica y todos lo ven', config_publica() -> 'funciones' ->> 'empleos', 'true');
+select pg_temp.igual('la versión sube sola', (config_publica() ->> 'version')::int, :v);
+select pg_temp.igual('queda en el historial con su nota', config_historial() -> 0 ->> 'nota', 'Abrimos empleos');
+reset role; select pg_temp.igual('y en la bitácora', (select accion from bitacora order by id desc limit 1), 'CONFIG_PUBLICO');

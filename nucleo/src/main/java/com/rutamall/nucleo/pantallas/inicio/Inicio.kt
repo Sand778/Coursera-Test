@@ -140,7 +140,8 @@ fun PantallaInicio(e: Estado, nav: NavHostController) {
                         Text("Tus puntos de ${c.anio} ahora son cupones", style = MaterialTheme.typography.titleLarge)
                         Text(
                             "Cerraste el año con ${miles(c.sobrante)} puntos: " +
-                                "${Puntos.cupones(c.sobrante, e.regla).joinToString(" + ") { "${it.porcentaje} %" }} de descuento. " +
+                                Puntos.cupones(c.sobrante, e.regla).joinToString(" + ") { "${it.porcentaje} %" } +
+                                " de descuento. " +
                                 "Úsalos antes del 30 de abril.",
                             Modifier.padding(top = 4.dp),
                             style = MaterialTheme.typography.bodyMedium,

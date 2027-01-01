@@ -7,8 +7,8 @@ Para continuar: lee primero [`INSTRUCCIONES.md`](INSTRUCCIONES.md) y después es
 | 0 · Punto de partida | Lista |
 | 1 · Ordenar sin cambiar el comportamiento | Lista |
 | 2 · Errores y reglas | Lista |
-| 3 · Configuración e interruptores | Pendiente |
-| 4 · App pública nueva | Pendiente |
+| 3 · Configuración e interruptores | Lista |
+| 4 · App pública nueva | En curso |
 | 5 · App del Creador | Pendiente |
 | 6 · Las piezas | Pendiente |
 | 7 · Web y QR | Pendiente |
@@ -50,3 +50,10 @@ Los errores E1 a E11 del encargo siguen presentes en este punto.
 Se comprobó quitando cada corrección por un momento y viendo fallar su prueba. E1 y E11 van en la fase 4, junto con las pantallas nuevas.
 
 Pruebas: 62 de la app y 55 comprobaciones del servidor.
+
+## Fase 3 · Configuración e interruptores
+
+- `Configuraciones` busca en el servidor, luego en `data/v1/config.json` y si nada sirve queda la última buena. `ConfiguracionTest` cubre nueve archivos dañados.
+- Servidor: `config_version` con historial, `config_publica`, `config_publicar`, `config_historial`, tablas `administrador` y `bitacora`, y roles de dueño y revisor.
+- Con los puntos apagados, el servidor tampoco acepta facturas ni canjes, aunque alguien lo llame directamente.
+- Pruebas: 68 de la app y 74 comprobaciones del servidor.

@@ -11,3 +11,8 @@ Una línea por decisión. Lo que no está en el encargo y se resolvió con la op
 - **Un cupón pide el total de la compra** en caja, porque sin él no se puede calcular el tope. El código de puntos no lo exige: si falta, se reconoce a la tienda el valor completo.
 - **`config_version` empieza con los valores de `data/v1/config.json`;** una prueba compara las dos copias.
 - **La app 1.1.0 y la de prueba usan la misma llave pública.** Pasar a la de producción exige desinstalar; se explica en `RUTAMALL.md`.
+- **La configuración se busca cada vez que se abre la app** (es un archivo de 1 KB), no una vez por semana como los mapas. Así lo publicado llega el mismo día.
+- **Con una configuración buena del servidor no se retrocede al archivo** si el servidor falla: el archivo puede ser más viejo.
+- **`url_base` se agregó a la configuración** (vacío). Lo necesitan los QR cuando haya dominio.
+- **`textos` reemplaza cualquier texto de la app** usando su nombre en `strings.xml`.
+- **Con una función apagada, el servidor también rechaza sus llamadas;** el equipo puede usarla si está encendida en `pruebas`.

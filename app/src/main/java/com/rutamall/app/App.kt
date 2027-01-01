@@ -23,10 +23,11 @@ class App : Application() {
     }
 }
 
-/** Una vez por semana busca mapas nuevos; con servidor, además sincroniza a diario. */
+/** Una vez por semana busca mapas y configuración nuevos; con servidor, además sincroniza a diario. */
 class TareaDatos(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     override suspend fun doWork(): Result {
         val z = (applicationContext as App).piezas
+        z.config.actualizar()
         val r = z.mapas.actualizar()
         z.ajustes.cambia { it.copy(ultimaRevision = System.currentTimeMillis()) }
         if (z.servidor.activo) {

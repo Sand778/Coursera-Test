@@ -44,6 +44,25 @@ Android no deja instalar una versión firmada con otra llave encima de la anteri
 | `tools/` | Programas que arman los mapas y actualizan los directorios |
 | `servidor/` | Base de datos opcional para compartir reseñas, promociones y puntos ([guía](docs/SERVIDOR.md)) |
 
+## Cómo se actualiza la app
+
+Hay dos tipos de cambio:
+
+| Cambio | Cómo llega al público |
+|---|---|
+| Textos, orden del inicio, funciones encendidas, reglas de puntos, precios de planes, anuncios, posiciones de locales | Al tocar **Publicar** en el Creador. No hay que instalar nada |
+| Pantallas o funciones nuevas de código | Con una versión nueva de la app. Llega apagada, se prueba en el Creador y luego se enciende |
+
+La app busca la configuración cada vez que se abre, en este orden:
+
+1. El servidor, si está conectado.
+2. El archivo [`data/v1/config.json`](data/v1/config.json) de este repositorio.
+3. La copia que viene dentro del APK.
+
+Si lo que llega está incompleto o tiene un valor imposible, la app sigue con la última configuración que funcionó.
+
+Sin servidor, el público entra solo como invitado: mapa, buscador, rutas, favoritos y «Mi auto». Las funciones que comparten datos entre personas (reseñas, precios, ofertas, puntos) no aparecen aunque estén encendidas, porque lo que alguien escriba se quedaría en su teléfono.
+
 ## Cómo se actualizan los locales
 
 Cada lunes GitHub ejecuta `tools/actualizar.py`, que lee las páginas públicas de los malls, detecta locales nuevos y cerrados, rehace los mapas y los publica en `data/v1/`. La app revisa esa carpeta y descarga lo que cambió, sin instalar una versión nueva. Esto empieza a funcionar cuando el proyecto esté en la rama principal (`master`).

@@ -94,10 +94,10 @@ class Mapas(
                 }
                 candado.withLock {
                     listos.forEach { (m, b) ->
-                        escribe(File(carpeta, m.file), b)
+                        File(carpeta, m.file).escribeEntero(b)
                         cache.remove(m.id)
                     }
-                    escribe(File(carpeta, "manifest.json"), crudo)
+                    File(carpeta, "manifest.json").escribeEntero(crudo)
                     _m.value = nuevo
                 }
                 Resultado.Nuevos(cambian.map { it.name })
@@ -112,17 +112,19 @@ class Mapas(
             }
         }
 
-    private fun escribe(f: File, b: ByteArray) {
-        val t = File(f.path + ".tmp")
-        t.writeBytes(b)
-        if (!t.renameTo(f)) {
-            f.delete()
-            t.renameTo(f)
-        }
-    }
-
     private fun sha(b: ByteArray) =
         MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+}
+
+/** Escribe aparte y luego cambia el nombre: si el teléfono se apaga a mitad, queda el archivo anterior completo. */
+fun File.escribeEntero(b: ByteArray) {
+    parentFile?.mkdirs()
+    val t = File("$path.tmp")
+    t.writeBytes(b)
+    if (!t.renameTo(this)) {
+        delete()
+        t.renameTo(this)
+    }
 }
 
 fun descargar(url: String): ByteArray {

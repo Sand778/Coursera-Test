@@ -96,6 +96,8 @@ class Estado(app: Application, val z: Piezas) : AndroidViewModel(app) {
     var localPedido by mutableStateOf<String?>(null)
 
     init {
+        // es un archivo pequeño: se busca cada vez que se abre la app, para que lo publicado llegue el mismo día
+        viewModelScope.launch { z.config.actualizar() }
         viewModelScope.launch {
             z.ajustes.valor
                 .map { it.sesion }
