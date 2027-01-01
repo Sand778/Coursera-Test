@@ -477,7 +477,7 @@ begin
   perform public.exige_equipo();
   return jsonb_build_object(
     'comercios', (select coalesce(jsonb_agg(to_jsonb(c) order by c.creado), '[]') from public.comercio c where estado = 'PENDIENTE'),
-    'facturas', (select coalesce(jsonb_agg(jsonb_build_object('id', f.id, 'usuario_id', f.usuario_id, 'quien', p.usuario, 'local_id', f.local_id, 'mall_id', f.mall_id, 'comercio', f.comercio,
+    'facturas', (select coalesce(jsonb_agg(jsonb_build_object('id', f.id, 'usuario_id', f.usuario_id, 'quien', coalesce(p.usuario, ''), 'local_id', f.local_id, 'mall_id', f.mall_id, 'comercio', f.comercio,
         'centavos', f.centavos, 'fecha', f.fecha, 'numero', f.numero, 'motivo', f.motivo) order by f.creado), '[]')
       from (select * from public.factura where estado = 'REVISION' order by creado limit 200) f left join public.perfil p on p.id = f.usuario_id),
     'posiciones', (select coalesce(jsonb_agg(jsonb_build_object('local_id', local_id, 'mall_id', mall_id, 'piso', piso, 'x', x, 'y', y, 'personas', n)), '[]') from (
@@ -517,7 +517,7 @@ create or replace function public.admin_aliados() returns jsonb language plpgsql
 begin
   perform public.exige_equipo();
   return jsonb_build_object(
-    'comercios', (select coalesce(jsonb_agg(to_jsonb(c) order by c.nombre), '[]') from public.comercio c where estado = 'APROBADO'),
+    'comercios', (select coalesce(jsonb_agg(to_jsonb(c) order by c.nombre), '[]') from public.comercio c),
     'planes', (select coalesce(jsonb_agg(to_jsonb(s) - 'creado'), '[]') from public.suscripcion s));
 end $$;
 create or replace function public.admin_suscripcion(p_local text, p_mall text, p_plan text, p_desde date, p_hasta date, p_nota text default '') returns void language plpgsql security definer set search_path = '' as $$
