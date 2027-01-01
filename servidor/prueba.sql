@@ -68,7 +68,7 @@ select pg_temp.igual('la promo da un solo código', crear_canje('PROMO', 0, 'ddd
 select pg_temp.soy(:C); select pg_temp.falla('compra mínima', format($$select validar_codigo(%L, 'l1', 500)$$, :'promo'), '$10.00');
 select pg_temp.igual('promo válida', validar_codigo(:'promo', 'l1', 1500) ->> 'titulo', '2x1');
 -- libro del fondo
-reset role; select pg_temp.igual('el fondo anota aporte, comisión y descuento dado', (select array_agg(tipo || ' ' || centavos order by tipo, centavos) from fondo_movimiento), array['APORTE 123', 'APORTE 500', 'COMISION 62', 'COMISION 250', 'RECONOCIDO -1000']);
+reset role; select pg_temp.igual('el fondo anota aporte, comisión, descuento dado y código usado', (select array_agg(tipo || ' ' || centavos order by tipo, centavos) from fondo_movimiento), array['APORTE 123', 'APORTE 500', 'CODIGO 50', 'COMISION 62', 'COMISION 250', 'RECONOCIDO -1000']);
 set role authenticated; select pg_temp.falla('el fondo no se lee directo', $$select * from fondo_movimiento$$, 'permission denied'); select pg_temp.falla('la configuración no se escribe directo', $$insert into config_version (canal, datos) values ('publico', '{}')$$, 'permission denied');
 -- un cambio de regla no toca lo que espera revisión
 reset role; select pg_temp.soy(''); insert into config_version (canal, datos) select 'publico', jsonb_set(config_actual('publico'), '{puntos,puntos_por_dolar}', '10');
@@ -141,7 +141,8 @@ set role authenticated; select pg_temp.soy(:E); select proponer_posicion('l20', 
 -- quien no es del equipo no logra ninguna, ni llamando directo
 create or replace function pg_temp.todas(quien text, error text) returns void language plpgsql as $$ declare q text; begin
   foreach q in array array['admin_hoy()', 'admin_comercio(''eeeeeeee-0000-0000-0000-000000000001'', true)', 'admin_posicion(''l20'', ''metromall'', 2, 1, 1)', 'admin_aliados()', 'admin_suscripcion(''l1'', ''metromall'', ''impulso'', current_date, current_date + 30)',
-    'admin_cobros()', 'admin_cobro(''{}'')', 'admin_cobro_borrar(gen_random_uuid())', 'admin_equipo()', 'admin_equipo_poner(''eva@x.com'', ''DUENO'')', 'admin_equipo_quitar(''00000000-0000-0000-0000-00000000000b'')', 'admin_bitacora()', 'config_historial()', 'config_publicar(''publico'', ''{}'', ''hola'')'] loop
+    'admin_cobros()', 'admin_cobro(''{}'')', 'admin_cobro_borrar(gen_random_uuid())', 'admin_equipo()', 'admin_equipo_poner(''eva@x.com'', ''DUENO'')', 'admin_equipo_quitar(''00000000-0000-0000-0000-00000000000b'')', 'admin_bitacora()', 'admin_ficha(''l1'', true)', 'admin_foto(gen_random_uuid(), true)', 'admin_reporte(''RESENA'', gen_random_uuid(), true)', 'admin_comercial()', 'admin_espacio(''{}'')', 'admin_publicacion(''{}'')',
+    'admin_campana(''{}'')', 'admin_borrador_borrar(''espacio'', gen_random_uuid())', 'admin_boletos(gen_random_uuid())', 'admin_codigos()', 'admin_eventos(current_date, current_date)', 'config_historial()', 'config_publicar(''publico'', ''{}'', ''hola'')'] loop
     perform pg_temp.falla(quien || ' no puede ' || split_part(q, '(', 1), 'select ' || q, error); end loop; end $$;
 select pg_temp.todas('un cliente', 'no tiene acceso');
 select pg_temp.falla('un cliente no revisa facturas ajenas', $$select revisar_factura('ffffffff-0000-0000-0000-000000000002', true)$$, 'Solo el local');
@@ -192,3 +193,136 @@ select admin_equipo_quitar(:C); select pg_temp.igual('y se quita un revisor', js
 select pg_temp.igual('todo queda en la bitácora', (select array_agg(distinct b ->> 'accion' order by b ->> 'accion') from jsonb_array_elements(admin_bitacora()) b),
   array['COBRO', 'COBRO_BORRADO', 'COMERCIO_APROBADO', 'CONFIG_PUBLICO', 'EQUIPO', 'EQUIPO_QUITADO', 'FACTURA_APROBADA', 'PLAN', 'POSICION_DESCARTADA', 'POSICION_FIJADA']);
 select pg_temp.soy(:C); select pg_temp.falla('al quitarlo pierde el acceso', $$select admin_hoy()$$, 'no tiene acceso');
+
+-- ─────────── las piezas: el dueño puede, el revisor solo lo suyo, el comercio solo su local, el cliente no y el visitante tampoco ───────────
+-- B es dueño, C pasa a revisor, F administra l30, E tiene la panadería l9 y G es cliente
+reset role; select pg_temp.soy('');
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000e7', 'gina@x.com', '{"usuario":"Gina"}');
+\set G '\'00000000-0000-0000-0000-0000000000e7\''
+set role authenticated;
+select pg_temp.soy(:B); select admin_equipo_poner('tienda@x.com', 'REVISOR'); select admin_equipo_quitar(:E);
+-- con todo apagado para el público, nada se ve ni se usa
+reset role; insert into config_version (canal, datos) select 'publico', config_actual('publico') || jsonb_build_object('funciones', (select jsonb_object_agg(k, k in ('puntos', 'promos')) from jsonb_object_keys(config_actual('publico') -> 'funciones') k)); set role authenticated;
+select pg_temp.soy(:F); select pg_temp.falla('apagada, no se manda la ficha', $$select ficha_enviar('l30', 'metromall', 'Hola', '', '')$$, 'no está disponible');
+set role anon; select pg_temp.soy(''); select pg_temp.falla('apagada, no se mide', $$select sumar_eventos('[]')$$, 'no está disponible');
+-- lo comercial es solo del dueño
+set role authenticated; select pg_temp.soy(:C);
+create or replace function pg_temp.solo_dueno() returns void language plpgsql as $$ declare q text; begin
+  foreach q in array array['admin_comercial()', 'admin_espacio(''{}'')', 'admin_publicacion(''{}'')', 'admin_campana(''{}'')', 'admin_borrador_borrar(''espacio'', gen_random_uuid())', 'admin_boletos(gen_random_uuid())', 'admin_codigos()', 'admin_eventos(current_date, current_date)'] loop
+    perform pg_temp.falla('el revisor no puede ' || split_part(q, '(', 1), 'select ' || q, 'no tiene acceso'); end loop; end $$;
+select pg_temp.solo_dueno();
+select pg_temp.soy(:B); \set hoy `date +%F`
+create or replace function pg_temp.esp(id text, tipo text, clave text, d int, h int, estado text default 'PUBLICADO') returns void language sql as $$
+  select admin_espacio(jsonb_build_object('id', id, 'mall_id', 'metromall', 'tipo', tipo, 'clave', clave, 'local_id', 'l1', 'titulo', 'Tacos', 'desde', ahora_pa()::date + d, 'hasta', ahora_pa()::date + h, 'estado', estado)) $$;
+select pg_temp.esp('e5000000-0000-0000-0000-000000000001', 'CATEGORIA', 'comida', 0, 10);
+select pg_temp.falla('un destacado no se vende dos veces', $$select pg_temp.esp('e5000000-0000-0000-0000-000000000002', 'CATEGORIA', 'comida', 10, 20)$$, 'ya está ocupado');
+select pg_temp.falla('ni siquiera como borrador', $$select pg_temp.esp('e5000000-0000-0000-0000-000000000002', 'CATEGORIA', 'comida', 5, 6, 'BORRADOR')$$, 'ya está ocupado');
+select pg_temp.esp('e5000000-0000-0000-0000-000000000002', 'CATEGORIA', 'comida', 11, 20); select pg_temp.esp('e5000000-0000-0000-0000-000000000003', 'CATEGORIA', 'moda', 0, 10);
+select pg_temp.esp('e5000000-0000-0000-0000-000000000004', 'INICIO', '', 0, 6, 'BORRADOR');
+select pg_temp.igual('otra categoría o después de la fecha sí', jsonb_array_length(admin_comercial() -> 'espacios'), 4);
+select pg_temp.esp('e5000000-0000-0000-0000-000000000001', 'CATEGORIA', 'comida', 0, 9); select pg_temp.igual('se corrige sin chocar consigo mismo', jsonb_array_length(admin_comercial() -> 'espacios'), 4);
+select admin_borrador_borrar('espacio', 'e5000000-0000-0000-0000-000000000004'); select admin_borrador_borrar('espacio', 'e5000000-0000-0000-0000-000000000001');
+select pg_temp.igual('se borra un borrador, no lo publicado', jsonb_array_length(admin_comercial() -> 'espacios'), 3);
+create or replace function pg_temp.pub(id text, tipo text, estado text default 'PUBLICADO') returns void language sql as $$
+  select admin_publicacion(jsonb_build_object('id', id, 'mall_id', 'metromall', 'tipo', tipo, 'local_id', 'l1', 'titulo', 'Algo', 'desde', date_trunc('month', ahora_pa())::date, 'hasta', ahora_pa()::date + 30, 'estado', estado)) $$;
+select pg_temp.pub('b0000000-0000-0000-0000-000000000001', 'AVISO'); select pg_temp.pub('b0000000-0000-0000-0000-000000000002', 'EMPLEO'); select pg_temp.pub('b0000000-0000-0000-0000-000000000003', 'FAVORITOS');
+select pg_temp.falla('un aviso a favoritos al mes por local', $$select pg_temp.pub('b0000000-0000-0000-0000-000000000004', 'FAVORITOS')$$, 'de este mes');
+select pg_temp.pub('b0000000-0000-0000-0000-000000000003', 'FAVORITOS'); select pg_temp.pub('b0000000-0000-0000-0000-000000000005', 'AVISO', 'BORRADOR');
+create or replace function pg_temp.camp(estado text, aut boolean, permiso text, boleto int default 1000) returns void language sql as $$
+  select admin_campana(jsonb_build_object('id', 'ca000000-0000-0000-0000-000000000001', 'mall_id', 'metromall', 'nombre', 'Navidad', 'desde', ahora_pa()::date - 5, 'hasta', ahora_pa()::date + 5, 'centavos_boleto', boleto, 'locales', 'l30,l1', 'permiso', permiso, 'autorizada', aut, 'estado', estado)) $$;
+select pg_temp.camp('BORRADOR', false, '');
+select pg_temp.falla('una campaña sin autorización no se publica', $$select pg_temp.camp('PUBLICADO', false, 'JCJ-123')$$, 'Junta de Control');
+select pg_temp.falla('ni sin el número', $$select pg_temp.camp('PUBLICADO', true, ' ')$$, 'Junta de Control');
+select pg_temp.camp('PUBLICADO', true, 'JCJ-123');
+-- apagadas para el público: el visitante no ve nada; el equipo sí, para probar
+set role anon; select pg_temp.soy('');
+select pg_temp.igual('apagadas, el público no ve las piezas', (select count(*) from espacio) + (select count(*) from publicacion) + (select count(*) from campana), 0::bigint);
+set role authenticated; select pg_temp.soy(:C); select pg_temp.igual('el equipo sí las prueba', (select count(*)::int from espacio), 2);
+-- se encienden
+reset role; select pg_temp.soy('');
+insert into config_version (canal, datos) select 'publico', config_actual('publico') || jsonb_build_object('funciones', (select jsonb_object_agg(k, true) from jsonb_object_keys(config_actual('publico') -> 'funciones') k));
+set role anon;
+select pg_temp.igual('encendidas, solo lo vigente', (select count(*)::int from espacio), 2);
+select pg_temp.igual('un borrador no se ve', (select count(*)::int from publicacion), 3);
+select pg_temp.igual('la campaña se ve', (select count(*)::int from campana), 1);
+select pg_temp.falla('el visitante no escribe espacios', $$insert into espacio (id, mall_id, tipo, titulo, desde, hasta) values (gen_random_uuid(), 'm', 'PIN', 'x', current_date, current_date)$$, 'permission denied');
+select pg_temp.falla('ni lee boletos', $$select * from boleto$$, 'permission denied'); select pg_temp.falla('ni favoritos', $$select * from favorito$$, 'permission denied');
+select pg_temp.falla('ni la medición', $$select * from evento_dia$$, 'permission denied'); select pg_temp.falla('ni los reportes', $$select * from reporte_contenido$$, 'permission denied');
+create or replace function pg_temp.visitante() returns void language plpgsql as $$ declare q text; begin
+  foreach q in array array['ficha_enviar(''l30'', ''m'', '''', '''', '''')', 'foto_enviar(gen_random_uuid(), ''l30'', ''m'', false)', 'foto_borrar(gen_random_uuid())', 'mi_local(''l30'')', 'reportar(''RESENA'', gen_random_uuid(), ''l1'', ''m'')', 'mis_datos()', 'reporte_local(''l30'')'] loop
+    perform pg_temp.falla('sin cuenta no se puede ' || split_part(q, '(', 1), 'select ' || q, 'permission denied'); end loop; end $$;
+select pg_temp.visitante();
+-- ficha y fotos: el local manda, el equipo aprueba
+set role authenticated; select pg_temp.soy(:G);
+select pg_temp.falla('un cliente no edita fichas', $$select ficha_enviar('l30', 'metromall', 'x', '', '')$$, 'Solo el local');
+select pg_temp.falla('ni sube fotos', $$select foto_enviar(gen_random_uuid(), 'l30', 'metromall', false)$$, 'Solo el local');
+select pg_temp.falla('ni ve la cuenta de un local', $$select mi_local('l30')$$, 'Solo el local'); select pg_temp.falla('ni su reporte', $$select reporte_local('l30')$$, 'Solo el local');
+select pg_temp.soy(:F);
+select pg_temp.falla('un comercio solo edita su local', $$select ficha_enviar('l1', 'metromall', 'x', '', '')$$, 'Solo el local');
+select ficha_enviar('l30', 'metromall', ' Pan caliente ', '50760000000', 'de.fede'); select foto_enviar('f0000000-0000-0000-0000-000000000001', 'l30', 'metromall', true);
+select pg_temp.falla('un teléfono con letras no pasa', $$select ficha_enviar('l30', 'metromall', '', 'llámame', '')$$, 'check');
+select foto_enviar(gen_random_uuid(), 'l30', 'metromall', false) from generate_series(1, 5);
+select pg_temp.falla('máximo cinco fotos', $$select foto_enviar(gen_random_uuid(), 'l30', 'metromall', false)$$, 'Ya tienes 5');
+insert into storage.objects values (gen_random_uuid(), 'locales', 'l30/f0000000-0000-0000-0000-000000000001.jpg');
+select pg_temp.falla('no sube a la carpeta de otro', $$insert into storage.objects values (gen_random_uuid(), 'locales', 'l1/x.jpg')$$, 'row-level security');
+select pg_temp.falla('ni a la de anuncios', $$insert into storage.objects values (gen_random_uuid(), 'locales', 'anuncios/x.jpg')$$, 'row-level security');
+set role anon; select pg_temp.soy('');
+select pg_temp.igual('sin aprobar no se ve', (select count(*) from ficha_local) + (select count(*) from foto_local) + (select count(*) from storage.objects), 0::bigint);
+set role authenticated; select pg_temp.soy(:C);
+select pg_temp.igual('el revisor ve la ficha y las fotos', array[jsonb_array_length(admin_hoy() -> 'fichas'), jsonb_array_length(admin_hoy() -> 'fotos')], array[1, 6]);
+select admin_ficha('l30', true); select admin_foto('f0000000-0000-0000-0000-000000000001', true);
+set role anon; select pg_temp.soy('');
+select pg_temp.igual('aprobada, la ve el público', (select descripcion from ficha_local), 'Pan caliente'); select pg_temp.igual('y el logo también', (select count(*)::int from storage.objects), 1);
+set role authenticated; select pg_temp.soy(:F); select ficha_enviar('l30', 'metromall', 'Otra', '', '');
+set role anon; select pg_temp.soy(''); select pg_temp.igual('un cambio en revisión no tapa lo aprobado', (select descripcion from ficha_local), 'Pan caliente');
+set role authenticated; select pg_temp.soy(:C); select admin_ficha('l30', false); select pg_temp.soy(:F);
+select pg_temp.igual('el local sabe que no se aprobó', (select count(*)::int from ficha_local where estado = 'RECHAZADA'), 1);
+select foto_borrar('f0000000-0000-0000-0000-000000000001'); select pg_temp.igual('y puede borrar sus fotos', (select count(*)::int from foto_local where logo), 0);
+-- plan: el básico publica una oferta al mes
+select pg_temp.igual('ve su cuenta', (mi_local('l30') -> 'plan')::text, 'null');
+insert into promo (id, local_id, mall_id, titulo, tipo, valor, desde, hasta) values ('dddddddd-0000-0000-0000-000000000001', 'l30', 'metromall', 'Una', 'REGALO', 0, 1, 9999999999999);
+select pg_temp.falla('el plan básico publica una al mes', $$insert into promo (id, local_id, mall_id, titulo, tipo, valor, desde, hasta) values (gen_random_uuid(), 'l30', 'metromall', 'Dos', 'REGALO', 0, 1, 9999999999999)$$, '1 oferta al mes');
+insert into promo (id, local_id, mall_id, titulo, tipo, valor, desde, hasta) values ('dddddddd-0000-0000-0000-000000000001', 'l30', 'metromall', 'Una mejor', 'REGALO', 0, 1, 9999999999999) on conflict (id) do update set titulo = excluded.titulo;
+select pg_temp.igual('editar no cuenta', (select titulo from promo where local_id = 'l30'), 'Una mejor');
+select pg_temp.falla('borrarla para publicar otra tampoco se puede', $$delete from promo where local_id = 'l30'$$, 'permission denied');
+select pg_temp.soy(:B); select admin_suscripcion('l30', 'metromall', 'impulso', current_date - 1, current_date + 30); select pg_temp.soy(:F);
+insert into promo (id, local_id, mall_id, titulo, tipo, valor, desde, hasta) values (gen_random_uuid(), 'l30', 'metromall', 'Dos', 'REGALO', 0, 1, 9999999999999);
+select pg_temp.igual('con otro plan publica más', (select count(*)::int from promo where local_id = 'l30'), 2); select pg_temp.igual('y ve su plan', mi_local('l30') -> 'plan' ->> 'plan', 'impulso');
+-- respuesta del local
+insert into comentario (id, local_id, mall_id, nombre, texto, fecha, oficial) values ('cd000000-0000-0000-0000-000000000001', 'l30', 'metromall', 'x', 'Abrimos a las 7', 1, true), ('cd000000-0000-0000-0000-000000000002', 'l1', 'metromall', 'x', 'Mentira', 1, true);
+select pg_temp.igual('la respuesta sale a nombre del local, y solo en el suyo', (select array_agg(nombre || ' ' || oficial order by id) from comentario where usuario_id = auth.uid()), array['De Fede true', 'Fede false']);
+-- campañas: cuentan boletos con facturas aprobadas
+select pg_temp.soy(:G); select pg_temp.falla('un cliente no escribe boletos', $$insert into boleto (campana_id, usuario_id, factura_id, cuantos, fecha) values ('ca000000-0000-0000-0000-000000000001', auth.uid(), gen_random_uuid(), 99, 1)$$, 'permission denied');
+select registrar_factura('fa000000-0000-0000-0000-000000000001', 'l30', 'metromall', 'De Fede', 2550, ahora_pa()::date, true, 'BOL-1') as reg \gset
+select pg_temp.igual('$25.50 con un boleto por cada $10', :'reg'::jsonb ->> 'boletos', '2');
+select pg_temp.igual('cada quien ve los suyos', (select sum(cuantos)::int from boleto), 2);
+select pg_temp.soy(:E); select pg_temp.igual('y no los ajenos', (select count(*)::int from boleto), 0);
+select pg_temp.soy(:B); select pg_temp.igual('el dueño exporta la lista', admin_boletos('ca000000-0000-0000-0000-000000000001') -> 0 ->> 'cuantos', '2');
+select pg_temp.falla('con boletos no se cambian las reglas', $$select pg_temp.camp('PUBLICADO', true, 'JCJ-123', 5000)$$, 'no se pueden cambiar las reglas');
+select pg_temp.igual('los códigos usados se suman por mes', admin_codigos() -> 0 ->> 'centavos', '50');
+-- favoritos, reportes de contenido y datos propios
+select pg_temp.soy(:G); insert into favorito (local_id, mall_id, fecha) values ('l30', 'metromall', 1);
+select pg_temp.falla('no se guardan favoritos de otro', $$insert into favorito values ('00000000-0000-0000-0000-00000000000b', 'l1', 'm', 1)$$, 'row-level security');
+select pg_temp.soy(:F); select pg_temp.igual('nadie ve los favoritos de otro', (select count(*)::int from favorito), 0);
+select pg_temp.soy(:G); insert into resena values ('ee000000-0000-0000-0000-000000000001', 'l30', 'metromall', :G, 'x', 1, 'Grosería', 1);
+select pg_temp.soy(:F); delete from resena where id = 'ee000000-0000-0000-0000-000000000001'; select pg_temp.igual('un local no borra una reseña', (select count(*)::int from resena where local_id = 'l30'), 1);
+select reportar('RESENA', 'ee000000-0000-0000-0000-000000000001', 'l30', 'metromall', 'Ofensiva'); select reportar('RESENA', 'ee000000-0000-0000-0000-000000000001', 'l30', 'metromall');
+select pg_temp.soy(:C); select pg_temp.igual('el reporte llega una vez, con el texto', admin_hoy() -> 'reportes' -> 0 ->> 'texto', 'Grosería');
+select admin_reporte('RESENA', 'ee000000-0000-0000-0000-000000000001', true); select pg_temp.igual('el revisor la quita', (select count(*)::int from resena where local_id = 'l30'), 0);
+select pg_temp.soy(:G); select pg_temp.igual('mis datos traen lo mío', mis_datos() -> 'favorito' -> 0 ->> 'local_id', 'l30');
+select pg_temp.igual('y no traen datos ajenos', (select count(*)::int from jsonb_array_elements(mis_datos() -> 'factura') f where f ->> 'comercio' = 'Del revisor'), 0);
+-- medición: totales sin dueño
+set role anon; select pg_temp.soy('');
+select sumar_eventos(jsonb_build_array(jsonb_build_object('dia', ahora_pa()::date - 1, 'mall_id', 'metromall', 'tipo', 'VIO_LOCAL', 'local_id', 'l30', 'cuantos', 12), jsonb_build_object('dia', ahora_pa()::date - 1, 'mall_id', 'metromall', 'tipo', 'PIDIO_RUTA', 'local_id', 'l30', 'cuantos', 3),
+  jsonb_build_object('dia', ahora_pa()::date - 9, 'mall_id', 'metromall', 'tipo', 'VIO_LOCAL', 'local_id', 'l30', 'cuantos', 20), jsonb_build_object('dia', ahora_pa()::date - 1, 'mall_id', 'metromall', 'tipo', 'BUSCO_SIN', 'clave', 'Zara', 'cuantos', 4),
+  jsonb_build_object('dia', ahora_pa()::date - 1, 'mall_id', 'metromall', 'tipo', 'BUSCO_SIN', 'clave', '60001234', 'cuantos', 40), jsonb_build_object('dia', ahora_pa()::date - 90, 'mall_id', 'metromall', 'tipo', 'VIO_LOCAL', 'local_id', 'l30', 'cuantos', 40),
+  jsonb_build_object('dia', ahora_pa()::date - 1, 'mall_id', 'metromall', 'tipo', 'INVENTADO', 'cuantos', 40)));
+set role authenticated; select pg_temp.soy(:F);
+create or replace function pg_temp.dato(t text, d int, c text) returns text language sql as $$ select x ->> c from jsonb_array_elements(reporte_local('l30')) x where x ->> 'tipo' = t and (x ->> 'dias')::int = d $$;
+select pg_temp.igual('vistas de la semana', pg_temp.dato('VIO_LOCAL', 7, 'ahora'), '12'); select pg_temp.igual('contra la anterior', pg_temp.dato('VIO_LOCAL', 7, 'antes'), '20');
+select pg_temp.igual('menos de 10 no dice cuántas', pg_temp.dato('PIDIO_RUTA', 7, 'ahora'), null::text);
+select pg_temp.falla('un local no ve el reporte de otro', $$select reporte_local('l1')$$, 'Solo el local');
+select pg_temp.soy(:B);
+select pg_temp.igual('ni teléfonos, ni fechas viejas, ni tipos inventados', (select count(*)::int from jsonb_array_elements(admin_eventos(current_date - 100, current_date + 1)) e where e ->> 'cuantos' = '40'), 0);
+select pg_temp.igual('una búsqueda rara no dice qué escribieron', (select e ->> 'clave' from jsonb_array_elements(admin_eventos(current_date - 100, current_date + 1)) e where e ->> 'tipo' = 'BUSCO_SIN'), '');
+reset role; select pg_temp.igual('la medición no guarda quién', (select count(*)::int from information_schema.columns where table_name = 'evento_dia' and column_name ~ '^(usuario|correo|ip|telefono|aparato|lat|lon|x|y)'), 0);
