@@ -50,3 +50,11 @@ Una línea por decisión. Lo que no está en el encargo y se resolvió con la op
 - **Las cifras menores de 10 salen como «Menos de 10»** y los reportes no nombran las búsquedas que ocurrieron menos veces.
 - **El estudio de mercado va por categoría,** sin nombres de locales.
 - **Los ejemplos no ocupan el calendario** ni salen en las listas de Comercial: solo se ven en «Ver como» y en los reportes, con su etiqueta.
+- **La web no usa GPS ni cuentas:** el origen es una entrada, una tienda al frente o un letrero. Está solo en español.
+- **Todo el estado de la web va en la dirección,** para compartir cualquier pantalla y para que «atrás» funcione.
+- **La web no pide nada a otros sitios:** letras, íconos y generador de QR van incluidos, y una política de seguridad lo obliga.
+- **En la pantalla del mall no hay enlaces hacia afuera** ni «Cambiar» el punto de partida: está atornillada a un lugar.
+- **Un letrero de otro mall cambia de mall y lo dice,** porque quien lo escanea está ahí. Si ya había una ruta abierta, solo se avisa.
+- **El inicio de la app dice dónde estás** durante dos horas, después de escanear, de elegir un origen o de llegar.
+- **Los códigos no llevan los anillos de la marca al lado.** El lector los confundía con las esquinas del QR y 40 de 110 letreros no se leían; con franjas rectas se leen.
+- **Los letreros usan el mapa publicado,** no los cambios del teléfono: un punto que el público no tiene daría error.

@@ -44,8 +44,35 @@ Android no deja instalar una versión firmada con otra llave encima de la anteri
 | `app/` | La app del público: arranque, ícono y tarea semanal |
 | `creador/` | La app de los dueños: recorrido, editor de mapa, comercial, pruebas y configuración |
 | `data/v1/` | Mapas que la app descarga, y `locales_gps.csv` con la latitud y longitud de cada local |
+| `web/` | Versión web ligera, sin cuentas ni servidor propio |
 | `tools/` | Programas que arman los mapas y actualizan los directorios |
 | `servidor/` | Base de datos opcional para compartir reseñas, promociones y puntos ([guía](docs/SERVIDOR.md)) |
+
+## La versión web
+
+`web/` sirve para iPhone y para quien no tenga la app: busca, muestra el plano por piso y traza la ruta con los mismos mapas de `data/v1/`. Son archivos sueltos de HTML, CSS y JavaScript, sin nada que compilar. Todavía no está publicada.
+
+Para verla en tu computadora, desde la raíz del proyecto:
+
+```bash
+python3 -m http.server 8000      # y abre http://localhost:8000/web/
+```
+
+Para publicarla se suben `web/` y `data/v1/` juntas a cualquier alojamiento con `https`. Si los mapas quedan en otra dirección, se cambia la etiqueta `datos` de `web/index.html`. Después se pone la dirección de la web en el Creador (**Ajustes → Textos y dirección web**) y se imprimen de nuevo los letreros.
+
+| Dirección | Qué abre |
+|---|---|
+| `?m=metromall` | Un mall |
+| `?m=metromall&p=exit-1-1&a=<local>` | Una ruta ya armada |
+| `?m=metromall&p=exit-1-1&pantalla=1` | El modo para pantallas táctiles del mall, instalada en ese punto: vuelve al inicio tras 60 segundos y da un QR para llevarse la ruta |
+
+`web/js/rutas.js` repite el cálculo de `Rutas.kt`. Si cambias uno, cambia el otro: las pruebas comparan 500 rutas y 177 búsquedas de la app con las de la web.
+
+```bash
+./gradlew :nucleo:testDebugUnitTest --tests '*CasosWebTest'   # la app deja sus respuestas
+node --test web/pruebas/rutas.test.mjs                        # la web debe dar lo mismo
+cd web && npm install && npx playwright install chromium && npm run prueba:navegador
+```
 
 ## Cómo se actualiza la app
 
@@ -90,4 +117,4 @@ Cualquier usuario puede corregir un local desde su ficha, y los dueños las veri
 
 ## Créditos
 
-Contornos de los edificios y puntos: © colaboradores de OpenStreetMap, licencia [ODbL](https://www.openstreetmap.org/copyright). Directorios: páginas públicas de cada mall. Tipografías Bricolage Grotesque y Figtree, licencia SIL OFL 1.1. RutaMall+ no está afiliada a los malls ni a las tiendas; los nombres pertenecen a sus dueños.
+Contornos de los edificios y puntos: © colaboradores de OpenStreetMap, licencia [ODbL](https://www.openstreetmap.org/copyright). Directorios: páginas públicas de cada mall. Tipografías Bricolage Grotesque y Figtree, licencia SIL OFL 1.1. En la web: íconos Material Design de Google (Apache 2.0) y `qrcode-generator` de Kazuhiko Arase (MIT). RutaMall+ no está afiliada a los malls ni a las tiendas; los nombres pertenecen a sus dueños.

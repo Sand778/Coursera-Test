@@ -40,6 +40,21 @@ Las apps buscan la configuración cada vez que se abren y los mapas una vez por 
 
 Si dos personas corrigen mapas en teléfonos distintos, exporten **con internet y de a uno**: el archivo incluye lo que ya está publicado, para no borrar lo del otro.
 
+## Poner letreros «Usted está aquí»
+
+Un letrero con código QR en cada entrada, elevador y escalera le dice a la app dónde está la persona. Dentro de un mall es más exacto que el GPS.
+
+1. Entra a **Malls**, escoge el mall y toca **Letreros «Usted está aquí»**.
+2. Toca **Imprimir** para hacer un PDF con todos, o un punto de la lista para hacer solo ese. Cada hoja es tamaño carta.
+3. Al pie de cada hoja dice junto a qué local va. Pégala a la altura de los ojos.
+4. Escanéala con la app antes de irte: debe decir «Estás en…» con el nombre de ese punto.
+
+Los puntos marcados **por confirmar** tienen posición aproximada. Corrígelos primero en el editor: el código no cambia si después mueves el punto.
+
+Mientras no haya dirección web, los códigos se leen con el botón de escanear del inicio de la app. Cuando la haya, imprímelos otra vez: entonces abren la web en cualquier teléfono, aunque no tenga la app.
+
+Un punto que agregaste en este teléfono aparece en la lista cuando se publica el mapa.
+
 ## Aprobar un local
 
 Sirve cuando haya servidor. En modo local puedes practicarlo desde **Pruebas → Ver como → Comercio pendiente**.

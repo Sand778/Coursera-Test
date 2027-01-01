@@ -11,7 +11,9 @@ Lo que no se puede hacer todavía, quién lo da y dónde se agrega cuando llegue
 | Acceso con Google y Facebook | Los dueños | Supabase → Authentication → Providers |
 | Cobro en línea con Yappy o tarjeta | Los dueños | Por ahora, registro manual en Creador → Comercial → Cobros |
 | Avisos instantáneos con Firebase | Los dueños | Hoy los avisos salen con WorkManager, sin Firebase |
-| Dominio propio y publicación de la web | Los dueños | Carpeta `web/` y la dirección en la configuración (`url_base`) |
+| Dominio propio y publicación de la web | Los dueños | Subir `web/` y `data/v1/`, poner la dirección en la configuración (`url_base`) y reimprimir los letreros |
+| Que un letrero con dirección web abra la app si está instalada | Hace falta el dominio | Un `intent-filter` con `android:autoVerify` en `app/src/main/AndroidManifest.xml` y el archivo `assetlinks.json` en el dominio. Mientras tanto abre la web |
+| Permiso para colgar letreros y para poner la web en pantallas del mall | Cada mall | Creador → Malls → Letreros |
 | Llave de firma de producción y publicación en Google Play | Los dueños | `keystore.properties`, según `RUTAMALL.md` |
 | App nativa de iPhone | Más adelante | La web cubre mientras tanto |
 | Textos del mall, vacantes, locales disponibles y beneficios de bancos reales | Cada mall, local o banco | Creador → Comercial → Publicar |

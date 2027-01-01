@@ -11,7 +11,7 @@ Para continuar: lee primero [`INSTRUCCIONES.md`](INSTRUCCIONES.md) y después es
 | 4 · App pública nueva | Lista |
 | 5 · App del Creador | Lista |
 | 6 · Las piezas | Lista |
-| 7 · Web y QR | Pendiente |
+| 7 · Web y QR | Lista |
 | 8 · Cierre | Pendiente |
 
 ## Fase 0 · Punto de partida
@@ -90,3 +90,13 @@ Pruebas: 62 de la app y 55 comprobaciones del servidor.
 - Se corrigió de paso: los enlaces a un local no comprobaban que existiera, y el calendario de Comercial decía «Libre» mientras cargaba.
 - Las pruebas de pantallas se detenían a veces por una carrera de Robolectric al abrir imágenes. Ahora se abre una antes de empezar; 14 repeticiones seguidas sin fallas.
 - Pruebas: 181 en total y 260 comprobaciones del servidor.
+
+## Fase 7 · Web y QR
+
+- `web/`: buscar, plano por piso, ruta paso a paso, sin escaleras, y modo para pantallas del mall. Construida y probada; no publicada.
+- La app deja sus respuestas en `CasosWebTest` y Node las compara: 500 rutas (100 por mall, 125 sin escaleras, 297 con cambio de piso) y 177 búsquedas, todas iguales, con las mismas frases. Se comprobó que la comparación falla si se cambia un solo número del cálculo.
+- 12 pruebas en un navegador de verdad (Chromium): recorrido completo, enlaces, letra al 200 %, teclado, sin internet, datos con código malicioso, QR leído y regreso a los 60 segundos. La revisión con axe no encontró problemas. Falta verla en un iPhone: no hay uno aquí.
+- Letreros: un PDF con una hoja por entrada, elevador y escalera (110 en los cinco malls). Cada código se dibuja, se gira un poco y se lee.
+- Al probarlos apareció una falla que también tenía el código de los cupones: los anillos de la marca confundían al lector. Se corrigió en los dos y el lector de la app ahora hace varios intentos.
+- La app abre `rutamall://aqui`, fija el punto de partida y pregunta a dónde ir. También se puede escanear desde el inicio.
+
