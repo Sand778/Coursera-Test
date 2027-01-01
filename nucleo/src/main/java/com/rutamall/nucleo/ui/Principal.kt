@@ -1,43 +1,65 @@
 package com.rutamall.nucleo.ui
 
 import android.net.Uri
-import androidx.compose.animation.*
+import android.util.Log
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LocalOffer
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.*
-import com.rutamall.nucleo.pantallas.comercio.*
-import com.rutamall.nucleo.pantallas.cuenta.*
-import com.rutamall.nucleo.pantallas.inicio.*
-import com.rutamall.nucleo.pantallas.local.*
-import com.rutamall.nucleo.pantallas.mapa.*
-import com.rutamall.nucleo.pantallas.ofertas.*
-import com.rutamall.nucleo.pantallas.ruta.*
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.config.Funcion
+import com.rutamall.nucleo.datos.Preferencias
+import com.rutamall.nucleo.pantallas.comercio.PantallaComercio
+import com.rutamall.nucleo.pantallas.comercio.PantallaComercios
+import com.rutamall.nucleo.pantallas.comercio.activo
+import com.rutamall.nucleo.pantallas.cuenta.PantallaAcceso
+import com.rutamall.nucleo.pantallas.cuenta.PantallaAjustes
+import com.rutamall.nucleo.pantallas.cuenta.PantallaCodigo
+import com.rutamall.nucleo.pantallas.cuenta.PantallaCuenta
+import com.rutamall.nucleo.pantallas.cuenta.PantallaFactura
+import com.rutamall.nucleo.pantallas.cuenta.PantallaFacturas
+import com.rutamall.nucleo.pantallas.cuenta.PantallaFavoritos
+import com.rutamall.nucleo.pantallas.cuenta.PantallaPuntos
+import com.rutamall.nucleo.pantallas.inicio.PantallaBienvenida
+import com.rutamall.nucleo.pantallas.inicio.PantallaBuscar
+import com.rutamall.nucleo.pantallas.inicio.PantallaInicio
+import com.rutamall.nucleo.pantallas.local.PantallaLocal
+import com.rutamall.nucleo.pantallas.mapa.PantallaAuto
+import com.rutamall.nucleo.pantallas.mapa.PantallaCorregir
+import com.rutamall.nucleo.pantallas.mapa.PantallaMapa
+import com.rutamall.nucleo.pantallas.ofertas.PantallaOfertas
+import com.rutamall.nucleo.pantallas.ruta.PantallaRuta
+import com.rutamall.nucleo.pantallas.ruta.icono
+import com.rutamall.nucleo.servidor.ErrorServidor
+import com.rutamall.nucleo.textos.Textos
+import com.rutamall.nucleo.ui.comun.icono
 import com.rutamall.nucleo.ui.tema.Tono
 
-private data class Pestana(
-    val ruta: String,
-    val titulo: String,
-    val icono: androidx.compose.ui.graphics.vector.ImageVector,
-)
+private data class Pestana(val ruta: String, val titulo: String, val icono: ImageVector)
 
-private val PESTANAS =
-    listOf(
-        Pestana("inicio", "Inicio", Icons.Rounded.Home),
-        Pestana("mapa", "Mapa", Icons.Rounded.Map),
-        Pestana("promos", "Promos", Icons.Rounded.LocalOffer),
-        Pestana("puntos", "Puntos", Icons.Rounded.Stars),
-        Pestana("cuenta", "Cuenta", Icons.Rounded.Person),
-    )
-
+/** Cambia de pestaña sin apilar pantallas y recordando cómo estaba cada una. */
 fun NavHostController.pestana(r: String) =
     navigate(r) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
@@ -45,75 +67,122 @@ fun NavHostController.pestana(r: String) =
         restoreState = true
     }
 
+/** La app pública completa. El Creador la reutiliza para ver lo mismo que ve el público. */
 @Composable
 fun Principal(
-    e: Estado,
-    retorno: Uri? = null,
+    z: Piezas,
+    enlace: Uri? = null,
     nav: NavHostController = rememberNavController(),
-    alUsarRetorno: () -> Unit = {},
+    alUsarEnlace: () -> Unit = {},
 ) {
-    val prefs by e.prefs.collectAsStateWithLifecycle()
+    val prefs by z.ajustes.valor.collectAsStateWithLifecycle()
+    val config by z.config.valor.collectAsStateWithLifecycle()
+    val funciones by z.funciones.collectAsStateWithLifecycle()
     val barra = remember { SnackbarHostState() }
-    LaunchedEffect(Unit) { e.avisos.collect { barra.showSnackbar(it, duration = SnackbarDuration.Short) } }
-    LaunchedEffect(retorno) {
-        retorno?.let { u ->
-            alUsarRetorno()
-            e.hacer { e.z.cuentas.completarSocial(u) }
+    SideEffect { Textos.cambios = config.textos }
+    LaunchedEffect(z) { z.puente.avisos.collect { barra.showSnackbar(it, duration = SnackbarDuration.Short) } }
+    PonerAlDia(z, prefs)
+    LaunchedEffect(enlace) {
+        if (enlace?.host != "entrar") return@LaunchedEffect
+        alUsarEnlace()
+        try {
+            z.cuentas.completarSocial(enlace)
+        } catch (e: ErrorServidor) {
+            z.puente.avisa(e.message.orEmpty())
         }
     }
-    if (prefs.sesion == null) {
-        Scaffold(snackbarHost = { SnackbarHost(barra) }, contentWindowInsets = WindowInsets(0)) {
-            Box(Modifier.padding(it)) { PantallaAcceso(e) }
-        }
-        return
+    val pestanas = buildList {
+        add(Pestana("inicio", "Inicio", Icons.Rounded.Home))
+        add(Pestana("mapa", "Mapa", Icons.Rounded.Map))
+        if (Funcion.PROMOS in funciones) add(Pestana("ofertas", "Ofertas", Icons.Rounded.LocalOffer))
+        add(Pestana("cuenta", "Mi cuenta", Icons.Rounded.Person))
     }
     val actual = nav.currentBackStackEntryAsState().value?.destination?.route
     Scaffold(
         snackbarHost = { SnackbarHost(barra) },
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            if (actual in PESTANAS.map { it.ruta })
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
-                    PESTANAS.forEach { p ->
-                        NavigationBarItem(
-                            actual == p.ruta,
-                            { nav.pestana(p.ruta) },
-                            { Icon(p.icono, null) },
-                            label = { Text(p.titulo, maxLines = 1) },
-                            colors =
-                                NavigationBarItemDefaults.colors(
-                                    indicatorColor = Tono.Sol,
-                                    selectedIconColor = Tono.Tinta,
-                                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                ),
-                        )
-                    }
-                }
+            if (prefs.mallId != null && pestanas.any { it.ruta == actual })
+                BarraPestanas(pestanas, actual) { nav.pestana(it) }
         },
     ) { m ->
-        NavHost(
-            nav,
-            "inicio",
-            Modifier.padding(m),
-            enterTransition = { fadeIn(tween(180)) + slideInHorizontally(tween(240)) { it / 14 } },
-            exitTransition = { fadeOut(tween(120)) },
-            popEnterTransition = { fadeIn(tween(180)) },
-            popExitTransition = { fadeOut(tween(120)) + slideOutHorizontally(tween(200)) { it / 14 } },
-        ) {
-            composable("inicio") { PantallaInicio(e, nav) }
-            composable("mapa") { PantallaMapa(e, nav) }
-            composable("promos") { PantallaPromos(e, nav) }
-            composable("puntos") { PantallaPuntos(e, nav) }
-            composable("cuenta") { PantallaCuenta(e, nav) }
-            composable("buscar") { PantallaBuscar(e, nav) }
-            composable("local/{id}") { PantallaLocal(e, nav, it.arguments!!.getString("id")!!) }
-            composable("corregir/{id}") { PantallaCorregir(e, nav, it.arguments!!.getString("id")!!) }
-            composable("ruta/{id}") { PantallaRuta(e, nav, it.arguments!!.getString("id")!!) }
-            composable("factura") { PantallaFactura(e, nav, null) }
-            composable("factura/{id}") { PantallaFactura(e, nav, it.arguments!!.getString("id")) }
-            composable("codigo/{id}") { PantallaCodigo(e, nav, it.arguments!!.getString("id")!!) }
-            composable("comercio") { PantallaComercios(e, nav) }
-            composable("comercio/{id}") { PantallaComercio(e, nav, it.arguments!!.getString("id")!!) }
+        Box(Modifier.padding(m)) {
+            if (prefs.mallId == null) PantallaBienvenida(z)
+            else
+                NavHost(
+                    nav,
+                    "inicio",
+                    enterTransition = { fadeIn(tween(180)) + slideInHorizontally(tween(240)) { it / 14 } },
+                    exitTransition = { fadeOut(tween(120)) },
+                    popEnterTransition = { fadeIn(tween(180)) },
+                    popExitTransition = { fadeOut(tween(120)) + slideOutHorizontally(tween(200)) { it / 14 } },
+                ) {
+                    pantallas(z, nav)
+                }
         }
     }
 }
+
+private fun NavGraphBuilder.pantallas(z: Piezas, nav: NavHostController) {
+    composable("inicio") { PantallaInicio(z, nav) }
+    composable("mapa") { PantallaMapa(z, nav) }
+    composable("ofertas") { PantallaOfertas(z, nav) }
+    composable("cuenta") { PantallaCuenta(z, nav) }
+    composable("buscar") { PantallaBuscar(z, nav) }
+    composable("local/{id}") { PantallaLocal(z, nav, it.dato("id")) }
+    composable("corregir/{id}") { PantallaCorregir(z, nav, it.dato("id")) }
+    composable("ruta/{id}") { PantallaRuta(z, nav, it.dato("id")) }
+    composable("auto") { PantallaAuto(z, nav) }
+    composable("acceso/{motivo}") { PantallaAcceso(z, nav, Motivo.valueOf(it.dato("motivo"))) }
+    composable("puntos") { PantallaPuntos(z, nav) }
+    composable("facturas") { PantallaFacturas(z, nav) }
+    composable("favoritos") { PantallaFavoritos(z, nav) }
+    composable("ajustes") { PantallaAjustes(z, nav) }
+    composable("factura") { PantallaFactura(z, nav, null) }
+    composable("factura/{id}") { PantallaFactura(z, nav, it.dato("id")) }
+    composable("codigo/{id}") { PantallaCodigo(z, nav, it.dato("id")) }
+    composable("comercio") { PantallaComercios(z, nav) }
+    composable("comercio/{id}") { PantallaComercio(z, nav, it.dato("id")) }
+}
+
+private fun NavBackStackEntry.dato(n: String): String = checkNotNull(arguments?.getString(n)) { "Falta $n en la ruta" }
+
+/** Busca lo nuevo al abrir la app, al entrar con una cuenta y al cambiar de mall. */
+@Composable
+private fun PonerAlDia(z: Piezas, prefs: Preferencias) {
+    LaunchedEffect(z) { z.config.actualizar() }
+    LaunchedEffect(z, prefs.demo) { if (prefs.demo && !z.modoLocal) z.quitarEjemplos() }
+    LaunchedEffect(z, prefs.sesion) {
+        val u = prefs.sesion ?: return@LaunchedEffect
+        try {
+            z.programa.ponerAlDia(u)
+        } catch (e: ErrorServidor) {
+            Log.i("Principal", "Sin estado de cuenta: ${e.message}")
+        }
+    }
+    LaunchedEffect(z, prefs.mallId, prefs.sesion) {
+        val m = prefs.mallId ?: return@LaunchedEffect
+        if (!z.servidor.activo) return@LaunchedEffect
+        z.sincronizador.enviar()
+        z.sincronizador.traer(m)
+    }
+}
+
+@Composable
+private fun BarraPestanas(l: List<Pestana>, actual: String?, ir: (String) -> Unit) =
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+        l.forEach { p ->
+            NavigationBarItem(
+                actual == p.ruta,
+                { ir(p.ruta) },
+                { Icon(p.icono, null) },
+                label = { Text(p.titulo, textAlign = TextAlign.Center) },
+                colors =
+                    NavigationBarItemDefaults.colors(
+                        indicatorColor = Tono.Sol,
+                        selectedIconColor = Tono.Tinta,
+                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+            )
+        }
+    }

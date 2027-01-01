@@ -1,41 +1,25 @@
 package com.rutamall.nucleo.pantallas.comercio
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.selection.*
-import androidx.compose.foundation.shape.*
-import androidx.compose.foundation.text.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.*
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.*
-import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.input.*
-import androidx.compose.ui.text.style.*
-import androidx.compose.ui.unit.*
-import com.rutamall.nucleo.datos.*
-import com.rutamall.nucleo.pantallas.cuenta.*
-import com.rutamall.nucleo.pantallas.inicio.*
-import com.rutamall.nucleo.pantallas.local.*
-import com.rutamall.nucleo.pantallas.mapa.*
-import com.rutamall.nucleo.pantallas.ofertas.*
-import com.rutamall.nucleo.pantallas.ruta.*
-import com.rutamall.nucleo.puntos.*
-import com.rutamall.nucleo.rutas.*
-import com.rutamall.nucleo.ui.*
-import com.rutamall.nucleo.ui.comun.*
-import com.rutamall.nucleo.ui.mapa.*
-import com.rutamall.nucleo.ui.tema.*
-import java.time.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.rutamall.nucleo.datos.Comercio
+import com.rutamall.nucleo.datos.Promo
+import com.rutamall.nucleo.datos.ZONA_PANAMA
+import com.rutamall.nucleo.datos.nuevoId
+import com.rutamall.nucleo.pantallas.local.aCentavos
+import com.rutamall.nucleo.ui.comun.BotonSol
+import java.time.LocalDate
+import kotlin.math.min
+import kotlinx.coroutines.flow.take
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -59,7 +43,7 @@ internal fun FormularioPromo(c: Comercio, u: String, cerrar: () -> Unit, listo: 
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Nueva promoción", style = MaterialTheme.typography.titleLarge)
+            Text("Nueva oferta", style = MaterialTheme.typography.titleLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("PORCENTAJE" to "% menos", "MONTO" to "$ menos", "DOS_POR_UNO" to "2x1", "REGALO" to "Regalo")
                     .forEach { (k, t) -> FilterChip(tipo == k, { tipo = k }, { Text(t) }) }

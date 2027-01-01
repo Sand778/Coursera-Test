@@ -1,6 +1,7 @@
 package com.rutamall.nucleo.cuenta
 
 import android.net.Uri
+import androidx.room.withTransaction
 import com.rutamall.nucleo.datos.Ajustes
 import com.rutamall.nucleo.datos.BaseDatos
 import com.rutamall.nucleo.datos.Usuario
@@ -68,14 +69,31 @@ object Clave {
 }
 
 class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private val servidor: Servidor) {
+    /** La cuenta abierta, o null si entró como invitado. */
+    val sesion: Flow<String?> = ajustes.valor.map { it.sesion }.distinctUntilChanged()
+
+    /** Quien usa el teléfono: su cuenta o [INVITADO]. */
+    val persona: Flow<String> = sesion.map { it ?: INVITADO }
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    val actual: Flow<Usuario?> =
-        ajustes.valor
-            .map { it.sesion }
-            .distinctUntilChanged()
-            .flatMapLatest { id -> if (id == null) flowOf(null) else db.q().usuario(id) }
+    val actual: Flow<Usuario?> = sesion.flatMapLatest { id -> if (id == null) flowOf(null) else db.q().usuario(id) }
     val id: String?
         get() = ajustes.valor.value.sesion
+
+    val personaYa
+        get() = id ?: INVITADO
+
+    suspend fun yo(): Usuario =
+        id?.let { db.q().usuarioYa(it) } ?: throw ErrorCuenta("Entra a tu cuenta para continuar.")
+
+    /** Abre la sesión y le pasa los favoritos que guardó como invitado. */
+    private suspend fun empezar(id: String) {
+        db.withTransaction {
+            db.q().heredaFavoritos(id)
+            db.q().vaciaFavoritos(INVITADO)
+        }
+        ajustes.cambia { it.copy(sesion = id) }
+    }
 
     val socialDisponible
         get() = servidor.activo
@@ -108,7 +126,7 @@ class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private v
                 )
             }
         db.q().guarda(nuevo)
-        ajustes.cambia { it.copy(sesion = nuevo.id) }
+        empezar(nuevo.id)
     }
 
     suspend fun entrar(quien: String, clave: String) {
@@ -120,7 +138,7 @@ class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private v
         }
         val ok = local != null && withContext(Dispatchers.Default) { Clave.coincide(clave, local.sal, local.hash) }
         if (!ok) throw ErrorCuenta("Usuario o contraseña incorrectos.")
-        ajustes.cambia { it.copy(sesion = local!!.id) }
+        empezar(local!!.id)
     }
 
     fun paginaSocial(proveedor: String): Uri = servidor.paginaSocial(proveedor)
@@ -152,7 +170,7 @@ class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private v
                     creado = System.currentTimeMillis(),
                 )
             )
-        ajustes.cambia { it.copy(sesion = s.id) }
+        empezar(s.id)
     }
 
     suspend fun cambiarNombre(nuevo: String) {
@@ -192,5 +210,10 @@ class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private v
             borraUsuario(u)
         }
         salir()
+    }
+
+    companion object {
+        /** Dueño de los favoritos de quien usa la app sin cuenta. */
+        const val INVITADO = "invitado"
     }
 }

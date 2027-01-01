@@ -6,11 +6,9 @@ import com.rutamall.nucleo.datos.*
 import com.rutamall.nucleo.puntos.*
 import com.rutamall.nucleo.servidor.Servidor
 import com.rutamall.nucleo.servidor.Sincronizador
-import com.rutamall.nucleo.ui.cadaMinuto
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -103,8 +101,7 @@ class ErroresTest {
         var vio = 0
         val lista =
             withTimeoutOrNull(5_000) {
-                cadaMinuto(reloj, 40)
-                    .flatMapLatest { q.promos(it) }
+                ofertasVigentes(q, reloj, 40)
                     .onEach { if (vio++ == 0) reloj.t = reloj.t.plusMinutes(1) else Unit }
                     .first { it.isNotEmpty() }
             }

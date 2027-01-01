@@ -6,13 +6,26 @@ import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.cuenta.Cuentas
 import com.rutamall.nucleo.datos.Ajustes
 import com.rutamall.nucleo.datos.BaseDatos
+import com.rutamall.nucleo.datos.Ejemplos
+import com.rutamall.nucleo.datos.Favoritos
+import com.rutamall.nucleo.datos.MallActual
 import com.rutamall.nucleo.datos.Mapas
+import com.rutamall.nucleo.datos.Opiniones
 import com.rutamall.nucleo.datos.ZONA_PANAMA
 import com.rutamall.nucleo.puntos.Programa
 import com.rutamall.nucleo.rutas.Ubicacion
 import com.rutamall.nucleo.servidor.Servidor
 import com.rutamall.nucleo.servidor.Sincronizador
+import com.rutamall.nucleo.textos.Textos
+import com.rutamall.nucleo.ui.Puente
 import java.time.Clock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 /**
  * Piezas compartidas de la app, creadas una sola vez.
@@ -27,16 +40,38 @@ class Piezas(
     val reloj: Clock = Clock.system(ZONA_PANAMA),
     val modoLocal: Boolean = false,
     val config: Configuraciones = Configuraciones(c, servidor),
+    val ajustes: Ajustes = Ajustes(c),
+    val mapas: Mapas = Mapas(c),
 ) {
-    val ajustes = Ajustes(c)
-    val mapas = Mapas(c)
+    init {
+        Textos.usar(c)
+    }
+
+    /** Todo lo que las pantallas dejan trabajando cuelga de aquí. */
+    val trabajo = SupervisorJob()
+    val alcance = CoroutineScope(trabajo + Dispatchers.Main.immediate)
     val cuentas = Cuentas(db, ajustes, servidor)
     val programa = Programa(db, servidor, reloj) { config.actual.puntos }
     val sincronizador = Sincronizador(db, servidor, cuentas)
     val ubicacion = Ubicacion(c)
+    val malls = MallActual(db, mapas, ajustes, reloj, alcance)
+    val opiniones = Opiniones(db, cuentas, sincronizador, reloj, alcance)
+    val favoritos = Favoritos(db, cuentas, reloj)
+    val puente = Puente()
 
     /** Hay dónde compartir lo que escriben las personas; sin esto, el público entra solo como invitado. */
     val compartido = servidor.activo || modoLocal
 
-    fun tiene(f: Funcion) = f in Funcion.visibles(config.actual, compartido)
+    val funciones: StateFlow<Set<Funcion>> =
+        config.valor
+            .map { Funcion.visibles(it, compartido) }
+            .stateIn(alcance, SharingStarted.Eagerly, Funcion.visibles(config.actual, compartido))
+
+    fun tiene(f: Funcion) = f in funciones.value
+
+    /** Las versiones anteriores dejaban ver datos de ejemplo en la app pública. */
+    suspend fun quitarEjemplos() {
+        Ejemplos.borrar(db.q())
+        ajustes.cambia { it.copy(demo = false) }
+    }
 }

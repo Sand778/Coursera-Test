@@ -64,7 +64,7 @@ val MapaOscuro =
     )
 val LocalColoresMapa = staticCompositionLocalOf { MapaClaro }
 
-private val claro =
+internal val claro =
     lightColorScheme(
         primary = Tono.Cobalto,
         onPrimary = Color.White,
@@ -72,8 +72,8 @@ private val claro =
         onPrimaryContainer = Color(0xFF0B1E7A),
         secondary = Tono.CoralOscuro,
         onSecondary = Color.White,
-        secondaryContainer = Color(0xFFFFE1DE),
-        onSecondaryContainer = Color(0xFF6E130C),
+        secondaryContainer = Color(0xFFFFE9AD),
+        onSecondaryContainer = Tono.Tinta,
         tertiary = Tono.TurquesaOscuro,
         onTertiary = Color.White,
         tertiaryContainer = Color(0xFFCFF5F0),
@@ -93,7 +93,7 @@ private val claro =
         outlineVariant = Color(0xFFD5DCEC),
         error = Color(0xFFBA1A1A),
     )
-private val oscuro =
+internal val oscuro =
     darkColorScheme(
         primary = Color(0xFFAFBEFF),
         onPrimary = Color(0xFF0B1E7A),
@@ -101,8 +101,8 @@ private val oscuro =
         onPrimaryContainer = Color(0xFFE2E7FF),
         secondary = Color(0xFFFF9A90),
         onSecondary = Color(0xFF5A0D07),
-        secondaryContainer = Color(0xFF7A241C),
-        onSecondaryContainer = Color(0xFFFFDAD5),
+        secondaryContainer = Color(0xFF5A4710),
+        onSecondaryContainer = Color(0xFFFFEBB5),
         tertiary = Color(0xFF6FE3D6),
         onTertiary = Color(0xFF003731),
         tertiaryContainer = Color(0xFF0B5A52),

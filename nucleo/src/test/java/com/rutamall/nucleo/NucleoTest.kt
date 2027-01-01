@@ -205,18 +205,9 @@ class MapasTest {
             val l = Buscador(m.locales).buscar(q).first()
             val e = m.servicios.first { it.kind == "exit" && it.piso == 1 }
             val r = Rutas(m).calcular(Lugar(e.name, listOf(e.nodo), Punto(e.x, e.y), e.piso), Lugar.de(l))!!
-            println("== ${m.name}: ${e.name} → ${l.name} · ${r.metros} m · ${r.minutos} min")
-            r.pasos.forEach { println("   [${it.giro}] ${it.texto} ${it.detalle}") }
             assertTrue(r.pasos.any { it.giro == Giro.ESCALERA_SUBE || it.giro == Giro.ELEVADOR })
-            assertTrue(r.pasos.last().texto.startsWith("Llegaste"))
+            assertTrue(Indicaciones(m, r).completa(r.pasos.last()).startsWith("Llegaste a ${l.name}"))
         }
-        val m = mall("albrook")
-        val r = Rutas(m)
-        val a = m.locales.first { it.name == "Súper 99" }
-        val b = m.locales.first { it.name == "Super Xtra" }
-        val x = r.calcular(Lugar.de(a), Lugar.de(b))!!
-        println("== Albrook de punta a punta · ${x.metros} m")
-        x.pasos.forEach { println("   [${it.giro}] ${it.texto} ${it.detalle}") }
     }
 
     @Test
@@ -289,15 +280,16 @@ class InstruccionesTest {
     }
 
     @Test
-    fun `ejemplo de albrook`() {
+    fun `cada paso se explica en una frase corta`() {
         val m = mall("albrook")
         val r = Rutas(m)
         fun l(n: String) = m.locales.first { it.name.normalizado().contains(n.normalizado()) }
-        for ((a, b) in listOf("Novey" to "Super 99", "Dorian" to "Koala")) {
-            val o = l(a)
-            val d = m.locales.firstOrNull { it.name.contains(b) } ?: m.locales.first { it.zone.contains("Koala") }
-            r.calcular(Lugar.de(o), Lugar.de(d))!!.pasos.forEach {
-                println("EJ ${it.giro} ${it.texto} | ${it.detalle}")
+        for ((a, b) in listOf("Novey" to "Super 99", "Dorian" to "Panafoto", "Súper 99" to "Super Xtra")) {
+            val x = r.calcular(Lugar.de(l(a)), Lugar.de(l(b)))!!
+            val t = Indicaciones(m, x)
+            for (p in x.pasos) {
+                assertTrue("$a a $b: ${p.giro}", t.corta(p).isNotBlank() && t.completa(p).isNotBlank())
+                assertTrue(t.corta(p), t.corta(p).length <= 60)
             }
         }
     }

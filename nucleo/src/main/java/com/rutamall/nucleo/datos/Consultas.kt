@@ -59,8 +59,7 @@ interface Consultas {
 
     @Upsert suspend fun guardaPromos(p: List<Promo>)
 
-    @Query("SELECT * FROM Promo WHERE activa=1 AND desde<=:t AND hasta>=:t ORDER BY hasta")
-    fun promos(t: Long): Flow<List<Promo>>
+    @Query("SELECT * FROM Promo WHERE activa=1 AND hasta>=:t ORDER BY hasta") fun promos(t: Long): Flow<List<Promo>>
 
     @Query("SELECT * FROM Promo WHERE localId=:l ORDER BY hasta DESC") fun promosDe(l: String): Flow<List<Promo>>
 
@@ -133,6 +132,12 @@ interface Consultas {
 
     @Query("SELECT * FROM Favorito WHERE usuarioId=:u ORDER BY fecha DESC")
     fun favoritos(u: String): Flow<List<Favorito>>
+
+    @Query(
+        "INSERT OR IGNORE INTO Favorito (usuarioId, localId, mallId, fecha) " +
+            "SELECT :u, localId, mallId, fecha FROM Favorito WHERE usuarioId='invitado'"
+    )
+    suspend fun heredaFavoritos(u: String)
 
     @Upsert suspend fun guarda(c: Comercio)
 

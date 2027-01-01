@@ -32,17 +32,34 @@ enum class Giro {
     LLEGADA,
 }
 
+/** Con qué se cambia de piso. */
+enum class Medio {
+    ESCALERA_ELECTRICA,
+    ELEVADOR,
+    ESCALERA_FIJA,
+}
+
+/** Un tramo de la ruta, solo con datos. Las frases las arma [Indicaciones], en el idioma del teléfono. */
 data class Paso(
     val giro: Giro,
-    val texto: String,
-    val detalle: String,
     val metros: Int,
     val piso: Int,
     val desde: Double,
     val hasta: Double,
     val x: Double,
     val y: Double,
-)
+    /** Nombre del pasillo por el que se camina. */
+    val pasillo: String? = null,
+    /** Tienda conocida por la que se pasa. */
+    val referencia: String? = null,
+    val medio: Medio? = null,
+    val pisoNuevo: Int? = null,
+    /** Al salir de una tienda no hace falta brújula: se dice hacia qué lado con la tienda a la espalda. */
+    val deEspaldas: Boolean = false,
+) {
+    val cambiaPiso
+        get() = medio != null
+}
 
 data class PuntoRuta(val piso: Int, val x: Double, val y: Double, val nodo: Int)
 

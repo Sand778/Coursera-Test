@@ -1,91 +1,74 @@
 package com.rutamall.nucleo.pantallas.comercio
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.*
-import androidx.compose.foundation.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.selection.*
-import androidx.compose.foundation.shape.*
-import androidx.compose.foundation.text.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.*
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.HourglassTop
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.*
-import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.input.*
-import androidx.compose.ui.text.style.*
-import androidx.compose.ui.unit.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.google.zxing.BinaryBitmap
-import com.google.zxing.MultiFormatReader
-import com.google.zxing.RGBLuminanceSource
-import com.google.zxing.common.HybridBinarizer
-import com.rutamall.nucleo.datos.*
-import com.rutamall.nucleo.pantallas.cuenta.*
-import com.rutamall.nucleo.pantallas.inicio.*
-import com.rutamall.nucleo.pantallas.local.*
-import com.rutamall.nucleo.pantallas.mapa.*
-import com.rutamall.nucleo.pantallas.ofertas.*
-import com.rutamall.nucleo.pantallas.ruta.*
-import com.rutamall.nucleo.puntos.*
-import com.rutamall.nucleo.rutas.*
-import com.rutamall.nucleo.ui.*
-import com.rutamall.nucleo.ui.comun.*
-import com.rutamall.nucleo.ui.mapa.*
-import com.rutamall.nucleo.ui.tema.*
-import java.time.*
-import kotlinx.coroutines.launch
+import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.config.Funcion
+import com.rutamall.nucleo.datos.Comercio
+import com.rutamall.nucleo.datos.Factura
+import com.rutamall.nucleo.datos.Precio
+import com.rutamall.nucleo.datos.Promo
+import com.rutamall.nucleo.datos.ZONA_PANAMA
+import com.rutamall.nucleo.pantallas.cuenta.fechaLarga
+import com.rutamall.nucleo.pantallas.local.FormularioPrecio
+import com.rutamall.nucleo.pantallas.local.opiniones
+import com.rutamall.nucleo.pantallas.local.precios
+import com.rutamall.nucleo.puntos.dolares
+import com.rutamall.nucleo.ui.comun.BotonSol
+import com.rutamall.nucleo.ui.comun.Encabezado
+import com.rutamall.nucleo.ui.comun.Insignia
+import com.rutamall.nucleo.ui.comun.LecturaQr
+import com.rutamall.nucleo.ui.comun.Seccion
+import com.rutamall.nucleo.ui.comun.Vacio
+import com.rutamall.nucleo.ui.comun.mola
+import com.rutamall.nucleo.ui.comun.rememberLectorQr
+import com.rutamall.nucleo.ui.comun.resumen
+import com.rutamall.nucleo.ui.modelo
+import com.rutamall.nucleo.ui.ofertas
+import com.rutamall.nucleo.ui.tema.Tono
+import java.time.Instant
+import kotlin.math.max
+import kotlin.math.min
+import kotlinx.coroutines.flow.take
 
 @Composable
-fun PantallaComercio(e: Estado, nav: NavHostController, id: String) {
-    val l by e.comercios.collectAsStateWithLifecycle()
-    val c = l.firstOrNull { it.id == id } ?: return Encabezado("Mi comercio", { nav.popBackStack() })
-    val activo = c.estado == "APROBADO" || c.estado == "PRUEBA"
-    val local by produceState<Local?>(null, c.localId) { value = e.z.mapas.mall(c.mallId).porId[c.localId] }
-    val s = local
-    val promos by remember(c.localId) { e.z.db.q().promosDe(c.localId) }.collectAsStateWithLifecycle(emptyList())
-    val rev by remember(c.localId) { e.z.db.q().porRevisar(c.localId) }.collectAsStateWithLifecycle(emptyList())
-    val precios by remember(c.localId) { e.z.db.q().precios(c.localId) }.collectAsStateWithLifecycle(emptyList())
-    var nueva by remember { mutableStateOf(false) }
-    var precio by remember { mutableStateOf(false) }
-    var cod by remember { mutableStateOf("") }
-    var compra by remember { mutableStateOf("") }
-    var ok by remember { mutableStateOf<String?>(null) }
-    var mal by remember { mutableStateOf<String?>(null) }
-    var ver by remember { mutableStateOf<Factura?>(null) }
-    LaunchedEffect(c.localId, activo) { if (activo) e.z.sincronizador.traerDudosas(c.localId) }
-    val camara =
-        rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { b ->
-            if (b != null) {
-                val px = IntArray(b.width * b.height)
-                b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
-                val t = runCatching {
-                    MultiFormatReader()
-                        .decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(b.width, b.height, px))))
-                        .text
-                }
-                    .getOrNull()
-                if (t != null) {
-                    cod = t
-                    mal = null
-                } else mal = "No vimos un código en la foto. Acércate más o escríbelo."
-            }
-        }
+fun PantallaComercio(z: Piezas, nav: NavHostController, id: String) {
+    val m = modelo { ComercioModelo(z, id) }
+    val comercio by m.comercio.collectAsStateWithLifecycle()
+    val c = comercio ?: return Encabezado("Tu local", { nav.popBackStack() })
+    val salir: () -> Unit = { nav.popBackStack() }
     Column(Modifier.fillMaxSize().imePadding()) {
-        Encabezado(c.nombre, { nav.popBackStack() }) {
+        Encabezado(c.nombre, salir) {
             EstadoComercio(c.estado)
             Spacer(Modifier.width(14.dp))
         }
-        if (!activo) {
+        if (c.activo) Panel(z, m, c) { m.dejar(c, salir) }
+        else
             Vacio(
                 Icons.Rounded.HourglassTop,
                 if (c.estado == "PENDIENTE") "Estamos revisando tu solicitud" else "Solicitud no aprobada",
@@ -93,222 +76,220 @@ fun PantallaComercio(e: Estado, nav: NavHostController, id: String) {
                 else "Escríbenos para revisarla de nuevo.",
                 boton = "Retirar solicitud",
             ) {
-                e.dejarComercio(c)
-                nav.popBackStack()
+                m.dejar(c, salir)
             }
-            return
+    }
+}
+
+@Composable
+private fun Panel(z: Piezas, m: ComercioModelo, c: Comercio, dejar: () -> Unit) {
+    val local by m.local.collectAsStateWithLifecycle()
+    val ofertas by m.ofertas.collectAsStateWithLifecycle()
+    val porRevisar by m.porRevisar.collectAsStateWithLifecycle()
+    val precios by m.precios.collectAsStateWithLifecycle()
+    val funciones by m.funciones.collectAsStateWithLifecycle()
+    var nueva by rememberSaveable { mutableStateOf(false) }
+    var precio by rememberSaveable { mutableStateOf(false) }
+    var ver by remember { mutableStateOf<Factura?>(null) }
+    LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
+        if (Funcion.PROMOS in funciones || Funcion.PUNTOS in funciones)
+            item { ValidarCodigo(m, local != null) { local?.let { m.validar(it, c.mallId) } } }
+        if (porRevisar.isNotEmpty()) {
+            item { Seccion("Facturas por revisar") }
+            items(porRevisar, key = { it.id }) { f -> FacturaDudosa(f, { ver = f }) { m.revisar(f, it) } }
         }
-        LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
-            item {
-                Surface(
-                    Modifier.padding(20.dp).fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    color = Tono.Tinta,
-                    contentColor = Color.White,
-                ) {
-                    Column(
-                        Modifier.mola(grosor = 5.dp).padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Text("Validar código", style = MaterialTheme.typography.headlineSmall)
-                        val col =
-                            OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White,
-                                focusedTextColor = Tono.Tinta,
-                                unfocusedTextColor = Tono.Tinta,
-                                focusedBorderColor = Tono.Sol,
-                                unfocusedBorderColor = Color.White,
-                                focusedPlaceholderColor = Color(0xFF4A5878),
-                                unfocusedPlaceholderColor = Color(0xFF4A5878),
-                                focusedTrailingIconColor = Tono.Tinta,
-                                unfocusedTrailingIconColor = Tono.Tinta,
-                                focusedPrefixColor = Tono.Tinta,
-                                unfocusedPrefixColor = Tono.Tinta,
-                            )
-                        OutlinedTextField(
-                            cod,
-                            {
-                                cod = it.uppercase().take(14)
-                                ok = null
-                                mal = null
-                            },
-                            Modifier.fillMaxWidth().testTag("campo-codigo"),
-                            placeholder = { Text("RM-XXXX-XXXX") },
-                            singleLine = true,
-                            colors = col,
-                            shape = RoundedCornerShape(14.dp),
-                            trailingIcon = {
-                                IconButton({
-                                    runCatching { camara.launch(null) }.onFailure { mal = "No encontramos la cámara." }
-                                }) {
-                                    Icon(Icons.Rounded.QrCodeScanner, "Leer código QR")
-                                }
-                            },
-                        )
-                        OutlinedTextField(
-                            compra,
-                            { compra = it.take(9) },
-                            Modifier.fillMaxWidth(),
-                            placeholder = { Text("Total de la compra (opcional)") },
-                            prefix = { Text("$") },
-                            singleLine = true,
-                            colors = col,
-                            shape = RoundedCornerShape(14.dp),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        )
-                        BotonSol(
-                            "Aplicar descuento",
-                            Icons.Rounded.Check,
-                            Modifier.fillMaxWidth().testTag("validar"),
-                            cod.length >= 8 && s != null,
-                        ) {
-                            e.hacer({
-                                mal = it
-                                ok = null
-                            }) {
-                                ok = e.z.programa.validar(cod, s!!, c.mallId, aCentavos(compra) ?: 0).mensaje
-                                mal = null
-                                cod = ""
-                                compra = ""
-                            }
-                        }
-                        ok?.let {
-                            Text(
-                                it,
-                                color = Tono.Turquesa,
-                                style = MaterialTheme.typography.titleLarge,
-                                modifier = Modifier.testTag("resultado"),
-                            )
-                        }
-                        mal?.let { Text(it, color = Color(0xFFFFB3AC), style = MaterialTheme.typography.titleMedium) }
-                    }
-                }
-            }
-            item { Seccion("Promociones", accion = if (nueva) null else "Crear") { nueva = true } }
+        if (Funcion.PROMOS in funciones) {
+            item { Seccion("Ofertas", accion = if (nueva) null else "Crear") { nueva = true } }
             if (nueva)
                 item {
                     FormularioPromo(c, c.usuarioId, { nueva = false }) {
-                        e.publicar(it)
+                        m.publicar(it)
                         nueva = false
                     }
                 }
-            val ahora = System.currentTimeMillis()
-            val mias = promos.filter { !it.demo }
-            if (mias.isEmpty() && !nueva)
+            else if (ofertas.isEmpty())
                 item {
                     Text(
-                        "Aún no publicas promociones.",
+                        "Todavía no publicas ofertas.",
                         Modifier.padding(horizontal = 20.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            items(mias, key = { it.id }) { p ->
-                val viva = p.activa && p.hasta > ahora
-                Row(
-                    Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Insignia(p.resumen(), if (viva) Tono.Coral else MaterialTheme.colorScheme.surfaceVariant)
-                    Column(Modifier.weight(1f)) {
-                        Text(p.titulo, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            if (viva)
-                                "Hasta el " +
-                                    fechaLarga(
-                                        Instant.ofEpochMilli(p.hasta).atZone(ZONA_PANAMA).toLocalDate().toString()
-                                    )
-                            else "Terminada",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (viva) TextButton({ e.terminar(p) }) { Text("Terminar") }
-                }
-            }
-            item { Seccion("Lista de precios", accion = "Agregar") { precio = true } }
-            items(precios.filter { it.oficial }, key = { it.id }) { p ->
-                Row(
-                    Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(p.producto, Modifier.weight(1f))
-                    Text(dolares(p.centavos), style = MaterialTheme.typography.titleSmall)
-                    IconButton({ e.borrarPrecio(p) }) { Icon(Icons.Rounded.DeleteOutline, "Borrar ${p.producto}") }
-                }
-            }
-            if (rev.isNotEmpty()) {
-                item { Seccion("Facturas por revisar") }
-                items(rev, key = { it.id }) { f ->
-                    Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-                        Text(
-                            "${dolares(f.centavos)} · ${f.fecha}${f.numero?.let { " · Nº $it" } ?: ""}",
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                        Text(
-                            f.motivo,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Row {
-                            TextButton({ ver = f }) { Text("Ver foto") }
-                            TextButton({ e.hacer { e.z.programa.revisar(f, true) } }) { Text("Aprobar") }
-                            TextButton(
-                                { e.hacer { e.z.programa.revisar(f, false) } },
-                                colors =
-                                    ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                            ) {
-                                Text("Rechazar")
-                            }
-                        }
+            items(ofertas, key = { it.id }) { p -> FilaOferta(p, z.reloj.millis()) { m.terminar(p) } }
+        }
+        if (Funcion.PRECIOS in funciones) {
+            item { Seccion("Lista de precios", accion = if (precio) null else "Agregar") { precio = true } }
+            if (precio)
+                item {
+                    FormularioPrecio({ precio = false }, Modifier.padding(horizontal = 20.dp)) { p, k ->
+                        m.precio(c, p, k)
+                        precio = false
                     }
                 }
-            }
-            item {
-                TextButton(
-                    {
-                        e.dejarComercio(c)
-                        nav.popBackStack()
-                    },
-                    Modifier.padding(12.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Text("Dejar de administrar este local")
-                }
+            items(precios, key = { it.id }) { p -> FilaPrecio(p) { m.hacer { z.opiniones.borrar(p) } } }
+        }
+        item {
+            TextButton(
+                dejar,
+                Modifier.padding(12.dp).heightIn(min = 48.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) {
+                Text("Dejar de administrar este local")
             }
         }
     }
-    ver?.let { f ->
-        val img by
-            produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, f.id) {
-                value =
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        e.z.sincronizador.foto(f)?.let { b ->
-                            android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size)?.asImageBitmap()
-                        }
-                    }
+    ver?.let { DialogoFactura(m, it) { ver = null } }
+}
+
+/** Lo primero que ve el comercio: escribir o escanear el código del cliente. */
+@Composable
+private fun ValidarCodigo(m: ComercioModelo, listo: Boolean, validar: () -> Unit) {
+    val leer = rememberLectorQr { r ->
+        when (r) {
+            is LecturaQr.Leido -> m.escribe(r.texto)
+            LecturaQr.SinCodigo -> m.error = "No vimos un código en la foto. Acércate más o escríbelo."
+            LecturaQr.SinCamara -> m.error = "No encontramos la cámara. Escribe el código."
+        }
+    }
+    val colores = coloresSobreTinta()
+    Surface(
+        Modifier.padding(20.dp).fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = Tono.Tinta,
+        contentColor = Color.White,
+    ) {
+        Column(Modifier.mola(grosor = 5.dp).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Validar código", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            OutlinedTextField(
+                m.codigo,
+                m::escribe,
+                Modifier.fillMaxWidth().testTag("campo-codigo"),
+                placeholder = { Text("RM-XXXX-XXXX") },
+                singleLine = true,
+                colors = colores,
+                shape = RoundedCornerShape(14.dp),
+                trailingIcon = { IconButton(leer) { Icon(Icons.Rounded.QrCodeScanner, "Leer código QR") } },
+            )
+            OutlinedTextField(
+                m.compra,
+                { m.compra = it.take(9) },
+                Modifier.fillMaxWidth(),
+                placeholder = { Text("Total de la compra (opcional)") },
+                prefix = { Text("$") },
+                singleLine = true,
+                colors = colores,
+                shape = RoundedCornerShape(14.dp),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            )
+            BotonSol(
+                "Aplicar descuento",
+                Icons.Rounded.Check,
+                Modifier.fillMaxWidth().testTag("validar"),
+                m.codigo.length >= 8 && listo,
+                validar,
+            )
+            m.resultado?.let {
+                Text(
+                    it,
+                    Modifier.testTag("resultado").semantics { liveRegion = LiveRegionMode.Assertive },
+                    color = Tono.Turquesa,
+                    style = MaterialTheme.typography.titleLarge,
+                )
             }
-        AlertDialog(
-            { ver = null },
-            { TextButton({ ver = null }) { Text("Cerrar") } },
-            title = { Text(dolares(f.centavos)) },
-            text = {
-                val i = img
-                if (i != null) Image(i, "Foto de la factura", Modifier.fillMaxWidth().heightIn(max = 480.dp))
-                else Text("Cargando la foto…")
-            },
+            m.error?.let {
+                Text(
+                    it,
+                    Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                    color = Color(0xFFFFB3AC),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun coloresSobreTinta() =
+    OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = Color.White,
+        unfocusedContainerColor = Color.White,
+        focusedTextColor = Tono.Tinta,
+        unfocusedTextColor = Tono.Tinta,
+        focusedBorderColor = Tono.Sol,
+        unfocusedBorderColor = Color.White,
+        focusedPlaceholderColor = Color(0xFF4A5878),
+        unfocusedPlaceholderColor = Color(0xFF4A5878),
+        focusedTrailingIconColor = Tono.Tinta,
+        unfocusedTrailingIconColor = Tono.Tinta,
+        focusedPrefixColor = Tono.Tinta,
+        unfocusedPrefixColor = Tono.Tinta,
+    )
+
+@Composable
+private fun FilaOferta(p: Promo, ahora: Long, terminar: () -> Unit) {
+    val viva = p.activa && p.hasta > ahora
+    Row(
+        Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Insignia(p.resumen(), if (viva) Tono.Coral else MaterialTheme.colorScheme.surfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(p.titulo, style = MaterialTheme.typography.titleSmall)
+            val hasta = Instant.ofEpochMilli(p.hasta).atZone(ZONA_PANAMA).toLocalDate().toString()
+            Text(
+                if (viva) "Hasta el ${fechaLarga(hasta)}" else "Terminada",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (viva) TextButton(terminar) { Text("Terminar") }
+    }
+}
+
+@Composable
+private fun FilaPrecio(p: Precio, borrar: () -> Unit) =
+    Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(p.producto, Modifier.weight(1f))
+        Text(dolares(p.centavos), style = MaterialTheme.typography.titleSmall)
+        IconButton(borrar) { Icon(Icons.Rounded.DeleteOutline, "Borrar ${p.producto}") }
+    }
+
+@Composable
+private fun FacturaDudosa(f: Factura, ver: () -> Unit, decidir: (Boolean) -> Unit) =
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Text(
+            listOfNotNull(dolares(f.centavos), f.fecha, f.numero?.let { "Nº $it" }).joinToString(" · "),
+            style = MaterialTheme.typography.titleSmall,
         )
-    }
-    if (precio && s != null)
-        DialogoPrecio({ precio = false }) { p, k ->
-            e.hacer {
-                val u = e.usuario.value!!
-                e.z.db
-                    .q()
-                    .guarda(Precio(nuevoId(), s.id, c.mallId, p, k, u.id, c.nombre, System.currentTimeMillis(), true))
-                e.z.sincronizador.enviar()
+        Text(
+            f.motivo,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row {
+            TextButton(ver) { Text("Ver foto") }
+            TextButton({ decidir(true) }) { Text("Aprobar") }
+            TextButton(
+                { decidir(false) },
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) {
+                Text("Rechazar")
             }
-            precio = false
         }
+    }
+
+@Composable
+private fun DialogoFactura(m: ComercioModelo, f: Factura, cerrar: () -> Unit) {
+    val img by produceState<ImageBitmap?>(null, f.id) { value = m.foto(f) }
+    AlertDialog(
+        cerrar,
+        { TextButton(cerrar) { Text("Cerrar") } },
+        title = { Text(dolares(f.centavos)) },
+        text = {
+            val i = img
+            if (i != null) Image(i, "Foto de la factura", Modifier.fillMaxWidth().heightIn(max = 480.dp))
+            else Text("Cargando la foto…")
+        },
+    )
 }

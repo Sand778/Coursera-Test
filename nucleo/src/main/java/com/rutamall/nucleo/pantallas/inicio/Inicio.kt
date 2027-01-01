@@ -1,356 +1,338 @@
 package com.rutamall.nucleo.pantallas.inicio
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.*
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.pager.*
-import androidx.compose.foundation.selection.*
-import androidx.compose.foundation.shape.*
-import androidx.compose.foundation.text.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.*
-import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.input.*
-import androidx.compose.ui.text.style.*
-import androidx.compose.ui.unit.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.rutamall.nucleo.datos.*
-import com.rutamall.nucleo.pantallas.comercio.*
-import com.rutamall.nucleo.pantallas.cuenta.*
-import com.rutamall.nucleo.pantallas.local.*
-import com.rutamall.nucleo.pantallas.mapa.*
-import com.rutamall.nucleo.pantallas.ofertas.*
-import com.rutamall.nucleo.pantallas.ruta.*
-import com.rutamall.nucleo.puntos.*
-import com.rutamall.nucleo.rutas.*
-import com.rutamall.nucleo.ui.*
-import com.rutamall.nucleo.ui.comun.*
-import com.rutamall.nucleo.ui.mapa.*
+import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.config.Funcion
+import com.rutamall.nucleo.datos.Categoria
+import com.rutamall.nucleo.datos.CierreAnual
+import com.rutamall.nucleo.datos.Local
+import com.rutamall.nucleo.datos.Mall
+import com.rutamall.nucleo.datos.Promo
+import com.rutamall.nucleo.datos.Resumen
+import com.rutamall.nucleo.datos.ResumenMall
+import com.rutamall.nucleo.datos.apertura
+import com.rutamall.nucleo.pantallas.local.abrir
+import com.rutamall.nucleo.pantallas.ofertas.TarjetaPromo
+import com.rutamall.nucleo.pantallas.ruta.icono
+import com.rutamall.nucleo.puntos.Puntos
+import com.rutamall.nucleo.puntos.ReglaPuntos
+import com.rutamall.nucleo.puntos.miles
+import com.rutamall.nucleo.ui.PedidoMapa
+import com.rutamall.nucleo.ui.comun.Cabecera
+import com.rutamall.nucleo.ui.comun.CajaBuscar
+import com.rutamall.nucleo.ui.comun.FilaLocal
+import com.rutamall.nucleo.ui.comun.Redondel
+import com.rutamall.nucleo.ui.comun.Seccion
+import com.rutamall.nucleo.ui.comun.colorServicio
+import com.rutamall.nucleo.ui.comun.icono
+import com.rutamall.nucleo.ui.comun.iconoServicio
+import com.rutamall.nucleo.ui.comun.letraGrande
+import com.rutamall.nucleo.ui.comun.resumen
+import com.rutamall.nucleo.ui.comun.tinte
+import com.rutamall.nucleo.ui.modelo
+import com.rutamall.nucleo.ui.ofertas
 import com.rutamall.nucleo.ui.pestana
-import com.rutamall.nucleo.ui.tema.*
-import java.time.LocalTime
+import com.rutamall.nucleo.ui.resumenes
+import com.rutamall.nucleo.ui.tema.Tono
+import java.time.ZonedDateTime
+import kotlin.math.min
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+
+@Composable
+fun PantallaInicio(z: Piezas, nav: NavHostController) {
+    val m = modelo { InicioModelo(z) }
+    val ab by m.abierto.collectAsStateWithLifecycle()
+    val config by z.config.valor.collectAsStateWithLifecycle()
+    val funciones by z.funciones.collectAsStateWithLifecycle()
+    val ofertas by m.ofertas.collectAsStateWithLifecycle()
+    val favoritos by m.favoritos.collectAsStateWithLifecycle()
+    val recientes by m.recientes.collectAsStateWithLifecycle()
+    val cierres by m.cierres.collectAsStateWithLifecycle()
+    val res by m.resumenes.collectAsStateWithLifecycle()
+    var eligeMall by rememberSaveable { mutableStateOf(false) }
+    val mall = ab?.mall
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
+        item { CabeceraInicio(z, mall, "buscador" in config.inicio, { eligeMall = true }) { nav.navigate("buscar") } }
+        if (Funcion.PUNTOS in funciones)
+            cierres.firstOrNull()?.let { c ->
+                item {
+                    AvisoCierre(c, z.config.actual.puntos, { m.cierreVisto(c) }) {
+                        m.cierreVisto(c)
+                        nav.navigate("puntos")
+                    }
+                }
+            }
+        // los dueños deciden el orden desde la configuración; lo que no conozca esta versión se ignora
+        for (s in config.inicio) when (s) {
+            "atajos" -> item { Atajos(z, mall, nav) }
+            "ofertas" ->
+                if (Funcion.PROMOS in funciones && mall != null && ofertas.isNotEmpty()) {
+                    item { Seccion("Ofertas", accion = "Ver todas") { nav.pestana("ofertas") } }
+                    item { CarruselOfertas(ofertas, nav) }
+                }
+            "categorias" ->
+                if (mall != null) {
+                    item { Seccion("¿Qué buscas?") }
+                    item {
+                        Categorias(mall) {
+                            z.puente.categoria = it
+                            nav.navigate("buscar")
+                        }
+                    }
+                }
+            "favoritos" -> lista("Tus favoritos", "f", favoritos, mall, res, funciones, nav)
+            "recientes" ->
+                lista("Vistos hace poco", "r", recientes.filter { it !in favoritos }, mall, res, funciones, nav)
+        }
+    }
+    if (eligeMall) HojaMalls(z) { eligeMall = false }
+}
+
+private fun LazyListScope.lista(
+    titulo: String,
+    clave: String,
+    l: List<Local>,
+    mall: Mall?,
+    res: Map<String, Resumen>,
+    funciones: Set<Funcion>,
+    nav: NavHostController,
+) {
+    if (l.isEmpty()) return
+    item { Seccion(titulo) }
+    items(l, key = { clave + it.id }) {
+        val r = res[it.id].takeIf { Funcion.RESENAS in funciones }
+        FilaLocal(it, mall, resumen = r, alTocar = { nav.navigate("local/${it.id}") })
+    }
+}
+
+@Composable
+private fun CabeceraInicio(z: Piezas, mall: Mall?, conBuscador: Boolean, elegir: () -> Unit, buscar: () -> Unit) =
+    Cabecera {
+        Surface(
+            elegir,
+            Modifier.padding(start = 20.dp, end = 72.dp, top = 14.dp).testTag("elegir-mall"),
+            shape = RoundedCornerShape(16.dp),
+            color = Tono.Sol,
+            contentColor = Tono.Tinta,
+        ) {
+            Row(
+                Modifier.padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp).heightIn(min = 40.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f, false)) {
+                    Text(mall?.name ?: "Abriendo el mapa…", style = MaterialTheme.typography.titleMedium)
+                    apertura(mall?.hours.orEmpty(), ZonedDateTime.now(z.reloj))?.let {
+                        Text(it.texto, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                Icon(Icons.Rounded.ExpandMore, "Cambiar de mall", Modifier.padding(start = 6.dp))
+            }
+        }
+        Text(
+            "¿A dónde\nquieres ir?",
+            Modifier.padding(horizontal = 20.dp).padding(top = 20.dp).semantics { heading() },
+            style = MaterialTheme.typography.displayMedium,
+        )
+        if (conBuscador)
+            CajaBuscar(
+                "Busca una tienda o un producto",
+                Color.White,
+                Tono.Tinta,
+                Modifier.padding(horizontal = 20.dp).padding(top = 18.dp).testTag("buscar"),
+                buscar,
+            )
+        Spacer(Modifier.height(24.dp))
+    }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PantallaInicio(e: Estado, nav: NavHostController) {
-    val u by e.usuario.collectAsStateWithLifecycle()
-    val man by e.manifiesto.collectAsStateWithLifecycle()
-    val ab by e.abierto.collectAsStateWithLifecycle()
-    val prefs by e.prefs.collectAsStateWithLifecycle()
-    val puntos by e.puntos.collectAsStateWithLifecycle()
-    val promos by e.promos.collectAsStateWithLifecycle()
-    val res by e.resumenes.collectAsStateWithLifecycle()
-    val favs by e.favoritos.collectAsStateWithLifecycle()
-    val cierres by e.cierres.collectAsStateWithLifecycle()
-    val mall = ab?.mall
-    val id = prefs.mallId ?: "albrook"
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
-        item {
-            Column(
-                Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp))
-                    .background(Tono.Tinta)
-                    .mola()
-                    .statusBarsPadding()
-                    .padding(top = 16.dp, bottom = 22.dp)
-            ) {
-                val h = LocalTime.now(ZONA_PANAMA).hour
-                val saludo = if (h < 12) "Buenos días" else if (h < 18) "Buenas tardes" else "Buenas noches"
-                Text(
-                    "$saludo, ${u?.usuario.orEmpty()}",
-                    Modifier.padding(horizontal = 20.dp),
-                    color = Color(0xFFD5DEFA),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(
-                    "¿A qué local\nquieres llegar?",
-                    Modifier.padding(horizontal = 20.dp).semantics { heading() },
-                    color = Color.White,
-                    style = MaterialTheme.typography.displaySmall,
-                )
-                Surface(
-                    { nav.navigate("buscar") },
-                    Modifier.padding(horizontal = 20.dp).padding(top = 18.dp).fillMaxWidth().testTag("buscar"),
-                    shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
-                    contentColor = Tono.Tinta,
-                ) {
-                    Row(
-                        Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Rounded.Search, null, tint = Tono.Cobalto)
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            "Busca en ${mall?.short ?: "el mall"}",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = Color(0xFF4A5878),
-                        )
-                    }
-                }
-                LazyRow(
-                    Modifier.padding(top = 16.dp),
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(man.malls, key = { it.id }) { m ->
-                        val on = m.id == id
-                        Surface(
-                            { e.abrirMall(m.id) },
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (on) Tono.Sol else Tono.Tinta2,
-                            contentColor = if (on) Tono.Tinta else Color.White,
-                            modifier =
-                                Modifier.semantics {
-                                    selected = on
-                                    role = Role.Tab
-                                },
-                        ) {
-                            Column(Modifier.padding(horizontal = 15.dp, vertical = 9.dp)) {
-                                Text(m.short, style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    "${m.stores} locales",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (on) Tono.Tinta.copy(alpha = .78f) else Color(0xFFBCC8EC),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        cierres.firstOrNull()?.let { c ->
-            item {
-                Surface(
-                    Modifier.padding(horizontal = 20.dp).padding(top = 18.dp).fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    color = Tono.Turquesa,
-                    contentColor = Tono.Tinta,
-                ) {
-                    Column(Modifier.padding(18.dp)) {
-                        Text("Tus puntos de ${c.anio} ahora son cupones", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            "Cerraste el año con ${miles(c.sobrante)} puntos: " +
-                                Puntos.cupones(c.sobrante, e.regla).joinToString(" + ") { "${it.porcentaje} %" } +
-                                " de descuento. " +
-                                "Úsalos antes del 30 de abril.",
-                            Modifier.padding(top = 4.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
-                                {
-                                    e.cierreVisto(c)
-                                    nav.pestana("puntos")
-                                },
-                                colors = ButtonDefaults.buttonColors(Tono.Tinta, Color.White),
-                            ) {
-                                Text("Ver mis cupones")
-                            }
-                            TextButton(
-                                { e.cierreVisto(c) },
-                                colors = ButtonDefaults.textButtonColors(contentColor = Tono.Tinta),
-                            ) {
-                                Text("Entendido")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        mall?.let { m ->
-            item {
-                Row(
-                    Modifier.padding(start = 20.dp, end = 12.dp, top = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(m.name, style = MaterialTheme.typography.headlineMedium)
-                        apertura(m.hours)?.let {
-                            Text(
-                                it.texto,
-                                style = MaterialTheme.typography.labelMedium,
-                                color =
-                                    if (it.abierto) MaterialTheme.colorScheme.tertiary
-                                    else MaterialTheme.colorScheme.secondary,
-                            )
-                        }
-                    }
-                    val ctx = LocalContext.current
-                    FilledTonalButton({ comoLlegarAlMall(ctx, m) }) {
-                        Icon(Icons.Rounded.DirectionsCar, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Ir al mall")
-                    }
-                }
-            }
-        }
-        item {
-            Row(
-                Modifier.fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                fun ver(s: String) {
-                    e.servicioPedido = s
-                    e.categoriaPedida = null
+private fun Atajos(z: Piezas, mall: Mall?, nav: NavHostController) {
+    val servicios = listOf("wc" to "Baños", "atm" to "Cajeros", "elevator" to "Elevadores")
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 18.dp),
+        maxItemsInEachRow = if (letraGrande()) 2 else 4,
+    ) {
+        servicios
+            .filter { (k, _) -> mall == null || mall.servicios.any { it.kind == k } }
+            .forEach { (k, t) ->
+                Atajo(t, iconoServicio(k), colorServicio(k)) {
+                    z.puente.mapa = PedidoMapa(servicio = k)
                     nav.pestana("mapa")
                 }
-                Atajo("Baños", Icons.Rounded.Wc, colorServicio("wc")) { ver("wc") }
-                Atajo("Cajeros", Icons.Rounded.LocalAtm, colorServicio("atm")) { ver("atm") }
-                Atajo("Elevador", Icons.Rounded.Elevator, colorServicio("elevator")) { ver("elevator") }
-                Atajo("Comer", Icons.Rounded.Restaurant, Tono.CoralOscuro) {
-                    e.categoriaPedida = Categoria.COMIDA
-                    e.servicioPedido = null
-                    nav.pestana("mapa")
-                }
-                Atajo("Salidas", Icons.Rounded.MeetingRoom, colorServicio("exit")) { ver("exit") }
-                if (e.lugarAuto() != null)
-                    Atajo("Mi auto", Icons.Rounded.DirectionsCar, Tono.Tinta2) { nav.navigate("ruta/auto") }
             }
+        Atajo("Mi auto", Icons.Rounded.DirectionsCar, Tono.TurquesaOscuro) { nav.navigate("auto") }
+    }
+}
+
+@Composable
+private fun RowScope.Atajo(t: String, i: ImageVector, c: Color, f: () -> Unit) =
+    Column(
+        Modifier.weight(1f)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = f)
+            .padding(vertical = 6.dp, horizontal = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Redondel(i, c, 58.dp)
+        Text(t, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+    }
+
+@Composable
+private fun CarruselOfertas(l: List<Pair<Promo, Local>>, nav: NavHostController) =
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(l.take(8), key = { it.first.id }) { (p, s) ->
+            TarjetaPromo(p, s, null, Modifier.width(258.dp)) { nav.navigate("local/${s.id}") }
         }
-        item {
-            Surface(
-                { nav.pestana("puntos") },
-                Modifier.padding(horizontal = 20.dp).padding(top = 18.dp).fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                color = Tono.Sol,
-                contentColor = Tono.Tinta,
-            ) {
+    }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Categorias(mall: Mall, elegir: (Categoria) -> Unit) {
+    val hay = remember(mall) { mall.locales.groupingBy { it.categoria }.eachCount() }
+    val orden = remember(hay) { hay.keys.sortedByDescending { hay[it] } }
+    var todas by rememberSaveable { mutableStateOf(false) }
+    FlowRow(
+        Modifier.padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        (if (todas) orden else orden.take(8)).forEach { c ->
+            Surface({ elegir(c) }, shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface) {
                 Row(
-                    Modifier.mola(listOf(Tono.Coral, Tono.Tinta, Tono.Turquesa), 5.dp, .9f).padding(18.dp),
+                    Modifier.padding(start = 6.dp, end = 13.dp, top = 6.dp, bottom = 6.dp).heightIn(min = 36.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("${miles(contando(puntos))} puntos", style = MaterialTheme.typography.headlineMedium)
-                        Text(
-                            if (puntos >= e.regla.puntosPorDolarDescuento)
-                                "Valen ${dolares(Puntos.descuentoCentavos(puntos, e.regla))} de descuento"
-                            else "Cada dólar que compras suma ${miles(e.regla.puntosPorDolar.toLong())}",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        Button(
-                            { nav.navigate("factura") },
-                            Modifier.padding(top = 10.dp),
-                            colors = ButtonDefaults.buttonColors(Tono.Tinta, Color.White),
-                        ) {
-                            Icon(Icons.Rounded.PhotoCamera, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Registrar factura")
-                        }
-                    }
+                    Redondel(c.icono, c.tinte, 32.dp)
+                    Text(c.titulo, Modifier.weight(1f, false), style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "${hay[c]}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
-        val aqui = promos.filter { it.mallId == mall?.id && it.hasta > System.currentTimeMillis() }
-        if (mall != null && aqui.isNotEmpty()) {
-            item { Seccion("Promociones en ${mall.short}", accion = "Ver todas") { nav.pestana("promos") } }
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(aqui.take(8), key = { it.id }) { p ->
-                        mall.porId[p.localId]?.let { l ->
-                            TarjetaPromo(p, l, null, Modifier.width(258.dp)) { nav.navigate("local/${l.id}") }
-                        }
-                    }
+        if (!todas && orden.size > 8) TextButton({ todas = true }, Modifier.heightIn(min = 48.dp)) { Text("Ver todas") }
+    }
+}
+
+@Composable
+private fun AvisoCierre(c: CierreAnual, regla: ReglaPuntos, entendido: () -> Unit, verCupones: () -> Unit) =
+    Surface(
+        Modifier.padding(horizontal = 20.dp).padding(top = 18.dp).fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = Tono.Turquesa,
+        contentColor = Tono.Tinta,
+    ) {
+        val cupones = Puntos.cupones(c.sobrante, regla).joinToString(" + ") { "${it.porcentaje} %" }
+        Column(Modifier.padding(18.dp)) {
+            Text("Tus puntos de ${c.anio} ahora son cupones", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "Cerraste el año con ${miles(c.sobrante)} puntos: $cupones de descuento. Úsalos antes del 30 de abril.",
+                Modifier.padding(top = 4.dp),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(verCupones, colors = ButtonDefaults.buttonColors(Tono.Tinta, Color.White)) {
+                    Text("Ver mis cupones")
+                }
+                TextButton(entendido, colors = ButtonDefaults.textButtonColors(contentColor = Tono.Tinta)) {
+                    Text("Entendido")
                 }
             }
         }
-        if (mall != null) {
-            item { Seccion("Explora por categoría") }
+    }
+
+/** Cambiar de mall, o pedirle a otra app de mapas el camino en auto. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HojaMalls(z: Piezas, cerrar: () -> Unit) {
+    val man by z.mapas.manifiesto.collectAsStateWithLifecycle()
+    val prefs by z.ajustes.valor.collectAsStateWithLifecycle()
+    val ctx = LocalContext.current
+    ModalBottomSheet(cerrar, sheetState = rememberModalBottomSheetState(true)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
             item {
-                val hay = mall.locales.groupingBy { it.categoria }.eachCount()
-                FlowRow(
-                    Modifier.padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Categoria.entries
-                        .filter { it in hay }
-                        .sortedByDescending { hay[it] }
-                        .forEach { c ->
-                            Surface(
-                                {
-                                    e.categoriaPedida = c
-                                    nav.navigate("buscar")
-                                },
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surface,
-                            ) {
-                                Row(
-                                    Modifier.padding(start = 6.dp, end = 13.dp, top = 6.dp, bottom = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(9.dp),
-                                ) {
-                                    Redondel(c.icono, c.tinte, 32.dp)
-                                    Text(c.titulo, style = MaterialTheme.typography.labelLarge)
-                                    Text(
-                                        "${hay[c]}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
+                Text(
+                    "Elige el mall",
+                    Modifier.padding(start = 24.dp, bottom = 8.dp).semantics { heading() },
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+            }
+            items(man.malls, key = { it.id }) { m ->
+                TarjetaMall(
+                    m,
+                    m.id == prefs.mallId,
+                    fin = {
+                        IconButton({
+                            if (!llegarEnAuto(ctx, m)) z.puente.avisa("No hay una app de mapas para llegar en auto.")
+                        }) {
+                            Icon(Icons.Rounded.DirectionsCar, "Llegar en auto a ${m.name}")
                         }
-                }
-            }
-            val mios = favs.mapNotNull { mall.porId[it.localId] }
-            if (mios.isNotEmpty()) {
-                item { Seccion("Tus favoritos") }
-                items(mios, key = { "f" + it.id }) {
-                    FilaLocal(it, mall, resumen = res[it.id], alTocar = { nav.navigate("local/${it.id}") })
-                }
-            }
-            val rec = prefs.recientes.mapNotNull { mall.porId[it] }.take(5)
-            if (rec.isNotEmpty()) {
-                item { Seccion("Vistos hace poco") }
-                items(rec, key = { "r" + it.id }) {
-                    FilaLocal(it, mall, resumen = res[it.id], alTocar = { nav.navigate("local/${it.id}") })
+                    },
+                ) {
+                    z.malls.abrir(m.id)
+                    cerrar()
                 }
             }
         }
     }
 }
 
-@Composable
-private fun Atajo(t: String, i: androidx.compose.ui.graphics.vector.ImageVector, c: Color, f: () -> Unit) =
-    Column(
-        Modifier.clip(RoundedCornerShape(16.dp))
-            .clickable(role = Role.Button, onClick = f)
-            .padding(4.dp)
-            .widthIn(min = 62.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Redondel(i, c, 54.dp)
-        Text(t, style = MaterialTheme.typography.labelMedium)
-    }
-
-fun comoLlegarAlMall(ctx: android.content.Context, m: Mall) {
-    val g = android.net.Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${m.lat0},${m.lon0}")
-    val elegir =
-        android.content.Intent.createChooser(
-            android.content.Intent(
-                android.content.Intent.ACTION_VIEW,
-                android.net.Uri.parse(
-                    "geo:${m.lat0},${m.lon0}?q=${m.lat0},${m.lon0}(${android.net.Uri.encode(m.name)})"
-                ),
-            ),
-            "Ir a ${m.name}",
+/** Devuelve falso si el teléfono no tiene con qué abrir el camino. */
+private fun llegarEnAuto(ctx: Context, m: ResumenMall): Boolean {
+    val punto = "${m.lat},${m.lon}"
+    val opciones =
+        listOf(
+            "geo:$punto?q=$punto(${Uri.encode(m.name)})",
+            "https://www.google.com/maps/dir/?api=1&destination=$punto",
         )
-    runCatching { ctx.startActivity(elegir) }
-        .recoverCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, g)) }
+    return opciones.any { u ->
+        try {
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, u.toUri()))
+            true
+        } catch (e: ActivityNotFoundException) {
+            Log.i("Inicio", "Sin app para $u", e)
+            false
+        }
+    }
 }

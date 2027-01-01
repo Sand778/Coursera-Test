@@ -1,49 +1,34 @@
 package com.rutamall.nucleo.pantallas.mapa
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.selection.*
-import androidx.compose.foundation.shape.*
-import androidx.compose.foundation.text.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.*
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.*
-import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.input.*
-import androidx.compose.ui.text.style.*
-import androidx.compose.ui.unit.*
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.rutamall.nucleo.datos.*
-import com.rutamall.nucleo.pantallas.comercio.*
-import com.rutamall.nucleo.pantallas.cuenta.*
-import com.rutamall.nucleo.pantallas.inicio.*
-import com.rutamall.nucleo.pantallas.local.*
-import com.rutamall.nucleo.pantallas.ofertas.*
-import com.rutamall.nucleo.pantallas.ruta.*
-import com.rutamall.nucleo.puntos.*
-import com.rutamall.nucleo.rutas.*
-import com.rutamall.nucleo.ui.*
-import com.rutamall.nucleo.ui.comun.*
-import com.rutamall.nucleo.ui.mapa.*
-import com.rutamall.nucleo.ui.tema.*
+import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.datos.Punto
+import com.rutamall.nucleo.pantallas.local.opiniones
+import com.rutamall.nucleo.ui.comun.BotonSol
+import com.rutamall.nucleo.ui.comun.Encabezado
+import com.rutamall.nucleo.ui.mapa.Camara
+import com.rutamall.nucleo.ui.mapa.Marca
+import com.rutamall.nucleo.ui.mapa.Plano
+import com.rutamall.nucleo.ui.mapa.SelectorPiso
+import kotlinx.coroutines.launch
 
 /** La persona toca el lugar real del local y su mapa se corrige. */
 @Composable
-fun PantallaCorregir(e: Estado, nav: NavHostController, id: String) {
-    val ab by e.abierto.collectAsStateWithLifecycle()
+fun PantallaCorregir(z: Piezas, nav: NavHostController, id: String) {
+    val ab by z.malls.abierto.collectAsStateWithLifecycle()
     val a = ab ?: return
     val l = a.mall.porId[id] ?: return
     var piso by rememberSaveable { mutableIntStateOf(l.piso) }
@@ -63,7 +48,7 @@ fun PantallaCorregir(e: Estado, nav: NavHostController, id: String) {
         }
     }
     Column(Modifier.fillMaxSize()) {
-        Encabezado("Corregir ${l.name}", { nav.popBackStack() })
+        Encabezado("¿Dónde está ${l.name}?", { nav.popBackStack() })
         Box(Modifier.weight(1f)) {
             Plano(
                 a.mall,
@@ -96,7 +81,11 @@ fun PantallaCorregir(e: Estado, nav: NavHostController, id: String) {
                     Icons.Rounded.Check,
                     Modifier.align(Alignment.BottomCenter).padding(16.dp).navigationBarsPadding().fillMaxWidth(),
                 ) {
-                    e.corregir(l, piso, q) { nav.popBackStack() }
+                    z.alcance.launch {
+                        z.opiniones.corregir(l, a.mall.id, piso, q)
+                        z.puente.avisa("Gracias. Movimos ${l.name} en tu mapa.")
+                    }
+                    nav.popBackStack()
                 }
             }
         }

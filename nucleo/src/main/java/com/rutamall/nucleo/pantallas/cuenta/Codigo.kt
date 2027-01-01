@@ -1,52 +1,38 @@
 package com.rutamall.nucleo.pantallas.cuenta
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.selection.*
-import androidx.compose.foundation.shape.*
-import androidx.compose.foundation.text.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.*
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.*
-import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.input.*
-import androidx.compose.ui.text.style.*
-import androidx.compose.ui.unit.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.rutamall.nucleo.datos.*
-import com.rutamall.nucleo.pantallas.comercio.*
-import com.rutamall.nucleo.pantallas.inicio.*
-import com.rutamall.nucleo.pantallas.local.*
-import com.rutamall.nucleo.pantallas.mapa.*
-import com.rutamall.nucleo.pantallas.ofertas.*
-import com.rutamall.nucleo.pantallas.ruta.*
-import com.rutamall.nucleo.puntos.*
-import com.rutamall.nucleo.rutas.*
-import com.rutamall.nucleo.ui.*
-import com.rutamall.nucleo.ui.comun.*
-import com.rutamall.nucleo.ui.mapa.*
-import com.rutamall.nucleo.ui.tema.*
-import java.time.*
-import kotlinx.coroutines.*
+import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.ui.comun.codigoQr
+import com.rutamall.nucleo.ui.comun.mola
+import com.rutamall.nucleo.ui.tema.Tono
+import kotlinx.coroutines.delay
 
 @Composable
-fun PantallaCodigo(e: Estado, nav: NavHostController, id: String) {
-    val c by remember(id) { e.z.db.q().canje(id) }.collectAsStateWithLifecycle(null)
-    var t by remember { mutableLongStateOf(System.currentTimeMillis()) }
+fun PantallaCodigo(z: Piezas, nav: NavHostController, id: String) {
+    val c by remember(id) { z.db.q().canje(id) }.collectAsStateWithLifecycle(null)
+    var t by remember { mutableLongStateOf(z.reloj.millis()) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(1000)
-            t = System.currentTimeMillis()
+            t = z.reloj.millis()
         }
     }
     val k = c
@@ -91,15 +77,16 @@ fun PantallaCodigo(e: Estado, nav: NavHostController, id: String) {
                         )
                     }
                 }
+                val resta =
+                    if (queda >= 3600) "${queda / 3600} h ${queda % 3600 / 60} min"
+                    else "%d:%02d".format(queda / 60, queda % 60)
                 Text(
-                    if (!vale)
-                        (if (k.usadoEn.isNotEmpty()) "Se usó en ${k.usadoEn}."
-                        else "Los puntos sin usar vuelven a tu saldo.")
-                    else
-                        "Muéstralo en caja antes de pagar. Vence en " +
-                            (if (queda >= 3600) "${queda / 3600} h ${queda % 3600 / 60} min"
-                            else "%d:%02d".format(queda / 60, queda % 60)) +
-                            ".",
+                    when {
+                        vale -> "Muéstralo en caja antes de pagar. Vence en $resta."
+                        k.usadoEn.isNotEmpty() -> "Se usó en ${k.usadoEn}."
+                        k.tipo == "PUNTOS" -> "Los puntos sin usar vuelven a tu saldo."
+                        else -> "Puedes crear otro mientras siga vigente."
+                    },
                     color = Color(0xFFD5DEFA),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,

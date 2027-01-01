@@ -1,318 +1,261 @@
 package com.rutamall.nucleo.pantallas.mapa
 
-import android.Manifest
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.*
-import androidx.compose.foundation.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.selection.*
-import androidx.compose.foundation.shape.*
-import androidx.compose.foundation.text.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.*
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.LocationSearching
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.ZoomOutMap
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.*
-import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.input.*
-import androidx.compose.ui.text.style.*
-import androidx.compose.ui.unit.*
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavHostController
-import com.rutamall.nucleo.datos.*
-import com.rutamall.nucleo.pantallas.comercio.*
-import com.rutamall.nucleo.pantallas.cuenta.*
-import com.rutamall.nucleo.pantallas.inicio.*
-import com.rutamall.nucleo.pantallas.local.*
-import com.rutamall.nucleo.pantallas.ofertas.*
-import com.rutamall.nucleo.pantallas.ruta.*
-import com.rutamall.nucleo.puntos.*
-import com.rutamall.nucleo.rutas.*
-import com.rutamall.nucleo.ui.*
-import com.rutamall.nucleo.ui.comun.*
-import com.rutamall.nucleo.ui.mapa.*
-import com.rutamall.nucleo.ui.tema.*
+import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.config.Funcion
+import com.rutamall.nucleo.datos.Categoria
+import com.rutamall.nucleo.datos.Local
+import com.rutamall.nucleo.datos.Mall
+import com.rutamall.nucleo.datos.MallAbierto
+import com.rutamall.nucleo.datos.Punto
+import com.rutamall.nucleo.pantallas.ruta.icono
+import com.rutamall.nucleo.rutas.Gps
+import com.rutamall.nucleo.rutas.PERMISOS_GPS
+import com.rutamall.nucleo.ui.comun.BotonBorde
+import com.rutamall.nucleo.ui.comun.BotonSol
+import com.rutamall.nucleo.ui.comun.CajaBuscar
+import com.rutamall.nucleo.ui.comun.FilaLocal
+import com.rutamall.nucleo.ui.comun.icono
+import com.rutamall.nucleo.ui.comun.iconoServicio
+import com.rutamall.nucleo.ui.comun.resumen
+import com.rutamall.nucleo.ui.mapa.BotonMapa
+import com.rutamall.nucleo.ui.mapa.Camara
+import com.rutamall.nucleo.ui.mapa.Marca
+import com.rutamall.nucleo.ui.mapa.Plano
+import com.rutamall.nucleo.ui.mapa.SelectorPiso
+import com.rutamall.nucleo.ui.mapa.Yo
+import com.rutamall.nucleo.ui.mapa.esquinas
+import com.rutamall.nucleo.ui.modelo
+import com.rutamall.nucleo.ui.ofertas
+import com.rutamall.nucleo.ui.resumenes
+import com.rutamall.nucleo.ui.tema.LocalColoresMapa
+import com.rutamall.nucleo.ui.tema.Tono
+import kotlin.math.max
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-@Composable
-fun PantallaMapa(e: Estado, nav: NavHostController) {
-    val ab by e.abierto.collectAsStateWithLifecycle()
-    val a = ab ?: return Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-    val m = a.mall
-    val promos by e.promos.collectAsStateWithLifecycle()
-    val res by e.resumenes.collectAsStateWithLifecycle()
-    val prefs by e.prefs.collectAsStateWithLifecycle()
-    val alcance = rememberCoroutineScope()
-    val den = LocalDensity.current
-    var piso by rememberSaveable(m.id) { mutableIntStateOf(m.pisos.first { it.id >= 1 }.id) }
-    var elegido by rememberSaveable(m.id) { mutableStateOf<String?>(null) }
-    var servicio by remember { mutableStateOf<String?>(null) }
-    var cat by remember { mutableStateOf<Categoria?>(null) }
-    var guardaAuto by remember { mutableStateOf(false) }
-    val cam =
-        remember(m.id) { Camara() }
-            .apply {
-                margenArriba = with(den) { 150.dp.toPx() }
-                margenAbajo = with(den) { 24.dp.toPx() }
-                margenDerecha = with(den) { 62.dp.toPx() }
-            }
-    var gps by remember { mutableStateOf<Gps?>(null) }
-    var siguiendo by remember { mutableStateOf(false) }
-    var conPermiso by remember { mutableStateOf(e.z.ubicacion.permisoGps()) }
-    val pedir =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            conPermiso = e.z.ubicacion.permisoGps()
-            if (!conPermiso) e.avisa("Sin permiso de ubicación. Puedes elegir a mano dónde estás.")
-        }
-    var rumbo by remember { mutableStateOf<Double?>(null) }
-    LaunchedEffect(conPermiso, siguiendo) {
-        if (conPermiso && siguiendo) launch { e.z.ubicacion.gps().collect { gps = it } }
-        if (siguiendo) launch { e.z.ubicacion.rumbo().collect { rumbo = it } }
-    }
-    LaunchedEffect(e.servicioPedido, e.categoriaPedida, e.localPedido, m.id) {
-        e.servicioPedido?.let {
-            servicio = it
-            cat = null
-            elegido = null
-            if (m.servicios.none { s -> s.kind == it && s.piso == piso })
-                m.servicios.firstOrNull { s -> s.kind == it }?.let { s -> piso = s.piso }
-            e.servicioPedido = null
-        }
-        e.categoriaPedida?.let {
-            cat = it
-            servicio = null
-            elegido = null
-            if (m.locales.none { l -> l.categoria == it && l.piso == piso })
-                m.locales.firstOrNull { l -> l.categoria == it }?.let { l -> piso = l.piso }
-            e.categoriaPedida = null
-        }
-        e.localPedido?.let { id ->
-            m.porId[id]?.let { l ->
-                piso = l.piso
-                elegido = id
-                cat = null
-                servicio = null
-            }
-            e.localPedido = null
-        }
-    }
-    LaunchedEffect(m.id, piso, cam.tam) {
-        if (cam.tam != Size.Zero && elegido == null) {
-            if (cam.lista) cam.vuelaA(esquinas(m.piso(piso)), 24f) else cam.encuadra(esquinas(m.piso(piso)), 24f)
-        }
-    }
-    LaunchedEffect(elegido, cam.tam) {
-        m.porId[elegido ?: return@LaunchedEffect]?.let { l ->
-            if (cam.tam != Size.Zero) cam.vuelaA(l.x, l.y, maxOf(cam.zoom, 6.5))
-        }
-    }
-    val yo = gps?.let {
-        val p = m.aMetros(it.lat, it.lon)
-        Yo(piso, p.x, p.y, rumbo, it.error)
-    }
-    LaunchedEffect(gps, siguiendo) {
-        val y = yo ?: return@LaunchedEffect
-        if (siguiendo) {
-            if (a.rutas.distancia(Punto(y.x, y.y), piso) < 180) cam.vuelaA(y.x, y.y, maxOf(cam.zoom, 4.0))
-            else {
-                siguiendo = false
-                e.avisa("Estás fuera de ${m.name}. Toca “Ir al mall” en Inicio para llegar.")
-            }
-        }
-    }
+private val FILTROS =
+    listOf(
+        "wc" to "Baños",
+        "atm" to "Cajeros",
+        "elevator" to "Elevadores",
+        "escalator" to "Escaleras",
+        "exit" to "Entradas",
+    )
 
+@Composable
+fun PantallaMapa(z: Piezas, nav: NavHostController) {
+    val m = modelo { MapaModelo(z) }
+    val ab by m.abierto.collectAsStateWithLifecycle()
+    val a = ab
+    if (a == null) Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() } else Mapa(z, m, a, nav)
+}
+
+@Composable
+private fun Mapa(z: Piezas, m: MapaModelo, a: MallAbierto, nav: NavHostController) {
+    val mall = a.mall
+    val piso = m.piso(mall)
+    val prefs by z.ajustes.valor.collectAsStateWithLifecycle()
+    val ofertas by m.conOferta.collectAsStateWithLifecycle()
+    val alcance = rememberCoroutineScope()
+    val cam = remember(mall.id) { Camara() }
+    with(LocalDensity.current) {
+        cam.margenArriba = 150.dp.toPx()
+        cam.margenAbajo = 24.dp.toPx()
+        cam.margenDerecha = 62.dp.toPx()
+    }
+    val yo = rememberMiPosicion(z)
+    LaunchedEffect(z.puente.mapa, mall.id) {
+        z.puente.mapa?.let { m.atender(mall, it) }
+        z.puente.mapa = null
+    }
+    LaunchedEffect(mall.id, piso, cam.tam) {
+        if (cam.tam == Size.Zero || m.elegido != null) return@LaunchedEffect
+        val todo = esquinas(mall.piso(piso))
+        if (cam.lista) cam.vuelaA(todo, 24f) else cam.encuadra(todo, 24f)
+    }
+    LaunchedEffect(m.elegido, cam.tam) {
+        val l = mall.porId[m.elegido] ?: return@LaunchedEffect
+        if (cam.tam != Size.Zero) cam.vuelaA(l.x, l.y, maxOf(cam.zoom, 6.5))
+    }
+    val aqui = yo.en(mall, piso)
+    LaunchedEffect(yo.gps, yo.siguiendo) {
+        if (aqui == null || !yo.siguiendo) return@LaunchedEffect
+        if (a.rutas.distancia(Punto(aqui.x, aqui.y), piso) < 180) cam.vuelaA(aqui.x, aqui.y, maxOf(cam.zoom, 4.0))
+        else {
+            yo.siguiendo = false
+            z.puente.avisa("Estás fuera de ${mall.name}.")
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         Plano(
-            m,
+            mall,
             piso,
             cam,
-            elegido = elegido,
-            filtro = cat,
-            servicio = servicio,
-            promos = promos.filter { it.mallId == m.id }.map { it.localId }.toSet(),
-            yo = yo.takeIf { siguiendo || gps != null },
+            elegido = m.elegido,
+            filtro = m.categoria,
+            servicio = m.servicio,
+            promos = ofertas,
+            yo = aqui,
             marcas =
                 listOfNotNull(
-                    prefs.estacionado?.takeIf { it.mallId == m.id }?.let { Marca(it.piso, it.x, it.y, "auto") }
+                    prefs.estacionado?.takeIf { it.mallId == mall.id }?.let { Marca(it.piso, it.x, it.y, "auto") }
                 ),
-            alMover = { siguiendo = false },
-            alTocarServicio = {
-                servicio = it.kind
-                elegido = null
-            },
+            alMover = { yo.siguiendo = false },
+            alTocarServicio = { m.verServicio(mall, it.kind) },
         ) {
-            elegido = it?.id
+            m.elegir(it?.id)
         }
-        Column(
-            Modifier.fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            LocalColoresMapa.current.fondo,
-                            LocalColoresMapa.current.fondo.copy(alpha = .85f),
-                            Color.Transparent,
-                        )
-                    )
-                )
-                .statusBarsPadding()
-        ) {
-            Surface(
-                { nav.navigate("buscar") },
-                Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp).fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 5.dp,
-            ) {
-                Row(
-                    Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        "Busca en ${m.name}",
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(
-                    listOf(
-                            "wc" to "Baños",
-                            "elevator" to "Elevadores",
-                            "escalator" to "Escaleras",
-                            "atm" to "Cajeros",
-                            "exit" to "Entradas",
-                        )
-                        .filter { k -> m.servicios.any { it.kind == k.first } }
-                ) { (k, t) ->
-                    ChipMapa(t, iconoServicio(k), servicio == k) {
-                        servicio = if (servicio == k) null else k
-                        cat = null
-                        elegido = null
-                    }
-                }
-                items(Categoria.entries.filter { c -> m.locales.any { it.categoria == c } }) { c ->
-                    ChipMapa(c.titulo, c.icono, cat == c) {
-                        cat = if (cat == c) null else c
-                        servicio = null
-                        elegido = null
-                    }
-                }
-            }
-        }
+        BarraMapa(m, mall) { nav.navigate("buscar") }
         Column(
             Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            SelectorPiso(m, piso) {
-                elegido = null
-                piso = it
-            }
+            SelectorPiso(mall, piso) { m.verPiso(mall, it) }
             BotonMapa(
-                if (siguiendo) Icons.Rounded.MyLocation else Icons.Rounded.LocationSearching,
+                if (yo.siguiendo) Icons.Rounded.MyLocation else Icons.Rounded.LocationSearching,
                 "Mostrar mi ubicación",
-            ) {
-                if (!conPermiso)
-                    pedir.launch(
-                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-                    )
-                else if (!e.z.ubicacion.gpsEncendido()) e.avisa("Enciende la ubicación del teléfono.")
-                siguiendo = true
-            }
+                f = yo::pedir,
+            )
             BotonMapa(Icons.Rounded.ZoomOutMap, "Ver todo el piso") {
-                siguiendo = false
-                alcance.launch { cam.vuelaA(esquinas(m.piso(piso)), 24f) }
+                yo.siguiendo = false
+                alcance.launch { cam.vuelaA(esquinas(mall.piso(piso)), 24f) }
             }
-            BotonMapa(Icons.Rounded.DirectionsCar, "Guardar dónde estacioné") { guardaAuto = true }
+            BotonMapa(Icons.Rounded.DirectionsCar, "Mi auto") { nav.navigate("auto") }
         }
         AnimatedVisibility(
-            elegido != null || servicio != null,
+            m.elegido != null || m.servicio != null,
             Modifier.align(Alignment.BottomCenter),
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
         ) {
-            val l = elegido?.let { m.porId[it] }
             Surface(
                 Modifier.padding(12.dp).fillMaxWidth().widthIn(max = 560.dp),
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 10.dp,
             ) {
-                if (l != null)
-                    Column(Modifier.padding(bottom = 14.dp)) {
-                        FilaLocal(
-                            l,
-                            m,
-                            resumen = res[l.id],
-                            promo = promos.any { it.localId == l.id },
-                            alTocar = { nav.navigate("local/${l.id}") },
-                        ) {
-                            IconButton({ elegido = null }) { Icon(Icons.Rounded.Close, "Cerrar") }
-                        }
-                        if (l.conf == 1)
-                            Text(
-                                "Posición aproximada dentro del piso.",
-                                Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            BotonSol("Cómo llegar", Icons.Rounded.Directions, Modifier.weight(1f)) {
-                                nav.navigate("ruta/${l.id}")
-                            }
-                            OutlinedButton(
-                                { nav.navigate("local/${l.id}") },
-                                Modifier.weight(1f).heightIn(min = 52.dp),
-                                shape = RoundedCornerShape(16.dp),
-                            ) {
-                                Text("Ver local")
-                            }
-                        }
-                    }
-                else
-                    servicio?.let { k ->
-                        ListaServicios(e, a, k, { servicio = null }) { i -> nav.navigate("ruta/poi-$i") }
-                    }
+                val l = mall.porId[m.elegido]
+                val k = m.servicio
+                if (l != null) FichaCorta(m, l, mall, l.id in ofertas, nav)
+                else if (k != null) ListaServicios(z, a, k, m::limpiar) { nav.navigate("ruta/poi-$it") }
             }
         }
     }
-    BackHandler(elegido != null || servicio != null || cat != null) {
-        elegido = null
-        servicio = null
-        cat = null
+    BackHandler(m.algo, m::limpiar)
+}
+
+/** Buscador y filtros sobre el plano. */
+@Composable
+private fun BarraMapa(m: MapaModelo, mall: Mall, buscar: () -> Unit) {
+    val fondo = LocalColoresMapa.current.fondo
+    Column(
+        Modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(fondo, fondo.copy(alpha = .85f), Color.Transparent)))
+            .statusBarsPadding()
+    ) {
+        CajaBuscar(
+            "Busca en ${mall.name}",
+            MaterialTheme.colorScheme.surface,
+            MaterialTheme.colorScheme.onSurface,
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp),
+            buscar,
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(FILTROS.filter { k -> mall.servicios.any { it.kind == k.first } }) { (k, t) ->
+                ChipMapa(t, iconoServicio(k), m.servicio == k) { m.verServicio(mall, k.takeIf { m.servicio != it }) }
+            }
+            items(Categoria.entries.filter { c -> mall.locales.any { it.categoria == c } }) { c ->
+                ChipMapa(c.titulo, c.icono, m.categoria == c) {
+                    m.verCategoria(mall, c.takeIf { m.categoria != it })
+                }
+            }
+        }
     }
-    if (guardaAuto) DialogoAuto(e, a, piso, yo, { guardaAuto = false }) { nav.navigate("ruta/auto") }
+}
+
+/** Lo esencial del local que se tocó en el plano. */
+@Composable
+private fun FichaCorta(m: MapaModelo, l: Local, mall: Mall, oferta: Boolean, nav: NavHostController) {
+    val res by m.resumenes.collectAsStateWithLifecycle()
+    val funciones by m.funciones.collectAsStateWithLifecycle()
+    Column(Modifier.padding(bottom = 14.dp)) {
+        FilaLocal(
+            l,
+            mall,
+            resumen = res[l.id].takeIf { Funcion.RESENAS in funciones },
+            oferta = oferta,
+            alTocar = { nav.navigate("local/${l.id}") },
+        ) {
+            IconButton({ m.elegir(null) }) { Icon(Icons.Rounded.Close, "Cerrar") }
+        }
+        if (l.conf == 1)
+            Text(
+                "Ubicación aproximada en este piso.",
+                Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BotonSol("Cómo llegar", Icons.Rounded.Directions, Modifier.weight(1f)) { nav.navigate("ruta/${l.id}") }
+            BotonBorde("Ver local", modifier = Modifier.weight(1f)) { nav.navigate("local/${l.id}") }
+        }
+    }
 }
 
 @Composable
 private fun ChipMapa(t: String, i: ImageVector, on: Boolean, f: () -> Unit) =
     Surface(
         f,
+        Modifier.semantics { selected = on },
         shape = CircleShape,
         color = if (on) Tono.Tinta else MaterialTheme.colorScheme.surface,
         contentColor = if (on) Color.White else MaterialTheme.colorScheme.onSurface,
         shadowElevation = 3.dp,
         border = if (on) BorderStroke(2.dp, Tono.Sol) else null,
-        modifier = Modifier.semantics { selected = on },
     ) {
         Row(
             Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
@@ -323,3 +266,44 @@ private fun ChipMapa(t: String, i: ImageVector, on: Boolean, f: () -> Unit) =
             Text(t, style = MaterialTheme.typography.labelLarge)
         }
     }
+
+/** El punto azul del mapa. El GPS solo se enciende cuando la persona lo pide. */
+@Stable
+internal class MiPosicion(private val z: Piezas, private val lanzarPermiso: () -> Unit) {
+    var gps by mutableStateOf<Gps?>(null)
+    var rumbo by mutableStateOf<Double?>(null)
+    var siguiendo by mutableStateOf(false)
+    var permiso by mutableStateOf(z.ubicacion.permisoGps())
+
+    fun en(m: Mall, piso: Int): Yo? = gps?.let {
+        val p = m.aMetros(it.lat, it.lon)
+        Yo(piso, p.x, p.y, rumbo, it.error)
+    }
+
+    fun pedir() {
+        if (!permiso) lanzarPermiso()
+        else if (!z.ubicacion.gpsEncendido()) z.puente.avisa("Enciende la ubicación del teléfono.")
+        siguiendo = true
+    }
+}
+
+@Composable
+private fun rememberMiPosicion(z: Piezas): MiPosicion {
+    val lanza = remember { mutableStateOf({}) }
+    val p = remember { MiPosicion(z) { lanza.value() } }
+    val pedir =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            p.permiso = z.ubicacion.permisoGps()
+            if (!p.permiso) z.puente.avisa("Sin permiso de ubicación. Elige a mano dónde estás.")
+        }
+    lanza.value = { pedir.launch(PERMISOS_GPS) }
+    val ciclo = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(p.permiso, p.siguiendo, ciclo) {
+        if (!p.siguiendo) return@LaunchedEffect
+        ciclo.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (p.permiso) launch { z.ubicacion.gps().collect { p.gps = it } }
+            launch { z.ubicacion.rumbo().collect { p.rumbo = it } }
+        }
+    }
+    return p
+}

@@ -1,301 +1,237 @@
 package com.rutamall.nucleo.pantallas.cuenta
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.selection.*
-import androidx.compose.foundation.shape.*
-import androidx.compose.foundation.text.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.*
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Receipt
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Stars
+import androidx.compose.material.icons.rounded.Store
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.*
-import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.input.*
-import androidx.compose.ui.text.style.*
-import androidx.compose.ui.unit.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.rutamall.nucleo.datos.*
-import com.rutamall.nucleo.pantallas.comercio.*
-import com.rutamall.nucleo.pantallas.inicio.*
-import com.rutamall.nucleo.pantallas.local.*
-import com.rutamall.nucleo.pantallas.mapa.*
-import com.rutamall.nucleo.pantallas.ofertas.*
-import com.rutamall.nucleo.pantallas.ruta.*
-import com.rutamall.nucleo.puntos.*
-import com.rutamall.nucleo.rutas.*
-import com.rutamall.nucleo.ui.*
-import com.rutamall.nucleo.ui.comun.*
-import com.rutamall.nucleo.ui.mapa.*
-import com.rutamall.nucleo.ui.tema.*
-import java.time.*
+import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.config.Funcion
+import com.rutamall.nucleo.datos.Canje
+import com.rutamall.nucleo.datos.Usuario
+import com.rutamall.nucleo.pantallas.local.abrir
+import com.rutamall.nucleo.puntos.miles
+import com.rutamall.nucleo.ui.Motivo
+import com.rutamall.nucleo.ui.comun.Avatar
+import com.rutamall.nucleo.ui.comun.BotonSol
+import com.rutamall.nucleo.ui.comun.Cabecera
+import com.rutamall.nucleo.ui.comun.Encabezado
+import com.rutamall.nucleo.ui.comun.FilaLocal
+import com.rutamall.nucleo.ui.comun.FilaMenu
+import com.rutamall.nucleo.ui.comun.Formulario
+import com.rutamall.nucleo.ui.comun.Seccion
+import com.rutamall.nucleo.ui.comun.Vacio
+import com.rutamall.nucleo.ui.comun.colorHex
+import com.rutamall.nucleo.ui.conCuenta
+import com.rutamall.nucleo.ui.modelo
+import com.rutamall.nucleo.ui.tema.Tono
+import kotlinx.coroutines.flow.take
 
 @Composable
-fun PantallaCuenta(e: Estado, nav: NavHostController) {
-    val u by e.usuario.collectAsStateWithLifecycle()
-    val p by e.prefs.collectAsStateWithLifecycle()
-    val man by e.manifiesto.collectAsStateWithLifecycle()
-    val fac by e.facturas.collectAsStateWithLifecycle()
-    var borra by remember { mutableStateOf(false) }
-    var nombre by remember { mutableStateOf(false) }
-    var revisa by remember { mutableStateOf(false) }
-    var res by remember { mutableStateOf<String?>(null) }
-    var fuentes by remember { mutableStateOf(false) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 30.dp)) {
+fun PantallaCuenta(z: Piezas, nav: NavHostController) {
+    val m = modelo { CuentaModelo(z) }
+    val u by m.usuario.collectAsStateWithLifecycle()
+    val funciones by m.funciones.collectAsStateWithLifecycle()
+    val codigos by m.codigos.collectAsStateWithLifecycle()
+    val puntos by m.puntos.collectAsStateWithLifecycle()
+    val comercios by m.comercios.collectAsStateWithLifecycle()
+    var nombre by rememberSaveable { mutableStateOf(false) }
+    LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = PaddingValues(bottom = 30.dp)) {
+        item { CabeceraCuenta(z, u, { nav.conCuenta(z, Motivo.ENTRAR) {} }) { nombre = true } }
+        u?.let { x -> if (nombre) item { FormularioNombre(m, x.usuario) { nombre = false } } }
+        if (codigos.isNotEmpty() && Funcion.PROMOS in funciones) {
+            item { Seccion("Códigos listos para usar") }
+            items(codigos, key = { it.id }) { c -> FilaCodigo(c) { nav.navigate("codigo/${c.id}") } }
+        }
+        item { Spacer(Modifier.height(14.dp)) }
+        if (Funcion.PUNTOS in funciones)
+            item {
+                FilaMenu(
+                    Icons.Rounded.Stars,
+                    Tono.Sol,
+                    "Mis puntos",
+                    if (u == null) "Registra tus facturas y gana descuentos" else "Tienes ${miles(puntos)} puntos",
+                    Modifier.testTag("mis-puntos"),
+                ) {
+                    nav.conCuenta(z, Motivo.FACTURA) { navigate("puntos") }
+                }
+            }
+        if (u != null && (Funcion.PUNTOS in funciones || Funcion.CAMPANAS in funciones))
+            item {
+                FilaMenu(Icons.Rounded.Receipt, Tono.Cobalto, "Mis facturas", "Las que ya registraste") {
+                    nav.navigate("facturas")
+                }
+            }
         item {
+            FilaMenu(Icons.Rounded.Favorite, Tono.Coral, "Favoritos", "Las tiendas que guardaste") {
+                nav.navigate("favoritos")
+            }
+        }
+        if (z.compartido)
+            item {
+                FilaMenu(
+                    Icons.Rounded.Storefront,
+                    Tono.Turquesa,
+                    "Tengo un local",
+                    if (comercios.isEmpty()) "Publica ofertas y muestra tus precios"
+                    else comercios.joinToString { it.nombre },
+                    Modifier.testTag("tengo-un-local"),
+                ) {
+                    nav.conCuenta(z, Motivo.LOCAL) { navigate("comercio") }
+                }
+            }
+        item {
+            FilaMenu(Icons.Rounded.Settings, Tono.Tinta2, "Ajustes", "Voz, escaleras, colores y mapas") {
+                nav.navigate("ajustes")
+            }
+        }
+    }
+}
+
+@Composable
+private fun CabeceraCuenta(z: Piezas, u: Usuario?, entrar: () -> Unit, cambiarNombre: () -> Unit) {
+    Cabecera {
+        if (u == null)
+            Column(Modifier.padding(20.dp).padding(end = 60.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Mi cuenta", Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall)
+                if (z.compartido) {
+                    Text(
+                        "No la necesitas para buscar ni para llegar. Sirve para opinar y usar ofertas.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFFD5DEFA),
+                    )
+                    BotonSol(
+                        "Entrar o crear cuenta",
+                        modifier = Modifier.padding(top = 6.dp).testTag("entrar"),
+                        alTocar = entrar,
+                    )
+                }
+            }
+        else
             Row(
-                Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp))
-                    .background(Tono.Tinta)
-                    .mola(grosor = 7.dp)
-                    .statusBarsPadding()
-                    .padding(20.dp),
+                Modifier.padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Avatar(u?.usuario ?: "?", 66.dp, u?.color ?: 0)
+                Avatar(u.usuario, 66.dp, u.color)
                 Column(Modifier.weight(1f).padding(end = 60.dp)) {
-                    Text(
-                        u?.usuario.orEmpty(),
-                        color = Color.White,
-                        style = MaterialTheme.typography.headlineMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        u?.correo.orEmpty(),
-                        color = Color(0xFFD5DEFA),
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        "Cambiar nombre",
-                        Modifier.clickable { nombre = true }.padding(vertical = 6.dp),
-                        color = Tono.Sol,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-        }
-        item {
-            Surface(
-                { nav.navigate("comercio") },
-                Modifier.padding(20.dp).fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                color = Tono.Turquesa,
-                contentColor = Tono.Tinta,
-            ) {
-                Row(
-                    Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Icon(Icons.Rounded.Storefront, null, Modifier.size(32.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Mi comercio", style = MaterialTheme.typography.titleLarge)
-                        Text("Publica promociones y cobra con códigos", style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null)
-                }
-            }
-        }
-        item { Seccion("Navegación") }
-        item {
-            Interruptor("Indicaciones por voz", "Lee cada paso en voz alta", p.voz) { v ->
-                e.z.ajustes.cambia { it.copy(voz = v) }
-            }
-        }
-        item {
-            Interruptor("Evitar escaleras", "Usa solo elevadores: coches de bebé y silla de ruedas", p.accesible) { v ->
-                e.z.ajustes.cambia { it.copy(accesible = v) }
-            }
-        }
-        item { Seccion("Mapas") }
-        item {
-            Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Datos del ${fechaLarga(man.generated)}", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        res
-                            ?: "${man.malls.sumOf { it.stores }} locales en ${man.malls.size} malls. " +
-                                "Se revisan solos cada semana.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                FilledTonalButton(
-                    {
-                        revisa = true
-                        res = "Buscando…"
-                        e.actualizarMapas {
-                            res = it
-                            revisa = false
-                        }
-                    },
-                    enabled = !revisa,
-                ) {
-                    Text("Actualizar")
-                }
-            }
-        }
-        item {
-            TextButton({ fuentes = true }, Modifier.padding(horizontal = 8.dp)) { Text("De dónde salen los datos") }
-        }
-        item { Seccion("Apariencia") }
-        item {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-                listOf(Tema.SISTEMA to "Automática", Tema.CLARO to "Clara", Tema.OSCURO to "Oscura").forEachIndexed {
-                    i,
-                    (t, n) ->
-                    SegmentedButton(
-                        p.tema == t,
-                        { e.z.ajustes.cambia { it.copy(tema = t) } },
-                        SegmentedButtonDefaults.itemShape(i, 3),
-                        icon = {},
+                    Text(u.usuario, style = MaterialTheme.typography.headlineMedium)
+                    Text(u.correo, color = Color(0xFFD5DEFA), style = MaterialTheme.typography.bodyMedium)
+                    TextButton(
+                        cambiarNombre,
+                        contentPadding = PaddingValues(0.dp),
+                        colors = ButtonDefaults.textButtonColors(contentColor = Tono.Sol),
                     ) {
-                        Text(n, maxLines = 1)
+                        Text("Cambiar nombre")
                     }
                 }
             }
-        }
-        item {
-            Interruptor(
-                "Mostrar ejemplos",
-                "Reseñas, precios y promos de muestra, siempre marcados como EJEMPLO",
-                p.demo,
-            ) {
-                e.demo(it)
-            }
-        }
-        item { Seccion("Tu cuenta") }
-        item {
-            Column(Modifier.padding(horizontal = 8.dp)) {
-                Text(
-                    if (e.z.servidor.activo) "Tus datos se guardan en tu teléfono y en el servidor de RutaMall."
-                    else "Tus datos se guardan solo en este teléfono. Si desinstalas la app, se pierden.",
-                    Modifier.padding(horizontal = 12.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                TextButton({ e.z.cuentas.salir() }) {
-                    Icon(Icons.AutoMirrored.Rounded.Logout, null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text("Cerrar sesión")
-                }
-                TextButton(
-                    { borra = true },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Icon(Icons.Rounded.DeleteForever, null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text("Borrar mi cuenta")
-                }
-            }
-        }
     }
-    if (borra)
-        AlertDialog(
-            { borra = false },
-            title = { Text("¿Borrar tu cuenta?") },
-            text = { Text("Se borran tus puntos, cupones, facturas, reseñas y promociones. No se puede deshacer.") },
-            confirmButton = {
-                TextButton(
-                    {
-                        borra = false
-                        e.hacer {
-                            fac.forEach { f -> f.foto?.let { java.io.File(it).delete() } }
-                            e.z.cuentas.borrar()
-                        }
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Text("Borrar")
-                }
-            },
-            dismissButton = { TextButton({ borra = false }) { Text("Conservar") } },
-        )
-    if (nombre) {
-        var n by remember { mutableStateOf(u?.usuario.orEmpty()) }
-        var er by remember { mutableStateOf<String?>(null) }
-        AlertDialog(
-            { nombre = false },
-            title = { Text("Nombre de usuario") },
-            text = {
-                OutlinedTextField(
-                    n,
-                    {
-                        n = it.take(20)
-                        er = null
-                    },
-                    singleLine = true,
-                    isError = er != null,
-                    supportingText = { er?.let { Text(it) } },
-                )
-            },
-            confirmButton = {
-                TextButton({
-                    e.hacer({ er = it }) {
-                        e.z.cuentas.cambiarNombre(n)
-                        nombre = false
-                    }
-                }) {
-                    Text("Guardar")
-                }
-            },
-            dismissButton = { TextButton({ nombre = false }) { Text("Cancelar") } },
-        )
-    }
-    if (fuentes)
-        AlertDialog(
-            { fuentes = false },
-            title = { Text("De dónde salen los datos") },
-            text = {
-                Column(
-                    Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text("Locales y horarios: directorios públicos de cada mall.")
-                    Text("Forma de los edificios y posiciones GPS: © colaboradores de OpenStreetMap, licencia ODbL.")
-                    man.malls.forEach {
-                        Text(
-                            "${it.short}: " +
-                                if (it.precision >= 2) "ubicado por número de local, plano oficial o zona."
-                                else "piso correcto; el punto exacto es aproximado."
-                        )
-                    }
-                    Text("RutaMall es independiente: no pertenece a los malls ni a las marcas que aparecen aquí.")
-                }
-            },
-            confirmButton = { TextButton({ fuentes = false }) { Text("Entendido") } },
-        )
 }
-
-internal fun fechaLarga(s: String) = runCatching {
-    LocalDate.parse(s)
-        .format(java.time.format.DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", java.util.Locale("es")))
-}
-    .getOrDefault(s)
 
 @Composable
-private fun Interruptor(t: String, d: String, on: Boolean, f: (Boolean) -> Unit) =
-    Row(
-        Modifier.fillMaxWidth()
-            .toggleable(on, role = Role.Switch, onValueChange = f)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun FormularioNombre(m: CuentaModelo, actual: String, cerrar: () -> Unit) {
+    var n by rememberSaveable { mutableStateOf(actual) }
+    var error by remember { mutableStateOf<String?>(null) }
+    Formulario(
+        "Nombre de usuario",
+        "Guardar",
+        n.isNotBlank(),
+        cerrar,
+        { m.cambiarNombre(n, { error = it }, cerrar) },
+        Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp),
     ) {
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(t, style = MaterialTheme.typography.titleMedium)
-            Text(d, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(on, null)
+        OutlinedTextField(
+            n,
+            {
+                n = it.take(20)
+                error = null
+            },
+            Modifier.fillMaxWidth().testTag("nombre"),
+            singleLine = true,
+            isError = error != null,
+            supportingText = error?.let { { Text(it) } },
+        )
     }
+}
+
+/** Código que todavía se puede usar en caja. */
+@Composable
+internal fun FilaCodigo(c: Canje, abrir: () -> Unit) =
+    Surface(
+        abrir,
+        Modifier.padding(horizontal = 20.dp, vertical = 5.dp).fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = Tono.Turquesa,
+        contentColor = Tono.Tinta,
+    ) {
+        Row(
+            Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(Icons.Rounded.QrCode2, null, Modifier.size(34.dp))
+            Column(Modifier.weight(1f)) {
+                Text(c.titulo, style = MaterialTheme.typography.titleMedium)
+                Text(c.codigo, style = MaterialTheme.typography.bodyMedium)
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null)
+        }
+    }
+
+@Composable
+fun PantallaFavoritos(z: Piezas, nav: NavHostController) {
+    val lista by remember { z.favoritos.lista }.collectAsStateWithLifecycle(null)
+    val ab by z.malls.abierto.collectAsStateWithLifecycle()
+    val man by z.mapas.manifiesto.collectAsStateWithLifecycle()
+    val mall = ab?.mall ?: return
+    val todos = lista ?: return
+    val aqui = todos.mapNotNull { mall.porId[it.localId] }
+    Column(Modifier.fillMaxSize()) {
+        Encabezado("Favoritos", { nav.popBackStack() })
+        LazyColumn(contentPadding = PaddingValues(vertical = 12.dp)) {
+            items(aqui, key = { it.id }) { FilaLocal(it, mall, alTocar = { nav.navigate("local/${it.id}") }) }
+            if (todos.isEmpty())
+                item {
+                    Vacio(
+                        Icons.Rounded.FavoriteBorder,
+                        "Guarda tus tiendas",
+                        "Toca el corazón en la ficha de un local para encontrarlo aquí.",
+                        boton = "Buscar una tienda",
+                    ) {
+                        nav.navigate("buscar")
+                    }
+                }
+            items(man.malls.filter { o -> o.id != mall.id && todos.any { it.mallId == o.id } }, key = { it.id }) { o ->
+                FilaMenu(
+                    Icons.Rounded.Store,
+                    colorHex(o.color),
+                    "Ver los de ${o.short}",
+                    todos.count { it.mallId == o.id }.let { if (it == 1) "1 tienda" else "$it tiendas" },
+                ) {
+                    z.malls.abrir(o.id)
+                }
+            }
+        }
+    }
+}

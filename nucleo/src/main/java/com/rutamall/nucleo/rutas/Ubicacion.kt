@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class Gps(val lat: Double, val lon: Double, val error: Float, val hora: Long)
 
@@ -74,6 +75,13 @@ class Ubicacion(private val c: Context) {
         awaitClose { lm.removeUpdates(oye) }
     }
 
+    /** La lectura más precisa que llegue en ese tiempo; null si no hay señal. */
+    suspend fun mejor(ms: Long): Gps? {
+        var mejor: Gps? = null
+        withTimeoutOrNull(ms) { gps().collect { g -> if (g.error < (mejor?.error ?: Float.MAX_VALUE)) mejor = g } }
+        return mejor
+    }
+
     fun pasos(): Flow<Unit> = callbackFlow {
         val s = sm?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
         if (s == null || !permisoPasos()) {
@@ -120,3 +128,5 @@ class Ubicacion(private val c: Context) {
         awaitClose { sm.unregisterListener(oye) }
     }
 }
+
+val PERMISOS_GPS = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)

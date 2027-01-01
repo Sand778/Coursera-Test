@@ -1,174 +1,184 @@
 package com.rutamall.nucleo.pantallas.inicio
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.pager.*
-import androidx.compose.foundation.selection.*
-import androidx.compose.foundation.shape.*
-import androidx.compose.foundation.text.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.*
-import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.input.*
-import androidx.compose.ui.text.style.*
-import androidx.compose.ui.unit.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.rutamall.nucleo.datos.*
-import com.rutamall.nucleo.pantallas.comercio.*
-import com.rutamall.nucleo.pantallas.cuenta.*
-import com.rutamall.nucleo.pantallas.local.*
-import com.rutamall.nucleo.pantallas.mapa.*
-import com.rutamall.nucleo.pantallas.ofertas.*
-import com.rutamall.nucleo.pantallas.ruta.*
-import com.rutamall.nucleo.puntos.*
-import com.rutamall.nucleo.rutas.*
-import com.rutamall.nucleo.ui.*
-import com.rutamall.nucleo.ui.comun.*
-import com.rutamall.nucleo.ui.mapa.*
-import com.rutamall.nucleo.ui.tema.*
+import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.config.Funcion
+import com.rutamall.nucleo.datos.Categoria
+import com.rutamall.nucleo.datos.Mall
+import com.rutamall.nucleo.pantallas.local.abrir
+import com.rutamall.nucleo.pantallas.ruta.icono
+import com.rutamall.nucleo.rutas.Rutas
+import com.rutamall.nucleo.ui.comun.FilaLocal
+import com.rutamall.nucleo.ui.comun.Vacio
+import com.rutamall.nucleo.ui.comun.icono
+import com.rutamall.nucleo.ui.comun.resumen
+import com.rutamall.nucleo.ui.modelo
+import com.rutamall.nucleo.ui.ofertas
+import com.rutamall.nucleo.ui.resumenes
+import com.rutamall.nucleo.ui.tema.Tono
 
 @Composable
-fun PantallaBuscar(e: Estado, nav: NavHostController) {
-    val ab by e.abierto.collectAsStateWithLifecycle()
-    val res by e.resumenes.collectAsStateWithLifecycle()
-    val promos by e.promos.collectAsStateWithLifecycle()
-    val prefs by e.prefs.collectAsStateWithLifecycle()
-    val man by e.manifiesto.collectAsStateWithLifecycle()
-    var t by rememberSaveable { mutableStateOf("") }
-    var cat by remember { mutableStateOf(e.categoriaPedida) }
-    var piso by remember { mutableStateOf<Int?>(null) }
-    val foco = remember { androidx.compose.ui.focus.FocusRequester() }
-    LaunchedEffect(Unit) {
-        val pedida = e.categoriaPedida != null
-        e.categoriaPedida = null
-        if (!pedida) runCatching { foco.requestFocus() }
-    }
-    val a = ab
-    val lista = remember(a, t, cat, piso) { a?.buscador?.buscar(t, cat, piso, 500).orEmpty() }
-    val conPromo = promos.map { it.localId }.toSet()
-    val costos = remember(a, e.origen) { e.origen?.let { a?.rutas?.costos(it) } }
+fun PantallaBuscar(z: Piezas, nav: NavHostController) {
+    val m = modelo { BuscarModelo(z) }
+    val r by m.resultado.collectAsStateWithLifecycle()
+    val t by m.texto.collectAsStateWithLifecycle()
+    val cat by m.categoria.collectAsStateWithLifecycle()
+    val piso by m.piso.collectAsStateWithLifecycle()
+    val res by m.resumenes.collectAsStateWithLifecycle()
+    val ofertas by m.conOferta.collectAsStateWithLifecycle()
+    val funciones by z.funciones.collectAsStateWithLifecycle()
+    val foco = remember { FocusRequester() }
+    LaunchedEffect(Unit) { if (cat == null && t.isEmpty()) foco.requestFocus() }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
-        Surface(color = Tono.Tinta, contentColor = Color.White) {
-            Column(Modifier.statusBarsPadding().padding(bottom = 10.dp)) {
-                Row(
-                    Modifier.padding(start = 4.dp, end = 16.dp, top = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton({ nav.popBackStack() }) {
-                        Icon(androidx.compose.material.icons.Icons.Rounded.Close, "Cerrar búsqueda")
-                    }
-                    TextField(
-                        t,
-                        { t = it },
-                        Modifier.weight(1f).focusRequester(foco).testTag("campo-buscar"),
-                        placeholder = { Text("Nombre, producto o número de local") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(16.dp),
-                        leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                        trailingIcon = {
-                            if (t.isNotEmpty()) IconButton({ t = "" }) { Icon(Icons.Rounded.Cancel, "Borrar texto") }
-                        },
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        colors =
-                            TextFieldDefaults.colors(
-                                focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White,
-                                focusedTextColor = Tono.Tinta,
-                                unfocusedTextColor = Tono.Tinta,
-                                focusedPlaceholderColor = Color(0xFF4A5878),
-                                unfocusedPlaceholderColor = Color(0xFF4A5878),
-                                focusedLeadingIconColor = Tono.Cobalto,
-                                unfocusedLeadingIconColor = Tono.Cobalto,
-                                focusedTrailingIconColor = Tono.Tinta,
-                                unfocusedTrailingIconColor = Tono.Tinta,
-                                cursorColor = Tono.Cobalto,
-                                focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent,
-                            ),
-                    )
-                }
+        CampoBuscar(t, { m.texto.value = it }, foco) { nav.popBackStack() }
+        Filtros(r?.mall, cat, piso, { m.categoria.value = null }) { m.piso.value = it }
+        LazyColumn(Modifier.weight(1f).testTag("resultados")) {
+            val x = r ?: return@LazyColumn
+            if (x.lista.isEmpty()) {
+                item { SinResultados(z, x.texto, x.mall) }
+                return@LazyColumn
             }
-        }
-        LazyRow(
-            Modifier.padding(vertical = 8.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            cat?.let { c ->
-                item {
-                    FilterChip(
-                        true,
-                        { cat = null },
-                        { Text(c.titulo) },
-                        leadingIcon = { Icon(c.icono, null, Modifier.size(18.dp)) },
-                        trailingIcon = { Icon(Icons.Rounded.Close, "Quitar filtro", Modifier.size(16.dp)) },
-                    )
-                }
-            }
-            a?.mall?.pisos?.forEach { p ->
-                item { FilterChip(piso == p.id, { piso = if (piso == p.id) null else p.id }, { Text(p.name) }) }
-            }
-        }
-        LazyColumn(Modifier.weight(1f)) {
             item {
                 Text(
-                    if (lista.size == 1) "1 local en ${a?.mall?.short}"
-                    else "${lista.size} locales en ${a?.mall?.short.orEmpty()}",
+                    if (x.lista.size == 1) "1 local en ${x.mall.short}"
+                    else "${x.lista.size} locales en ${x.mall.short}",
                     Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            items(lista, key = { it.id }) { l ->
+            items(x.lista, key = { it.local.id }) { (l, metros) ->
                 FilaLocal(
                     l,
-                    a?.mall,
-                    extra =
-                        costos
-                            ?.get(l.nodo)
-                            ?.takeIf { it < 1e6 }
-                            ?.let { "A ${Rutas.redondea(it.toInt().coerceAtLeast(1))}" },
-                    resumen = res[l.id],
-                    promo = l.id in conPromo,
+                    x.mall,
+                    extra = metros?.let { "A ${Rutas.redondea(it.coerceAtLeast(1))}" },
+                    resumen = res[l.id].takeIf { Funcion.RESENAS in funciones },
+                    oferta = l.id in ofertas && Funcion.PROMOS in funciones,
                     alTocar = { nav.navigate("local/${l.id}") },
                 ) {
-                    FilledTonalIconButton({ nav.navigate("ruta/${l.id}") }) {
+                    FilledIconButton(
+                        { nav.navigate("ruta/${l.id}") },
+                        Modifier.size(48.dp),
+                        shape = RoundedCornerShape(15.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(Tono.Sol, Tono.Tinta),
+                    ) {
                         Icon(Icons.Rounded.Directions, "Cómo llegar a ${l.name}")
                     }
                 }
             }
-            if (a != null && lista.isEmpty())
-                item {
-                    Vacio(
-                        Icons.Rounded.SearchOff,
-                        "No encontramos “$t” en ${a.mall.short}",
-                        "Prueba con otra palabra, o busca en otro mall:",
-                    )
-                }
-            if (a != null && lista.isEmpty())
-                item {
-                    Row(
-                        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        man.malls
-                            .filter { it.id != a.mall.id }
-                            .forEach { m -> AssistChip({ e.abrirMall(m.id) }, { Text(m.short) }) }
-                    }
-                }
             item { Spacer(Modifier.navigationBarsPadding().height(20.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun CampoBuscar(t: String, alEscribir: (String) -> Unit, foco: FocusRequester, cerrar: () -> Unit) =
+    Surface(color = Tono.Tinta, contentColor = Color.White) {
+        Row(
+            Modifier.statusBarsPadding().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(cerrar) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver") }
+            val gris = Color(0xFF4A5878)
+            TextField(
+                t,
+                alEscribir,
+                Modifier.weight(1f).focusRequester(foco).testTag("campo-buscar"),
+                placeholder = { Text("Tienda, producto o número") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                trailingIcon = {
+                    if (t.isNotEmpty()) IconButton({ alEscribir("") }) { Icon(Icons.Rounded.Cancel, "Borrar texto") }
+                },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                colors =
+                    TextFieldDefaults.colors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedTextColor = Tono.Tinta,
+                        unfocusedTextColor = Tono.Tinta,
+                        focusedPlaceholderColor = gris,
+                        unfocusedPlaceholderColor = gris,
+                        focusedLeadingIconColor = Tono.Cobalto,
+                        unfocusedLeadingIconColor = Tono.Cobalto,
+                        focusedTrailingIconColor = Tono.Tinta,
+                        unfocusedTrailingIconColor = Tono.Tinta,
+                        cursorColor = Tono.Cobalto,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+            )
+        }
+    }
+
+@Composable
+private fun Filtros(mall: Mall?, cat: Categoria?, piso: Int?, quitar: () -> Unit, elegirPiso: (Int?) -> Unit) {
+    val pisos = mall?.pisos.orEmpty()
+    if (cat == null && pisos.size < 2) return
+    LazyRow(
+        Modifier.padding(vertical = 6.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (cat != null)
+            item {
+                FilterChip(
+                    true,
+                    quitar,
+                    { Text(cat.titulo) },
+                    leadingIcon = { Icon(cat.icono, null, Modifier.size(18.dp)) },
+                    trailingIcon = { Icon(Icons.Rounded.Close, "Quitar filtro", Modifier.size(16.dp)) },
+                )
+            }
+        items(pisos, key = { it.id }) { p ->
+            FilterChip(piso == p.id, { elegirPiso(if (piso == p.id) null else p.id) }, { Text(p.name) })
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SinResultados(z: Piezas, texto: String, mall: Mall) {
+    val man by z.mapas.manifiesto.collectAsStateWithLifecycle()
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Vacio(
+            Icons.Rounded.SearchOff,
+            "No encontramos “$texto” en ${mall.short}",
+            "Prueba con otra palabra o busca en otro mall:",
+        )
+        FlowRow(
+            Modifier.padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        ) {
+            man.malls
+                .filter { it.id != mall.id }
+                .forEach { o -> AssistChip({ z.malls.abrir(o.id) }, { Text(o.short) }) }
         }
     }
 }

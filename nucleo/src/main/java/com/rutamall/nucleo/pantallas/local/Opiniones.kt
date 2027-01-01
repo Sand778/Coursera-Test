@@ -1,0 +1,196 @@
+package com.rutamall.nucleo.pantallas.local
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.datos.Comentario
+import com.rutamall.nucleo.datos.Local
+import com.rutamall.nucleo.datos.Mall
+import com.rutamall.nucleo.datos.Resena
+import com.rutamall.nucleo.ui.Motivo
+import com.rutamall.nucleo.ui.comun.Avatar
+import com.rutamall.nucleo.ui.comun.BotonBorde
+import com.rutamall.nucleo.ui.comun.Ejemplo
+import com.rutamall.nucleo.ui.comun.Estrellas
+import com.rutamall.nucleo.ui.comun.Formulario
+import com.rutamall.nucleo.ui.comun.Seccion
+import com.rutamall.nucleo.ui.comun.hace
+import com.rutamall.nucleo.ui.conCuenta
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
+
+private val ESTRELLA = Color(0xFFF0A400)
+
+/** Reseñas y, debajo, preguntas. */
+internal fun LazyListScope.opiniones(
+    z: Piezas,
+    m: LocalModelo,
+    l: Local,
+    mall: Mall,
+    resenas: List<Resena>,
+    comentarios: List<Comentario>,
+    yo: String?,
+    nav: NavHostController,
+) {
+    item {
+        Column(
+            Modifier.padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (resenas.isEmpty())
+                Text("Sé la primera persona en opinar sobre ${l.name}.", style = MaterialTheme.typography.bodyLarge)
+            else ResumenResenas(resenas)
+            val mia = resenas.firstOrNull { it.usuarioId == yo }
+            if (m.opina) FormularioResena(l, mia, { m.opina = false }) { n, t -> m.opinar(l, mall.id, n, t) }
+            else
+                BotonBorde(
+                    if (mia != null) "Editar mi reseña" else "Escribir una reseña",
+                    Icons.Rounded.StarBorder,
+                    Modifier.fillMaxWidth(),
+                ) {
+                    nav.conCuenta(z, Motivo.OPINAR) { m.opina = true }
+                }
+        }
+    }
+    items(resenas, key = { it.id }) { r ->
+        FilaResena(r, r.usuarioId == yo) { m.hacer { z.opiniones.borrar(r) } }
+    }
+    item { Seccion("Preguntas") }
+    item {
+        Preguntar(m) { nav.conCuenta(z, Motivo.OPINAR) { m.comentar(l, mall.id) } }
+    }
+    items(comentarios.filter { it.respuestaA == null }, key = { it.id }) { k ->
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+            FilaComentario(k, yo, { m.respondeA = k }) { m.hacer { z.opiniones.borrar(k) } }
+            comentarios
+                .filter { it.respuestaA == k.id }
+                .sortedBy { it.fecha }
+                .forEach { r ->
+                    Box(Modifier.padding(start = 42.dp, top = 8.dp)) {
+                        FilaComentario(r, yo, null) { m.hacer { z.opiniones.borrar(r) } }
+                    }
+                }
+        }
+    }
+}
+
+@Composable
+private fun ResumenResenas(l: List<Resena>) {
+    val prom = l.map { it.estrellas }.average()
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("%.1f".format(prom), style = MaterialTheme.typography.displayMedium)
+            Estrellas(prom)
+            Text(if (l.size == 1) "1 reseña" else "${l.size} reseñas", style = MaterialTheme.typography.bodySmall)
+        }
+        Column(Modifier.weight(1f).clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            for (n in 5 downTo 1) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("$n", Modifier.width(20.dp), style = MaterialTheme.typography.labelSmall)
+                LinearProgressIndicator(
+                    { l.count { it.estrellas == n } / l.size.toFloat() },
+                    Modifier.weight(1f).height(8.dp).clip(CircleShape),
+                    color = ESTRELLA,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    drawStopIndicator = {},
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilaResena(r: Resena, mia: Boolean, borrar: () -> Unit) =
+    Row(Modifier.padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Avatar(r.nombre)
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text(
+                    r.nombre,
+                    Modifier.weight(1f, false),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (r.demo) Ejemplo()
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Estrellas(r.estrellas.toDouble(), 14.dp)
+                Text(
+                    hace(r.fecha),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (r.texto.isNotEmpty())
+                Text(r.texto, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (mia) IconButton(borrar) { Icon(Icons.Rounded.DeleteOutline, "Borrar mi reseña", Modifier.size(20.dp)) }
+    }
+
+@Composable
+private fun Preguntar(m: LocalModelo, enviar: () -> Unit) =
+    Column(Modifier.padding(horizontal = 20.dp)) {
+        m.respondeA?.let {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Respondes a ${it.nombre}", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                TextButton({ m.respondeA = null }) { Text("Cancelar") }
+            }
+        }
+        OutlinedTextField(
+            m.pregunta,
+            { m.pregunta = it.take(400) },
+            Modifier.fillMaxWidth().testTag("pregunta"),
+            placeholder = { Text(if (m.respondeA == null) "Pregunta algo sobre este local" else "Tu respuesta") },
+            shape = RoundedCornerShape(16.dp),
+            trailingIcon = {
+                IconButton(enviar, enabled = m.pregunta.isNotBlank()) {
+                    Icon(Icons.AutoMirrored.Rounded.Send, "Enviar")
+                }
+            },
+        )
+    }
+
+@Composable
+private fun FormularioResena(l: Local, mia: Resena?, cerrar: () -> Unit, publicar: (Int, String) -> Unit) {
+    var n by rememberSaveable { mutableIntStateOf(mia?.estrellas ?: 0) }
+    var t by rememberSaveable { mutableStateOf(mia?.texto.orEmpty()) }
+    Formulario("Tu reseña de ${l.name}", "Publicar", n > 0, cerrar, { publicar(n, t) }) {
+        Row {
+            for (i in 1..5) IconButton({ n = i }, Modifier.weight(1f).height(48.dp).testTag("estrella-$i")) {
+                Icon(
+                    if (i <= n) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                    if (i == 1) "1 estrella" else "$i estrellas",
+                    Modifier.size(34.dp),
+                    tint = ESTRELLA,
+                )
+            }
+        }
+        OutlinedTextField(
+            t,
+            { t = it.take(600) },
+            Modifier.fillMaxWidth().testTag("resena-texto"),
+            label = { Text("Cuenta tu experiencia (opcional)") },
+            minLines = 3,
+        )
+    }
+}
