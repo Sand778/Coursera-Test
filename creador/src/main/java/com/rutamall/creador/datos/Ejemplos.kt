@@ -1,5 +1,11 @@
 package com.rutamall.creador.datos
 
+import com.rutamall.nucleo.datos.Comentario
+import com.rutamall.nucleo.datos.Consultas
+import com.rutamall.nucleo.datos.Mall
+import com.rutamall.nucleo.datos.Precio
+import com.rutamall.nucleo.datos.Promo
+import com.rutamall.nucleo.datos.Resena
 import kotlin.random.Random
 
 /**

@@ -3,6 +3,7 @@
 import copy
 import json
 import math
+import sys
 from pathlib import Path
 
 import correcciones
@@ -68,6 +69,13 @@ repe = copy.deepcopy(mall)
 repe['stores'].append(dict(copy.deepcopy(mall['stores'][0]), id='otro-id', name=nuevo['nombre'].upper(), floor=nuevo['piso']))
 correcciones.corrige(repe, CASO)
 assert sum(correcciones.norm(s['name']) == correcciones.norm(nuevo['nombre']) for s in repe['stores']) == 1
+# la app del Creador usa estos mismos tres archivos: debe dar lo mismo (creador/…/CambiosTest.kt)
+mini = json.loads((RAIZ / 'tools/casos/mini.json').read_text())
+correcciones.corrige(mini, json.loads((RAIZ / 'tools/casos/mini-correcciones.json').read_text()))
+esperado = RAIZ / 'tools/casos/mini-esperado.json'
+if '--guardar' in sys.argv:
+    esperado.write_text(json.dumps(mini, ensure_ascii=False, separators=(',', ':')) + '\n')
+assert json.loads(esperado.read_text()) == mini, 'cambió el cálculo: revisa también Injerto.kt'
 # la actualización semanal solo escribe los directorios
 assert 'correcciones' not in (RAIZ / 'tools/actualizar.py').read_text()
 print(f'Correcciones correctas ({n} cambios de ejemplo).')

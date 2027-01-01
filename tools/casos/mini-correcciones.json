@@ -1,0 +1,140 @@
+{
+ "locales": {
+  "mini": [
+   {
+    "id": "a",
+    "piso": 1,
+    "x": -40.0,
+    "y": 9.0,
+    "verificado": "2027-01-04"
+   },
+   {
+    "id": "b",
+    "piso": 2,
+    "x": -21.3,
+    "y": 8.0,
+    "verificado": "2027-01-04",
+    "nombre": "Boldo Café",
+    "cat": "cafe",
+    "unidad": "12",
+    "telefono": "200-0000",
+    "web": "https://ejemplo.com",
+    "horario": [
+     [
+      600,
+      1200
+     ],
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "id": "c",
+    "piso": 1,
+    "x": 25.7,
+    "y": 7.0,
+    "verificado": "2027-01-04"
+   },
+   {
+    "id": "d",
+    "cerrado": true,
+    "verificado": "2027-01-04"
+   },
+   {
+    "id": "n1",
+    "nuevo": true,
+    "nombre": "Nogal",
+    "cat": "hogar",
+    "piso": 2,
+    "x": 12.4,
+    "y": -8.0,
+    "verificado": "2027-01-04"
+   },
+   {
+    "id": "n2",
+    "nuevo": true,
+    "nombre": "ABETO",
+    "cat": "moda",
+    "piso": 1,
+    "x": 1.0,
+    "y": -8.0,
+    "verificado": "2027-01-04"
+   },
+   {
+    "id": "ya-no-esta",
+    "piso": 1,
+    "x": 1.0,
+    "y": -8.0,
+    "verificado": "2027-01-04"
+   }
+  ]
+ },
+ "servicios": {
+  "mini": [
+   {
+    "id": "elevator-1-1",
+    "tipo": "elevator",
+    "nombre": "Elevador",
+    "piso": 1,
+    "x": 30.0,
+    "y": 1.0,
+    "verificado": "2027-01-04"
+   },
+   {
+    "id": "escalator-1-1",
+    "tipo": "escalator",
+    "nombre": "Escaleras",
+    "piso": 1,
+    "x": -40.0,
+    "y": 0.0,
+    "quitado": true,
+    "verificado": "2027-01-04"
+   },
+   {
+    "id": "escalator-1-n1",
+    "tipo": "escalator",
+    "nombre": "Escalera norte",
+    "piso": 1,
+    "x": -30.0,
+    "y": 2.0,
+    "nuevo": true,
+    "grupo": "n1",
+    "verificado": "2027-01-04"
+   },
+   {
+    "id": "escalator-2-n1",
+    "tipo": "escalator",
+    "nombre": "Escalera norte",
+    "piso": 2,
+    "x": -28.0,
+    "y": 2.0,
+    "nuevo": true,
+    "grupo": "n1",
+    "verificado": "2027-01-04"
+   },
+   {
+    "id": "wc-1-1",
+    "tipo": "wc",
+    "nombre": "Baños",
+    "piso": 2,
+    "x": 5.0,
+    "y": 0.0,
+    "verificado": "2027-01-04"
+   },
+   {
+    "id": "atm-1-n2",
+    "tipo": "atm",
+    "nombre": "Cajeros",
+    "piso": 1,
+    "x": 10.0,
+    "y": -3.0,
+    "nuevo": true,
+    "verificado": "2027-01-04"
+   }
+  ]
+ }
+}

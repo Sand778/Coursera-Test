@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "RutaMall"
-include(":nucleo", ":app")
+include(":nucleo", ":app", ":creador")
