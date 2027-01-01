@@ -1,0 +1,18 @@
+{
+  "locales": {
+    "metromall": [
+      {"id": "metromall-acodeco", "piso": 2, "x": 8.2, "y": -71.5, "verificado": "2027-01-04"},
+      {"id": "metromall-samsung", "piso": 1, "x": 20.5, "y": -30.5, "verificado": "2027-01-04", "nombre": "Samsung Experience", "telefono": "200-0000"},
+      {"id": "metromall-gris-perla", "cerrado": true, "verificado": "2027-01-04"},
+      {"id": "metromall-n-prueba", "nuevo": true, "nombre": "Local de prueba", "cat": "moda", "unidad": "A-1", "piso": 3, "x": 10.0, "y": 60.0, "verificado": "2027-01-04"}
+    ]
+  },
+  "servicios": {
+    "metromall": [
+      {"id": "elevator-1-n1", "tipo": "elevator", "nombre": "Elevador", "piso": 1, "x": -40.0, "y": 10.0, "nuevo": true, "grupo": "n1", "verificado": "2027-01-04"},
+      {"id": "elevator-2-n1", "tipo": "elevator", "nombre": "Elevador", "piso": 2, "x": -40.0, "y": 10.0, "nuevo": true, "grupo": "n1", "verificado": "2027-01-04"},
+      {"id": "wc-3-1", "tipo": "wc", "nombre": "Baños", "piso": 3, "x": 45.0, "y": 80.0, "verificado": "2027-01-04"},
+      {"id": "atm-1-1", "quitado": true, "tipo": "atm", "nombre": "Cajeros", "piso": 1, "x": 75.0, "y": -48.0, "verificado": "2027-01-04"}
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prueba": "node --test pruebas/rutas.test.mjs",
+    "prueba:navegador": "node --test pruebas/navegador.test.mjs"
+  },
+  "devDependencies": {
+    "jsqr": "1.4.0",
+    "playwright": "1.63.0"
+  }
+}

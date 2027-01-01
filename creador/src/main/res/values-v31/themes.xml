@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.Creador" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#00574F</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_marca</item>
+        <item name="android:windowBackground">#00574F</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

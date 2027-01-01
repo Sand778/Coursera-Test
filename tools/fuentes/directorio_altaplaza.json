@@ -1,0 +1,2070 @@
+[
+ {
+  "name": "4ever Phone",
+  "level": 2,
+  "unit": "K1-21",
+  "cat": "tecnologia",
+  "phone": "200-2467",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/4ever-phone",
+  "kiosk": false,
+  "id": "altaplaza-4ever-phone"
+ },
+ {
+  "name": "5inco",
+  "level": 2,
+  "unit": "1-408",
+  "cat": "comida",
+  "phone": "6252-6892",
+  "hours": [
+   "LUNES - MIERCOLES: 12:00 MD A 9:00 P.M.",
+   "JUEVES - SÁBADO: 12:00 MD A 10:30 P.M.",
+   "DOMINGO: 12:00 M.D. A 9:00 P.M"
+  ],
+  "url": "https://altaplazamall.com/tiendas/5inco",
+  "kiosk": false,
+  "id": "altaplaza-5inco"
+ },
+ {
+  "name": "Anker",
+  "level": 3,
+  "unit": "2-311B",
+  "cat": "tecnologia",
+  "phone": "200-2265",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/anker",
+  "kiosk": false,
+  "id": "altaplaza-anker"
+ },
+ {
+  "name": "Applebee's",
+  "level": 3,
+  "unit": "2-417",
+  "cat": "comida",
+  "phone": "302-5224",
+  "hours": [
+   "Desde las 11:00 am"
+  ],
+  "url": "https://altaplazamall.com/tiendas/applebees-2",
+  "kiosk": false,
+  "id": "altaplaza-applebee-s"
+ },
+ {
+  "name": "Ashley Furniture Homestore",
+  "level": 3,
+  "unit": "2-311",
+  "cat": "hogar",
+  "phone": "310-2001",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/ashley-furniture-homestore-2",
+  "kiosk": false,
+  "id": "altaplaza-ashley-furniture-homestore"
+ },
+ {
+  "name": "Bamboo Products",
+  "level": 3,
+  "unit": "K2-23",
+  "cat": "hogar",
+  "phone": "200-2411",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/bamboo-products",
+  "kiosk": true,
+  "id": "altaplaza-bamboo-products"
+ },
+ {
+  "name": "Barbman",
+  "level": 3,
+  "unit": "2-415",
+  "cat": "belleza",
+  "phone": "6315-2652",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/barbman",
+  "kiosk": false,
+  "id": "altaplaza-barbman"
+ },
+ {
+  "name": "Bershka",
+  "level": 2,
+  "unit": "1-108",
+  "cat": "moda",
+  "phone": "200-2259",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/bershka",
+  "kiosk": false,
+  "id": "altaplaza-bershka"
+ },
+ {
+  "name": "Bowland",
+  "level": 3,
+  "unit": "2-301F",
+  "cat": "entretenimiento",
+  "phone": "6230-9449",
+  "hours": [
+   "LUNES-DOMINGO: 12PM - 12AM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/bowland",
+  "kiosk": false,
+  "id": "altaplaza-bowland"
+ },
+ {
+  "name": "Brava Pizza",
+  "level": 2,
+  "unit": "1-402A",
+  "cat": "comida",
+  "phone": "226-4444",
+  "hours": null,
+  "url": "https://altaplazamall.com/tiendas/brava-pizza",
+  "kiosk": false,
+  "id": "altaplaza-brava-pizza"
+ },
+ {
+  "name": "Burger King",
+  "level": 3,
+  "unit": "2-108",
+  "cat": "comida",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/burger-king",
+  "kiosk": false,
+  "id": "altaplaza-burger-king"
+ },
+ {
+  "name": "BYD",
+  "level": 1,
+  "unit": "0-303A",
+  "cat": "automotriz",
+  "phone": "800-2299",
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "url": "https://altaplazamall.com/tiendas/byd",
+  "kiosk": false,
+  "id": "altaplaza-byd"
+ },
+ {
+  "name": "Calvin Klein",
+  "level": 1,
+  "unit": "0-305",
+  "cat": "moda",
+  "phone": "200-2221",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/calvin-klein",
+  "kiosk": false,
+  "id": "altaplaza-calvin-klein"
+ },
+ {
+  "name": "Chicken Factory",
+  "level": 3,
+  "unit": "2-112",
+  "cat": "comida",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves: 11:00am - 8:00pm",
+   "Viernes Y Sábado: 11:00am - 9:00pm",
+   "domingo: 11:00am - 7:00pm"
+  ],
+  "url": "https://altaplazamall.com/tiendas/chicken-factory",
+  "kiosk": false,
+  "id": "altaplaza-chicken-factory"
+ },
+ {
+  "name": "ChurrOlé",
+  "level": 3,
+  "unit": "K2-16",
+  "cat": "comida",
+  "phone": "6255-4885",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/churrole",
+  "kiosk": true,
+  "id": "altaplaza-churrole"
+ },
+ {
+  "name": "Cinépolis",
+  "level": 3,
+  "unit": "2-204",
+  "cat": "entretenimiento",
+  "phone": "200-2224",
+  "hours": [
+   "L-J: 11am - 7pm | V-S: 11am - 8pm | D: 11am - 7pm"
+  ],
+  "url": "https://altaplazamall.com/tiendas/cinepolis",
+  "kiosk": false,
+  "id": "altaplaza-cinepolis"
+ },
+ {
+  "name": "Clínica de Ortodoncia de Panamá",
+  "level": 3,
+  "unit": "2-212",
+  "cat": "servicios",
+  "phone": "6305-3780",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/clinica-de-ortodoncia-de-panama",
+  "kiosk": false,
+  "id": "altaplaza-clinica-de-ortodoncia-de-panama"
+ },
+ {
+  "name": "Crazy Forest",
+  "level": 3,
+  "unit": "2-239",
+  "cat": "entretenimiento",
+  "phone": "320-5000",
+  "hours": [
+   "DOMINGO - JUEVES: 12PM - 8:30PM",
+   "VIERNES - SÁBADO: 12PM - 9:00PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/crazy-forest",
+  "kiosk": false,
+  "id": "altaplaza-crazy-forest"
+ },
+ {
+  "name": "Crazy Park",
+  "level": 3,
+  "unit": "2-309",
+  "cat": "entretenimiento",
+  "phone": "320-5000",
+  "hours": [
+   "DOMINGO - JUEVES: 12PM - 8:30PM",
+   "VIERNES - SÁBADO: 12PM - 9:00PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/crazy-park",
+  "kiosk": false,
+  "id": "altaplaza-crazy-park"
+ },
+ {
+  "name": "Crepes & Waffles",
+  "level": 3,
+  "unit": "2-113",
+  "cat": "comida",
+  "phone": "302-1150",
+  "hours": null,
+  "url": "https://altaplazamall.com/tiendas/crepes-waffles",
+  "kiosk": false,
+  "id": "altaplaza-crepes-waffles"
+ },
+ {
+  "name": "Crocs",
+  "level": 1,
+  "unit": "0-104",
+  "cat": "calzado",
+  "phone": "200-2451",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/crocs",
+  "kiosk": false,
+  "id": "altaplaza-crocs"
+ },
+ {
+  "name": "Cubitt",
+  "level": 3,
+  "unit": "K2-21",
+  "cat": "tecnologia",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/cubitt",
+  "kiosk": true,
+  "id": "altaplaza-cubitt"
+ },
+ {
+  "name": "D-uñas",
+  "level": 2,
+  "unit": "1-213",
+  "cat": "servicios",
+  "phone": "6933-8101",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/d-unas",
+  "kiosk": false,
+  "id": "altaplaza-d-unas"
+ },
+ {
+  "name": "Dairy Queen",
+  "level": 3,
+  "unit": "K2-13",
+  "cat": "cafe",
+  "phone": "3002-3219",
+  "hours": [
+   "LUNES - JUEVES: 11AM - 8PM",
+   "VIERNES - SÁBADO: 11AM - 9PM",
+   "DOMINGO: 11AM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/dairy-queen",
+  "kiosk": true,
+  "id": "altaplaza-dairy-queen"
+ },
+ {
+  "name": "DG Joyeros",
+  "level": 1,
+  "unit": "0-220C",
+  "cat": "accesorios",
+  "phone": "200-2444",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/dg-joyeros",
+  "kiosk": false,
+  "id": "altaplaza-dg-joyeros"
+ },
+ {
+  "name": "Dongfeng",
+  "level": 3,
+  "unit": "2-413A",
+  "cat": "automotriz",
+  "phone": "834-8262",
+  "hours": [
+   "LUNES - JUEVES: 11AM - 8PM",
+   "VIERNES - SÁBADO: 11AM - 9PM",
+   "DOMINGO: 11AM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/dongfeng",
+  "kiosk": false,
+  "id": "altaplaza-dongfeng"
+ },
+ {
+  "name": "Dragon Chino",
+  "level": 3,
+  "unit": "2-408",
+  "cat": "comida",
+  "phone": "200-2205",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/dragon-chino",
+  "kiosk": false,
+  "id": "altaplaza-dragon-chino"
+ },
+ {
+  "name": "Durán Coffee Store",
+  "level": 2,
+  "unit": "K1-15",
+  "cat": "cafe",
+  "phone": null,
+  "hours": [
+   "LUNES - JUEVES: 11AM - 8PM",
+   "VIERNES - SÁBADO: 11AM - 9PM",
+   "D: 11AM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/duran-coffee-store",
+  "kiosk": true,
+  "id": "altaplaza-duran-coffee-store"
+ },
+ {
+  "name": "El Hombre de la Mancha",
+  "level": 1,
+  "unit": "0-201",
+  "cat": "regalos",
+  "phone": "303-0807",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/el-hombre-de-la-mancha",
+  "kiosk": false,
+  "id": "altaplaza-el-hombre-de-la-mancha"
+ },
+ {
+  "name": "Estampa",
+  "level": 1,
+  "unit": "0-108",
+  "cat": "departamentos",
+  "phone": "200-2236",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/estampa",
+  "kiosk": false,
+  "id": "altaplaza-estampa"
+ },
+ {
+  "name": "Eva Luna",
+  "level": 1,
+  "unit": "K0-25",
+  "cat": "joyeria",
+  "phone": "6555-9948",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/eva-luna",
+  "kiosk": true,
+  "id": "altaplaza-eva-luna"
+ },
+ {
+  "name": "Everlast",
+  "level": 1,
+  "unit": "0-101",
+  "cat": "deportes",
+  "phone": "200-2210",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/everlast",
+  "kiosk": false,
+  "id": "altaplaza-everlast"
+ },
+ {
+  "name": "Felix",
+  "level": 1,
+  "unit": "0-206F",
+  "cat": "departamentos",
+  "phone": "306-5900",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/felix",
+  "kiosk": false,
+  "id": "altaplaza-felix"
+ },
+ {
+  "name": "Filishop",
+  "level": 2,
+  "unit": "1-204",
+  "cat": "servicios",
+  "phone": "200-2260",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/filishop",
+  "kiosk": false,
+  "id": "altaplaza-filishop"
+ },
+ {
+  "name": "Gelarti",
+  "level": 1,
+  "unit": "K0-21",
+  "cat": "cafe",
+  "phone": "6053-2032",
+  "hours": [
+   "LUNES A JUEVES: 11AM - 8PM",
+   "VIERNES A SÁBADO: 11AM - 9PM",
+   "DOMINGO: 11AM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/gelarti",
+  "kiosk": true,
+  "id": "altaplaza-gelarti"
+ },
+ {
+  "name": "Gelatiamo",
+  "level": 3,
+  "unit": "2-410",
+  "cat": "cafe",
+  "phone": "6605-3675",
+  "hours": [
+   "LUNES A JUEVES: 11AM - 8PM",
+   "VIERNES A SÁBADO: 11AM - 9PM",
+   "DOMINGO: 11AM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/gelatiamo",
+  "kiosk": false,
+  "id": "altaplaza-gelatiamo"
+ },
+ {
+  "name": "GNC",
+  "level": 2,
+  "unit": "1-214",
+  "cat": "salud",
+  "phone": "393-0390",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/gnc",
+  "kiosk": false,
+  "id": "altaplaza-gnc"
+ },
+ {
+  "name": "I love my phone",
+  "level": 3,
+  "unit": "2-414",
+  "cat": "tecnologia",
+  "phone": "202-8492",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/i-love-my-phone",
+  "kiosk": false,
+  "id": "altaplaza-i-love-my-phone"
+ },
+ {
+  "name": "Il Bello Store",
+  "level": 2,
+  "unit": "K1-16",
+  "cat": "belleza",
+  "phone": "6058-3069",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/il-bello-store",
+  "kiosk": true,
+  "id": "altaplaza-il-bello-store"
+ },
+ {
+  "name": "Intima Secret",
+  "level": 1,
+  "unit": "0-204",
+  "cat": "moda",
+  "phone": "202-8485",
+  "hours": [
+   "Lunes a Jueves: 11:00am A 8:00pm",
+   "Viernes y Sábado: 11:00am - 9:00pm",
+   "Domingo: 11:00am - 7:00pm"
+  ],
+  "url": "https://altaplazamall.com/tiendas/intima-secret",
+  "kiosk": false,
+  "id": "altaplaza-intima-secret"
+ },
+ {
+  "name": "King Tech",
+  "level": 2,
+  "unit": "1-302",
+  "cat": "tecnologia",
+  "phone": "201-9208",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/king-tech",
+  "kiosk": false,
+  "id": "altaplaza-king-tech"
+ },
+ {
+  "name": "Krispy Kreme",
+  "level": 1,
+  "unit": "K0-29",
+  "cat": "cafe",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11AM - 8PM",
+   "VIERNES A SÁBADO: 11AM - 9PM",
+   "D: 11AM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/krispy-kreme",
+  "kiosk": false,
+  "id": "altaplaza-krispy-kreme"
+ },
+ {
+  "name": "La Estancia",
+  "level": 3,
+  "unit": "2-406",
+  "cat": "comida",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 12PM- 8PM",
+   "VIERNES A SÁBADO: 12PM - 9PM",
+   "DOMINGO: 12PM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/la-estancia",
+  "kiosk": false,
+  "id": "altaplaza-la-estancia"
+ },
+ {
+  "name": "Lego",
+  "level": 3,
+  "unit": "2-207",
+  "cat": "ninos",
+  "phone": "200-2296",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/lego",
+  "kiosk": false,
+  "id": "altaplaza-lego"
+ },
+ {
+  "name": "Leonisa",
+  "level": 2,
+  "unit": "1-205",
+  "cat": "moda",
+  "phone": "200-2234",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/leonisa",
+  "kiosk": false,
+  "id": "altaplaza-leonisa"
+ },
+ {
+  "name": "Leños y carbón",
+  "level": 3,
+  "unit": "2-404",
+  "cat": "comida",
+  "phone": "201-3013",
+  "hours": null,
+  "url": "https://altaplazamall.com/tiendas/lenos-y-carbon",
+  "kiosk": false,
+  "id": "altaplaza-lenos-y-carbon"
+ },
+ {
+  "name": "Like New",
+  "level": 3,
+  "unit": "K2-05",
+  "cat": "tecnologia",
+  "phone": "383-4824",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/like-new",
+  "kiosk": true,
+  "id": "altaplaza-like-new"
+ },
+ {
+  "name": "MAC Cosmetics",
+  "level": 2,
+  "unit": "K1-22",
+  "cat": "belleza",
+  "phone": "667-3498",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/mac-cosmetics",
+  "kiosk": true,
+  "id": "altaplaza-mac-cosmetics"
+ },
+ {
+  "name": "Mac Store",
+  "level": 1,
+  "unit": "0-218",
+  "cat": "tecnologia",
+  "phone": "305-5750",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/mac-store",
+  "kiosk": false,
+  "id": "altaplaza-mac-store"
+ },
+ {
+  "name": "McDonald's",
+  "level": 3,
+  "unit": "2-107",
+  "cat": "comida",
+  "phone": "270-8647",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/mcdonalds",
+  "kiosk": false,
+  "id": "altaplaza-mcdonald-s"
+ },
+ {
+  "name": "Mercaito",
+  "level": 3,
+  "unit": "2-411",
+  "cat": "comida",
+  "phone": "6198-0429",
+  "hours": null,
+  "url": "https://altaplazamall.com/tiendas/mercaito",
+  "kiosk": false,
+  "id": "altaplaza-mercaito"
+ },
+ {
+  "name": "Metro Plus",
+  "level": 1,
+  "unit": "0-101",
+  "cat": "servicios",
+  "phone": "6646-3198",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/metro-plus",
+  "kiosk": false,
+  "id": "altaplaza-metro-plus"
+ },
+ {
+  "name": "Mic",
+  "level": 2,
+  "unit": "1-106",
+  "cat": "ninos",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/mic",
+  "kiosk": false,
+  "id": "altaplaza-mic"
+ },
+ {
+  "name": "Miniso",
+  "level": 2,
+  "unit": "1-405",
+  "cat": "accesorios",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11AM - 8PM",
+   "VIERNES Y SÁBADO: 11am - 9pm"
+  ],
+  "url": "https://altaplazamall.com/tiendas/miniso",
+  "kiosk": false,
+  "id": "altaplaza-miniso"
+ },
+ {
+  "name": "Misawa Bakery",
+  "level": 2,
+  "unit": "1-309A",
+  "cat": "cafe",
+  "phone": "830-2483",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/misawa-bakery",
+  "kiosk": false,
+  "id": "altaplaza-misawa-bakery"
+ },
+ {
+  "name": "Muy Mucho",
+  "level": 2,
+  "unit": "1-406",
+  "cat": "hogar",
+  "phone": "200-2424",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/muy-mucho",
+  "kiosk": false,
+  "id": "altaplaza-muy-mucho"
+ },
+ {
+  "name": "Nación Sushi",
+  "level": 2,
+  "unit": "1-110",
+  "cat": "comida",
+  "phone": "200-2466",
+  "hours": null,
+  "url": "https://altaplazamall.com/tiendas/4708",
+  "kiosk": false,
+  "id": "altaplaza-nacion-sushi"
+ },
+ {
+  "name": "Nowe Sneaker Company",
+  "level": 1,
+  "unit": "0-402",
+  "cat": "calzado",
+  "phone": "200-2423",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/nowe-sneaker-company",
+  "kiosk": false,
+  "id": "altaplaza-nowe-sneaker-company"
+ },
+ {
+  "name": "Ocio Baby & Kids",
+  "level": 2,
+  "unit": "1-107",
+  "cat": "ninos",
+  "phone": "397-3345",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/ocio-baby-kids",
+  "kiosk": false,
+  "id": "altaplaza-ocio-baby-kids"
+ },
+ {
+  "name": "Olive Garden",
+  "level": 3,
+  "unit": "2-208",
+  "cat": "comida",
+  "phone": "390-8538",
+  "hours": null,
+  "url": "https://altaplazamall.com/tiendas/olive-garden",
+  "kiosk": false,
+  "id": "altaplaza-olive-garden"
+ },
+ {
+  "name": "Oscar de la Renta",
+  "level": 1,
+  "unit": "0-403",
+  "cat": "moda",
+  "phone": "200-2498",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/oscar-de-la-renta",
+  "kiosk": false,
+  "id": "altaplaza-oscar-de-la-renta"
+ },
+ {
+  "name": "Outdoor Adventure",
+  "level": 1,
+  "unit": "0-404A",
+  "cat": "deportes",
+  "phone": "200-2492",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/outdoor-adventure",
+  "kiosk": false,
+  "id": "altaplaza-outdoor-adventure"
+ },
+ {
+  "name": "Pandora",
+  "level": 1,
+  "unit": "0-306",
+  "cat": "joyeria",
+  "phone": "6865-0555",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/pandora",
+  "kiosk": false,
+  "id": "altaplaza-pandora"
+ },
+ {
+  "name": "Play Time",
+  "level": 1,
+  "unit": "",
+  "cat": "entretenimiento",
+  "phone": "320-5000",
+  "hours": [
+   "LUNES A JUEVES: 11AM - 8PM",
+   "VIERNES A SÁBADO: 11AM - 9PM",
+   "DOMINGO: 11AM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/play-time",
+  "kiosk": false,
+  "id": "altaplaza-play-time"
+ },
+ {
+  "name": "Popeyes",
+  "level": 3,
+  "unit": "2-110",
+  "cat": "comida",
+  "phone": "215-1515",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/popeyes",
+  "kiosk": false,
+  "id": "altaplaza-popeyes"
+ },
+ {
+  "name": "Poppys",
+  "level": 2,
+  "unit": "1-221",
+  "cat": "ninos",
+  "phone": "834-7307",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/poppys",
+  "kiosk": false,
+  "id": "altaplaza-poppys"
+ },
+ {
+  "name": "Pull & Bear",
+  "level": 2,
+  "unit": "1-303",
+  "cat": "moda",
+  "phone": "200-2255",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/pull-bear",
+  "kiosk": false,
+  "id": "altaplaza-pull-bear"
+ },
+ {
+  "name": "Puma",
+  "level": 2,
+  "unit": "1-305",
+  "cat": "deportes",
+  "phone": "201-3005",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/puma",
+  "kiosk": false,
+  "id": "altaplaza-puma"
+ },
+ {
+  "name": "Raptors",
+  "level": 2,
+  "unit": "1-109",
+  "cat": "comida",
+  "phone": "6644-3464",
+  "hours": null,
+  "url": "https://altaplazamall.com/tiendas/raptors",
+  "kiosk": false,
+  "id": "altaplaza-raptors"
+ },
+ {
+  "name": "Renato Cueros",
+  "level": 2,
+  "unit": "1-407",
+  "cat": "calzado",
+  "phone": "200-2442",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/renato-cuero",
+  "kiosk": false,
+  "id": "altaplaza-renato-cueros"
+ },
+ {
+  "name": "Riba Smith",
+  "level": 0,
+  "unit": "S-1",
+  "cat": "supermercado",
+  "phone": "201-5750",
+  "hours": [
+   "LUNES A SÁBADO: 6:30am a 10:00pm",
+   "DOMINGO: 7:30am a 10:00pm"
+  ],
+  "url": "https://altaplazamall.com/tiendas/riba-smith",
+  "kiosk": false,
+  "id": "altaplaza-riba-smith"
+ },
+ {
+  "name": "Samsung",
+  "level": 1,
+  "unit": "",
+  "cat": "tecnologia",
+  "phone": "2002493",
+  "hours": [
+   "lunes a Jueves: 11:00am A 8:00pm",
+   "viernes Y Sábado: 11:00am 9:00pm",
+   "domingo: 11:00am - 7:00pm"
+  ],
+  "url": "https://altaplazamall.com/tiendas/samsung",
+  "kiosk": false,
+  "id": "altaplaza-samsung"
+ },
+ {
+  "name": "Segundo Muelle",
+  "level": 2,
+  "unit": "1-402",
+  "cat": "comida",
+  "phone": "6100-1011",
+  "hours": null,
+  "url": "https://altaplazamall.com/tiendas/segundo-muelle",
+  "kiosk": false,
+  "id": "altaplaza-segundo-muelle"
+ },
+ {
+  "name": "Silver Collection",
+  "level": 1,
+  "unit": "K0-30",
+  "cat": "joyeria",
+  "phone": "200-2421",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/silver-collection",
+  "kiosk": true,
+  "id": "altaplaza-silver-collection"
+ },
+ {
+  "name": "Skin Laser",
+  "level": 3,
+  "unit": "2-211",
+  "cat": "belleza",
+  "phone": "6700-1066",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/4768",
+  "kiosk": false,
+  "id": "altaplaza-skin-laser"
+ },
+ {
+  "name": "Society Beauty Club",
+  "level": 2,
+  "unit": "1-301",
+  "cat": "belleza",
+  "phone": "200-2270",
+  "hours": [
+   "LUNES A JUEVES: 7AM - 8PM",
+   "VIERNES: 7AM - 9PM | SÁBADO: 10AM - 9PM",
+   "DOMINGO: 11AM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/society-beauty-club",
+  "kiosk": false,
+  "id": "altaplaza-society-beauty-club"
+ },
+ {
+  "name": "Sportline",
+  "level": 1,
+  "unit": "0-309, 1-307A",
+  "cat": "deportes",
+  "phone": "2002270",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/sportline",
+  "kiosk": false,
+  "id": "altaplaza-sportline"
+ },
+ {
+  "name": "Starbucks",
+  "level": 2,
+  "unit": "1-205A",
+  "cat": "cafe",
+  "phone": "6247-2306",
+  "hours": [
+   "LUNES A JUEVES: 11AM - 8PM",
+   "VIERNES A SÁBADO: 11AM - 9PM",
+   "DOMINGO: 11AM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/starbucks",
+  "kiosk": false,
+  "id": "altaplaza-starbucks"
+ },
+ {
+  "name": "Stevens",
+  "level": 1,
+  "unit": "0-308",
+  "cat": "departamentos",
+  "phone": "830-7793",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/stevens",
+  "kiosk": false,
+  "id": "altaplaza-stevens"
+ },
+ {
+  "name": "Stradivarius",
+  "level": 2,
+  "unit": "1-404",
+  "cat": "moda",
+  "phone": "200-2253",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/stradivarius",
+  "kiosk": false,
+  "id": "altaplaza-stradivarius"
+ },
+ {
+  "name": "Sunglass Hut",
+  "level": 2,
+  "unit": "1-218",
+  "cat": "accesorios",
+  "phone": "200-2496",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/sunglass-hut",
+  "kiosk": false,
+  "id": "altaplaza-sunglass-hut"
+ },
+ {
+  "name": "Super Deportes",
+  "level": 1,
+  "unit": "0-102A",
+  "cat": "deportes",
+  "phone": "200-2229",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/super-deportes",
+  "kiosk": false,
+  "id": "altaplaza-super-deportes"
+ },
+ {
+  "name": "Super Karts",
+  "level": 1,
+  "unit": "0-404F",
+  "cat": "entretenimiento",
+  "phone": "6227-8681",
+  "hours": [
+   "LUNES A VIERNES: 12PM - 9PM",
+   "SÁBADO Y DOMINGO: 11AM - 10PM",
+   "F: 11AM - 10PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/superkarts",
+  "kiosk": false,
+  "id": "altaplaza-super-karts"
+ },
+ {
+  "name": "Swarovski",
+  "level": 1,
+  "unit": "0-204",
+  "cat": "joyeria",
+  "phone": "200-2449",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/swarovski",
+  "kiosk": false,
+  "id": "altaplaza-swarovski"
+ },
+ {
+  "name": "TAD",
+  "level": 3,
+  "unit": "2-412",
+  "cat": "accesorios",
+  "phone": "6977-0399",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/tad",
+  "kiosk": false,
+  "id": "altaplaza-tad"
+ },
+ {
+  "name": "Tasty",
+  "level": 3,
+  "unit": "2-405",
+  "cat": "comida",
+  "phone": "6872-9180",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/tasty",
+  "kiosk": false,
+  "id": "altaplaza-tasty"
+ },
+ {
+  "name": "Tercer Piso",
+  "level": 3,
+  "unit": "2-401",
+  "cat": "comida",
+  "phone": "6307-0669",
+  "hours": [
+   "LUNES A JUEVES: 3PM - 12AM",
+   "VIERNES A SÁBADO: 3PM - 2AM",
+   "DOMINGO: 3PM - 12AM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/tercer-piso",
+  "kiosk": false,
+  "id": "altaplaza-tercer-piso"
+ },
+ {
+  "name": "The Coffee Bean & Tea Leaf",
+  "level": 1,
+  "unit": "K0-21",
+  "cat": "cafe",
+  "phone": "269-2233",
+  "hours": [
+   "LUNES A JUEVES: 11AM - 8PM",
+   "VIERNES A SÁBADO: 11AM - 9PM",
+   "DOMINGO: 11AM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/the-coffee-bean-tea-leaf",
+  "kiosk": true,
+  "id": "altaplaza-the-coffee-bean-tea-leaf"
+ },
+ {
+  "name": "Tommy Hilfiger",
+  "level": 1,
+  "unit": "0-304A",
+  "cat": "moda",
+  "phone": "200-2219",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/tommy-hilfiger",
+  "kiosk": false,
+  "id": "altaplaza-tommy-hilfiger"
+ },
+ {
+  "name": "Tosto Coffee Co.",
+  "level": 2,
+  "unit": "1-308",
+  "cat": "cafe",
+  "phone": "389-1100",
+  "hours": [
+   "DESDE LAS 11:00 AM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/tosto-coffee-co",
+  "kiosk": false,
+  "id": "altaplaza-tosto-coffee-co"
+ },
+ {
+  "name": "Victoria's Secret",
+  "level": 2,
+  "unit": "1-403",
+  "cat": "moda",
+  "phone": "202-8489",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/victorias-secret",
+  "kiosk": false,
+  "id": "altaplaza-victoria-s-secret"
+ },
+ {
+  "name": "Visual Point",
+  "level": 1,
+  "unit": "0-205",
+  "cat": "accesorios",
+  "phone": "6107-8544",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/visual-point",
+  "kiosk": false,
+  "id": "altaplaza-visual-point"
+ },
+ {
+  "name": "Vélez",
+  "level": 1,
+  "unit": "0-203",
+  "cat": "moda",
+  "phone": "6200-0157",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/velez",
+  "kiosk": false,
+  "id": "altaplaza-velez"
+ },
+ {
+  "name": "WAYAN",
+  "level": 1,
+  "unit": "0-203A",
+  "cat": "moda",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/wayanwayan",
+  "kiosk": false,
+  "id": "altaplaza-wayan"
+ },
+ {
+  "name": "Wings Army",
+  "level": 3,
+  "unit": "2-106",
+  "cat": "comida",
+  "phone": "6178-3530",
+  "hours": null,
+  "url": "https://altaplazamall.com/tiendas/wings-army",
+  "kiosk": false,
+  "id": "altaplaza-wings-army"
+ },
+ {
+  "name": "Ximi Vogue",
+  "level": 1,
+  "unit": "0-307",
+  "cat": "accesorios",
+  "phone": "6711-0268",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/ximi-vogue",
+  "kiosk": false,
+  "id": "altaplaza-ximi-vogue"
+ },
+ {
+  "name": "Xing Fu Tang",
+  "level": 3,
+  "unit": "K2-19",
+  "cat": "cafe",
+  "phone": "6772-7488",
+  "hours": [
+   "LUNES - JUEVES: 11AM - 8PM",
+   "VIERNES - SÁBADO: 11AM - 9PM",
+   "DOMINGO: 11AM - 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/xing-fu-tang",
+  "kiosk": true,
+  "id": "altaplaza-xing-fu-tang"
+ },
+ {
+  "name": "Yogen Früz",
+  "level": 2,
+  "unit": "K1-15",
+  "cat": "cafe",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "url": "https://altaplazamall.com/tiendas/yogen-fruz",
+  "kiosk": true,
+  "id": "altaplaza-yogen-fruz"
+ },
+ {
+  "name": "Ajisen Ramen",
+  "level": 2,
+  "unit": "",
+  "cat": "comida",
+  "phone": null,
+  "hours": [
+   "Domingo a Jueves: 11:30am a 9:00pm",
+   "Viernes y Sábado: 11:30am a 10:00pm"
+  ],
+  "url": "https://altaplazamall.com/tiendas/ajisen-ramen",
+  "kiosk": false,
+  "id": "altaplaza-ajisen-ramen"
+ },
+ {
+  "name": "Aurosport",
+  "level": 2,
+  "unit": "",
+  "cat": "deportes",
+  "phone": null,
+  "hours": [
+   "lunes a Jueves: 11:00am A 8:00pm",
+   "viernes y Sábado: 11:00am a 9:00pmes",
+   "domingo: 11:00am - 7:00pm"
+  ],
+  "url": "https://altaplazamall.com/tiendas/aurosport",
+  "kiosk": false,
+  "id": "altaplaza-aurosport"
+ },
+ {
+  "name": "AutoStar",
+  "level": 2,
+  "unit": "1-215F",
+  "cat": "automotriz",
+  "phone": null,
+  "hours": [
+   "Lunes a jueves:11:00am - 8:00pm",
+   "Viernes Y Sábado: 11:00am 9:00pm",
+   "Domingo: 11:00am - 7:00pm"
+  ],
+  "url": "https://altaplazamall.com/tiendas/autostar",
+  "kiosk": false,
+  "id": "altaplaza-autostar"
+ },
+ {
+  "name": "BBQ Chicken",
+  "level": 3,
+  "unit": "2-307A",
+  "cat": "comida",
+  "phone": null,
+  "hours": [
+   "DOMINGO A JUEVES: 11:30am A 8:00pm",
+   "VIERNES Y SÁBADO 11:30am"
+  ],
+  "url": "https://altaplazamall.com/tiendas/bbq-chicken",
+  "kiosk": false,
+  "id": "altaplaza-bbq-chicken"
+ },
+ {
+  "name": "Brice Perfumes",
+  "level": 2,
+  "unit": "",
+  "cat": "belleza",
+  "url": "https://altaplazamall.com/tiendas/5778",
+  "phone": "6412-3274",
+  "hours": [
+   "Lunes a Jueves: 11:00 AM – 8:00 PM",
+   "Viernes y Sábado: 11:00 AM – 9:00 PM",
+   "Domingo: 11:00 AM – 7:00 PM"
+  ],
+  "kiosk": false,
+  "junto": "Starbucks",
+  "id": "altaplaza-brice-perfumes"
+ },
+ {
+  "name": "Biotea House",
+  "level": 1,
+  "unit": "K0-05",
+  "cat": "cafe",
+  "url": "https://altaplazamall.com/tiendas/biotea-house",
+  "phone": "6551-5227",
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "id": "altaplaza-biotea-house"
+ },
+ {
+  "name": "Bonage",
+  "level": 1,
+  "unit": "0-217F",
+  "cat": "moda",
+  "url": "https://altaplazamall.com/tiendas/bonage",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves: 11:00 AM – 8:00 PM",
+   "Viernes y Sábado: 11:00 AM – 9:00 PM",
+   "Domingo: 11:00 AM – 7:00 PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-bonage"
+ },
+ {
+  "name": "Cake Fit",
+  "level": 2,
+  "unit": "K-100",
+  "cat": "cafe",
+  "url": "https://altaplazamall.com/tiendas/cake-fit",
+  "phone": "6863-6913",
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "id": "altaplaza-cake-fit"
+ },
+ {
+  "name": "Carl's Jr",
+  "level": 3,
+  "unit": "2-111",
+  "cat": "comida",
+  "url": "https://altaplazamall.com/tiendas/carls-jr",
+  "phone": "6254-7149",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-carl-s-jr"
+ },
+ {
+  "name": "Complot",
+  "level": 3,
+  "unit": "",
+  "cat": "deportes",
+  "url": "https://altaplazamall.com/tiendas/complot",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves: 11:00am - 8:00pm",
+   "Viernes Y Sábado: 11:00am - 9:00pm",
+   "Domingo: 11:00am - 7:00pm"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-complot"
+ },
+ {
+  "name": "Copa Airlines",
+  "level": 3,
+  "unit": "K2-01",
+  "cat": "servicios",
+  "url": "https://altaplazamall.com/tiendas/copa-airlines",
+  "phone": "830-2125",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-copa-airlines"
+ },
+ {
+  "name": "Cotton Store",
+  "level": 1,
+  "unit": "0-303",
+  "cat": "moda",
+  "url": "https://altaplazamall.com/tiendas/cotton-store",
+  "phone": "200-2402",
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "id": "altaplaza-cotton-store"
+ },
+ {
+  "name": "Dream City",
+  "level": 3,
+  "unit": "",
+  "cat": "hogar",
+  "url": "https://altaplazamall.com/tiendas/dream-city",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "junto": "Ashley Furniture",
+  "id": "altaplaza-dream-city"
+ },
+ {
+  "name": "Eddie Bauer",
+  "level": 1,
+  "unit": "0-107",
+  "cat": "moda",
+  "url": "https://altaplazamall.com/tiendas/eddie-bauer",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "id": "altaplaza-eddie-bauer"
+ },
+ {
+  "name": "Esa Flaca Rica",
+  "level": 3,
+  "unit": "2-116",
+  "cat": "comida",
+  "url": "https://altaplazamall.com/tiendas/esa-flaca-rica",
+  "phone": "6378-3921",
+  "hours": [
+   "Lunes a Jueves: 11:00 AM – 8:00 PM",
+   "Viernes y Sábado: 11:00 AM – 9:00 PM",
+   "Domingo: 11:00 AM – 7:00 PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-esa-flaca-rica"
+ },
+ {
+  "name": "Grand Tours",
+  "level": 3,
+  "unit": "2-209",
+  "cat": "servicios",
+  "url": "https://altaplazamall.com/tiendas/grand-tours",
+  "phone": "322-2345",
+  "hours": [
+   "Lunes a Jueves: 11:00 AM – 8:00 PM",
+   "Viernes y Sábado: 11:00 AM – 9:00 PM",
+   "Domingo: 11:00 AM – 7:00 PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-grand-tours"
+ },
+ {
+  "name": "KFC",
+  "level": 3,
+  "unit": "2-407",
+  "cat": "comida",
+  "url": "https://altaplazamall.com/tiendas/kfc",
+  "phone": "236-5555",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-kfc"
+ },
+ {
+  "name": "La Casa del Helado",
+  "level": 1,
+  "unit": "",
+  "cat": "cafe",
+  "url": "https://altaplazamall.com/tiendas/la-casa-del-helado",
+  "phone": null,
+  "hours": [
+   "lunes a Jueves: 11:00am A 8:00pm",
+   "viernes y Sábado: 11:00am a 9:00pm",
+   "domingo: 11:00am - 7:00pm"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-la-casa-del-helado"
+ },
+ {
+  "name": "Lexus Kids",
+  "level": 2,
+  "unit": "",
+  "cat": "ninos",
+  "url": "https://altaplazamall.com/tiendas/lexus-kids",
+  "phone": "390-2445",
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "junto": "Starbucks",
+  "id": "altaplaza-lexus-kids"
+ },
+ {
+  "name": "Lucié Jewelry",
+  "level": 2,
+  "unit": "",
+  "cat": "joyeria",
+  "url": "https://altaplazamall.com/tiendas/lucie-jewelry",
+  "phone": null,
+  "hours": [
+   "lunes a Jueves: 11:00am A 8:00pm",
+   "Viernes y Sábado: 11:00am a 9:00pm",
+   "domingo: 11:00am - 7:00pm"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-lucie-jewelry"
+ },
+ {
+  "name": "Lush",
+  "level": 2,
+  "unit": "",
+  "cat": "belleza",
+  "url": "https://altaplazamall.com/tiendas/lush",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves: 11:00 AM – 8:00 PM",
+   "Viernes y Sábado: 11:00 AM – 9:00 PM",
+   "Domingo: 11:00 AM – 7:00 PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-lush"
+ },
+ {
+  "name": "Lynk & Co.",
+  "level": 3,
+  "unit": "",
+  "cat": "automotriz",
+  "url": "https://altaplazamall.com/tiendas/lynk-co",
+  "phone": "300-0109",
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "junto": "Cinépolis",
+  "id": "altaplaza-lynk-co"
+ },
+ {
+  "name": "Market by Mercaito",
+  "level": 3,
+  "unit": "",
+  "cat": "comida",
+  "url": "https://altaplazamall.com/tiendas/market-by-mercaito",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-market-by-mercaito"
+ },
+ {
+  "name": "México Lindo",
+  "level": 2,
+  "unit": "1-111",
+  "cat": "comida",
+  "url": "https://altaplazamall.com/tiendas/mexico-lindo",
+  "phone": "200-2238",
+  "hours": [
+   "LUNES A JUEVES: 12:00 p. m. a 10:00 p. m.",
+   "VIERNES Y SÁBADO: 12:00 p. m. a 10:30 p. m.",
+   "DOMINGO: 12:00 p. m. a 10:00 p. m."
+  ],
+  "kiosk": false,
+  "id": "altaplaza-mexico-lindo"
+ },
+ {
+  "name": "Movies",
+  "level": 2,
+  "unit": "1-106",
+  "cat": "moda",
+  "url": "https://altaplazamall.com/tiendas/movies",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-movies"
+ },
+ {
+  "name": "Munich",
+  "level": 1,
+  "unit": "",
+  "cat": "calzado",
+  "url": "https://altaplazamall.com/tiendas/munich",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves: 11:00am A 8:00pm",
+   "Viernes y Sábado: 11:00am a 9:00pm",
+   "Domingo: 11:00am - 7:00pm"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-munich"
+ },
+ {
+  "name": "Nike",
+  "level": 2,
+  "unit": "1-307A",
+  "cat": "deportes",
+  "url": "https://altaplazamall.com/tiendas/nike",
+  "phone": "200-2270",
+  "hours": [
+   "Lunes - Jueves: 11AM - 7PM",
+   "Viernes - Sábado: 11AM - 8PM",
+   "Domingo: 11AM - 7PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-nike"
+ },
+ {
+  "name": "Old Navy",
+  "level": 1,
+  "unit": "",
+  "cat": "moda",
+  "url": "https://altaplazamall.com/tiendas/old-navy",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "id": "altaplaza-old-navy"
+ },
+ {
+  "name": "Paul Bakery",
+  "level": 1,
+  "unit": "0-220B",
+  "cat": "cafe",
+  "url": "https://altaplazamall.com/tiendas/paul-bakery",
+  "phone": "6005-9412",
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "id": "altaplaza-paul-bakery"
+ },
+ {
+  "name": "Play N Trade",
+  "level": 3,
+  "unit": "",
+  "cat": "tecnologia",
+  "url": "https://altaplazamall.com/tiendas/playntrade",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves: 11:00am A 8:00pm",
+   "Viernes y Sábado: 11:00am a 9:00pm",
+   "Domingo: 11:00am - 7:00pm"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-play-n-trade"
+ },
+ {
+  "name": "Relojín",
+  "level": 1,
+  "unit": "",
+  "cat": "joyeria",
+  "url": "https://altaplazamall.com/tiendas/relojin",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves: 11:00AM - 8:00PM",
+   "Viernes y Sábado: 11:00AM - 9:00PM",
+   "Domingo: 11:00AM - 7:00PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-relojin"
+ },
+ {
+  "name": "Rose N' Roses Luxury",
+  "level": 3,
+  "unit": "",
+  "cat": "regalos",
+  "url": "https://altaplazamall.com/tiendas/rose-n-roses-luxury",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves : 11:00am -8:00pm",
+   "Viernes Y Sábado: 11:00am - 9:00pm",
+   "Domingo: 11:00am - 7:00pm"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-rose-n-roses-luxury"
+ },
+ {
+  "name": "Sand Park",
+  "level": 1,
+  "unit": "",
+  "cat": "entretenimiento",
+  "url": "https://altaplazamall.com/tiendas/sand-park",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "id": "altaplaza-sand-park"
+ },
+ {
+  "name": "Santissima Boutique",
+  "level": 2,
+  "unit": "1-304",
+  "cat": "moda",
+  "url": "https://altaplazamall.com/tiendas/santissima-boutique",
+  "phone": "200-2262",
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-santissima-boutique"
+ },
+ {
+  "name": "Springfield",
+  "level": 1,
+  "unit": "",
+  "cat": "moda",
+  "url": "https://altaplazamall.com/tiendas/springfield",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves: 11:00 AM – 8:00 PM",
+   "Viernes y Sábado: 11:00 AM – 9:00 PM",
+   "Domingo: 11:00 AM – 7:00 PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-springfield"
+ },
+ {
+  "name": "Tennis",
+  "level": 2,
+  "unit": "",
+  "cat": "moda",
+  "url": "https://altaplazamall.com/tiendas/tennis",
+  "phone": "6550-1867",
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "junto": "Stevens",
+  "id": "altaplaza-tennis"
+ },
+ {
+  "name": "Tigo",
+  "level": 1,
+  "unit": "",
+  "cat": "tecnologia",
+  "url": "https://altaplazamall.com/tiendas/tigo",
+  "phone": null,
+  "hours": [
+   "LUNES A JUEVES: 11AM A 8PM",
+   "VIERNES Y SÁBADO: 11AM A 9PM",
+   "DOMINGO: 11AM A 7PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-tigo"
+ },
+ {
+  "name": "Universum",
+  "level": 2,
+  "unit": "",
+  "cat": "entretenimiento",
+  "url": "https://altaplazamall.com/tiendas/universum",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves 11:00am - 8:00pm",
+   "Viernes Y Sábado 11:00am - 9:00pm",
+   "Domingos 11:00am - 7:00pm"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-universum"
+ },
+ {
+  "name": "UV Store",
+  "level": 3,
+  "unit": "",
+  "cat": "accesorios",
+  "url": "https://altaplazamall.com/tiendas/uv-store",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves: 11:00am A 8:00pm",
+   "Viernes y Sábado: 11:00am a 9:00pm",
+   "Domingo: 11:00am - 7:00pm"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-uv-store"
+ },
+ {
+  "name": "Vapro Car Wash",
+  "level": 1,
+  "unit": "",
+  "cat": "automotriz",
+  "url": "https://altaplazamall.com/tiendas/vapro-car-wash",
+  "phone": "6467-5604",
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 7:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 7:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "junto": "Felix",
+  "id": "altaplaza-vapro-car-wash"
+ },
+ {
+  "name": "Women'secret",
+  "level": 1,
+  "unit": "",
+  "cat": "moda",
+  "url": "https://altaplazamall.com/tiendas/womensecret",
+  "phone": null,
+  "hours": [
+   "Lunes a Jueves: 11:00 AM – 8:00 PM",
+   "Viernes y Sábado: 11:00 AM – 9:00 PM",
+   "Domingo: 11:00 AM – 7:00 PM"
+  ],
+  "kiosk": false,
+  "id": "altaplaza-women-secret"
+ },
+ {
+  "name": "Xiaomi Mi Store",
+  "level": 2,
+  "unit": "",
+  "cat": "tecnologia",
+  "url": "https://altaplazamall.com/tiendas/xiaomi-mi-store",
+  "phone": "6601-5075",
+  "hours": [
+   "LUNES A JUEVES: 11:00 a. m. a 8:00 p. m.",
+   "VIERNES Y SÁBADO: 11:00 a. m. a 9:00 p. m.",
+   "DOMINGO: 11:00 a. m. a 7:00 p. m."
+  ],
+  "kiosk": false,
+  "id": "altaplaza-xiaomi-mi-store"
+ },
+ {
+  "name": "Yayo Electronics",
+  "level": 1,
+  "unit": "",
+  "cat": "tecnologia",
+  "url": "https://altaplazamall.com/tiendas/yayo-electronics",
+  "phone": null,
+  "hours": null,
+  "kiosk": false,
+  "junto": "Stevens",
+  "id": "altaplaza-yayo-electronics"
+ }
+]

@@ -1,0 +1,28 @@
+# Una vez por semana lee las páginas de los malls y publica los cambios de locales.
+# También rehace los mapas en cuanto los dueños suben lo que exportaron del Creador.
+# La app los descarga sola desde data/v1/ de la rama principal.
+name: Actualizar datos
+on:
+  schedule: [{ cron: '23 9 * * 1' }]   # lunes 4:23 a. m. de Panamá
+  workflow_dispatch:
+  push: { branches: [master], paths: ['tools/fuentes/correcciones.json'] }
+permissions: { contents: write }
+concurrency: datos
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r tools/requisitos.txt
+      - run: python3 tools/test_actualizar.py && python3 tools/test_correcciones.py
+      - if: github.event_name != 'push'
+        run: python3 tools/actualizar.py | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - run: python3 tools/construir_datos.py && python3 tools/test_datos.py
+      - name: Publicar si hubo cambios
+        run: |
+          git diff --quiet -- tools/fuentes data && { echo 'Sin cambios'; exit 0; }
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/fuentes data && git commit -m 'Actualiza los locales de los malls' && git pull --rebase && git push

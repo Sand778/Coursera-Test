@@ -1,0 +1,45 @@
+# Prueba la app y deja el APK listo para descargar en cada cambio.
+name: App
+on:
+  push: { branches: [master], paths: ['nucleo/**', 'app/**', 'creador/**', 'servidor/**', 'tools/**', 'data/**', 'web/**', '*.gradle.kts', 'gradle/**', '.github/workflows/app.yml'] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  servidor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ls /usr/lib/postgresql/*/bin/initdb || (sudo apt-get update && sudo apt-get install -y postgresql)
+      - run: sudo servidor/probar.sh
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r tools/requisitos.txt
+      - run: cd tools && python3 test_actualizar.py && python3 test_datos.py && python3 test_correcciones.py
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r tools/requisitos.txt   # una prueba arma los mapas con lo que exporta el Creador
+      - run: tools/probar_firma.sh
+      # sin la llave de producción, que nunca está en GitHub: el APK sale con la de prueba y su nombre termina en -prueba
+      - run: ./gradlew revisarFormato testDebugUnitTest lintDebug assembleRelease -PfirmaDePrueba
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      # la web debe dar las mismas rutas que la app: se compara con los casos que acaban de dejar las pruebas
+      - run: node --test web/pruebas/rutas.test.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: RutaMall-apk, path: '*/build/outputs/apk/release/*.apk' }
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd web && npm install --no-package-lock && npx playwright install --with-deps chromium && npm run prueba:navegador

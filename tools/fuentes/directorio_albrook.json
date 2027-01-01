@@ -1,0 +1,7163 @@
+[
+ {
+  "name": "TopTechnology",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/toptechnology-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-toptechnology"
+ },
+ {
+  "name": "Yogen Früz",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Heladerías"
+  ],
+  "url": "https://www.albrookmall.com/locales/yogen-fruz-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-yogen-fruz"
+ },
+ {
+  "name": "579 Fashion Store",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/579-fashion-store.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-579-fashion-store"
+ },
+ {
+  "name": "Adams",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/adams-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-adams"
+ },
+ {
+  "name": "Adidas",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/adidas.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-adidas"
+ },
+ {
+  "name": "Administración de Kioskos de Albrook Mall",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/administraci%C3%B3n-de-kioskos-albrook-mall.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-administracion-de-kioskos-de-albrook-mall"
+ },
+ {
+  "name": "Adore",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/adore-dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-adore"
+ },
+ {
+  "name": "Aéropostale",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/a%C3%A9ropostale.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-aeropostale"
+ },
+ {
+  "name": "Agent",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/agent-canguro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-agent"
+ },
+ {
+  "name": "Akasha Planetario",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "entretenimiento",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/akasha-planetario.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-akasha-planetario"
+ },
+ {
+  "name": "Alberto Pons Guayaberas",
+  "level": 2,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/alberto-pons-guayaberas.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-alberto-pons-guayaberas"
+ },
+ {
+  "name": "Albrook Bowling",
+  "level": 3,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "entretenimiento",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/albrook-bowling.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-albrook-bowling"
+ },
+ {
+  "name": "All Bag",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/all-bag-hipopotamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-all-bag"
+ },
+ {
+  "name": "All Bag",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/all-bag-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-all-bag-tigre"
+ },
+ {
+  "name": "Anime King",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/anime-king.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-anime-king"
+ },
+ {
+  "name": "Antony Morato",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/antony-morato.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-antony-morato"
+ },
+ {
+  "name": "APC Intelidat",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/apc-intelidat.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 6:30pm",
+   "Domingos: Cerrado"
+  ],
+  "id": "albrook-apc-intelidat"
+ },
+ {
+  "name": "Arhoma",
+  "level": 2,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/arhoma-ping%C3%BCino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-arhoma"
+ },
+ {
+  "name": "Arrocha",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/arrocha.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-arrocha"
+ },
+ {
+  "name": "Artesanías y Recuerdos",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "regalos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/artesan%C3%ADas-y-recuerdos.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-artesanias-y-recuerdos"
+ },
+ {
+  "name": "Arturo's",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pollos"
+  ],
+  "url": "https://www.albrookmall.com/locales/arturo-s.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-arturo-s"
+ },
+ {
+  "name": "Asados Gaby Dana",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Parrillada"
+  ],
+  "url": "https://www.albrookmall.com/locales/asados-gaby-dana.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-asados-gaby-dana"
+ },
+ {
+  "name": "Asados Gaby Dana",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Parrillada"
+  ],
+  "url": "https://www.albrookmall.com/locales/asados-gaby-dana-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-asados-gaby-dana-magic-zone-food-music"
+ },
+ {
+  "name": "Athanasiou",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/athanasiou.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-athanasiou"
+ },
+ {
+  "name": "Athen's Pizza",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Griega"
+  ],
+  "url": "https://www.albrookmall.com/locales/athen-s-pizza.html",
+  "hours": [
+   "Lunes a domingos: 11:00am a 9:00pm"
+  ],
+  "id": "albrook-athen-s-pizza"
+ },
+ {
+  "name": "Aurosport",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/aurosport-tigre.html",
+  "hours": [
+   "Lunes a sábados de 10:00am a 8:00pm",
+   "Domingo de 11:00am a 7:00pm"
+  ],
+  "id": "albrook-aurosport"
+ },
+ {
+  "name": "Avon",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/avon.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-avon"
+ },
+ {
+  "name": "Ay Mi Negra",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Heladerías"
+  ],
+  "url": "https://www.albrookmall.com/locales/ay-mi-negra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-ay-mi-negra"
+ },
+ {
+  "name": "BAC Panamá",
+  "level": 2,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/bac-panama-panda.html",
+  "hours": [
+   "Lunes a viernes: 10:00 a.m. a 5:00 p.m.",
+   "Sábados: 10:00 a.m. a 2:00 p.m."
+  ],
+  "id": "albrook-bac-panama"
+ },
+ {
+  "name": "Bamboo",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "hogar",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/bamboo-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-bamboo"
+ },
+ {
+  "name": "Bamboo",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "hogar",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/bamboo-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-bamboo-tigre"
+ },
+ {
+  "name": "Banco General",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/banco-general.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-banco-general"
+ },
+ {
+  "name": "Banesco",
+  "level": 2,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/banesco-panda.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-banesco"
+ },
+ {
+  "name": "Banistmo",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/banistmo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-banistmo"
+ },
+ {
+  "name": "Bath & Body Works",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/bath-body-works.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-bath-body-works"
+ },
+ {
+  "name": "BBB Shoes & Boots",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/bbb-shoes-boots.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-bbb-shoes-boots"
+ },
+ {
+  "name": "Beauty Bar by Soleil",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/beauty-bar-by-soleil.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-beauty-bar-by-soleil"
+ },
+ {
+  "name": "Ben Betesh",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/ben-betesh.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-ben-betesh"
+ },
+ {
+  "name": "Biosalud",
+  "level": 2,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/biosalud.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-biosalud"
+ },
+ {
+  "name": "BodyBuildingLatino",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/body-buildinglatino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-bodybuildinglatino"
+ },
+ {
+  "name": "Boltio",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/boltio-elefante.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-boltio"
+ },
+ {
+  "name": "Boltio",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/boltio-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-boltio-pinguino"
+ },
+ {
+  "name": "Bonage",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/bonage.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-bonage"
+ },
+ {
+  "name": "Boulevard",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Variada"
+  ],
+  "url": "https://www.albrookmall.com/locales/boulevard.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-boulevard"
+ },
+ {
+  "name": "Bra Guru",
+  "level": 2,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/bra-guru.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-bra-guru"
+ },
+ {
+  "name": "Brihanna's Collection",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/brihannas-collection-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-brihanna-s-collection"
+ },
+ {
+  "name": "Bupi Leathers",
+  "level": 2,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/bupi-leathers-leon.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-bupi-leathers"
+ },
+ {
+  "name": "Burbujas",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/burbujas.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-burbujas"
+ },
+ {
+  "name": "Burger King",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Rápida"
+  ],
+  "url": "https://www.albrookmall.com/locales/burger-king-cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-burger-king"
+ },
+ {
+  "name": "Burger King",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Rápida"
+  ],
+  "url": "https://www.albrookmall.com/locales/burger-king-carrusel.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-burger-king-carrusel-food-court"
+ },
+ {
+  "name": "Burger King",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Rápida"
+  ],
+  "url": "https://www.albrookmall.com/locales/burger-king-magic.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-burger-king-magic-zone-food-music"
+ },
+ {
+  "name": "Café Baru & shawarma",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/caf%C3%A9-baru-shawarma.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cafe-baru-shawarma"
+ },
+ {
+  "name": "Cafe Met",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cafe-met.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cafe-met"
+ },
+ {
+  "name": "Caja de Ahorros",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/caja-de-ahorros.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-caja-de-ahorros"
+ },
+ {
+  "name": "Calvin Klein Jeans",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/calvin-klein-jeans.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-calvin-klein-jeans"
+ },
+ {
+  "name": "Calvin Klein Underwear",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/calvin-klein-underwear.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-calvin-klein-underwear"
+ },
+ {
+  "name": "Calza Shoes",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/calza-shoes-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-calza-shoes"
+ },
+ {
+  "name": "Calza Shoes",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/calza-shoes-hipopotamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-calza-shoes-hipopotamo"
+ },
+ {
+  "name": "Carl's Jr.",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Hamburguesas"
+  ],
+  "url": "https://www.albrookmall.com/locales/carl-s-jr.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-carl-s-jr"
+ },
+ {
+  "name": "Carlo Biagi",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/carlo-biagi.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-carlo-biagi"
+ },
+ {
+  "name": "Carnaby",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/carnaby.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-carnaby"
+ },
+ {
+  "name": "Carter's",
+  "level": 2,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "ninos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/carters-rinoceronte.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-carter-s"
+ },
+ {
+  "name": "Casiolandia",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/casiolandia.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-casiolandia"
+ },
+ {
+  "name": "Cell Shop",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cell-shop.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cell-shop"
+ },
+ {
+  "name": "Centro de Préstamos La Bendición",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/la-bendici%C3%B3n.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-centro-de-prestamos-la-bendicion"
+ },
+ {
+  "name": "Chicken Factory",
+  "level": 2,
+  "zone": null,
+  "food": "Terraza Express Food",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pollos"
+  ],
+  "url": "https://www.albrookmall.com/locales/chicken-factory-terrazas.html",
+  "hours": [
+   "Lunes a Domingos: 11:30am a 8:30pm"
+  ],
+  "id": "albrook-chicken-factory"
+ },
+ {
+  "name": "Chicken Factory",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pollos"
+  ],
+  "url": "https://www.albrookmall.com/locales/chicken-factory-magic-zone.html",
+  "hours": [
+   "Lunes a Domingos: 11:30am a 8:30pm"
+  ],
+  "id": "albrook-chicken-factory-magic-zone-food-music"
+ },
+ {
+  "name": "China Wok",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "China"
+  ],
+  "url": "https://www.albrookmall.com/locales/china-wok.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-china-wok"
+ },
+ {
+  "name": "Chocolatísimo",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/chocolat%C3%ADsimo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-chocolatisimo"
+ },
+ {
+  "name": "Churrería Manolo",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Sandwiches",
+   "Postres",
+   "A la carta"
+  ],
+  "url": "https://www.albrookmall.com/locales/churrer%C3%ADa-manolo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-churreria-manolo"
+ },
+ {
+  "name": "Cinemark",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "entretenimiento",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cinemark.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cinemark"
+ },
+ {
+  "name": "Cinnabon",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Cafetería"
+  ],
+  "url": "https://www.albrookmall.com/locales/cinnabon.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cinnabon"
+ },
+ {
+  "name": "Cinnabon",
+  "level": 2,
+  "zone": null,
+  "food": "Terraza Express Food",
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Cafetería"
+  ],
+  "url": "https://www.albrookmall.com/locales/cinnabon-terrazas.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cinnabon-terraza-express-food"
+ },
+ {
+  "name": "Cinnabon",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Cafetería"
+  ],
+  "url": "https://www.albrookmall.com/locales/cinnabon-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cinnabon-magic-zone-food-music"
+ },
+ {
+  "name": "Citizen",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/citizen-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-citizen"
+ },
+ {
+  "name": "City Moda",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/city-moda-dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-city-moda"
+ },
+ {
+  "name": "City Moda",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/city-moda.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-city-moda-tigre"
+ },
+ {
+  "name": "CLC Librería",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "regalos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/clc-librer%C3%ADa.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-clc-libreria"
+ },
+ {
+  "name": "Clínica de Ortodoncia de Panamá",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cl%C3%ADnica-de-ortodoncia-de-panam%C3%A1.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-clinica-de-ortodoncia-de-panama"
+ },
+ {
+  "name": "Clínica de Ortodoncia y Estética Dental",
+  "level": 2,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "salud",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cl%C3%ADnica-de-ortodoncia-y-est%C3%A9tica-dental.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-clinica-de-ortodoncia-y-estetica-dental"
+ },
+ {
+  "name": "Clínica Dental Solutions",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "salud",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cl%C3%ADnica-dental-solutions.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-clinica-dental-solutions"
+ },
+ {
+  "name": "Clínica Especializada de la Visión",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cl%C3%ADnica-especializada-de-la-visi%C3%B3n.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-clinica-especializada-de-la-vision"
+ },
+ {
+  "name": "Clínicas Ópticas Panamá",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cl%C3%ADnicas-%C3%B3pticas-panam%C3%A1.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-clinicas-opticas-panama"
+ },
+ {
+  "name": "Columbia",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/columbia-2.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-columbia"
+ },
+ {
+  "name": "Conway",
+  "level": 2,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/conway.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-conway"
+ },
+ {
+  "name": "Cooesan",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cooesan.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cooesan"
+ },
+ {
+  "name": "Coopeve",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/coopeve.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-coopeve"
+ },
+ {
+  "name": "Copa Airlines",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/copa-airlines.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-copa-airlines"
+ },
+ {
+  "name": "Copy Red",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/copy-red.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-copy-red"
+ },
+ {
+  "name": "Cotton Candy",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "ninos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cotton-candy.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cotton-candy"
+ },
+ {
+  "name": "Cotton Store",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cotton-store-dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cotton-store"
+ },
+ {
+  "name": "Credicorp Bank",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/credicorp-bank.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-credicorp-bank"
+ },
+ {
+  "name": "Créditos Mundiales",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "hogar",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cr%C3%A9ditos-mundiales.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-creditos-mundiales"
+ },
+ {
+  "name": "Crocs",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/crocs-delfin.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-crocs"
+ },
+ {
+  "name": "Cubavera",
+  "level": 2,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cubavera.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cubavera"
+ },
+ {
+  "name": "Cubitt",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cubitt_leon.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-cubitt"
+ },
+ {
+  "name": "D Lash",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/d-lash.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-d-lash"
+ },
+ {
+  "name": "Danilo Adames Joyeros",
+  "level": 2,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/danilo-adames-joyeros.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-danilo-adames-joyeros"
+ },
+ {
+  "name": "Dark Stage",
+  "level": 2,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/dark-stage.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-dark-stage"
+ },
+ {
+  "name": "Deep Sea",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/deep-sea-2.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-deep-sea"
+ },
+ {
+  "name": "Del Mar al Campo",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Peruana"
+  ],
+  "url": "https://www.albrookmall.com/locales/del-mar-al-campo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-del-mar-al-campo"
+ },
+ {
+  "name": "Depi Express",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/depi-express.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-depi-express"
+ },
+ {
+  "name": "Depilarte",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/depilarte.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-depilarte"
+ },
+ {
+  "name": "Desigual",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/desigual.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-desigual"
+ },
+ {
+  "name": "Diamonds",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/diamonds.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-diamonds"
+ },
+ {
+  "name": "Digital Phones",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/digital_phones_cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-digital-phones"
+ },
+ {
+  "name": "Do It Center",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "hogar",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/do-it-center.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-do-it-center"
+ },
+ {
+  "name": "Domino's",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pizza"
+  ],
+  "url": "https://www.albrookmall.com/locales/domino-s-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-domino-s"
+ },
+ {
+  "name": "Domino's",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pizza"
+  ],
+  "url": "https://www.albrookmall.com/locales/domino-s.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-domino-s-carrusel-food-court"
+ },
+ {
+  "name": "Don Chicho",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/don-chicho.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-don-chicho"
+ },
+ {
+  "name": "Don Pan",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Sandwiches"
+  ],
+  "url": "https://www.albrookmall.com/locales/don-pan-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-don-pan"
+ },
+ {
+  "name": "Don Pan",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Sandwiches"
+  ],
+  "url": "https://www.albrookmall.com/locales/don-pan.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-don-pan-carrusel-food-court"
+ },
+ {
+  "name": "Dr. Smartphone",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/dr-smartphone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-dr-smartphone"
+ },
+ {
+  "name": "Dragon Cell",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/dragon-cell.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-dragon-cell"
+ },
+ {
+  "name": "Durán Coffee Store",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cafe-duran-hipop%C3%B3tamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-duran-coffee-store"
+ },
+ {
+  "name": "E-Vision",
+  "level": 2,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/e-vision.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-e-vision"
+ },
+ {
+  "name": "El Asador",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Parrillada"
+  ],
+  "url": "https://www.albrookmall.com/locales/el-asador.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-el-asador"
+ },
+ {
+  "name": "El Contendor",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/el-contendor.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-el-contendor"
+ },
+ {
+  "name": "El Costo",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/el-costo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-el-costo"
+ },
+ {
+  "name": "El Lector",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/el-lector.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-el-lector"
+ },
+ {
+  "name": "El Trapiche",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Típica"
+  ],
+  "url": "https://www.albrookmall.com/locales/el-trapiche.html",
+  "hours": [
+   "Lunes a domingos: 7:00am a 9:00pm"
+  ],
+  "id": "albrook-el-trapiche"
+ },
+ {
+  "name": "Ela",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/ela.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-ela"
+ },
+ {
+  "name": "Elemento Store",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/elemento-store.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-elemento-store"
+ },
+ {
+  "name": "Empeños Más Me Dan",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/empe%C3%B1os-m%C3%A1s-me-dan.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-empenos-mas-me-dan"
+ },
+ {
+  "name": "EPK",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "ninos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/epk-2.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-epk"
+ },
+ {
+  "name": "Essence Nature",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/essence-nature.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-essence-nature"
+ },
+ {
+  "name": "Estampa",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/estampa.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-estampa"
+ },
+ {
+  "name": "Evalectric",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/evalectric-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-evalectric"
+ },
+ {
+  "name": "Evalectric",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/evalectric-canguro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-evalectric-canguro"
+ },
+ {
+  "name": "Everlast",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/everlast.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-everlast"
+ },
+ {
+  "name": "EYS Collection",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/eys-collection-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-eys-collection"
+ },
+ {
+  "name": "EYS Collection",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/eys-collection-canguro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-eys-collection-canguro"
+ },
+ {
+  "name": "Fantastic Casino",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "entretenimiento",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/fantastic-casino.html",
+  "hours": [
+   "Lunes a sábados: 5:30am a 11:00pm"
+  ],
+  "id": "albrook-fantastic-casino"
+ },
+ {
+  "name": "Farmacia Súper99",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/farmacia-s%C3%BAper99.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-farmacia-super99"
+ },
+ {
+  "name": "FCC Smart",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/fcc-smart-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-fcc-smart"
+ },
+ {
+  "name": "FCC Smart",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/fcc-smart-le%C3%B3n.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-fcc-smart-leon"
+ },
+ {
+  "name": "FCC Smart",
+  "level": 1,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/fcc-smart-panda.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-fcc-smart-oso-panda"
+ },
+ {
+  "name": "Félix B. Maduro",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/f%C3%A9lix-b-maduro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-felix-b-maduro"
+ },
+ {
+  "name": "Financiera San Benito",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/financiera-san-benito.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 7:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-financiera-san-benito"
+ },
+ {
+  "name": "Fire Combat",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/fire-combat.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-fire-combat"
+ },
+ {
+  "name": "FIT Lab",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/fit-lab-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-fit-lab"
+ },
+ {
+  "name": "Foot Health",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/foot-health-canguro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-foot-health"
+ },
+ {
+  "name": "Foot Health",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/foot-health-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-foot-health-canguro"
+ },
+ {
+  "name": "Forever Slim",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/forever-slim.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-forever-slim"
+ },
+ {
+  "name": "Fragance",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/fragance.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-fragance"
+ },
+ {
+  "name": "Fraiche",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/fraiche.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-fraiche"
+ },
+ {
+  "name": "Friday's",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Hamburguesas",
+   "A la carta"
+  ],
+  "url": "https://www.albrookmall.com/locales/friday-s.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-friday-s"
+ },
+ {
+  "name": "Friking",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "ninos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/friking.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-friking"
+ },
+ {
+  "name": "Fruti Jugos",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Bebidas / Smoothies"
+  ],
+  "url": "https://www.albrookmall.com/locales/fruti-jugos.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-fruti-jugos"
+ },
+ {
+  "name": "Full Pizza",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pizza"
+  ],
+  "url": "https://www.albrookmall.com/locales/full-pizza-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-full-pizza"
+ },
+ {
+  "name": "Full Pizza",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pizza"
+  ],
+  "url": "https://www.albrookmall.com/locales/full-pizza.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-full-pizza-carrusel-food-court"
+ },
+ {
+  "name": "Gelarti",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Heladerías"
+  ],
+  "url": "https://www.albrookmall.com/locales/gelarti-carrusel.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-gelarti"
+ },
+ {
+  "name": "Gelarti",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Heladerías"
+  ],
+  "url": "https://www.albrookmall.com/locales/gelarti-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-gelarti-magic-zone-food-music"
+ },
+ {
+  "name": "Gelarti",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Heladerías"
+  ],
+  "url": "https://www.albrookmall.com/locales/gelarti-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-gelarti-tigre"
+ },
+ {
+  "name": "Gelarti",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Heladerías"
+  ],
+  "url": "https://www.albrookmall.com/locales/gelarti-hipopotamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-gelarti-hipopotamo"
+ },
+ {
+  "name": "Giga",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/giga.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-giga"
+ },
+ {
+  "name": "Giorgio's",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Italiana"
+  ],
+  "url": "https://www.albrookmall.com/locales/giorgio-s.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-giorgio-s"
+ },
+ {
+  "name": "Gold Element",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/gold-element.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-gold-element"
+ },
+ {
+  "name": "Golden Moda",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/golden-moda.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-golden-moda"
+ },
+ {
+  "name": "Gordo Burgers & Fries",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Hamburguesas"
+  ],
+  "url": "https://www.albrookmall.com/locales/gordo-burgers-fries.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-gordo-burgers-fries"
+ },
+ {
+  "name": "GP Batteries",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/gp-batteries.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-gp-batteries"
+ },
+ {
+  "name": "Guess",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/guess.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-guess"
+ },
+ {
+  "name": "Gustavo Salazar",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/gustavo-salazar.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-gustavo-salazar"
+ },
+ {
+  "name": "Häagen-Dazs",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Heladerías"
+  ],
+  "url": "https://www.albrookmall.com/locales/h%C3%A4agen-dazs.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-haagen-dazs"
+ },
+ {
+  "name": "Happy Color",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/happy-color.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-happy-color"
+ },
+ {
+  "name": "Helios",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/helios.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-helios"
+ },
+ {
+  "name": "Hotel Marriott Panamá",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/hotel-marriott.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-hotel-marriott-panama"
+ },
+ {
+  "name": "Hoteles Decameron",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/hoteles-decameron-cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-hoteles-decameron"
+ },
+ {
+  "name": "I Love Beauty",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/i-love-beauty.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-i-love-beauty"
+ },
+ {
+  "name": "I Love My Phone",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/i-love-my-phone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-i-love-my-phone"
+ },
+ {
+  "name": "Iberjoyas",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/iberjoyas-2.html",
+  "hours": [
+   "Lunes a jueves: 10:00am a 7:00pm",
+   "Viernes y sábado: 10:00am a 9:00pm"
+  ],
+  "id": "albrook-iberjoyas"
+ },
+ {
+  "name": "ICEE",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Bebidas / Smoothies"
+  ],
+  "url": "https://www.albrookmall.com/locales/icee.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-icee"
+ },
+ {
+  "name": "Impacto",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/impacto.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-impacto"
+ },
+ {
+  "name": "Íntima Secret",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/%C3%ADntima-secret-cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-intima-secret"
+ },
+ {
+  "name": "Íntima Secret",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/%C3%ADntima-secret-elefante.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-intima-secret-elefante"
+ },
+ {
+  "name": "Invicta",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/invicta.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-invicta"
+ },
+ {
+  "name": "Jamar",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "hogar",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/jamar.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-jamar"
+ },
+ {
+  "name": "Jean Decort",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/jean-decort.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-jean-decort"
+ },
+ {
+  "name": "Joem",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/joem.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-joem"
+ },
+ {
+  "name": "Johnny Cotton",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/johnny-cotton-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-johnny-cotton"
+ },
+ {
+  "name": "Joyería Basilea Orfebres",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/joyer%C3%ADa-basilea-orfebres.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-joyeria-basilea-orfebres"
+ },
+ {
+  "name": "Joyería Gold Finger",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/joyer%C3%ADa-gold-finger.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-joyeria-gold-finger"
+ },
+ {
+  "name": "Joyería Momentos",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/joyer%C3%ADa-momentos.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-joyeria-momentos"
+ },
+ {
+  "name": "Joyeria Sapir",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/joyeria_sapir_dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-joyeria-sapir"
+ },
+ {
+  "name": "Juan Valdéz",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Cafetería"
+  ],
+  "url": "https://www.albrookmall.com/locales/juan-vald%C3%A9z-kiosko.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-juan-valdez"
+ },
+ {
+  "name": "July Sport Center",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/july-sport-center.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-july-sport-center"
+ },
+ {
+  "name": "Kakkoii",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/kakkoii.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-kakkoii"
+ },
+ {
+  "name": "Kenneth Cole",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/kenneth-cole-koala.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-kenneth-cole"
+ },
+ {
+  "name": "Kenneth Cole",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/kenneth-cole-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-kenneth-cole-rinoceronte"
+ },
+ {
+  "name": "Kenneth Cole",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/kennethcole-kanguro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-kenneth-cole-canguro"
+ },
+ {
+  "name": "KGB",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/kgb.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-kgb"
+ },
+ {
+  "name": "Kicks",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/kicks.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-kicks"
+ },
+ {
+  "name": "King Sport",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/kingsport-dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-king-sport"
+ },
+ {
+  "name": "Kristals",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/kristals.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-kristals"
+ },
+ {
+  "name": "La Casa del Helado",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Heladerías"
+  ],
+  "url": "https://www.albrookmall.com/locales/la-casa-del-helado.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-la-casa-del-helado"
+ },
+ {
+  "name": "La Oca Loca",
+  "level": 2,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/la-oca-loca.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-la-oca-loca"
+ },
+ {
+  "name": "La Parrilla de la Estancia",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Parrillada"
+  ],
+  "url": "https://www.albrookmall.com/locales/la-parrilla-de-la-estancia-magic-zone.html",
+  "hours": [
+   "Lunes a Domingos: 11:30am a 8:30pm"
+  ],
+  "id": "albrook-la-parrilla-de-la-estancia"
+ },
+ {
+  "name": "La Parrilla de la Estancia",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Parrillada"
+  ],
+  "url": "https://www.albrookmall.com/locales/la-parrilla-de-la-estancia.html",
+  "hours": [
+   "Lunes a Domingos: 11:30am a 8:30pm"
+  ],
+  "id": "albrook-la-parrilla-de-la-estancia-carrusel-food-court"
+ },
+ {
+  "name": "Lacoste",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/lacoste-koala.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-lacoste"
+ },
+ {
+  "name": "Lacoste",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/lacoste-kanguro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-lacoste-canguro"
+ },
+ {
+  "name": "Ladies Spa Boutique",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/ladies-spa-boutique.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-ladies-spa-boutique"
+ },
+ {
+  "name": "Las Totumas",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Típica"
+  ],
+  "url": "https://www.albrookmall.com/locales/las-totumas.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-las-totumas"
+ },
+ {
+  "name": "LC Waikiki",
+  "level": 2,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/lc-waikiki-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-lc-waikiki"
+ },
+ {
+  "name": "Le Parfum",
+  "level": 2,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/le-parfum.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-le-parfum"
+ },
+ {
+  "name": "Leños & Carbón",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Parrillada"
+  ],
+  "url": "https://www.albrookmall.com/locales/le%C3%B1os-carb%C3%B3n-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-lenos-carbon"
+ },
+ {
+  "name": "Leños & Carbón",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Parrillada"
+  ],
+  "url": "https://www.albrookmall.com/locales/le%C3%B1os-carb%C3%B3n-hipopotamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-lenos-carbon-hipopotamo"
+ },
+ {
+  "name": "Leños & Carbón",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Parrillada"
+  ],
+  "url": "https://www.albrookmall.com/locales/le%C3%B1os-carb%C3%B3n.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-lenos-carbon-carrusel-food-court"
+ },
+ {
+  "name": "Lentemanía",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/lenteman%C3%ADa-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-lentemania"
+ },
+ {
+  "name": "Leonardo",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pizza"
+  ],
+  "url": "https://www.albrookmall.com/locales/leonardo-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-leonardo"
+ },
+ {
+  "name": "Leonardo",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pizza"
+  ],
+  "url": "https://www.albrookmall.com/locales/leonardo-dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-leonardo-dino"
+ },
+ {
+  "name": "Leroy Optical",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/leroy-optical.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-leroy-optical"
+ },
+ {
+  "name": "Levi's",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/levi-s.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-levi-s"
+ },
+ {
+  "name": "LEZENGE Style Center",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/lezenge-style-center.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-lezenge-style-center"
+ },
+ {
+  "name": "Life Phone",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/life-phone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-life-phone"
+ },
+ {
+  "name": "Like New",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/like-new.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-like-new"
+ },
+ {
+  "name": "Little Mic",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "ninos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/little-mic.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-little-mic"
+ },
+ {
+  "name": "Lumicentro",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "hogar",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/lumicentro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-lumicentro"
+ },
+ {
+  "name": "Luryx",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/luryx-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-luryx"
+ },
+ {
+  "name": "Luryx",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/luryx-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-luryx-rinoceronte"
+ },
+ {
+  "name": "Luryx",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/luryx-koala.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-luryx-koala"
+ },
+ {
+  "name": "Mac Store",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mac-store.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mac-store"
+ },
+ {
+  "name": "Madison Store",
+  "level": 2,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/madison-store.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-madison-store"
+ },
+ {
+  "name": "Mambo Pan & Café",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Sandwiches"
+  ],
+  "url": "https://www.albrookmall.com/locales/mambo-pan-caf%C3%A9-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mambo-pan-cafe"
+ },
+ {
+  "name": "Mambo Pan & Café",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Sandwiches"
+  ],
+  "url": "https://www.albrookmall.com/locales/mambo-pan-caf%C3%A9-leon.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mambo-pan-cafe-leon"
+ },
+ {
+  "name": "MariPau",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mari-pau.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-maripau"
+ },
+ {
+  "name": "Marita Shop",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/marita-shop.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-marita-shop"
+ },
+ {
+  "name": "Más Móvil",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/m%C3%A1s-m%C3%B3vil.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mas-movil"
+ },
+ {
+  "name": "Masters Technology",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/masters-technology.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-masters-technology"
+ },
+ {
+  "name": "McDonald's",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Rápida"
+  ],
+  "url": "https://www.albrookmall.com/locales/mcdonalds-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mcdonald-s"
+ },
+ {
+  "name": "McDonald's",
+  "level": 2,
+  "zone": null,
+  "food": "Terraza Express Food",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Rápida"
+  ],
+  "url": "https://www.albrookmall.com/locales/mcdonalds-terrazas.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mcdonald-s-terraza-express-food"
+ },
+ {
+  "name": "McDonald's",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Rápida"
+  ],
+  "url": "https://www.albrookmall.com/locales/mcdonalds-leon.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mcdonald-s-leon"
+ },
+ {
+  "name": "McDonald's",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Rápida"
+  ],
+  "url": "https://www.albrookmall.com/locales/mcdonalds-carrusel.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mcdonald-s-carrusel-food-court"
+ },
+ {
+  "name": "Medical Therapy",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/medical-therapy.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-medical-therapy"
+ },
+ {
+  "name": "Mega Fashion Ten",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mega-fashion-ten-delf%C3%ADn.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mega-fashion-ten"
+ },
+ {
+  "name": "Mega Fashion Ten",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/fashionten-cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mega-fashion-ten-cebra"
+ },
+ {
+  "name": "Mega Smile",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mega-smile.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mega-smile"
+ },
+ {
+  "name": "Melena Beauty Supplies",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/melena-beauty-supplies.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-melena-beauty-supplies"
+ },
+ {
+  "name": "Melo Pet & Garden",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/melo-pet-garden.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-melo-pet-garden"
+ },
+ {
+  "name": "Men's Club",
+  "level": 2,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/men%C2%B4s-club.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-men-s-club"
+ },
+ {
+  "name": "Menta",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/menta-canguro-panda.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-menta"
+ },
+ {
+  "name": "Metro Plus",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/metro-plus.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-metro-plus"
+ },
+ {
+  "name": "Mi",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mi.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mi"
+ },
+ {
+  "name": "Mi Churro",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Cafetería"
+  ],
+  "url": "https://www.albrookmall.com/locales/mi-churro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mi-churro"
+ },
+ {
+  "name": "Mi Dentista",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mi-dentista.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mi-dentista"
+ },
+ {
+  "name": "Milan Parfums",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/milan-parfums.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-milan-parfums"
+ },
+ {
+  "name": "Mineral and Beads",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mineral-and-beads.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mineral-and-beads"
+ },
+ {
+  "name": "Mitsuwa",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Japonesa"
+  ],
+  "url": "https://www.albrookmall.com/locales/mitsuwa.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mitsuwa"
+ },
+ {
+  "name": "Mokha Jeans",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mokha-jeans.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mokha-jeans"
+ },
+ {
+  "name": "Moose",
+  "level": 2,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/moose.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-moose"
+ },
+ {
+  "name": "Mr. Chen",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "China"
+  ],
+  "url": "https://www.albrookmall.com/locales/mr-chen.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mr-chen"
+ },
+ {
+  "name": "Mr. Jones",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mr-jones-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mr-jones"
+ },
+ {
+  "name": "Mr. Jones",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mr-jones-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mr-jones-pinguino"
+ },
+ {
+  "name": "Multimax",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/multimax.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-multimax"
+ },
+ {
+  "name": "Multivacaciones Decameron",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/multivacaciones-decameron-cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-multivacaciones-decameron"
+ },
+ {
+  "name": "Mumuso",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mumuso.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mumuso"
+ },
+ {
+  "name": "Mumuso",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mumuso_hipo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mumuso-hipopotamo"
+ },
+ {
+  "name": "Mundo Celular",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mundo-celular.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mundo-celular"
+ },
+ {
+  "name": "Music Planet",
+  "level": 2,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/music-planet.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-music-planet"
+ },
+ {
+  "name": "MW Movil",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mw_movil.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mw-movil"
+ },
+ {
+  "name": "My Party Place",
+  "level": 1,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "regalos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/my-party-place.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-my-party-place"
+ },
+ {
+  "name": "Mystic Planet",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/mystic-planet.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-mystic-planet"
+ },
+ {
+  "name": "Nación Bistro",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Variada"
+  ],
+  "url": "https://www.albrookmall.com/locales/naci%C3%B3n-bistro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-nacion-bistro"
+ },
+ {
+  "name": "Nacion Sushi",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/nacion-sushi.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-nacion-sushi"
+ },
+ {
+  "name": "Naftatech",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/naftatech-hipo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-naftatech"
+ },
+ {
+  "name": "Nation",
+  "level": 2,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/nation.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-nation"
+ },
+ {
+  "name": "Nation",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/nation_hipopotamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-nation-hipopotamo"
+ },
+ {
+  "name": "Nautica",
+  "level": 1,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/nautica.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-nautica"
+ },
+ {
+  "name": "Necty",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/necty.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-necty"
+ },
+ {
+  "name": "Nevada",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/nevada.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-nevada"
+ },
+ {
+  "name": "New Balance",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/new-balance.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-new-balance"
+ },
+ {
+  "name": "Next Shoes",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/next-shoes.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-next-shoes"
+ },
+ {
+  "name": "Novey",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/novey.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-novey"
+ },
+ {
+  "name": "Ntech",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/ntech-elefante.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-ntech"
+ },
+ {
+  "name": "Oh Toro Ramen & Sushi",
+  "level": 2,
+  "zone": null,
+  "food": "Terraza Express Food",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Japonesa"
+  ],
+  "url": "https://www.albrookmall.com/locales/oh-toro-ramen-sushi.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-oh-toro-ramen-sushi"
+ },
+ {
+  "name": "Old Navy",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/old-navy.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-old-navy"
+ },
+ {
+  "name": "Only Nails",
+  "level": 2,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/only-nails.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-only-nails"
+ },
+ {
+  "name": "Óptica López",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/%C3%B3ptica-l%C3%B3pez.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-optica-lopez"
+ },
+ {
+  "name": "Óptica Sossa y Arango",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/%C3%B3ptica-sossa-y-arango.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-optica-sossa-y-arango"
+ },
+ {
+  "name": "Opticentro Xpress",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/opticentro-xpress-dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-opticentro-xpress"
+ },
+ {
+  "name": "Optiglass",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/optiglass.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-optiglass"
+ },
+ {
+  "name": "Óptika Optikal",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/%C3%B3ptika-optikal.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-optika-optikal"
+ },
+ {
+  "name": "Optimax Visual Center",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/optimax-visual-center.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-optimax-visual-center"
+ },
+ {
+  "name": "Oro Cash",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/oro-cash.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-oro-cash"
+ },
+ {
+  "name": "Oro Gold",
+  "level": 2,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/oro-gold.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-oro-gold"
+ },
+ {
+  "name": "Oscar de la Renta",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/oscar-de-la-renta.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-oscar-de-la-renta"
+ },
+ {
+  "name": "Outdoor Adventure",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/outdoor-adventure.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-outdoor-adventure"
+ },
+ {
+  "name": "Outdoors Adventure",
+  "level": 1,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/outdoors-adventure.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-outdoors-adventure"
+ },
+ {
+  "name": "Panafoto",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/panafoto-hipopotamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-panafoto"
+ },
+ {
+  "name": "Panamá Culture Roots",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "regalos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/panam%C3%A1-culture-roots.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-panama-culture-roots"
+ },
+ {
+  "name": "Panamá Culture Roots",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "regalos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/panam%C3%A1-culture-roots-hipo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-panama-culture-roots-hipopotamo"
+ },
+ {
+  "name": "Panama Hat",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "regalos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/panama-hat.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-panama-hat"
+ },
+ {
+  "name": "Panamá Sonríe",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/panam%C3%A1sonr%C3%ADe-cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-panama-sonrie"
+ },
+ {
+  "name": "Parfois",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/parfois.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-parfois"
+ },
+ {
+  "name": "Pasta Mía",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Italiana"
+  ],
+  "url": "https://www.albrookmall.com/locales/pasta-m%C3%ADa.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-pasta-mia"
+ },
+ {
+  "name": "Pastelería Venecia",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Cafetería"
+  ],
+  "url": "https://www.albrookmall.com/locales/pasteler%C3%ADa-venecia.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-pasteleria-venecia"
+ },
+ {
+  "name": "Paul",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Cafetería"
+  ],
+  "url": "https://www.albrookmall.com/locales/paul.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-paul"
+ },
+ {
+  "name": "Payless Shoes",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/payless-shoes.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-payless-shoes"
+ },
+ {
+  "name": "Perfumes Factory",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/perfumes-factory-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-perfumes-factory"
+ },
+ {
+  "name": "Perfumes Factory",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/perfumes-factory-elefante.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-perfumes-factory-elefante"
+ },
+ {
+  "name": "Perry Ellis",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/perry-ellis.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-perry-ellis"
+ },
+ {
+  "name": "Phone Store PTY",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/phone-store-pty.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-phone-store-pty"
+ },
+ {
+  "name": "Photo Arte",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/photo-arte.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-photo-arte"
+ },
+ {
+  "name": "Photura",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/photura.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-photura"
+ },
+ {
+  "name": "Pícara Store",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/p%C3%ADcara-store.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-picara-store"
+ },
+ {
+  "name": "Pío Pío",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Típica"
+  ],
+  "url": "https://www.albrookmall.com/locales/p%C3%ADo-p%C3%ADo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-pio-pio"
+ },
+ {
+  "name": "Pizza Hut",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pizza"
+  ],
+  "url": "https://www.albrookmall.com/locales/pizza-hut.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-pizza-hut"
+ },
+ {
+  "name": "Planetarium",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/planetarium-rino-baja.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-planetarium"
+ },
+ {
+  "name": "Planetarium PA",
+  "level": 2,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/planetarium-rino-alta.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-planetarium-pa"
+ },
+ {
+  "name": "Platinum Joyeros",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/platinum-joyeros.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-platinum-joyeros"
+ },
+ {
+  "name": "Play N Trade",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/play-n-trade.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-play-n-trade"
+ },
+ {
+  "name": "Pop Party",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "regalos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/pop-party.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-pop-party"
+ },
+ {
+  "name": "Popeyes",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pollos"
+  ],
+  "url": "https://www.albrookmall.com/locales/popeyes.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-popeyes"
+ },
+ {
+  "name": "Poppy's",
+  "level": 2,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "ninos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/poppys.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-poppy-s"
+ },
+ {
+  "name": "Premier",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/premier-koala.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-premier"
+ },
+ {
+  "name": "Premier",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/premier-pinguino-kiosko.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-premier-pinguino"
+ },
+ {
+  "name": "Premier",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/premier-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-premier-pinguinob"
+ },
+ {
+  "name": "Premier",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/premier-electric-elefante.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-premier-elefante"
+ },
+ {
+  "name": "Premium Brands",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/premium-brands.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-premium-brands"
+ },
+ {
+  "name": "Premium Brands - Calzados",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/premium-brands-calzados.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-premium-brands-calzados"
+ },
+ {
+  "name": "Préstamos 911",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/pr%C3%A9stamos-911.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-prestamos-911"
+ },
+ {
+  "name": "Psycho Bunny",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/psycho-bunny-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-psycho-bunny"
+ },
+ {
+  "name": "Puma",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/puma-dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-puma"
+ },
+ {
+  "name": "Racing Gourmet",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Variada"
+  ],
+  "url": "https://www.albrookmall.com/locales/racing-gourmet-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-racing-gourmet"
+ },
+ {
+  "name": "Racing Gourmet",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Comida Variada"
+  ],
+  "url": "https://www.albrookmall.com/locales/racing-gourmet.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-racing-gourmet-carrusel-food-court"
+ },
+ {
+  "name": "Ramguiflex",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "hogar",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/ramguiflex.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-ramguiflex"
+ },
+ {
+  "name": "Rebaja Moda",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/rebaja-moda-koala.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-rebaja-moda"
+ },
+ {
+  "name": "Rebaja Moda",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/rebaja-moda-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-rebaja-moda-pinguino"
+ },
+ {
+  "name": "Rebaja Moda",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/rebaja-moda.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-rebaja-moda-delfin"
+ },
+ {
+  "name": "Recuerdos de Panamá",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "regalos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/recuerdos-de-panam%C3%A1.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-recuerdos-de-panama"
+ },
+ {
+  "name": "Red Precio",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/red-precio-leon.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-red-precio"
+ },
+ {
+  "name": "Relojín",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/reloj%C3%ADn-hipopotamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-relojin"
+ },
+ {
+  "name": "Relojín",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/reloj%C3%ADn-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-relojin-tigre"
+ },
+ {
+  "name": "Renato",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/renato.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-renato"
+ },
+ {
+  "name": "Röd Cricket",
+  "level": 1,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/rod-cricket.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-rod-cricket"
+ },
+ {
+  "name": "Rodelag",
+  "level": 1,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/rodelag.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-rodelag"
+ },
+ {
+  "name": "Rostro Perfecto",
+  "level": 2,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/rostro-perfecto.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-rostro-perfecto"
+ },
+ {
+  "name": "Route 66",
+  "level": 1,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/route-66.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-route-66"
+ },
+ {
+  "name": "Running Balboa",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/running-balboa.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-running-balboa"
+ },
+ {
+  "name": "S3rigrafhy",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/serigrafhy-delf%C3%ADn.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-s3rigrafhy"
+ },
+ {
+  "name": "Sacha",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sacha-hipopotamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sacha"
+ },
+ {
+  "name": "Saks",
+  "level": 2,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/dorians-dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-saks"
+ },
+ {
+  "name": "Samsung",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/samsung.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-samsung"
+ },
+ {
+  "name": "Sandspot",
+  "level": 2,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "ninos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sandspot-ping%C3%BCinos.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sandspot"
+ },
+ {
+  "name": "Scape",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/scape.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-scape"
+ },
+ {
+  "name": "Seven Seven",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/seven-seven-cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-seven-seven"
+ },
+ {
+  "name": "Shoe Box",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/shoe-box.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-shoe-box"
+ },
+ {
+  "name": "Silver Collection",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/silver-collection.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-silver-collection"
+ },
+ {
+  "name": "Skechers",
+  "level": 1,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/skechers.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-skechers"
+ },
+ {
+  "name": "Smart Fit",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/smart-fit.html",
+  "hours": [
+   "Lunes a viernes: 5:00am a 9:00pm",
+   "Sábados y domingos: 7:00am a 7:00pm"
+  ],
+  "id": "albrook-smart-fit"
+ },
+ {
+  "name": "Sneakers Store",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sneakers-store.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sneakers-store"
+ },
+ {
+  "name": "Sonams",
+  "level": 2,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sonams.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sonams"
+ },
+ {
+  "name": "Sonicel",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sonicel-elefante.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sonicel"
+ },
+ {
+  "name": "Sophie",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sophie.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sophie"
+ },
+ {
+  "name": "Sophistic",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sophistic.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sophistic"
+ },
+ {
+  "name": "Space Playworld",
+  "level": 3,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "entretenimiento",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/space-playworld.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-space-playworld"
+ },
+ {
+  "name": "Spazio Argento",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/spazio-argento.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-spazio-argento"
+ },
+ {
+  "name": "Speedo",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/speedo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-speedo"
+ },
+ {
+  "name": "Splendor",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/splendor.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-splendor"
+ },
+ {
+  "name": "Sporting Shoes",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sporting-shoes-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sporting-shoes"
+ },
+ {
+  "name": "Sporting Shoes",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sporting-shoes-kanguro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sporting-shoes-canguro"
+ },
+ {
+  "name": "Sporting Shoes",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sporting-shoes-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sporting-shoes-tigre"
+ },
+ {
+  "name": "Sportline América",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sportline-am%C3%A9rica-hipopotamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sportline-america"
+ },
+ {
+  "name": "Sportline World",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/sportline-world.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sportline-world"
+ },
+ {
+  "name": "St. Jack's",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "ninos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/st-jack-s.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-st-jack-s"
+ },
+ {
+  "name": "Starbucks",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "cafe",
+  "sub": [
+   "Cafetería"
+  ],
+  "url": "https://www.albrookmall.com/locales/starbucks.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-starbucks"
+ },
+ {
+  "name": "Steren",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/steren.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-steren"
+ },
+ {
+  "name": "Steven's",
+  "level": 2,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/steven-s.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-steven-s"
+ },
+ {
+  "name": "Stop Signs",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/stop-signs.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-stop-signs"
+ },
+ {
+  "name": "Studio F",
+  "level": 1,
+  "zone": "Koala",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/studio-f.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-studio-f"
+ },
+ {
+  "name": "Subway",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Sandwiches"
+  ],
+  "url": "https://www.albrookmall.com/locales/subway-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-subway"
+ },
+ {
+  "name": "Subway",
+  "level": 2,
+  "zone": null,
+  "food": "Terraza Express Food",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Sandwiches"
+  ],
+  "url": "https://www.albrookmall.com/locales/subway-terrazas.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-subway-terraza-express-food"
+ },
+ {
+  "name": "Subway",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Sandwiches"
+  ],
+  "url": "https://www.albrookmall.com/locales/subway.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-subway-carrusel-food-court"
+ },
+ {
+  "name": "Súper 99",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/s%C3%BAper-99.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-super-99"
+ },
+ {
+  "name": "Super Brands 24",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/superbrands24-dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-super-brands-24"
+ },
+ {
+  "name": "Super Deportes",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/super-deportes-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-super-deportes"
+ },
+ {
+  "name": "Super Dollar",
+  "level": 2,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/super-dollar.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-super-dollar"
+ },
+ {
+  "name": "Super Xtra",
+  "level": 1,
+  "zone": "Orca",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "supermercado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/super-xtra.html",
+  "hours": [
+   "Lunes a domingo: 7:00am a 11:00pm"
+  ],
+  "id": "albrook-super-xtra"
+ },
+ {
+  "name": "Sushi Express",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Japonesa"
+  ],
+  "url": "https://www.albrookmall.com/locales/sushi-express.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-sushi-express"
+ },
+ {
+  "name": "Suvlas",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Griega"
+  ],
+  "url": "https://www.albrookmall.com/locales/suvlas.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-suvlas"
+ },
+ {
+  "name": "Swarovski",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/swarovski.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-swarovski"
+ },
+ {
+  "name": "Tabaco y Ron",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tabaco-y-ron.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tabaco-y-ron"
+ },
+ {
+  "name": "Taco Bell",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Mexicana"
+  ],
+  "url": "https://www.albrookmall.com/locales/taco-bell-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-taco-bell"
+ },
+ {
+  "name": "Taco Bell",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Mexicana"
+  ],
+  "url": "https://www.albrookmall.com/locales/taco-bell-carrusel.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-taco-bell-carrusel-food-court"
+ },
+ {
+  "name": "Tactical Army",
+  "level": 2,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "deportes",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tactical-army.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tactical-army"
+ },
+ {
+  "name": "Techno Store",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/techno-store.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-techno-store"
+ },
+ {
+  "name": "Tecni-Cell",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tecni-cell-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tecni-cell"
+ },
+ {
+  "name": "Tecnobyte Store",
+  "level": 2,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tecnobyte-hipop%C3%B3tamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tecnobyte-store"
+ },
+ {
+  "name": "The Collector 507",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/the-collector-delfin.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-the-collector-507"
+ },
+ {
+  "name": "The Midi",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/midi-hipo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-the-midi"
+ },
+ {
+  "name": "Thomas Sabo",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/thomas-sabo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-thomas-sabo"
+ },
+ {
+  "name": "Tienda Total",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "hogar",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tienda-total.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tienda-total"
+ },
+ {
+  "name": "Tigo",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tigo-cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tigo"
+ },
+ {
+  "name": "Titán",
+  "level": 2,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tit%C3%A1n.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-titan"
+ },
+ {
+  "name": "Todo a Dollar",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "departamentos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/todo-a-dollar.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-todo-a-dollar"
+ },
+ {
+  "name": "Todo Celular",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/todo-celular-cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-todo-celular"
+ },
+ {
+  "name": "Todo Celular Four",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/todo-celular-four-canguro.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-todo-celular-four"
+ },
+ {
+  "name": "Todo Celular Two",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/todo-celular-two-elefante.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-todo-celular-two"
+ },
+ {
+  "name": "Tommy Hilfiger",
+  "level": 1,
+  "zone": "Oso Panda",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tommy-hilfiguer-panda.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tommy-hilfiger"
+ },
+ {
+  "name": "Tommy Hilfiger Kids",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "ninos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tommy-hilfiger-kids.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tommy-hilfiger-kids"
+ },
+ {
+  "name": "Tommy Jeans",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tommy-hilfiger-jeans-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tommy-jeans"
+ },
+ {
+  "name": "Top Fitness",
+  "level": 2,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/top-fitness.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-top-fitness"
+ },
+ {
+  "name": "Totto",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/totto-cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-totto"
+ },
+ {
+  "name": "Totto",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/totto-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-totto-pinguino"
+ },
+ {
+  "name": "Totto Tú",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/totto-tu.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-totto-tu"
+ },
+ {
+  "name": "TShirt's Max",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "servicios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tshirt-s-max.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tshirt-s-max"
+ },
+ {
+  "name": "Tutti Bag",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tutti-bag-leon.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tutti-bag"
+ },
+ {
+  "name": "TV Offer",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "hogar",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/tv-offer.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-tv-offer"
+ },
+ {
+  "name": "U.S. Polo Assn.",
+  "level": 2,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/u-s-polo-assn-dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-u-s-polo-assn"
+ },
+ {
+  "name": "U.S. Polo Assn.",
+  "level": 2,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/u-s-polo-assn-delfin.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-u-s-polo-assn-delfin"
+ },
+ {
+  "name": "U.S. Polo Assn.",
+  "level": 2,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/u-s-polo-assn-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-u-s-polo-assn-rinoceronte"
+ },
+ {
+  "name": "Up Date",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/up-date.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-up-date"
+ },
+ {
+  "name": "Vélez",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cueros-velez-tigre.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos - Festivos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-velez"
+ },
+ {
+  "name": "Vélez",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cueros-velez-dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos - Festivos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-velez-dino"
+ },
+ {
+  "name": "Vélez",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/cueros-velez-rino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos - Festivos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-velez-rinoceronte"
+ },
+ {
+  "name": "Victoria Ankker",
+  "level": 1,
+  "zone": "Canguro",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/victoria-ankker.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-victoria-ankker"
+ },
+ {
+  "name": "Victoria's Secret",
+  "level": 1,
+  "zone": "Pingüino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/victoria-s-secret-pinguino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-victoria-s-secret"
+ },
+ {
+  "name": "Vinevera",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/vinevera-elefante.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-vinevera"
+ },
+ {
+  "name": "Vinevera",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/vinevera-hipopotamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-vinevera-hipopotamo"
+ },
+ {
+  "name": "Visual Point",
+  "level": 1,
+  "zone": "León",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/visual-point.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-visual-point"
+ },
+ {
+  "name": "Watch Me",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/watch-me.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-watch-me"
+ },
+ {
+  "name": "Wendy's",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Hamburguesas"
+  ],
+  "url": "https://www.albrookmall.com/locales/wendy-s-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-wendy-s"
+ },
+ {
+  "name": "Wendy's",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Hamburguesas"
+  ],
+  "url": "https://www.albrookmall.com/locales/wendy-s.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-wendy-s-carrusel-food-court"
+ },
+ {
+  "name": "Western Union",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "bancos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/western-union.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-western-union"
+ },
+ {
+  "name": "Wing Zone",
+  "level": 2,
+  "zone": null,
+  "food": "Magic Zone Food & Music",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pollos"
+  ],
+  "url": "https://www.albrookmall.com/locales/wing-zone-magic-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-wing-zone"
+ },
+ {
+  "name": "Wing Zone",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Pollos"
+  ],
+  "url": "https://www.albrookmall.com/locales/wing-zone.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-wing-zone-carrusel-food-court"
+ },
+ {
+  "name": "Wok to Walk",
+  "level": 1,
+  "zone": null,
+  "food": "Carrusel Food Court",
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [
+   "Japonesa"
+  ],
+  "url": "https://www.albrookmall.com/locales/wok-to-walk.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-wok-to-walk"
+ },
+ {
+  "name": "Wong",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "regalos",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/wong.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-wong"
+ },
+ {
+  "name": "Worldtime / Swatch",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "joyeria",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/worldtime-swatch.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-worldtime-swatch"
+ },
+ {
+  "name": "Wowacc",
+  "level": 1,
+  "zone": "Tigre",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "accesorios",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/wowacc.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-wowacc"
+ },
+ {
+  "name": "Xtreme Mobile",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/xtreme-mobile.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-xtreme-mobile"
+ },
+ {
+  "name": "ZAF",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/zaf-hipo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-zaf"
+ },
+ {
+  "name": "ZAF Beauty Supply",
+  "level": 1,
+  "zone": "Rinoceronte",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/zaf_beauty_supply.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-zaf-beauty-supply"
+ },
+ {
+  "name": "Zara",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "moda",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/zara.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-zara"
+ },
+ {
+  "name": "Zaxy",
+  "level": 1,
+  "zone": "Hipopótamo",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/zaxy-hipopotamo.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-zaxy"
+ },
+ {
+  "name": "Zaxy",
+  "level": 1,
+  "zone": "Elefante",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "calzado",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/zaxy-elefante.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-zaxy-elefante"
+ },
+ {
+  "name": "Ziora",
+  "level": 1,
+  "zone": "Delfín",
+  "food": null,
+  "kiosk": true,
+  "unit": "",
+  "cat": "belleza",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/ziora-delf%C3%ADn.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-ziora"
+ },
+ {
+  "name": "Canguro",
+  "level": 1,
+  "zone": "Cebra",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "tecnologia",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/canguro-cebra.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-canguro"
+ },
+ {
+  "name": "Oh Toro",
+  "level": 1,
+  "zone": "Dino",
+  "food": null,
+  "kiosk": false,
+  "unit": "",
+  "cat": "comida",
+  "sub": [],
+  "url": "https://www.albrookmall.com/locales/ohtoro_dino.html",
+  "hours": [
+   "Lunes a sábados: 10:00am a 8:00pm",
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-oh-toro"
+ }
+]

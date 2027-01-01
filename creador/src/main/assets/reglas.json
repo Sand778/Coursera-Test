@@ -1,0 +1,4 @@
+[
+  { "nombre": "Actual", "detalle": "La que trae la app desde el principio.", "puntos_por_dolar": 100, "puntos_por_dolar_descuento": 1000 },
+  { "nombre": "Sostenible", "detalle": "La recomendada para empezar con las tiendas.", "puntos_por_dolar": 10, "puntos_por_dolar_descuento": 1000 }
+]

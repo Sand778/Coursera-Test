@@ -1,0 +1,1730 @@
+[
+ {
+  "name": "Acodeco",
+  "level": 2,
+  "unit": "",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/acodeco-metromall-panama",
+  "id": "metromall-acodeco"
+ },
+ {
+  "name": "Adidas",
+  "level": 1,
+  "unit": "A-126",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/adidas-metromall-panama",
+  "id": "metromall-adidas"
+ },
+ {
+  "name": "ADOC",
+  "level": 2,
+  "unit": "B-166",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/adoc-metromall-panama",
+  "id": "metromall-adoc"
+ },
+ {
+  "name": "Aldo Shoes",
+  "level": 1,
+  "unit": "A-165",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/aldo-shoes-metromall-panama",
+  "id": "metromall-aldo-shoes"
+ },
+ {
+  "name": "Aliss",
+  "level": 2,
+  "unit": "B-158",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/aliss-metromall-panama",
+  "id": "metromall-aliss"
+ },
+ {
+  "name": "Antony Morato",
+  "level": 2,
+  "unit": "B-231",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/antony-morato-metromall-panama",
+  "id": "metromall-antony-morato"
+ },
+ {
+  "name": "APC Experian",
+  "level": 3,
+  "unit": "C-190",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/apc-experian-metromall-panama",
+  "id": "metromall-apc-experian"
+ },
+ {
+  "name": "Aurosport",
+  "level": 1,
+  "unit": "A-118-119",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/aurosport-metromall-panama",
+  "id": "metromall-aurosport"
+ },
+ {
+  "name": "Auto Fashion",
+  "level": 2,
+  "unit": "K1-29",
+  "cat": "automotriz",
+  "url": "https://metromallonline.com/panama/tiendas/autozona-panama-metromall-panama",
+  "id": "metromall-auto-fashion"
+ },
+ {
+  "name": "Bacossy",
+  "level": 1,
+  "unit": "K0-14",
+  "cat": "accesorios",
+  "url": "https://metromallonline.com/panama/tiendas/bacossy-metromall-panama",
+  "id": "metromall-bacossy"
+ },
+ {
+  "name": "Banco General",
+  "level": 3,
+  "unit": "C-121",
+  "cat": "bancos",
+  "url": "https://metromallonline.com/panama/tiendas/banco-general-metromall-panama",
+  "id": "metromall-banco-general"
+ },
+ {
+  "name": "Banesco",
+  "level": 3,
+  "unit": "C-122",
+  "cat": "bancos",
+  "url": "https://metromallonline.com/panama/tiendas/banesco-metromall-panama",
+  "id": "metromall-banesco"
+ },
+ {
+  "name": "Banistmo - ATM",
+  "level": 1,
+  "unit": "",
+  "cat": "bancos",
+  "url": "https://metromallonline.com/panama/tiendas/banistmo-atm-metromall-panama",
+  "id": "metromall-banistmo-atm"
+ },
+ {
+  "name": "Bath & Body Works",
+  "level": 1,
+  "unit": "A-186",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/bath-body-works-metromall-panama",
+  "id": "metromall-bath-body-works"
+ },
+ {
+  "name": "BBB Shoes & Boots",
+  "level": 1,
+  "unit": "A-135",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/bbb-shoes-boots-metromall-panama",
+  "id": "metromall-bbb-shoes-boots"
+ },
+ {
+  "name": "Bellini",
+  "level": 1,
+  "unit": "A-103",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/bellini-metromall-panama",
+  "id": "metromall-bellini"
+ },
+ {
+  "name": "Big Bag",
+  "level": 1,
+  "unit": "A-147",
+  "cat": "accesorios",
+  "url": "https://metromallonline.com/panama/tiendas/big-bag",
+  "id": "metromall-big-bag"
+ },
+ {
+  "name": "Bonage",
+  "level": 2,
+  "unit": "B-199",
+  "cat": "accesorios",
+  "url": "https://metromallonline.com/panama/tiendas/bonage-metromall-panama",
+  "id": "metromall-bonage"
+ },
+ {
+  "name": "Brice Perfumeria",
+  "level": 1,
+  "unit": "K0-19",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/brice-metromall-panama",
+  "id": "metromall-brice-perfumeria"
+ },
+ {
+  "name": "Caja de Ahorros",
+  "level": 3,
+  "unit": "C-125",
+  "cat": "bancos",
+  "url": "https://metromallonline.com/panama/tiendas/caja-de-ahorros-metromall-panama",
+  "id": "metromall-caja-de-ahorros"
+ },
+ {
+  "name": "Calvin Klein",
+  "level": 2,
+  "unit": "B-228",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/calvin-klein-metromall-panama",
+  "id": "metromall-calvin-klein"
+ },
+ {
+  "name": "Calzashoes",
+  "level": 1,
+  "unit": "A-109",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/calza-shoes-metromall-panama",
+  "id": "metromall-calzashoes"
+ },
+ {
+  "name": "Carbone Motors",
+  "level": 2,
+  "unit": "B-162",
+  "cat": "automotriz",
+  "url": "https://metromallonline.com/panama/tiendas/carbone-motors-metromall-panama",
+  "id": "metromall-carbone-motors"
+ },
+ {
+  "name": "Carter's",
+  "level": 1,
+  "unit": "A-112",
+  "cat": "ninos",
+  "url": "https://metromallonline.com/panama/tiendas/carters-metromall-panama",
+  "id": "metromall-carter-s"
+ },
+ {
+  "name": "Casa de Empeño El Peñon",
+  "level": 1,
+  "unit": "A-101-3",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/casa-de-empeno-el-penon-metromall-panama",
+  "id": "metromall-casa-de-empeno-el-penon"
+ },
+ {
+  "name": "Caye Urbana",
+  "level": 2,
+  "unit": "B-128",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/caye-urbana-metromall-panama",
+  "id": "metromall-caye-urbana"
+ },
+ {
+  "name": "Cinépolis",
+  "level": 3,
+  "unit": "C-183",
+  "cat": "entretenimiento",
+  "url": "https://metromallonline.com/panama/tiendas/cinepolis-metromall-panama",
+  "id": "metromall-cinepolis"
+ },
+ {
+  "name": "Città Salón",
+  "level": 2,
+  "unit": "B-101",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/citta-salon-metromall-panama",
+  "id": "metromall-citta-salon"
+ },
+ {
+  "name": "Clínicas de Ortodoncia de Panamá",
+  "level": 3,
+  "unit": "C-110",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/clinicas-de-ortodoncia-de-panama-metromall-panama",
+  "id": "metromall-clinicas-de-ortodoncia-de-panama"
+ },
+ {
+  "name": "Clínicas Ópticas Panamá",
+  "level": 2,
+  "unit": "B-173",
+  "cat": "accesorios",
+  "url": "https://metromallonline.com/panama/tiendas/clinicas-opticas-panama-metromall-panama",
+  "id": "metromall-clinicas-opticas-panama"
+ },
+ {
+  "name": "Columbia",
+  "level": 2,
+  "unit": "B-104",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/columbia-metromall-panama",
+  "id": "metromall-columbia"
+ },
+ {
+  "name": "Converse",
+  "level": 1,
+  "unit": "197",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/converse-metromall-panama",
+  "id": "metromall-converse"
+ },
+ {
+  "name": "Cotton Store",
+  "level": 1,
+  "unit": "A-210",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/cotton-store-metromall-panama",
+  "id": "metromall-cotton-store"
+ },
+ {
+  "name": "Crocs",
+  "level": 2,
+  "unit": "B-220",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/crocs-metromall-panama",
+  "id": "metromall-crocs"
+ },
+ {
+  "name": "Cuarzo Rosa",
+  "level": 2,
+  "unit": "K1-20",
+  "cat": "joyeria",
+  "url": "https://metromallonline.com/panama/tiendas/cuarzo-rosa-metromall-panama",
+  "id": "metromall-cuarzo-rosa"
+ },
+ {
+  "name": "Cubitt",
+  "level": 2,
+  "unit": "B-217-1-2",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/cubitt-metromall-panama",
+  "id": "metromall-cubitt"
+ },
+ {
+  "name": "D-uñas Nails & Beauty",
+  "level": 2,
+  "unit": "B-232",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/d-unas-nails-metromall-panama",
+  "id": "metromall-d-unas-nails-beauty"
+ },
+ {
+  "name": "Decathlon",
+  "level": 1,
+  "unit": "149",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/decathlon-metromall-panama",
+  "id": "metromall-decathlon"
+ },
+ {
+  "name": "Digital Phones",
+  "level": 1,
+  "unit": "A-178/179",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/digital-phone-metromall-panama",
+  "id": "metromall-digital-phones"
+ },
+ {
+  "name": "Discreet",
+  "level": 2,
+  "unit": "B-151",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/discreet-metromall-panama",
+  "id": "metromall-discreet"
+ },
+ {
+  "name": "Ecosolution",
+  "level": 2,
+  "unit": "K1-07",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/eco-solutions-metromall-panama",
+  "id": "metromall-ecosolution"
+ },
+ {
+  "name": "Ego Design Panama",
+  "level": 2,
+  "unit": "B-168",
+  "cat": "accesorios",
+  "url": "https://metromallonline.com/panama/tiendas/ego-design-metromall-panama",
+  "id": "metromall-ego-design-panama"
+ },
+ {
+  "name": "El Costo",
+  "level": 1,
+  "unit": "A-144/B-146/C-117",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/el-costo-metromall-panama",
+  "id": "metromall-el-costo"
+ },
+ {
+  "name": "El Lector",
+  "level": 3,
+  "unit": "C101-1",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/el-lector-metromall-panama",
+  "id": "metromall-el-lector"
+ },
+ {
+  "name": "El Machetazo",
+  "level": 1,
+  "unit": "A-101/B-103/C-103",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/el-machetazo-metromall-panama",
+  "id": "metromall-el-machetazo"
+ },
+ {
+  "name": "Ela",
+  "level": 1,
+  "unit": "A-206",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/ela-metromall-panama",
+  "id": "metromall-ela"
+ },
+ {
+  "name": "Empeños Más Me Dan",
+  "level": 2,
+  "unit": "B-154",
+  "cat": "bancos",
+  "url": "https://metromallonline.com/panama/tiendas/mas-me-dan-metromall-panama",
+  "id": "metromall-empenos-mas-me-dan"
+ },
+ {
+  "name": "Energy",
+  "level": 1,
+  "unit": "A-145",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/energy-metromall-panama",
+  "id": "metromall-energy"
+ },
+ {
+  "name": "Estampa",
+  "level": 1,
+  "unit": "A-162",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/estampa-metromall-panama",
+  "id": "metromall-estampa"
+ },
+ {
+  "name": "Estivaneli",
+  "level": 2,
+  "unit": "B-193",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/estivaneli-metromall-panama",
+  "id": "metromall-estivaneli"
+ },
+ {
+  "name": "Everlast",
+  "level": 2,
+  "unit": "B-203",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/everlast-metromall-panama",
+  "id": "metromall-everlast"
+ },
+ {
+  "name": "Expo Joyas",
+  "level": 2,
+  "unit": "B-197",
+  "cat": "joyeria",
+  "url": "https://metromallonline.com/panama/tiendas/expo-joyas-metromall-panama",
+  "id": "metromall-expo-joyas"
+ },
+ {
+  "name": "Eys+",
+  "level": 1,
+  "unit": "K0-15",
+  "cat": "salud",
+  "url": "https://metromallonline.com/panama/tiendas/eys-metromall-panama",
+  "id": "metromall-eys"
+ },
+ {
+  "name": "Factory Fashion",
+  "level": 1,
+  "unit": "A-140",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/factory-fashion-metromall-panama",
+  "id": "metromall-factory-fashion"
+ },
+ {
+  "name": "Fanatics",
+  "level": 2,
+  "unit": "B-212",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/fanatics-metromall-panama",
+  "id": "metromall-fanatics"
+ },
+ {
+  "name": "Farmás",
+  "level": 3,
+  "unit": "C-135",
+  "cat": "salud",
+  "url": "https://metromallonline.com/panama/tiendas/farmas-metromall-panama",
+  "id": "metromall-farmas"
+ },
+ {
+  "name": "Fashion Joyeros",
+  "level": 1,
+  "unit": "A-129/A-130",
+  "cat": "joyeria",
+  "url": "https://metromallonline.com/panama/tiendas/fashion-joyeros-metromall-panama",
+  "id": "metromall-fashion-joyeros"
+ },
+ {
+  "name": "Fashion Ten",
+  "level": 2,
+  "unit": "B-189-190",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/fashion-ten-metromall-panama",
+  "id": "metromall-fashion-ten"
+ },
+ {
+  "name": "Felix Outlet",
+  "level": 2,
+  "unit": "B-208",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/felix-outlet-metromall-panama",
+  "id": "metromall-felix-outlet"
+ },
+ {
+  "name": "Forever Essence",
+  "level": 2,
+  "unit": "K1-21",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/perfumeria-forever-essence-metromall-panama",
+  "id": "metromall-forever-essence"
+ },
+ {
+  "name": "Forever Slim Boutique",
+  "level": 2,
+  "unit": "B-145",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/forever-slim-boutique-metromall-panama",
+  "id": "metromall-forever-slim-boutique"
+ },
+ {
+  "name": "Friking",
+  "level": 2,
+  "unit": "B-233",
+  "cat": "ninos",
+  "url": "https://metromallonline.com/panama/tiendas/friking-metromall-panama",
+  "id": "metromall-friking"
+ },
+ {
+  "name": "Gift Market",
+  "level": 2,
+  "unit": "B-246",
+  "cat": "regalos",
+  "url": "https://metromallonline.com/panama/tiendas/gift-market-metromall-panama",
+  "id": "metromall-gift-market"
+ },
+ {
+  "name": "Giftique",
+  "level": 3,
+  "unit": "C-175",
+  "cat": "regalos",
+  "url": "https://metromallonline.com/panama/tiendas/giftique",
+  "id": "metromall-giftique"
+ },
+ {
+  "name": "Global Bank - ATM",
+  "level": 1,
+  "unit": "",
+  "cat": "bancos",
+  "url": "https://metromallonline.com/panama/tiendas/global-bank-metromall-panama",
+  "id": "metromall-global-bank-atm"
+ },
+ {
+  "name": "GNC Live Well",
+  "level": 3,
+  "unit": "C-186",
+  "cat": "salud",
+  "url": "https://metromallonline.com/panama/tiendas/gnc-live-well-metromall-panama",
+  "id": "metromall-gnc-live-well"
+ },
+ {
+  "name": "Golden Moda",
+  "level": 1,
+  "unit": "K0-21",
+  "cat": "joyeria",
+  "url": "https://metromallonline.com/panama/tiendas/golden-moda-metromall-panama",
+  "id": "metromall-golden-moda"
+ },
+ {
+  "name": "Gris Perla",
+  "level": 2,
+  "unit": "KB-26",
+  "cat": "accesorios",
+  "url": "https://metromallonline.com/panama/tiendas/gris-perla-metromall-panama",
+  "id": "metromall-gris-perla"
+ },
+ {
+  "name": "Guess Factory",
+  "level": 1,
+  "unit": "A-180 / A-181",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/guess-factory-metromall-panama",
+  "id": "metromall-guess-factory"
+ },
+ {
+  "name": "Happy Time",
+  "level": 3,
+  "unit": "C-105",
+  "cat": "joyeria",
+  "url": "https://metromallonline.com/panama/tiendas/happy-time-metromall-panama",
+  "id": "metromall-happy-time"
+ },
+ {
+  "name": "Hidow Internacional",
+  "level": 1,
+  "unit": "KA-20",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/hidow-metromall-panama",
+  "id": "metromall-hidow-internacional"
+ },
+ {
+  "name": "Hollywood Soccer",
+  "level": 1,
+  "unit": "",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/hollywood-soccer-metromall-panama",
+  "id": "metromall-hollywood-soccer"
+ },
+ {
+  "name": "I'm Curly International",
+  "level": 2,
+  "unit": "KB-16",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/im-curly-international-metromall-panama",
+  "id": "metromall-i-m-curly-international"
+ },
+ {
+  "name": "Iberjoyas",
+  "level": 1,
+  "unit": "A-142",
+  "cat": "joyeria",
+  "url": "https://metromallonline.com/panama/tiendas/iberjoyas",
+  "id": "metromall-iberjoyas"
+ },
+ {
+  "name": "Isla Magica",
+  "level": 2,
+  "unit": "K1-18-1",
+  "cat": "ninos",
+  "url": "https://metromallonline.com/panama/tiendas/isla-magica-metromall-panama",
+  "id": "metromall-isla-magica"
+ },
+ {
+  "name": "Italtransfer",
+  "level": 1,
+  "unit": "KA-13",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/italtransfer-corp-metromall-panama",
+  "id": "metromall-italtransfer"
+ },
+ {
+  "name": "K-Beauty Tech",
+  "level": 1,
+  "unit": "KA-18",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/k-beauty-tech-panama-metromall-panama",
+  "id": "metromall-k-beauty-tech"
+ },
+ {
+  "name": "Kakkoii",
+  "level": 1,
+  "unit": "A-204",
+  "cat": "accesorios",
+  "url": "https://metromallonline.com/panama/tiendas/kakkoii-metromall-panama",
+  "id": "metromall-kakkoii"
+ },
+ {
+  "name": "Kenneth Cole",
+  "level": 2,
+  "unit": "B-206",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/kenneth-cole-metromall-panama",
+  "id": "metromall-kenneth-cole"
+ },
+ {
+  "name": "Kids Republic",
+  "level": 2,
+  "unit": "B-224/B-225",
+  "cat": "ninos",
+  "url": "https://metromallonline.com/panama/tiendas/kids-republic-metromall-panama",
+  "id": "metromall-kids-republic"
+ },
+ {
+  "name": "Lacoste",
+  "level": 2,
+  "unit": "B-218",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/lacoste-outlet-metromall-panama",
+  "id": "metromall-lacoste"
+ },
+ {
+  "name": "LC Waikiki",
+  "level": 1,
+  "unit": "A-120 A A125",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/lc-waikiki",
+  "id": "metromall-lc-waikiki"
+ },
+ {
+  "name": "Levis Outlet",
+  "level": 1,
+  "unit": "A-114",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/levis-store-metromall-panama",
+  "id": "metromall-levis-outlet"
+ },
+ {
+  "name": "Lexus Kids",
+  "level": 1,
+  "unit": "A-215",
+  "cat": "ninos",
+  "url": "https://metromallonline.com/panama/tiendas/lexus-kids",
+  "id": "metromall-lexus-kids"
+ },
+ {
+  "name": "Limpoint",
+  "level": 1,
+  "unit": "ESTACIONAMIENTO AE-02",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/limpoint-metromall-panama",
+  "id": "metromall-limpoint"
+ },
+ {
+  "name": "Luryx",
+  "level": 1,
+  "unit": "A-214",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/luryx-metromall-panama",
+  "id": "metromall-luryx"
+ },
+ {
+  "name": "Maissi Beauty Shop",
+  "level": 2,
+  "unit": "B-176",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/maissi-metromall-panama",
+  "id": "metromall-maissi-beauty-shop"
+ },
+ {
+  "name": "MariAngel Variedades",
+  "level": 2,
+  "unit": "K1-17",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/mariangel-variedades-metromall-panama",
+  "id": "metromall-mariangel-variedades"
+ },
+ {
+  "name": "Más Móvil",
+  "level": 3,
+  "unit": "C-131",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/mas-movil-metromall-panama",
+  "id": "metromall-mas-movil"
+ },
+ {
+  "name": "Mega Smile",
+  "level": 1,
+  "unit": "A-100-4",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/mega-smile-metromall-panama",
+  "id": "metromall-mega-smile"
+ },
+ {
+  "name": "Metromovil",
+  "level": 3,
+  "unit": "A-100-4",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/metromovil-metromall-panama",
+  "id": "metromall-metromovil"
+ },
+ {
+  "name": "MIC",
+  "level": 1,
+  "unit": "A-133",
+  "cat": "ninos",
+  "url": "https://metromallonline.com/panama/tiendas/mic-metromall-panama",
+  "id": "metromall-mic"
+ },
+ {
+  "name": "Miniso",
+  "level": 1,
+  "unit": "A-176",
+  "cat": "accesorios",
+  "url": "https://metromallonline.com/panama/tiendas/miniso-metromall-panama",
+  "id": "metromall-miniso"
+ },
+ {
+  "name": "Movies",
+  "level": 2,
+  "unit": "B-172",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/movies-metromall-panama",
+  "id": "metromall-movies"
+ },
+ {
+  "name": "Mr. Jones",
+  "level": 2,
+  "unit": "B-182",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/mr-jones-metromall-panama",
+  "id": "metromall-mr-jones"
+ },
+ {
+  "name": "Multimax",
+  "level": 2,
+  "unit": "B-239",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/multimax-metromall-panama",
+  "id": "metromall-multimax"
+ },
+ {
+  "name": "Mumuso",
+  "level": 1,
+  "unit": "A-143",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/mumuso-metromall-panama",
+  "id": "metromall-mumuso"
+ },
+ {
+  "name": "Municipio De San Miguelito",
+  "level": 3,
+  "unit": "C-134 -1-2",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/municipio-de-san-miguelito-metromall-panama",
+  "id": "metromall-municipio-de-san-miguelito"
+ },
+ {
+  "name": "Musk",
+  "level": 1,
+  "unit": "KA-09",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/musk-metromall-panama",
+  "id": "metromall-musk"
+ },
+ {
+  "name": "Nautica",
+  "level": 2,
+  "unit": "B-229",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/nautica-metromall-panama",
+  "id": "metromall-nautica"
+ },
+ {
+  "name": "Nevada Salud y Belleza",
+  "level": 2,
+  "unit": "B-240/241",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/nevada-salud-y-belleza-metromall-panama",
+  "id": "metromall-nevada-salud-y-belleza"
+ },
+ {
+  "name": "New Balance",
+  "level": 2,
+  "unit": "B-170",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/new-balance-metromall-panama",
+  "id": "metromall-new-balance"
+ },
+ {
+  "name": "New Era Cap",
+  "level": 1,
+  "unit": "A-195",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/new-era-cap-metromall-panama",
+  "id": "metromall-new-era-cap"
+ },
+ {
+  "name": "Oh my pet!",
+  "level": 1,
+  "unit": "A-100-5",
+  "cat": "mascotas",
+  "url": "https://metromallonline.com/panama/tiendas/oh-my-pet-metromall-panama",
+  "id": "metromall-oh-my-pet"
+ },
+ {
+  "name": "Optica Dr. Lente",
+  "level": 2,
+  "unit": "B-150",
+  "cat": "salud",
+  "url": "https://metromallonline.com/panama/tiendas/optica-dr-lente-metromall-panama",
+  "id": "metromall-optica-dr-lente"
+ },
+ {
+  "name": "Óptica López",
+  "level": 1,
+  "unit": "A-211",
+  "cat": "accesorios",
+  "url": "https://metromallonline.com/panama/tiendas/optica-lopez-metromall-panama",
+  "id": "metromall-optica-lopez"
+ },
+ {
+  "name": "Outdoors Adventure",
+  "level": 2,
+  "unit": "B-177",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/outdoors-metromall-panama",
+  "id": "metromall-outdoors-adventure"
+ },
+ {
+  "name": "Panafoto",
+  "level": 1,
+  "unit": "A-154",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/panafoto-metromall-panama",
+  "id": "metromall-panafoto"
+ },
+ {
+  "name": "PanamaMovil Center",
+  "level": 2,
+  "unit": "B-216",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/pana-movil-center-metromall-panama",
+  "id": "metromall-panamamovil-center"
+ },
+ {
+  "name": "Pandora",
+  "level": 1,
+  "unit": "K0-25",
+  "cat": "joyeria",
+  "url": "https://metromallonline.com/panama/tiendas/pandora-metromall-panama",
+  "id": "metromall-pandora"
+ },
+ {
+  "name": "PAR-2",
+  "level": 3,
+  "unit": "C-136",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/par-2-metromall-panama",
+  "id": "metromall-par-2"
+ },
+ {
+  "name": "Patprimo",
+  "level": 1,
+  "unit": "A-159-1",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/pat-primo-metromall-panama",
+  "id": "metromall-patprimo"
+ },
+ {
+  "name": "Payless Shoesource",
+  "level": 2,
+  "unit": "B-247",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/payless-shoesource-metromall-panama",
+  "id": "metromall-payless-shoesource"
+ },
+ {
+  "name": "Perfumes Factory",
+  "level": 2,
+  "unit": "K1-15",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/perfumes-factory-metromall-panama",
+  "id": "metromall-perfumes-factory"
+ },
+ {
+  "name": "Perry Ellis",
+  "level": 2,
+  "unit": "B-224",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/perry-ellis-metromall-panama",
+  "id": "metromall-perry-ellis"
+ },
+ {
+  "name": "Phone One",
+  "level": 3,
+  "unit": "C-169",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/phone-one-metromall-panama",
+  "id": "metromall-phone-one"
+ },
+ {
+  "name": "Pop Party",
+  "level": 1,
+  "unit": "A-202",
+  "cat": "regalos",
+  "url": "https://metromallonline.com/panama/tiendas/pop-party-metromall-panama",
+  "id": "metromall-pop-party"
+ },
+ {
+  "name": "Poppys",
+  "level": 1,
+  "unit": "A-171",
+  "cat": "ninos",
+  "url": "https://metromallonline.com/panama/tiendas/poppys-metromall-panama",
+  "id": "metromall-poppys"
+ },
+ {
+  "name": "Psycho Bunny",
+  "level": 1,
+  "unit": "A-111",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/psycho-bunny-metromall-panama",
+  "id": "metromall-psycho-bunny"
+ },
+ {
+  "name": "Puma",
+  "level": 1,
+  "unit": "A-190",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/puma-store-metromall-panama",
+  "id": "metromall-puma"
+ },
+ {
+  "name": "Queenie",
+  "level": 2,
+  "unit": "B-129",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/queenie-metromall-panama",
+  "id": "metromall-queenie"
+ },
+ {
+  "name": "Rapz Orfebres",
+  "level": 3,
+  "unit": "C-127",
+  "cat": "joyeria",
+  "url": "https://metromallonline.com/panama/tiendas/rapz-orfebrez-metromall-panama",
+  "id": "metromall-rapz-orfebres"
+ },
+ {
+  "name": "Rebaja Moda Men",
+  "level": 2,
+  "unit": "B-204",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/rebaja-moda-men-metromall-panama",
+  "id": "metromall-rebaja-moda-men"
+ },
+ {
+  "name": "Relojín",
+  "level": 2,
+  "unit": "B-214",
+  "cat": "joyeria",
+  "url": "https://metromallonline.com/panama/tiendas/relojin-metromall-panama",
+  "id": "metromall-relojin"
+ },
+ {
+  "name": "Rodelag",
+  "level": 2,
+  "unit": "B-106",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/rodelag-metromall-panama",
+  "id": "metromall-rodelag"
+ },
+ {
+  "name": "Rostro Perfecto",
+  "level": 3,
+  "unit": "C-149",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/rostro-perfecto-metromall-panama",
+  "id": "metromall-rostro-perfecto"
+ },
+ {
+  "name": "Royal Decameron Panama",
+  "level": 2,
+  "unit": "KC-06",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/royal-decameron-panama-metromall-panama",
+  "id": "metromall-royal-decameron-panama"
+ },
+ {
+  "name": "Samsung",
+  "level": 2,
+  "unit": "KB-02",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/samsung-metromall-panama",
+  "id": "metromall-samsung"
+ },
+ {
+  "name": "Seven Seven",
+  "level": 1,
+  "unit": "A-159",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/seven-seven-metromall-panama",
+  "id": "metromall-seven-seven"
+ },
+ {
+  "name": "Silver & Cute",
+  "level": 2,
+  "unit": "K1-22",
+  "cat": "joyeria",
+  "url": "https://metromallonline.com/panama/tiendas/silver-cute-metromall-panama",
+  "id": "metromall-silver-cute"
+ },
+ {
+  "name": "Silver Collection 925",
+  "level": 1,
+  "unit": "A-112",
+  "cat": "joyeria",
+  "url": "https://metromallonline.com/panama/tiendas/silver-collection-925-metromall-panama",
+  "id": "metromall-silver-collection-925"
+ },
+ {
+  "name": "Skechers",
+  "level": 1,
+  "unit": "A-168",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/skechers-metromall-panama",
+  "id": "metromall-skechers"
+ },
+ {
+  "name": "Skin Laser",
+  "level": 2,
+  "unit": "B-194",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/skin-laser-metromall-panama",
+  "id": "metromall-skin-laser"
+ },
+ {
+  "name": "Smart Fit",
+  "level": 3,
+  "unit": "C-104",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/smart-fit-metromall-panama",
+  "id": "metromall-smart-fit"
+ },
+ {
+  "name": "Smarth Cell",
+  "level": 1,
+  "unit": "A-205",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/smart-cell-metromall-panama",
+  "id": "metromall-smarth-cell"
+ },
+ {
+  "name": "Smile Design",
+  "level": 1,
+  "unit": "A-156",
+  "cat": "salud",
+  "url": "https://metromallonline.com/panama/tiendas/smile-design-metromall-panama",
+  "id": "metromall-smile-design"
+ },
+ {
+  "name": "So Young",
+  "level": 1,
+  "unit": "A-160",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/so-young-metromall-panama",
+  "id": "metromall-so-young"
+ },
+ {
+  "name": "Soho Chic Couture",
+  "level": 2,
+  "unit": "B-160",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/soho-chic-couture-metromall-panama",
+  "id": "metromall-soho-chic-couture"
+ },
+ {
+  "name": "Speedo",
+  "level": 2,
+  "unit": "B-219",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/speedo-metromall-panama",
+  "id": "metromall-speedo"
+ },
+ {
+  "name": "Sport Fashion",
+  "level": 1,
+  "unit": "A-131",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/sport-fashion-metromall-panama",
+  "id": "metromall-sport-fashion"
+ },
+ {
+  "name": "Sporting Shoes",
+  "level": 1,
+  "unit": "A2-107-108",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/sporting-shoes-metromall-panama",
+  "id": "metromall-sporting-shoes"
+ },
+ {
+  "name": "Sportline",
+  "level": 1,
+  "unit": "A-183 Y B-222",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/sportline-america-metromall-panama",
+  "id": "metromall-sportline"
+ },
+ {
+  "name": "Stevens",
+  "level": 1,
+  "unit": "A-157/B-161/C-130",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/stevens-metromall-panama",
+  "id": "metromall-stevens"
+ },
+ {
+  "name": "Street King",
+  "level": 1,
+  "unit": "A-212-213",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/street-king-metromall-panama",
+  "id": "metromall-street-king"
+ },
+ {
+  "name": "Studio F",
+  "level": 1,
+  "unit": "A-166",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/studio-f-metromall-panama",
+  "id": "metromall-studio-f"
+ },
+ {
+  "name": "Suplementos Panamá",
+  "level": 3,
+  "unit": "C-104-1",
+  "cat": "salud",
+  "url": "https://metromallonline.com/panama/tiendas/suplementos-panama-metromall-panama",
+  "id": "metromall-suplementos-panama"
+ },
+ {
+  "name": "Tecnobyte Store",
+  "level": 2,
+  "unit": "B-102",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/tecnobyte-store-metromall-panama",
+  "id": "metromall-tecnobyte-store"
+ },
+ {
+  "name": "The North Face",
+  "level": 2,
+  "unit": "B-174",
+  "cat": "deportes",
+  "url": "https://metromallonline.com/panama/tiendas/the-north-face-metromall-panama",
+  "id": "metromall-the-north-face"
+ },
+ {
+  "name": "Tigo",
+  "level": 3,
+  "unit": "C-144",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/tigo-metromall-panama",
+  "id": "metromall-tigo"
+ },
+ {
+  "name": "Titan",
+  "level": 1,
+  "unit": "A-115/B-119/C-114",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/titan-metromall-panama",
+  "id": "metromall-titan"
+ },
+ {
+  "name": "Todo a Dollar",
+  "level": 3,
+  "unit": "C-147",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/todo-a-dolar-metromall-panama",
+  "id": "metromall-todo-a-dollar"
+ },
+ {
+  "name": "Tommy Hilfiger",
+  "level": 1,
+  "unit": "A-198",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/tommy-hilfiger-metromall-panama",
+  "id": "metromall-tommy-hilfiger"
+ },
+ {
+  "name": "Tommy Hilfiger Accesories",
+  "level": 1,
+  "unit": "A-175-1",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/tommy-hilfiger-accesories-metromall-panama",
+  "id": "metromall-tommy-hilfiger-accesories"
+ },
+ {
+  "name": "Tommy Hilfiger Childrenswear",
+  "level": 1,
+  "unit": "A-134",
+  "cat": "ninos",
+  "url": "https://metromallonline.com/panama/tiendas/tommy-kids-metromall-panama",
+  "id": "metromall-tommy-hilfiger-childrenswear"
+ },
+ {
+  "name": "Total Store",
+  "level": 2,
+  "unit": "B-237 B-238",
+  "cat": "departamentos",
+  "url": "https://metromallonline.com/panama/tiendas/total-store-metromall-panama",
+  "id": "metromall-total-store"
+ },
+ {
+  "name": "Touch Movil",
+  "level": 3,
+  "unit": "C-128",
+  "cat": "tecnologia",
+  "url": "https://metromallonline.com/panama/tiendas/touch-movil-metromall-panama",
+  "id": "metromall-touch-movil"
+ },
+ {
+  "name": "Tu Dentista",
+  "level": 2,
+  "unit": "B-117 B-118",
+  "cat": "salud",
+  "url": "https://metromallonline.com/panama/tiendas/tu-dentista-metromall-panama",
+  "id": "metromall-tu-dentista"
+ },
+ {
+  "name": "U.S. Polo Assn.",
+  "level": 1,
+  "unit": "A-188",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/us-polo-assn-metromall-panama",
+  "id": "metromall-u-s-polo-assn"
+ },
+ {
+  "name": "Universidad del Istmo",
+  "level": 2,
+  "unit": "B-113 Y C-112",
+  "cat": "servicios",
+  "url": "https://metromallonline.com/panama/tiendas/universidad-del-istmo-metromall-panama",
+  "id": "metromall-universidad-del-istmo"
+ },
+ {
+  "name": "Uomo",
+  "level": 1,
+  "unit": "K0-12",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/uomo-metromall-panama",
+  "id": "metromall-uomo"
+ },
+ {
+  "name": "Van Heusen",
+  "level": 2,
+  "unit": "B-116",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/van-heusen-metromall-panama",
+  "id": "metromall-van-heusen"
+ },
+ {
+  "name": "Vans",
+  "level": 2,
+  "unit": "B-159",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/vans-metromall-panama",
+  "id": "metromall-vans"
+ },
+ {
+  "name": "Vélez",
+  "level": 2,
+  "unit": "B-217-1-1",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/velez-metromall-panama",
+  "id": "metromall-velez"
+ },
+ {
+  "name": "Veo Bien",
+  "level": 1,
+  "unit": "A-129",
+  "cat": "salud",
+  "url": "https://metromallonline.com/panama/tiendas/veo-bien-metromall-panama",
+  "id": "metromall-veo-bien"
+ },
+ {
+  "name": "Victoria's Secret",
+  "level": 1,
+  "unit": "A-185",
+  "cat": "moda",
+  "url": "https://metromallonline.com/panama/tiendas/victorias-secret-metromall-panama",
+  "id": "metromall-victoria-s-secret"
+ },
+ {
+  "name": "Western Union",
+  "level": 2,
+  "unit": "B-236",
+  "cat": "bancos",
+  "url": "https://metromallonline.com/panama/tiendas/western-union-metromall-panama",
+  "id": "metromall-western-union"
+ },
+ {
+  "name": "Ximi Vogue",
+  "level": 1,
+  "unit": "A-209",
+  "cat": "accesorios",
+  "url": "https://metromallonline.com/panama/tiendas/ximi-vogue-metromall-panama",
+  "id": "metromall-ximi-vogue"
+ },
+ {
+  "name": "Zahi Perfumería",
+  "level": 1,
+  "unit": "K0-05",
+  "cat": "belleza",
+  "url": "https://metromallonline.com/panama/tiendas/zahi-perfumeria-metromall-panama",
+  "id": "metromall-zahi-perfumeria"
+ },
+ {
+  "name": "Zaxy",
+  "level": 2,
+  "unit": "B-111",
+  "cat": "calzado",
+  "url": "https://metromallonline.com/panama/tiendas/zaxy-metromall-panama",
+  "id": "metromall-zaxy"
+ },
+ {
+  "name": "Zona Gift",
+  "level": 2,
+  "unit": "K7-30",
+  "cat": "regalos",
+  "url": "https://metromallonline.com/panama/tiendas/zona-gift-metromall-panama",
+  "id": "metromall-zona-gift"
+ },
+ {
+  "name": "100xciento",
+  "level": 3,
+  "unit": "KC-08",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/100-ciento-metromall-panama",
+  "id": "metromall-100xciento"
+ },
+ {
+  "name": "Al Gussto",
+  "level": 3,
+  "unit": "C-154",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/al-gussto-metromall-panama",
+  "id": "metromall-al-gussto"
+ },
+ {
+  "name": "Applebee's",
+  "level": 1,
+  "unit": "A-106",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/applebees-metromall-panama",
+  "id": "metromall-applebee-s"
+ },
+ {
+  "name": "Asados Gaby Dana",
+  "level": 3,
+  "unit": "C-163",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/asados-gaby-dana-metromall-panama",
+  "id": "metromall-asados-gaby-dana"
+ },
+ {
+  "name": "Athen's Pizza",
+  "level": 3,
+  "unit": "C-167",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/athens-pizza-metromall-panama",
+  "id": "metromall-athen-s-pizza"
+ },
+ {
+  "name": "Boquete Specialty",
+  "level": 2,
+  "unit": "B-149-2",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/boquete-specialty-metromall-panama",
+  "id": "metromall-boquete-specialty"
+ },
+ {
+  "name": "Burger King",
+  "level": 1,
+  "unit": "A-104",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/burger-king-metromall-panama",
+  "id": "metromall-burger-king"
+ },
+ {
+  "name": "Carl's Jr",
+  "level": 3,
+  "unit": "C-180",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/carls-jr-metromall-panama",
+  "id": "metromall-carl-s-jr"
+ },
+ {
+  "name": "Chicken Factory",
+  "level": 3,
+  "unit": "C-166",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/chicken-factory-metromall-panama",
+  "id": "metromall-chicken-factory"
+ },
+ {
+  "name": "Churroland",
+  "level": 3,
+  "unit": "C-150",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/churroland-metromall-panama",
+  "id": "metromall-churroland"
+ },
+ {
+  "name": "Churromania",
+  "level": 2,
+  "unit": "B-149-1",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/churromania-metromall-panama",
+  "id": "metromall-churromania"
+ },
+ {
+  "name": "Cinnabon",
+  "level": 1,
+  "unit": "A-101-1",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/cinnabon-metromall-panama",
+  "id": "metromall-cinnabon"
+ },
+ {
+  "name": "Dairy Queen",
+  "level": 3,
+  "unit": "KC11",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/dairy-queen-metromall-panama",
+  "id": "metromall-dairy-queen"
+ },
+ {
+  "name": "Domino's Pizza",
+  "level": 3,
+  "unit": "C-162",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/dominos-pizza-metromall-panama",
+  "id": "metromall-domino-s-pizza"
+ },
+ {
+  "name": "Don Pan",
+  "level": 3,
+  "unit": "K2-17",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/don-pan-metromall-panama",
+  "id": "metromall-don-pan"
+ },
+ {
+  "name": "Duran Coffee Store",
+  "level": 1,
+  "unit": "A-175-2",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/duran-coffee-store-metromall-panama",
+  "id": "metromall-duran-coffee-store"
+ },
+ {
+  "name": "Fitness Food",
+  "level": 3,
+  "unit": "C-143",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/fitness-food-metromall-panama",
+  "id": "metromall-fitness-food"
+ },
+ {
+  "name": "Gelarti Helados",
+  "level": 2,
+  "unit": "K1-11",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/gelarti-helados-metromall-panama",
+  "id": "metromall-gelarti-helados"
+ },
+ {
+  "name": "Gelarti Paletas",
+  "level": 1,
+  "unit": "K0-08",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/gelarti-paletas-metromall-panama",
+  "id": "metromall-gelarti-paletas"
+ },
+ {
+  "name": "Gelatiamo Panama",
+  "level": 2,
+  "unit": "K1-19",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/gelatiamo-panama-metromall-panama",
+  "id": "metromall-gelatiamo-panama"
+ },
+ {
+  "name": "Goyurt",
+  "level": 2,
+  "unit": "K1-01",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/goyurt",
+  "id": "metromall-goyurt"
+ },
+ {
+  "name": "Juan Valdez Café",
+  "level": 2,
+  "unit": "K1-27",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/juan-valdez-metromall-panama",
+  "id": "metromall-juan-valdez-cafe"
+ },
+ {
+  "name": "KFC",
+  "level": 3,
+  "unit": "C-172",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/kfc-metromall-panama",
+  "id": "metromall-kfc"
+ },
+ {
+  "name": "Krispy Kreme",
+  "level": 1,
+  "unit": "A-161",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/krispy-kreme-metromall-panama",
+  "id": "metromall-krispy-kreme"
+ },
+ {
+  "name": "La Parrilla de la Estancia",
+  "level": 3,
+  "unit": "C-161",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/la-parrilla-de-la-estancia-metromall-panama",
+  "id": "metromall-la-parrilla-de-la-estancia"
+ },
+ {
+  "name": "Las Totumas",
+  "level": 3,
+  "unit": "C-138",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/las-totumas-metromall-panama",
+  "id": "metromall-las-totumas"
+ },
+ {
+  "name": "Leños y Carbón",
+  "level": 3,
+  "unit": "C-187",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/lenos-y-carbon-metromall-panama",
+  "id": "metromall-lenos-y-carbon"
+ },
+ {
+  "name": "Mambo Pan y Café",
+  "level": 2,
+  "unit": "B-249",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/mambo-pan-y-cafe-metromall-panama",
+  "id": "metromall-mambo-pan-y-cafe"
+ },
+ {
+  "name": "McDonald's",
+  "level": 3,
+  "unit": "C-177/C-179",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/mc-donalds-metromall-panama",
+  "id": "metromall-mcdonald-s"
+ },
+ {
+  "name": "Misawa Bakery",
+  "level": 3,
+  "unit": "KC-12",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/misawa-bakery-metromall-panama",
+  "id": "metromall-misawa-bakery"
+ },
+ {
+  "name": "Mr. Arepa",
+  "level": 3,
+  "unit": "C-160",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/mr-arepa-metromall-panama",
+  "id": "metromall-mr-arepa"
+ },
+ {
+  "name": "Mr. Bono",
+  "level": 1,
+  "unit": "KA-26",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/mr-bono-metromall-panama",
+  "id": "metromall-mr-bono"
+ },
+ {
+  "name": "Mr. Chen",
+  "level": 3,
+  "unit": "C-151",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/mr-chen-metromall-panama",
+  "id": "metromall-mr-chen"
+ },
+ {
+  "name": "Olive Garden",
+  "level": 1,
+  "unit": "A-194",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/olive-garden-metromall-panama",
+  "id": "metromall-olive-garden"
+ },
+ {
+  "name": "Pescao y Limón",
+  "level": 3,
+  "unit": "C-142",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/pescao-y-limon-metromall-panama",
+  "id": "metromall-pescao-y-limon"
+ },
+ {
+  "name": "Popeyes",
+  "level": 3,
+  "unit": "C-126",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/popeyes-metromall-panama",
+  "id": "metromall-popeyes"
+ },
+ {
+  "name": "Rice Asian Kit-Chin",
+  "level": 3,
+  "unit": "C-157",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/rice-asian-kit-chin-metromall-panama",
+  "id": "metromall-rice-asian-kit-chin"
+ },
+ {
+  "name": "Sandwich Qbano",
+  "level": 3,
+  "unit": "C-158",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/sandwich-qbano-metromall-panama",
+  "id": "metromall-sandwich-qbano"
+ },
+ {
+  "name": "Smoothies",
+  "level": 3,
+  "unit": "K2-09",
+  "cat": "cafe",
+  "url": "https://metromallonline.com/panama/restaurantes/smoothies-metromall-panama",
+  "id": "metromall-smoothies"
+ },
+ {
+  "name": "Sushihana Express",
+  "level": 3,
+  "unit": "C-165",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/sushihana-express-metromall-panama",
+  "id": "metromall-sushihana-express"
+ },
+ {
+  "name": "Taco Bell",
+  "level": 3,
+  "unit": "C-156",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/taco-bell-metromall-panama",
+  "id": "metromall-taco-bell"
+ },
+ {
+  "name": "Tacontento",
+  "level": 2,
+  "unit": "B-134",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/tacontento-metromall-panama",
+  "id": "metromall-tacontento"
+ },
+ {
+  "name": "Tequechevere",
+  "level": 1,
+  "unit": "K0-17",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/tequechevere-metromall-panama",
+  "id": "metromall-tequechevere"
+ },
+ {
+  "name": "Trescuates",
+  "level": 3,
+  "unit": "C-152",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/trescuates-metromall-panama",
+  "id": "metromall-trescuates"
+ },
+ {
+  "name": "Wendy's",
+  "level": 3,
+  "unit": "C-139",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/wendys-metromall-panama",
+  "id": "metromall-wendy-s"
+ },
+ {
+  "name": "Wing Zone",
+  "level": 3,
+  "unit": "C-118",
+  "cat": "comida",
+  "url": "https://metromallonline.com/panama/restaurantes/wing-zone-metromall-panama",
+  "id": "metromall-wing-zone"
+ }
+]
