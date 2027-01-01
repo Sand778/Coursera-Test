@@ -10,7 +10,6 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
 
 class ErrorPuntos(mensaje: String) : Exception(mensaje)
@@ -40,7 +39,7 @@ class Programa(
     /** Vence códigos sin usar (devuelve sus puntos) y cierra los años que ya terminaron. Se puede llamar siempre. */
     suspend fun ponerAlDia(u: String) {
         if (servidor.conSesion) {
-            refrescar(u)
+            db.traerEstado(servidor, u)
             return
         }
         db.withTransaction {
@@ -157,7 +156,7 @@ class Programa(
                     sinc = true,
                 )
             q.guarda(g)
-            refrescar(u)
+            db.traerEstado(servidor, u)
             return g
         }
         db.withTransaction {
@@ -306,7 +305,7 @@ class Programa(
                     put("p_ref", ref)
                 },
             )
-        refrescar(u)
+        db.traerEstado(servidor, u)
         return q.canjePor(r.jsonPrimitive.content) ?: throw ErrorPuntos(txt(R.string.puntos_no_se_pudo_crear_el))
     }
 
@@ -394,136 +393,6 @@ class Programa(
                 if (d == c.topeCentavos) txt(R.string.puntos_descuenta_el_maximo, dolares(d), c.valor, cobra)
                 else txt(R.string.puntos_descuenta_porcentaje, c.valor, dolares(d), cobra)
             else -> txt(R.string.puntos_aplica_la_promocion, c.titulo)
-        }
-    }
-
-    @Serializable
-    private data class Estado(
-        val movimientos: List<MovR> = emptyList(),
-        val cupones: List<CupR> = emptyList(),
-        val canjes: List<CanR> = emptyList(),
-        val cierres: List<CieR> = emptyList(),
-        val facturas: List<FacR> = emptyList(),
-    )
-
-    @Serializable
-    private data class MovR(
-        val id: String,
-        val puntos: Long,
-        val fecha: String,
-        val tipo: String,
-        val detalle: String = "",
-        val ref: String? = null,
-    )
-
-    @Serializable
-    private data class CupR(
-        val id: String,
-        val porcentaje: Int,
-        val anio: Int,
-        val vence: String,
-        val usado: Long? = null,
-        val donde: String = "",
-        val topeCentavos: Long? = null,
-    )
-
-    @Serializable
-    private data class CanR(
-        val id: String,
-        val codigo: String,
-        val tipo: String,
-        val valor: Long,
-        val puntos: Long = 0,
-        val ref: String? = null,
-        val titulo: String,
-        val localId: String? = null,
-        val creado: Long,
-        val vence: Long,
-        val estado: String,
-        val usadoEn: String = "",
-        val topeCentavos: Long? = null,
-    )
-
-    @Serializable private data class CieR(val anio: Int, val sobrante: Long)
-
-    @Serializable
-    private data class FacR(
-        val id: String,
-        val localId: String,
-        val mallId: String,
-        val comercio: String,
-        val centavos: Long,
-        val fecha: String,
-        val numero: String? = null,
-        val huella: String,
-        val estado: String,
-        val motivo: String = "",
-        val creado: Long,
-        val puntos: Long = 0,
-    )
-
-    /** Trae del servidor el estado de cuenta y reemplaza la copia del teléfono. */
-    private suspend fun refrescar(u: String) {
-        val e =
-            servidor.json.decodeFromJsonElement(
-                Estado.serializer(),
-                servidor.llamar("mi_estado", JsonObject(emptyMap())),
-            )
-        db.withTransaction {
-            val vistos = q.cierresYa(u).filter { it.visto }.map { it.anio }.toSet()
-            q.vaciaMovimientos(u)
-            q.vaciaCupones(u)
-            q.vaciaCanjes(u)
-            q.vaciaCierres(u)
-            e.movimientos.forEach {
-                q.guarda(Movimiento(it.id, u, it.puntos, it.fecha.take(19), it.tipo, it.detalle, it.ref))
-            }
-            e.cupones.forEach {
-                q.guarda(Cupon(it.id, u, it.porcentaje, it.anio, it.vence, it.usado, it.donde, it.topeCentavos))
-            }
-            e.canjes.forEach {
-                q.guarda(
-                    Canje(
-                        it.id,
-                        it.codigo,
-                        u,
-                        it.tipo,
-                        it.valor,
-                        it.puntos,
-                        it.ref,
-                        it.titulo,
-                        it.localId,
-                        it.creado,
-                        it.vence,
-                        it.estado,
-                        it.usadoEn,
-                        it.topeCentavos,
-                    )
-                )
-            }
-            e.cierres.forEach { q.guarda(CierreAnual(u, it.anio, it.sobrante, it.anio in vistos)) }
-            e.facturas.forEach { f ->
-                val foto = q.factura(f.id)?.foto
-                q.guarda(
-                    Factura(
-                        f.id,
-                        u,
-                        f.localId,
-                        f.mallId,
-                        f.comercio,
-                        f.centavos,
-                        f.fecha,
-                        f.numero,
-                        f.huella,
-                        foto,
-                        f.estado,
-                        f.motivo,
-                        f.creado,
-                        true,
-                        f.puntos,
-                    )
-                )
-            }
         }
     }
 

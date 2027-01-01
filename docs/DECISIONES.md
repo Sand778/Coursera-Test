@@ -16,3 +16,10 @@ Una línea por decisión. Lo que no está en el encargo y se resolvió con la op
 - **`url_base` se agregó a la configuración** (vacío). Lo necesitan los QR cuando haya dominio.
 - **`textos` reemplaza cualquier texto de la app** usando su nombre en `strings.xml`.
 - **Con una función apagada, el servidor también rechaza sus llamadas;** el equipo puede usarla si está encendida en `pruebas`.
+- **Los formularios van dentro de la pantalla,** no en cuadros flotantes: con letra grande y el teclado abierto, un cuadro flotante no deja ver lo que se escribe. «Mi auto» es una pantalla por lo mismo.
+- **Se lee un QR tomando una foto** con la cámara del teléfono, no con video dentro de la app: no pide permiso de cámara ni agrega peso.
+- **«Mis facturas» es una pantalla propia** dentro de Mi cuenta, y «Registrar compra» ya no aparece al llegar a un local: queda en Mis puntos y en la ficha, como pide el encargo.
+- **El recorrido de muestra salió de la ruta pública** y pasa a Pruebas, en el Creador.
+- **En un teléfono en inglés, las pantallas que no están traducidas salen en español.** Los nombres de pisos y pasillos no se traducen, porque así están en los letreros.
+- **Las versiones viejas con ejemplos encendidos se limpian solas** al abrir la app nueva.
+- **Una oferta que empieza hoy aparece al momento;** las vencidas se retiran cada minuto.

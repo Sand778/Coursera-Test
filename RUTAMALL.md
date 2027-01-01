@@ -1,6 +1,6 @@
-# RutaMall
+# RutaMall+
 
-App Android para no perderse en los malls de Panamá: buscas un local y te lleva paso a paso, con escaleras y elevadores. Además tiene reseñas, precios, promociones y un programa de puntos con facturas.
+App Android para no perderse en los malls de Panamá: buscas un local y te lleva paso a paso, con escaleras y elevadores. Se usa sin cuenta. Además tiene reseñas, precios, promociones y un programa de puntos con facturas, que los dueños encienden cuando haya servidor.
 
 Malls incluidos: **Albrook Mall** (657 locales), **Multiplaza** (312), **Metromall** (216), **Altaplaza** (141) y **Soho Mall** (28).
 
@@ -71,7 +71,7 @@ Si una página cambia de formato, no responde o trae menos del 70 % de los local
 
 ## Qué tan exactas son las posiciones
 
-Cada local indica de dónde salió su posición, y la app lo muestra:
+Los mapas guardan de dónde salió cada posición. El público solo ve «Ubicación aproximada en este piso» cuando corresponde; el detalle se ve en el Creador:
 
 | Nivel | Significado | Locales |
 |---|---|---|
@@ -87,4 +87,4 @@ Cualquier usuario puede corregir un local desde su ficha, y también se puede fi
 
 ## Créditos
 
-Contornos de los edificios y puntos: © colaboradores de OpenStreetMap, licencia [ODbL](https://www.openstreetmap.org/copyright). Directorios: páginas públicas de cada mall. Tipografías Bricolage Grotesque y Figtree, licencia SIL OFL 1.1. RutaMall no está afiliada a los malls ni a las tiendas; los nombres pertenecen a sus dueños.
+Contornos de los edificios y puntos: © colaboradores de OpenStreetMap, licencia [ODbL](https://www.openstreetmap.org/copyright). Directorios: páginas públicas de cada mall. Tipografías Bricolage Grotesque y Figtree, licencia SIL OFL 1.1. RutaMall+ no está afiliada a los malls ni a las tiendas; los nombres pertenecen a sus dueños.

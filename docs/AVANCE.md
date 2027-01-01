@@ -8,8 +8,8 @@ Para continuar: lee primero [`INSTRUCCIONES.md`](INSTRUCCIONES.md) y después es
 | 1 · Ordenar sin cambiar el comportamiento | Lista |
 | 2 · Errores y reglas | Lista |
 | 3 · Configuración e interruptores | Lista |
-| 4 · App pública nueva | En curso |
-| 5 · App del Creador | Pendiente |
+| 4 · App pública nueva | Lista |
+| 5 · App del Creador | En curso |
 | 6 · Las piezas | Pendiente |
 | 7 · Web y QR | Pendiente |
 | 8 · Cierre | Pendiente |
@@ -57,3 +57,13 @@ Pruebas: 62 de la app y 55 comprobaciones del servidor.
 - Servidor: `config_version` con historial, `config_publica`, `config_publicar`, `config_historial`, tablas `administrador` y `bitacora`, y roles de dueño y revisor.
 - Con los puntos apagados, el servidor tampoco acepta facturas ni canjes, aunque alguien lo llame directamente.
 - Pruebas: 68 de la app y 74 comprobaciones del servidor.
+
+## Fase 4 · App pública nueva
+
+- Modo invitado (E1): se abre, se elige el mall y se entra. `InvitadoTest` comprueba que una persona sin cuenta llega a la primera indicación en 4 toques.
+- La cuenta se pide solo para opinar, usar una oferta, registrar una factura o administrar un local. Dice para qué y devuelve a lo que se estaba haciendo.
+- Cuatro pestañas, ficha y ruta en el orden del encargo. Un ViewModel por pantalla; `Estado.kt` ya no existe (E11).
+- Textos en `strings.xml`. Inicio, Mapa, Ruta y Ficha también están en inglés, con la voz en inglés.
+- Accesibilidad revisada por pruebas: letra al 200 % sin cortes, 48 dp, nombres para TalkBack y contraste AA en claro y oscuro.
+- Baños, cajeros, escaleras y entradas tienen un identificador fijo, que usarán los códigos QR.
+- Pruebas: 83 de la app. En 1.200 rutas de muestra solo cambió la frase de llegada.
