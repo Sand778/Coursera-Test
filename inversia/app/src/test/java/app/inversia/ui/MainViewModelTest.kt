@@ -18,6 +18,7 @@ import app.inversia.data.Broker
 import app.inversia.data.BrokerException
 import app.inversia.data.BrokerException.Kind
 import app.inversia.data.CryptoBroker
+import app.inversia.data.CryptoMarket
 import app.inversia.data.DemoState
 import app.inversia.data.InventedMarket
 import app.inversia.data.Secret
@@ -101,6 +102,7 @@ class MainViewModelTest {
     private lateinit var kraken: FakeKraken
     private val coins = InventedMarket()
     private var danger: String? = null
+    private var coinsDown = false
 
     @Before
     fun setUp() {
@@ -108,7 +110,11 @@ class MainViewModelTest {
         graph = Graph(
             tmp.newFolder(), tmp.newFolder(), vault, danger = { danger },
             makeBroker = { mode, _ -> if (broker.mode == mode) broker else error("modo") }, makeAi = { ai },
-            makeKraken = { kraken }, cryptoPrices = coins,
+            makeKraken = { kraken },
+            cryptoPrices = object : CryptoMarket by coins {
+                override suspend fun quotes(symbols: Collection<String>) =
+                    if (coinsDown) throw BrokerException(Kind.SIN_CONEXION, "Sin conexión.") else coins.quotes(symbols)
+            },
         )
         kraken = FakeKraken(SimulatedCryptoBroker(Mode.PRACTICA, testStore(tmp.root.resolve("k.json"), DemoState.serializer(), DemoState()), coins, seed = coins::sample))
         broker = FlakyBroker(graph.demo, Mode.REAL)
@@ -286,6 +292,18 @@ class MainViewModelTest {
         act { vm.sendOrder() }
         waitFor("comprada") { it.order?.done != null }
         waitFor("en la cartera") { s2 -> s2.crypto.valueOrNull?.positions?.any { it.symbol == "BTC/USD" } == true }
+    }
+
+    @Test
+    fun `sin internet explica por que no hay precios de monedas y se recupera`() {
+        coinsDown = true
+        act { vm.change { it.copy(mode = Mode.PRACTICA) } }
+        val s = waitFor("aviso") { it.coinPricesError != null && it.crypto is Load.Ready }
+        assertEquals("Sin conexión.", s.coinPricesError)
+        assertFalse("BTC/USD" in s.quotes)
+        coinsDown = false
+        act { vm.refresh() }
+        waitFor("precios") { it.coinPricesError == null && "BTC/USD" in it.quotes }
     }
 
     @Test

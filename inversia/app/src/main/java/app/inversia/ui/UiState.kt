@@ -45,6 +45,8 @@ data class UiState(
     val orders: Load<List<Order>> = Load.Loading,
     val cryptoOrders: Load<List<Order>> = Load.Loading,
     val quotes: Map<String, Quote> = emptyMap(),
+    /** Por qué no se pudieron traer los precios de las monedas; null si llegaron. */
+    val coinPricesError: String? = null,
     val reviewing: Boolean = false,
     val reviewError: String? = null,
     val explore: ExploreUi = ExploreUi(),

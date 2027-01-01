@@ -220,6 +220,12 @@ class ScreenshotTest {
         shot("cripto-sin-cuenta", mode = Mode.REAL) { Coins(s, Mode.REAL) }
     }
 
+    @Test @Config(qualifiers = "w393dp-h2200dp-xhdpi")
+    fun criptoSinInternet() {
+        val s = state().copy(quotes = emptyMap(), coinPricesError = "No pude conectar con Kraken. Revisa tu internet.")
+        shot("cripto-sin-internet", mode = Mode.PRACTICA) { Coins(s, Mode.PRACTICA) }
+    }
+
     @Test @Config(qualifiers = "w393dp-h2000dp-xhdpi")
     fun moneda() {
         val s = state()

@@ -116,9 +116,9 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
         launch {
             try {
                 val quotes = graph.coinPrices().quotes(Crypto.symbols)
-                _ui.update { it.copy(quotes = it.quotes + quotes) }
-            } catch (_: BrokerException) {
-                // Sin precios la lista se ve igual; el motivo lo muestra la cuenta, abajo.
+                _ui.update { it.copy(quotes = it.quotes + quotes, coinPricesError = null) }
+            } catch (e: BrokerException) {
+                _ui.update { it.copy(coinPricesError = e.userMessage) }
             }
         }
         try {

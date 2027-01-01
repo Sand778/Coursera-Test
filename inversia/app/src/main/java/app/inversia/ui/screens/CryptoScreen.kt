@@ -60,6 +60,12 @@ fun CryptoScreen(
             }
 
             SectionTitle("Monedas")
+            // Si falló toda la cuenta, arriba ya se explicó.
+            if (ui.coinPricesError != null && (ui.crypto as? Load.Failed)?.needsKeys != false) {
+                val old = Crypto.symbols.any { it in ui.quotes }
+                Notice(if (old) "${ui.coinPricesError} Estos precios son de hace un rato." else "${ui.coinPricesError} Por eso no ves los precios.", isError = true)
+                Spacer(Modifier.height(12.dp))
+            }
             ListPanel {
                 Crypto.theme.instruments.forEachIndexed { i, coin ->
                     if (i > 0) RowDivider()
