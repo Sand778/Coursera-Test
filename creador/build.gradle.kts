@@ -10,20 +10,26 @@ plugins {
 // la firma y los tipos de compilación están en el build.gradle.kts de la raíz, iguales para las dos apps
 extra["nombreApk"] = "RutaMall-Creador"
 
-/** Lo ya verificado en los malls, para no perderlo al exportar sin internet. */
-abstract class CopiaCorrecciones : DefaultTask() {
-    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val origen: RegularFileProperty
+/**
+ * Lo ya verificado en los malls, para no perderlo al exportar sin internet, y los textos de la app pública, para
+ * encontrarlos por lo que dicen.
+ */
+abstract class CopiaParaElCreador : DefaultTask() {
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val correcciones: RegularFileProperty
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val textos: ConfigurableFileCollection
     @get:OutputDirectory abstract val salida: DirectoryProperty
 
     @TaskAction
     fun copiar() {
-        origen.get().asFile.copyTo(salida.file("correcciones.json").get().asFile, overwrite = true)
+        correcciones.get().asFile.copyTo(salida.file("correcciones.json").get().asFile, overwrite = true)
+        textos.forEach { it.copyTo(salida.file("textos/${it.name}").get().asFile, overwrite = true) }
     }
 }
 
-val copiaCorrecciones =
-    tasks.register<CopiaCorrecciones>("copiaCorrecciones") {
-        origen.set(rootProject.file("tools/fuentes/correcciones.json"))
+val copiaParaElCreador =
+    tasks.register<CopiaParaElCreador>("copiaParaElCreador") {
+        correcciones.set(rootProject.file("tools/fuentes/correcciones.json"))
+        textos.from(listOf("strings", "textos_es").map { rootProject.file("nucleo/src/main/res/values/$it.xml") })
     }
 
 android {
@@ -61,7 +67,7 @@ android {
 }
 
 androidComponents {
-    onVariants { it.sources.assets?.addGeneratedSourceDirectory(copiaCorrecciones, CopiaCorrecciones::salida) }
+    onVariants { it.sources.assets?.addGeneratedSourceDirectory(copiaParaElCreador, CopiaParaElCreador::salida) }
 }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }

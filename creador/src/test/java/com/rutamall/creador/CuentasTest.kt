@@ -1,13 +1,18 @@
 package com.rutamall.creador
 
+import androidx.compose.foundation.layout.size
 import com.rutamall.creador.acceso.Cerrojo
 import com.rutamall.creador.config.CuentaPuntos
 import com.rutamall.creador.config.Ediciones
+import com.rutamall.creador.config.TextoApp
+import com.rutamall.creador.config.TextoApp.Companion.busca
 import com.rutamall.creador.datos.Cobro
 import com.rutamall.creador.oficina.EstadoCuenta
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -60,5 +65,20 @@ class CuentasTest : Maqueta() {
         ahora += 60_000L
         k.toca()
         assertFalse("un toque tarde no lo mantiene abierto", k.abierto)
+    }
+
+    @Test
+    fun un_texto_cambiado_no_pierde_sus_huecos() {
+        val todos = TextoApp.todos(c)
+        assertTrue("${todos.size}", todos.size > 500)
+        val t = todos.busca("sin limite de palabras que no existe")
+        assertEquals(0, t.size)
+        val n = todos.single { it.clave == "inicio_no_encontramos_en" }
+        assertNull(n.problema("En %2${'$'}s no está %1${'$'}s"))
+        assertNotNull("sin el hueco no diría qué se buscó", n.problema("No está en %2${'$'}s"))
+        assertNotNull(n.problema("%1${'$'}s %2${'$'}s %3${'$'}s"))
+        assertNotNull("un % suelto rompe el texto", n.problema("%1${'$'}s %2${'$'}s al 100 %"))
+        // todos existen de verdad en la app
+        todos.forEach { assertTrue(it.clave, c.resources.getIdentifier(it.clave, "string", c.packageName) != 0) }
     }
 }

@@ -9,6 +9,7 @@ import com.rutamall.nucleo.servidor.Servidor
 import java.io.IOException
 import java.time.Clock
 import java.time.Instant
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.runner.RunWith
@@ -38,7 +39,7 @@ abstract class Maqueta {
     protected fun espera(f: () -> Boolean) {
         val limite = System.nanoTime() + 10_000_000_000
         while (!f() && System.nanoTime() < limite) {
-            ShadowLooper.idleMainLooper()
+            ShadowLooper.idleMainLooper(20, TimeUnit.MILLISECONDS) // también corre lo que espera un momento
             Thread.sleep(5)
         }
         assertTrue("no llegó a pasar", f())

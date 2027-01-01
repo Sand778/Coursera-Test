@@ -4,7 +4,9 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
+import com.rutamall.creador.config.TextoApp.Companion.busca
 import com.rutamall.creador.datos.Cobro
 import com.rutamall.creador.laboratorio.Papel
 import com.rutamall.creador.oficina.Rol
@@ -124,5 +126,20 @@ class AjustesPantallasTest : Pantallas() {
         veo("Exportar cambios")
         listOf("Configuración", "Dueños", "Bitácora", "Calculadora").forEach { assertFalse(it, hay(it)) }
         assertThrows(IllegalArgumentException::class.java) { nav.navigate("config") }
+    }
+
+    @Test
+    fun cambiar_un_texto_buscandolo_por_lo_que_dice() {
+        abre("config")
+        veo("Estás editando el borrador")
+        busca("Busca un texto de la app")
+        escribe("Busca un texto de la app", "donde quieres")
+        busca("¿A dónde quieres ir?")
+        toca("¿A dónde quieres ir?")
+        escribe("Nuevo texto", "¿Qué tienda buscas?")
+        foto("config-textos")
+        r.onNode(hasText("Cambiar") and hasClickAction()).performScrollTo()
+        toca("Cambiar")
+        espera { copias().borrador.textos == mapOf("inicio_a_donde_quieres_ir" to "¿Qué tienda buscas?") }
     }
 }

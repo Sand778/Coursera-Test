@@ -1,40 +1,23 @@
 package com.rutamall.creador.pantallas.ajustes
 
-import android.annotation.SuppressLint
-import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.rutamall.creador.config.Ediciones
 import com.rutamall.creador.config.pct
-import com.rutamall.creador.pantallas.Campo
 import com.rutamall.creador.pantallas.CampoNumero
 import com.rutamall.creador.pantallas.decimal
 import com.rutamall.creador.pantallas.entero
 import com.rutamall.nucleo.config.Configuracion
 import com.rutamall.nucleo.puntos.ReglaPuntos
 import com.rutamall.nucleo.puntos.dolares
-import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.Interruptor
 
 /** La regla de puntos: dos ya pensadas, o cada valor a mano. */
@@ -123,49 +106,3 @@ internal fun Precios(c: Configuracion, cambia: ((Configuracion) -> Configuracion
             cambia { it.copy(parteMallPct = v) }
         }
     }
-
-@Composable
-internal fun TextosPropios(c: Configuracion, cambia: ((Configuracion) -> Configuracion) -> Unit) {
-    val ctx = LocalContext.current
-    var clave by rememberSaveable { mutableStateOf("") }
-    var texto by rememberSaveable { mutableStateOf("") }
-    val original = remember(clave) { textoDeLaApp(ctx, clave.trim()) }
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Campo("Dirección de la versión web", c.urlBase, ayuda = "Vacía mientras no haya dominio.") { v ->
-            cambia { it.copy(urlBase = v.trim()) }
-        }
-        c.textos.forEach { (k, v) ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Campo(k, v, Modifier.weight(1f)) { n -> cambia { it.copy(textos = it.textos + (k to n)) } }
-                IconButton({ cambia { it.copy(textos = it.textos - k) } }) {
-                    Icon(Icons.Rounded.Close, "Quitar el texto $k")
-                }
-            }
-        }
-        Campo(
-            "Nombre del texto que quieres cambiar",
-            clave,
-            ayuda =
-                if (clave.isBlank()) "Está en docs/GUIA_CREADOR.md" else original ?: "No hay un texto con ese nombre.",
-        ) {
-            clave = it
-        }
-        if (original != null) {
-            Campo("Nuevo texto", texto) { texto = it.take(200) }
-            BotonBorde("Cambiar este texto", modifier = Modifier.fillMaxWidth(), activo = texto.isNotBlank()) {
-                val k = clave.trim()
-                val v = texto.trim()
-                cambia { it.copy(textos = it.textos + (k to v)) }
-                clave = ""
-                texto = ""
-            }
-        }
-    }
-}
-
-@SuppressLint("DiscouragedApi") // la persona escribe el nombre: no se puede saber antes
-private fun textoDeLaApp(c: Context, clave: String): String? {
-    if (clave.isEmpty()) return null
-    val id = c.resources.getIdentifier(clave, "string", c.packageName)
-    return if (id == 0) null else c.getString(id)
-}
