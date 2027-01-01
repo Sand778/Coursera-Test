@@ -30,7 +30,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.dp
@@ -155,7 +154,7 @@ private fun MapaChico(m: RecorridoModelo, r: Repasado, l: Local) {
         val c = listOf(Offset(x - VISTA, y - VISTA), Offset(x + VISTA, y + VISTA))
         if (cam.lista) cam.vuelaA(c) else cam.encuadra(c)
     }
-    Plano(r.mall, l.piso, cam, Modifier.height(210.dp).clipToBounds(), elegido = l.id) {}
+    Plano(r.mall, l.piso, cam, Modifier.height(210.dp), elegido = l.id) {}
 }
 
 private const val VISTA = 28f

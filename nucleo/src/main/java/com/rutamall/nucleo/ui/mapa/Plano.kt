@@ -1,5 +1,6 @@
 package com.rutamall.nucleo.ui.mapa
 
+import androidx.compose.ui.draw.clipToBounds
 import android.graphics.Paint
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
@@ -95,6 +96,7 @@ fun Plano(
     Canvas(
         modifier
             .fillMaxSize()
+            .clipToBounds() // al acercar, el edificio es más grande que su espacio
             .semantics {
                 contentDescription = txt(R.string.comun_plano_de_usa_la_busqueda, mall.name, p.name)
             }
