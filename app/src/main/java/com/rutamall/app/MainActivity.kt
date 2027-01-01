@@ -15,10 +15,10 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.rutamall.app.datos.Tema
-import com.rutamall.app.ui.Estado
-import com.rutamall.app.ui.Principal
-import com.rutamall.app.ui.tema.TemaRutaMall
+import com.rutamall.nucleo.datos.Tema
+import com.rutamall.nucleo.ui.Estado
+import com.rutamall.nucleo.ui.Principal
+import com.rutamall.nucleo.ui.tema.TemaRutaMall
 
 class MainActivity : ComponentActivity() {
     private val estado: Estado by viewModels { viewModelFactory { initializer { Estado(application, (application as App).piezas) } } }

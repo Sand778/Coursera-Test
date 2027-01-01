@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera los mapas que usa la app a partir de los directorios y la geometría.
 
-    python3 tools/construir_datos.py            # escribe data/v1/ y los assets de la app
+    python3 tools/construir_datos.py            # escribe data/v1/ (el APK incluye una copia)
     python3 tools/construir_datos.py --render   # además dibuja cada piso en PNG (tools/render/)
 
 Nivel de confianza de cada posición (campo "conf"):
@@ -22,7 +22,6 @@ import plano_albrook as PA
 RAIZ = Path(__file__).resolve().parent.parent
 FUENTES = RAIZ / 'tools' / 'fuentes'
 SALIDA = RAIZ / 'data' / 'v1'
-ASSETS = RAIZ / 'app' / 'src' / 'main' / 'assets' / 'datos'
 VERSION_ESQUEMA = 1
 
 INFO = {
@@ -594,16 +593,16 @@ def construir(mall):
 
 
 def escribe(datos):
-    hoy = datetime.date.today().isoformat(); SALIDA.mkdir(parents=True, exist_ok=True); ASSETS.mkdir(parents=True, exist_ok=True)
+    hoy = datetime.date.today().isoformat(); SALIDA.mkdir(parents=True, exist_ok=True)
     man = dict(schema=VERSION_ESQUEMA, generated=hoy, malls=[]); previo = SALIDA / 'manifest.json'
     viejo = {m['id']: m for m in json.loads(previo.read_text())['malls']} if previo.exists() else {}
     for d in datos:
         txt = json.dumps(d, ensure_ascii=False, separators=(',', ':')); h = hashlib.sha256(txt.encode()).hexdigest()
         v = viejo.get(d['id']); fecha = v['updated'] if v and v['sha256'] == h else hoy
-        for base in (SALIDA, ASSETS): (base / f"{d['id']}.json").write_text(txt)
+        (SALIDA / f"{d['id']}.json").write_text(txt)
         man['malls'].append(dict(id=d['id'], name=d['name'], short=d['short'], color=d['color'], file=f"{d['id']}.json", sha256=h, updated=fecha, stores=len(d['stores']), floors=len(d['floors']), lat=round(d['lat0'], 6), lon=round(d['lon0'], 6), address=d['address'], blurb=d['blurb'], hours=d['hours'], precision=d['precision']))
     if viejo and all(viejo.get(m['id'], {}).get('sha256') == m['sha256'] for m in man['malls']): man['generated'] = json.loads(previo.read_text())['generated']
-    for base in (SALIDA, ASSETS): (base / 'manifest.json').write_text(json.dumps(man, ensure_ascii=False, indent=1))
+    (SALIDA / 'manifest.json').write_text(json.dumps(man, ensure_ascii=False, indent=1))
     with open(SALIDA / 'locales_gps.csv', 'w', newline='') as fh:
         w = csv.writer(fh); w.writerow(['mall', 'local', 'categoria', 'piso', 'numero', 'zona', 'latitud', 'longitud', 'precision', 'web'])
         et = {3: 'GPS (OpenStreetMap)', 2: 'por numero de local o plano', 1: 'aproximada'}

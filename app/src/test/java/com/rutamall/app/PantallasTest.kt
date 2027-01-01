@@ -10,11 +10,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.rutamall.app.datos.*
-import com.rutamall.app.rutas.Lugar
-import com.rutamall.app.ui.*
-import com.rutamall.app.ui.tema.TemaRutaMall
-import kotlinx.coroutines.cancelAndJoin
+import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.datos.*
+import com.rutamall.nucleo.rutas.Lugar
+import com.rutamall.nucleo.ui.*
+import com.rutamall.nucleo.ui.tema.TemaRutaMall
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -32,9 +32,24 @@ import java.time.LocalDate
 abstract class Pantallas {
     @get:Rule val r = createAndroidComposeRule<ComponentActivity>()
     protected val c = ApplicationProvider.getApplicationContext<android.app.Application>(); protected val db = BaseDatos.memoria(c); protected val z = Piezas(c, db); protected lateinit var e: Estado; protected lateinit var nav: NavHostController
-    /** Primero se detienen las consultas de la pantalla y se espera a que terminen; después se cierra la base. */
-    @After fun cierra() { if (::e.isInitialized) runBlocking { e.viewModelScope.coroutineContext.job.cancelAndJoin() }; r.runOnUiThread { }; db.close() }
-
+    /**
+     * Primero se detienen las consultas de la pantalla y se espera a que terminen; después se cierra la base. Se espera
+     * atendiendo el hilo principal, porque algunas consultas lo necesitan para terminar de cancelarse.
+     */
+    @After
+    fun cierra() {
+        if (::e.isInitialized) {
+            val trabajo = e.viewModelScope.coroutineContext.job
+            trabajo.cancel()
+            val limite = System.nanoTime() + 10_000_000_000
+            while (!trabajo.isCompleted && System.nanoTime() < limite) {
+                org.robolectric.shadows.ShadowLooper.idleMainLooper()
+                Thread.sleep(5)
+            }
+            assertTrue("las consultas no terminaron", trabajo.isCompleted)
+        }
+        db.close()
+    }
     protected fun abre(mall: String = "albrook", oscuro: Boolean = false, sesion: Boolean = true, demo: Boolean = false) {
         z.ajustes.cambia { Preferencias(mallId = mall, sesion = if (sesion) "u" else null, demo = demo) }
         if (sesion) runBlocking { db.q().guarda(Usuario("u", "Mariela", "mariela@correo.com", color = 1, creado = 0)) }

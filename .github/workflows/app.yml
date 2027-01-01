@@ -1,7 +1,7 @@
 # Prueba la app y deja el APK listo para descargar en cada cambio.
 name: App
 on:
-  push: { branches: [master], paths: ['app/**', 'servidor/**', 'tools/**', 'data/**', '*.gradle.kts', 'gradle/**', '.github/workflows/app.yml'] }
+  push: { branches: [master], paths: ['nucleo/**', 'app/**', 'servidor/**', 'tools/**', 'data/**', '*.gradle.kts', 'gradle/**', '.github/workflows/app.yml'] }
   pull_request:
   workflow_dispatch:
 permissions: { contents: read }
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+      - run: ./gradlew testDebugUnitTest lintDebug :app:assembleRelease
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}

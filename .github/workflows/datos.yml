@@ -22,4 +22,4 @@ jobs:
         run: |
           git diff --quiet -- tools/fuentes && { echo 'Sin cambios'; exit 0; }
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add tools/fuentes data app/src/main/assets/datos && git commit -m 'Actualiza los locales de los malls' && git push
+          git add tools/fuentes data && git commit -m 'Actualiza los locales de los malls' && git push

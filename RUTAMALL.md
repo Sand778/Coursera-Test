@@ -10,7 +10,7 @@ Necesitas JDK 17 o superior y el SDK de Android 36.
 
 ```bash
 ./gradlew :app:assembleRelease      # APK en app/build/outputs/apk/release/
-./gradlew :app:testDebugUnitTest    # pruebas de rutas, puntos, facturas, pantallas y servidor
+./gradlew testDebugUnitTest         # pruebas de rutas, puntos, facturas, pantallas y servidor
 ```
 
 El APK sale firmado con una llave de desarrollo incluida en el repositorio. Sirve para probar. Para publicar en Google Play crea tu propia llave y un archivo `keystore.properties` con `storeFile`, `storePassword`, `keyAlias` y `keyPassword`. No subas ese archivo a GitHub.
@@ -19,7 +19,8 @@ El APK sale firmado con una llave de desarrollo incluida en el repositorio. Sirv
 
 | Carpeta | Contenido |
 |---|---|
-| `app/` | La app (Kotlin y Jetpack Compose) |
+| `nucleo/` | Lo que comparten las apps: datos, mapas, rutas, puntos, servidor, cuentas, diseño y pantallas (Kotlin y Jetpack Compose) |
+| `app/` | La app del público: arranque, ícono y tarea semanal |
 | `data/v1/` | Mapas que la app descarga, y `locales_gps.csv` con la latitud y longitud de cada local |
 | `tools/` | Programas que arman los mapas y actualizan los directorios |
 | `servidor/` | Base de datos opcional para compartir reseñas, promociones y puntos ([guía](docs/SERVIDOR.md)) |
