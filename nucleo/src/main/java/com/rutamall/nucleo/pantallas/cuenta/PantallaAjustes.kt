@@ -179,7 +179,7 @@ private fun Sesion(z: Piezas, m: CuentaModelo, alSalir: () -> Unit) {
         )
 }
 
-internal fun fechaLarga(s: String): String =
+fun fechaLarga(s: String): String =
     try {
         LocalDate.parse(s).format(DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale("es")))
     } catch (_: DateTimeParseException) {

@@ -1,6 +1,7 @@
 package com.rutamall.nucleo.puntos
 
 import com.rutamall.nucleo.R
+import com.rutamall.nucleo.datos.ZONA_PANAMA
 import com.rutamall.nucleo.datos.normalizado
 import com.rutamall.nucleo.textos.txt
 import java.security.MessageDigest
@@ -46,7 +47,7 @@ object LectorFactura {
             "tasa",
         )
 
-    fun leer(texto: String): Datos {
+    fun leer(texto: String, hoy: LocalDate = LocalDate.now(ZONA_PANAMA)): Datos {
         val lineas = texto.lines().map { it.trim() }.filter { it.isNotEmpty() }
         val todos = lineas.flatMap(::montos)
         val total = buscarTotal(lineas)
@@ -54,7 +55,7 @@ object LectorFactura {
         return Datos(
             total,
             cand,
-            buscarFecha(texto),
+            buscarFecha(texto, hoy.plusDays(1)),
             buscarNumero(lineas),
             Regex("""\b(\d{1,10}-\d{1,5}-\d{2,8})\b""").find(texto)?.value,
             lineas.firstOrNull { l ->
@@ -104,8 +105,7 @@ object LectorFactura {
         return hallados.minWithOrNull(compareBy({ it.first }, { -it.second }))?.second
     }
 
-    private fun buscarFecha(t: String): LocalDate? {
-        val hoy = LocalDate.now().plusDays(1)
+    private fun buscarFecha(t: String, hoy: LocalDate): LocalDate? {
         fun ok(a: Int, m: Int, d: Int) = runCatching {
             LocalDate.of(if (a < 100) 2000 + a else a, m, d)
         }

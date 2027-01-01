@@ -137,8 +137,8 @@ private fun FormularioSolicitud(l: Local, cerrar: () -> Unit, enviar: (String) -
 @Composable
 internal fun EstadoComercio(s: String) =
     when (s) {
-        "APROBADO" -> Insignia(txt(R.string.comercio_activo), Tono.Turquesa)
+        "APROBADO",
+        "PRUEBA" -> Insignia(txt(R.string.comercio_activo), Tono.Turquesa)
         "PENDIENTE" -> Insignia(txt(R.string.comercio_en_revision), Tono.Sol)
-        "PRUEBA" -> Insignia(txt(R.string.comercio_prueba), Tono.Sol)
         else -> Insignia(txt(R.string.comercio_no_aprobado), Tono.Coral)
     }

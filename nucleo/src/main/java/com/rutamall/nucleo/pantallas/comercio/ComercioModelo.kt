@@ -37,8 +37,7 @@ class ComerciosModelo(z: Piezas) : Modelo(z) {
     fun solicitar(l: Local, mallId: String, contacto: String) = hacer {
         val u = z.cuentas.yo()
         if (lista.value.any { it.localId == l.id }) throw ErrorCuenta(txt(R.string.comercio_ya_administras, l.name))
-        val estado = if (z.servidor.activo) "PENDIENTE" else "PRUEBA"
-        q.guarda(Comercio(nuevoId(), u.id, l.id, mallId, l.name, contacto.trim(), estado, z.reloj.millis()))
+        q.guarda(Comercio(nuevoId(), u.id, l.id, mallId, l.name, contacto.trim(), "PENDIENTE", z.reloj.millis()))
         z.alcance.launch { z.sincronizador.enviar() }
     }
 }
@@ -116,6 +115,6 @@ class ComercioModelo(z: Piezas, id: String) : Modelo(z) {
     }
 }
 
-/** PRUEBA es un comercio aprobado en modo local, sin servidor. */
+/** PRUEBA quedó de las versiones 1.0 y 1.1, que no tenían servidor. */
 internal val Comercio.activo
     get() = estado == "APROBADO" || estado == "PRUEBA"

@@ -1,12 +1,5 @@
 package com.rutamall.nucleo.pantallas.cuenta
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.net.Uri
-import android.util.Log
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -42,7 +35,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
@@ -56,20 +48,16 @@ import com.rutamall.nucleo.puntos.miles
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.BotonSol
+import com.rutamall.nucleo.ui.comun.Calendario
 import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.FilaLocal
 import com.rutamall.nucleo.ui.comun.contando
 import com.rutamall.nucleo.ui.comun.mola
 import com.rutamall.nucleo.ui.modelo
 import com.rutamall.nucleo.ui.tema.Tono
-import java.io.File
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 import kotlin.math.max
 import kotlin.math.min
 import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.launch
 
 @Composable
 fun PantallaFactura(z: Piezas, nav: NavHostController, localId: String?) {
@@ -78,25 +66,8 @@ fun PantallaFactura(z: Piezas, nav: NavHostController, localId: String?) {
     val a = ab ?: return
     val ctx = LocalContext.current
     val local = m.local(a.mall)
-    val camara =
-        rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-            if (ok) m.leer(ctx, destinoFoto(ctx), a)
-        }
-    val galeria =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u ->
-            if (u != null) m.leer(ctx, u, a)
-        }
-    val tomar: () -> Unit = {
-        try {
-            camara.launch(destinoFoto(ctx))
-        } catch (e: ActivityNotFoundException) {
-            Log.i("Factura", "Sin cámara", e)
-            m.error = txt(R.string.cuenta_no_encontramos_la_camara_elige)
-        }
-    }
-    val elegir: () -> Unit = {
-        galeria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-    }
+    val (tomar, elegir) =
+        rememberFoto({ m.error = txt(R.string.cuenta_no_encontramos_la_camara_elige) }) { m.leer(ctx, it, a) }
     m.lista?.let { f ->
         Celebracion(f, { nav.popBackStack() }) {
             nav.popBackStack()
@@ -133,11 +104,6 @@ fun PantallaFactura(z: Piezas, nav: NavHostController, localId: String?) {
             if (local != null) m.registrar(local, a.mall.id)
         }
     }
-}
-
-private fun destinoFoto(ctx: Context): Uri {
-    val f = File(ctx.cacheDir, "fotos").apply { mkdirs() }.resolve("recibo.jpg")
-    return FileProvider.getUriForFile(ctx, "${ctx.packageName}.fotos", f)
 }
 
 @Composable
@@ -267,26 +233,6 @@ private fun Campos(m: FacturaModelo, a: MallAbierto, local: Local?) {
             }
         }
     if (calendario) Calendario(m.fecha, { calendario = false }) { m.fecha = it }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun Calendario(fecha: LocalDate, cerrar: () -> Unit, elegir: (LocalDate) -> Unit) {
-    val st = rememberDatePickerState(fecha.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-    DatePickerDialog(
-        cerrar,
-        {
-            TextButton({
-                st.selectedDateMillis?.let { elegir(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
-                cerrar()
-            }) {
-                Text(txt(R.string.cuenta_aceptar))
-            }
-        },
-        dismissButton = { TextButton(cerrar) { Text(txt(R.string.comun_cancelar)) } },
-    ) {
-        DatePicker(st)
-    }
 }
 
 @Composable

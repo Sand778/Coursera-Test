@@ -28,7 +28,15 @@ val MIGRACIONES: Array<Migration> =
                 "CREATE UNIQUE INDEX IF NOT EXISTS `index_FondoMovimiento_ref_tipo` ON `FondoMovimiento` " +
                     "(`ref`, `tipo`)"
             )
-        }
+        },
+        migracion(2, 3) { db ->
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `Suscripcion` (`localId` TEXT NOT NULL, `mallId` TEXT NOT NULL, " +
+                    "`plan` TEXT NOT NULL, `desde` TEXT NOT NULL, `hasta` TEXT NOT NULL, `nota` TEXT NOT NULL, " +
+                    "PRIMARY KEY(`localId`))"
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_Suscripcion_mallId` ON `Suscripcion` (`mallId`)")
+        },
     )
 
 private fun migracion(de: Int, a: Int, pasos: (SupportSQLiteDatabase) -> Unit) =

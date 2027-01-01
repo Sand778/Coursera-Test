@@ -1,8 +1,14 @@
 package com.rutamall.nucleo.pantallas.cuenta
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -14,15 +20,18 @@ import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -45,9 +54,9 @@ import java.time.*
 import kotlin.coroutines.resume
 import kotlinx.coroutines.*
 
-internal class Foto(val bmp: Bitmap, val archivo: File)
+class Foto(val bmp: Bitmap, val archivo: File)
 
-internal suspend fun leerFoto(ctx: android.content.Context, u: Uri): Foto =
+suspend fun leerFoto(ctx: android.content.Context, u: Uri): Foto =
     withContext(Dispatchers.IO) {
         val bytes = ctx.contentResolver.openInputStream(u)!!.use { it.readBytes() }
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -73,7 +82,7 @@ internal suspend fun leerFoto(ctx: android.content.Context, u: Uri): Foto =
         Foto(b, f)
     }
 
-internal suspend fun ocr(b: Bitmap): String = suspendCancellableCoroutine { c ->
+suspend fun ocr(b: Bitmap): String = suspendCancellableCoroutine { c ->
     val r = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     r.process(InputImage.fromBitmap(b, 0))
         .addOnSuccessListener { t -> // junta por renglones: el lector separa las columnas del recibo
@@ -99,4 +108,33 @@ internal suspend fun ocr(b: Bitmap): String = suspendCancellableCoroutine { c ->
         }
         .addOnFailureListener { c.resume("") }
     c.invokeOnCancellation { r.close() }
+}
+
+/** Tomar una foto con la cámara o elegirla de la galería. */
+@Composable
+fun rememberFoto(sinCamara: () -> Unit, alTener: (Uri) -> Unit): Pair<() -> Unit, () -> Unit> {
+    val ctx = LocalContext.current
+    val camara =
+        rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+            if (ok) alTener(destinoFoto(ctx))
+        }
+    val galeria =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) alTener(it) }
+    val tomar = {
+        try {
+            camara.launch(destinoFoto(ctx))
+        } catch (e: ActivityNotFoundException) {
+            Log.i("Foto", "Sin cámara", e)
+            sinCamara()
+        }
+    }
+    return tomar to
+        {
+            galeria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+}
+
+private fun destinoFoto(ctx: Context): Uri {
+    val f = File(ctx.cacheDir, "fotos").apply { mkdirs() }.resolve("recibo.jpg")
+    return FileProvider.getUriForFile(ctx, "${ctx.packageName}.fotos", f)
 }

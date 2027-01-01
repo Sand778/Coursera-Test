@@ -77,7 +77,7 @@ internal fun preparar(m: Mall, p: Piso): Dibujo {
     )
 }
 
-internal fun dentro(l: List<Float>, x: Double, y: Double): Boolean {
+fun dentro(l: List<Float>, x: Double, y: Double): Boolean {
     var c = false
     val n = l.size / 2
     var j = n - 1

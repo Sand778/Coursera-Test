@@ -145,7 +145,14 @@ interface Consultas {
 
     @Query("DELETE FROM Comercio WHERE id=:id") suspend fun borraComercio(id: String)
 
-    /** PRUEBA es una tienda aprobada en modo local, sin servidor. */
+    @Query("SELECT * FROM Comercio ORDER BY creado") suspend fun todosLosComercios(): List<Comercio>
+
+    @Query("SELECT * FROM Factura WHERE estado='REVISION' ORDER BY creado") suspend fun todasLasDudosas(): List<Factura>
+
+    @Upsert suspend fun guarda(s: Suscripcion)
+
+    @Query("SELECT * FROM Suscripcion") suspend fun suscripciones(): List<Suscripcion>
+
     @Query("SELECT COUNT(*) FROM Comercio WHERE localId=:l AND estado IN ('APROBADO', 'PRUEBA')")
     suspend fun aliados(l: String): Int
 

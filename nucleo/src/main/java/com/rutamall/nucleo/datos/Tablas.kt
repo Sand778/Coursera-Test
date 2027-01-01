@@ -174,7 +174,7 @@ data class FondoMovimiento(
 @Entity(primaryKeys = ["usuarioId", "localId"])
 data class Favorito(val usuarioId: String, val localId: String, val mallId: String, val fecha: Long)
 
-/** estado: PRUEBA (sin servidor), PENDIENTE, APROBADO, RECHAZADO */
+/** estado: PENDIENTE, APROBADO, RECHAZADO. Las versiones 1.0 y 1.1 guardaban PRUEBA cuando no había servidor. */
 @Serializable
 @Entity(indices = [Index("usuarioId")])
 data class Comercio(
@@ -187,6 +187,18 @@ data class Comercio(
     val estado: String,
     val creado: Long,
     val sinc: Boolean = false,
+)
+
+/** Plan que contrató un local aliado. `plan` es uno de los de la configuración. */
+@Serializable
+@Entity(indices = [Index("mallId")])
+data class Suscripcion(
+    @PrimaryKey val localId: String,
+    val mallId: String,
+    val plan: String,
+    val desde: String,
+    val hasta: String,
+    val nota: String = "",
 )
 
 @Entity
