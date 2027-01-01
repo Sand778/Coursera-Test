@@ -22,6 +22,7 @@ import com.rutamall.nucleo.ui.Motivo
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.Ejemplo
 import com.rutamall.nucleo.ui.comun.Insignia
+import com.rutamall.nucleo.ui.comun.LocalReloj
 import com.rutamall.nucleo.ui.comun.hace
 import com.rutamall.nucleo.ui.conCuenta
 import com.rutamall.nucleo.ui.tema.Tono
@@ -60,7 +61,7 @@ internal fun LazyListScope.precios(
                     if (p.demo) Ejemplo()
                 }
                 Text(
-                    "${p.nombre} · ${hace(p.fecha)}",
+                    "${p.nombre} · ${hace(p.fecha, LocalReloj.current.millis())}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

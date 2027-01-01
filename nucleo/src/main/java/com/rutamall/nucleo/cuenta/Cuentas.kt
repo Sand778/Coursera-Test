@@ -12,6 +12,7 @@ import com.rutamall.nucleo.servidor.SesionRemota
 import com.rutamall.nucleo.textos.txt
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.time.Clock
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 import kotlinx.coroutines.Dispatchers
@@ -70,7 +71,12 @@ object Clave {
         }
 }
 
-class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private val servidor: Servidor) {
+class Cuentas(
+    private val db: BaseDatos,
+    private val ajustes: Ajustes,
+    private val servidor: Servidor,
+    private val reloj: Clock,
+) {
     /** La cuenta abierta, o null si entró como invitado. */
     val sesion: Flow<String?> = ajustes.valor.map { it.sesion }.distinctUntilChanged()
 
@@ -123,7 +129,7 @@ class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private v
                     Clave.hash(clave, s),
                     s,
                     u.sumOf { it.code } % 6,
-                    System.currentTimeMillis(),
+                    reloj.millis(),
                 )
             }
         db.q().guarda(nuevo)
@@ -168,7 +174,7 @@ class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private v
                     s.correo,
                     s.metodo,
                     color = s.usuario.sumOf { it.code } % 6,
-                    creado = System.currentTimeMillis(),
+                    creado = reloj.millis(),
                 )
             )
         empezar(s.id)

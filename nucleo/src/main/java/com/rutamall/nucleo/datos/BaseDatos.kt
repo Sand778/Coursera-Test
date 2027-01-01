@@ -27,8 +27,8 @@ abstract class BaseDatos : RoomDatabase() {
     abstract fun q(): Consultas
 
     companion object {
-        fun abrir(c: Context) =
-            Room.databaseBuilder(c, BaseDatos::class.java, "rutamall.db").addMigrations(*MIGRACIONES).build()
+        fun abrir(c: Context, archivo: String = "rutamall.db") =
+            Room.databaseBuilder(c, BaseDatos::class.java, archivo).addMigrations(*MIGRACIONES).build()
 
         fun memoria(c: Context) =
             Room.inMemoryDatabaseBuilder(c, BaseDatos::class.java).allowMainThreadQueries().build()

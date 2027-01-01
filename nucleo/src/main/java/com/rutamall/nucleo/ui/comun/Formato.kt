@@ -1,5 +1,6 @@
 package com.rutamall.nucleo.ui.comun
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Mall
@@ -7,6 +8,7 @@ import com.rutamall.nucleo.datos.Promo
 import com.rutamall.nucleo.datos.ZONA_PANAMA
 import com.rutamall.nucleo.puntos.dolares
 import com.rutamall.nucleo.textos.txt
+import java.time.Clock
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
@@ -42,7 +44,10 @@ fun Local.donde(m: Mall?) =
         )
         .joinToString(" · ")
 
-fun hace(ms: Long, ahora: Long = System.currentTimeMillis()): String {
+/** La hora que usan las pantallas. El Creador la cambia para probar fin de año u ofertas por vencer. */
+val LocalReloj = staticCompositionLocalOf<Clock> { Clock.system(ZONA_PANAMA) }
+
+fun hace(ms: Long, ahora: Long): String {
     val d =
         ChronoUnit.DAYS.between(
             Instant.ofEpochMilli(ms).atZone(ZONA_PANAMA).toLocalDate(),

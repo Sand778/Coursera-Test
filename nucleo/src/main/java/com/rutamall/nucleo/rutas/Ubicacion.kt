@@ -25,11 +25,11 @@ data class Gps(val lat: Double, val lon: Double, val error: Float, val hora: Lon
  * GPS, pasos y brújula del teléfono. Dentro de un mall el GPS falla por el techo: por eso los pasos y la brújula
  * ayudan.
  */
-class Ubicacion(private val c: Context) {
+open class Ubicacion(private val c: Context) {
     private val lm = c.getSystemService(LocationManager::class.java)
     private val sm = c.getSystemService(SensorManager::class.java)
 
-    fun permisoGps() =
+    open fun permisoGps() =
         tiene(Manifest.permission.ACCESS_FINE_LOCATION) || tiene(Manifest.permission.ACCESS_COARSE_LOCATION)
 
     fun permisoPasos() = Build.VERSION.SDK_INT < 29 || tiene(Manifest.permission.ACTIVITY_RECOGNITION)
@@ -37,7 +37,7 @@ class Ubicacion(private val c: Context) {
     val cuentaPasos
         get() = sm?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null
 
-    fun gpsEncendido() =
+    open fun gpsEncendido() =
         lm?.let {
             runCatching {
                     it.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
@@ -49,7 +49,7 @@ class Ubicacion(private val c: Context) {
     private fun tiene(p: String) = ContextCompat.checkSelfPermission(c, p) == PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("MissingPermission")
-    fun gps(): Flow<Gps> = callbackFlow {
+    open fun gps(): Flow<Gps> = callbackFlow {
         if (lm == null || !permisoGps()) {
             close()
             return@callbackFlow

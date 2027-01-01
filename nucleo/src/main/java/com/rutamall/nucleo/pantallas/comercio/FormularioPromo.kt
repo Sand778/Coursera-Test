@@ -19,6 +19,7 @@ import com.rutamall.nucleo.datos.nuevoId
 import com.rutamall.nucleo.pantallas.local.aCentavos
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonSol
+import com.rutamall.nucleo.ui.comun.LocalReloj
 import java.time.LocalDate
 import kotlin.math.min
 import kotlinx.coroutines.flow.take
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.take
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FormularioPromo(c: Comercio, u: String, cerrar: () -> Unit, listo: (Promo) -> Unit) {
+    val reloj = LocalReloj.current
     var tipo by rememberSaveable { mutableStateOf("PORCENTAJE") }
     var valor by rememberSaveable { mutableStateOf("") }
     var titulo by rememberSaveable { mutableStateOf("") }
@@ -114,7 +116,7 @@ internal fun FormularioPromo(c: Comercio, u: String, cerrar: () -> Unit, listo: 
                     Modifier.weight(1.4f).testTag("promo-publicar"),
                     v != null && titulo.isNotBlank(),
                 ) {
-                    val hoy = LocalDate.now(ZONA_PANAMA)
+                    val hoy = LocalDate.now(reloj)
                     listo(
                         Promo(
                             nuevoId(),
@@ -125,7 +127,7 @@ internal fun FormularioPromo(c: Comercio, u: String, cerrar: () -> Unit, listo: 
                             tipo,
                             v!!,
                             aCentavos(min) ?: 0,
-                            System.currentTimeMillis(),
+                            reloj.millis(),
                             hoy.plusDays(dias.toLong()).atStartOfDay(ZONA_PANAMA).toInstant().toEpochMilli() - 1000,
                             true,
                             u,

@@ -53,7 +53,7 @@ fun ElegirOrigen(z: Piezas, a: MallAbierto, destino: String, volver: () -> Unit,
     val l = remember(t, a) { if (t.isBlank()) emptyList() else a.buscador.buscar(t, limite = 25) }
     BackHandler(onBack = volver)
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
-        Encabezado(txt(R.string.comun_a_distancia, destino), volver)
+        Encabezado(txt(R.string.ruta_a_lugar, destino), volver)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 20.dp, bottom = 32.dp)) {
             item {
                 Text(

@@ -70,7 +70,7 @@ internal fun Indicacion(z: Piezas, m: RutaModelo, e: RutaModelo.Lista, volver: (
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, txt(R.string.ruta_salir_de_la_ruta)) }
                 Text(
-                    txt(R.string.comun_a_distancia, e.destino.nombre),
+                    txt(R.string.ruta_a_lugar, e.destino.nombre),
                     Modifier.weight(1f).semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,

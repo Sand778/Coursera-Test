@@ -6,6 +6,7 @@ import com.rutamall.nucleo.datos.*
 import com.rutamall.nucleo.puntos.*
 import com.rutamall.nucleo.servidor.Servidor
 import com.rutamall.nucleo.servidor.Sincronizador
+import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.first
@@ -128,7 +129,7 @@ class ErroresTest : ConTextos() {
         aj.cambia { it.copy(sesion = "u") }
         q.guarda(Comercio("quitado", "u", "l", "metromall", "x", "12345", "APROBADO", 1, sinc = true))
         q.guarda(Comercio("sin-enviar", "u", "l2", "metromall", "x", "12345", "PENDIENTE", 1))
-        assertTrue(Sincronizador(db, s, Cuentas(db, aj, s)).traer("metromall"))
+        assertTrue(Sincronizador(db, s, Cuentas(db, aj, s, Clock.systemUTC())).traer("metromall"))
         assertEquals(listOf("sin-enviar"), q.comercios("u").first().map { it.id })
         http.shutdown()
     }

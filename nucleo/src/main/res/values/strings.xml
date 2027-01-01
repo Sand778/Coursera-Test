@@ -192,6 +192,7 @@
     <string name="ofertas_termina_hoy">Termina hoy</string>
     <string name="ofertas_termina_manana">Termina mañana</string>
     <string name="ofertas_ver_ofertas_en">Ver ofertas en %1$s</string>
+    <string name="ruta_a_lugar">A %1$s</string>
     <string name="ruta_activar_voz">Activar voz</string>
     <string name="ruta_anterior">Anterior</string>
     <string name="ruta_articulo_el">el %1$s</string>

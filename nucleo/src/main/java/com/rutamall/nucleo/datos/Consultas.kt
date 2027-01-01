@@ -168,6 +168,14 @@ interface Consultas {
 
     @Query("DELETE FROM Promo WHERE demo=1") suspend fun sinDemoO()
 
+    @Transaction
+    suspend fun sinEjemplos() {
+        sinDemoR()
+        sinDemoC()
+        sinDemoP()
+        sinDemoO()
+    }
+
     // copia de lo que hay en el servidor: se reemplaza completa para que también se note lo borrado
     @Query("DELETE FROM Resena WHERE mallId=:m AND sinc=1") suspend fun sinCopiaR(m: String)
 

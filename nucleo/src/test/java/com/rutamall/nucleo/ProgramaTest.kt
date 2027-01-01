@@ -166,7 +166,7 @@ class CuentasTest : ConTextos() {
     private val c = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val db = BaseDatos.memoria(c)
     private val aj = Ajustes(c)
-    private val z = Cuentas(db, aj, Servidor(c, "", ""))
+    private val z = Cuentas(db, aj, Servidor(c, "", ""), Clock.systemUTC())
 
     @After fun cierra() = db.close()
 

@@ -20,6 +20,7 @@ import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.Avatar
 import com.rutamall.nucleo.ui.comun.Ejemplo
 import com.rutamall.nucleo.ui.comun.Formulario
+import com.rutamall.nucleo.ui.comun.LocalReloj
 import com.rutamall.nucleo.ui.comun.hace
 import com.rutamall.nucleo.ui.tema.Tono
 import java.math.BigDecimal
@@ -93,7 +94,7 @@ internal fun FilaComentario(k: Comentario, yo: String?, responder: (() -> Unit)?
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    hace(k.fecha),
+                    hace(k.fecha, LocalReloj.current.millis()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

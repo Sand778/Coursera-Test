@@ -35,6 +35,7 @@ import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.Ejemplo
 import com.rutamall.nucleo.ui.comun.Estrellas
 import com.rutamall.nucleo.ui.comun.Formulario
+import com.rutamall.nucleo.ui.comun.LocalReloj
 import com.rutamall.nucleo.ui.comun.Seccion
 import com.rutamall.nucleo.ui.comun.hace
 import com.rutamall.nucleo.ui.conCuenta
@@ -141,7 +142,7 @@ private fun FilaResena(r: Resena, mia: Boolean, borrar: () -> Unit) =
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Estrellas(r.estrellas.toDouble(), 14.dp)
                 Text(
-                    hace(r.fecha),
+                    hace(r.fecha, LocalReloj.current.millis()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

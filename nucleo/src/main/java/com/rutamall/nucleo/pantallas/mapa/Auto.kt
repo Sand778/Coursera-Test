@@ -33,6 +33,7 @@ import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Encabezado
+import com.rutamall.nucleo.ui.comun.LocalReloj
 import com.rutamall.nucleo.ui.comun.hace
 import kotlin.math.min
 import kotlinx.coroutines.flow.take
@@ -99,7 +100,7 @@ private fun AutoGuardado(
     )
     if (e.nota.isNotEmpty()) Text(e.nota, style = MaterialTheme.typography.titleLarge)
     Text(
-        txt(R.string.mapa_lo_guardaste, hace(e.hora)),
+        txt(R.string.mapa_lo_guardaste, hace(e.hora, LocalReloj.current.millis())),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

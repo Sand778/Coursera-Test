@@ -22,6 +22,7 @@ import com.rutamall.nucleo.ui.Modelo
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.Insignia
+import com.rutamall.nucleo.ui.comun.LocalReloj
 import com.rutamall.nucleo.ui.comun.donde
 import com.rutamall.nucleo.ui.comun.mola
 import com.rutamall.nucleo.ui.comun.resumen
@@ -92,7 +93,7 @@ fun TarjetaPromo(p: Promo, l: Local, donde: String?, modifier: Modifier = Modifi
             )
             Text(l.name, style = MaterialTheme.typography.labelLarge)
             if (donde != null) Text(donde, style = MaterialTheme.typography.bodySmall)
-            Text(termina(p.hasta), style = MaterialTheme.typography.bodySmall)
+            Text(termina(p.hasta, LocalDate.now(LocalReloj.current)), style = MaterialTheme.typography.bodySmall)
         }
     }
     if (alTocar == null) Surface(modifier, MaterialTheme.shapes.large, fondo, Tono.Tinta, content = contenido)
@@ -102,7 +103,7 @@ fun TarjetaPromo(p: Promo, l: Local, donde: String?, modifier: Modifier = Modifi
         }
 }
 
-internal fun termina(hasta: Long, hoy: LocalDate = LocalDate.now(ZONA_PANAMA)): String {
+internal fun termina(hasta: Long, hoy: LocalDate): String {
     val dias = ChronoUnit.DAYS.between(hoy, Instant.ofEpochMilli(hasta).atZone(ZONA_PANAMA).toLocalDate())
     return when {
         dias <= 0L -> txt(R.string.ofertas_termina_hoy)

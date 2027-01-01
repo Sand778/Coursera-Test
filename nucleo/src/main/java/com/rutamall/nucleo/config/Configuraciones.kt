@@ -17,6 +17,16 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+/** De dónde sale la configuración que usan las pantallas. */
+interface FuenteConfig {
+    val valor: StateFlow<Configuracion>
+    val actual
+        get() = valor.value
+
+    /** Busca una configuración nueva. Devuelve falso si siguió la que había. */
+    suspend fun actualizar(): Boolean
+}
+
 /**
  * Configuración vigente. Se busca en el servidor, si hay; luego en el archivo público; y si nada sirve queda la última
  * que funcionó, o la copia incluida en el APK.
@@ -27,14 +37,12 @@ class Configuraciones(
     private val canal: String = PUBLICO,
     private val base: String = BuildConfig.DATOS_URL,
     private val pedir: (String) -> ByteArray = ::descargar,
-) {
+) : FuenteConfig {
     private val delApk = c.assets.open("datos/config.json").use { it.readBytes() }.decodeToString()
     private val deServidor = File(c.filesDir, "datos/config-servidor-$canal.json")
     private val deArchivo = File(c.filesDir, "datos/config.json")
     private val _v = MutableStateFlow(guardada())
-    val valor: StateFlow<Configuracion> = _v
-    val actual
-        get() = _v.value
+    override val valor: StateFlow<Configuracion> = _v
 
     private fun guardada(): Configuracion {
         val apk = Configuracion.leer(delApk, delApk)
@@ -56,8 +64,7 @@ class Configuraciones(
                 null
             }
 
-    /** Busca una configuración nueva. Devuelve falso si siguió la que había. */
-    suspend fun actualizar(): Boolean =
+    override suspend fun actualizar(): Boolean =
         withContext(Dispatchers.IO) {
             if (servidor.activo) {
                 val nueva =

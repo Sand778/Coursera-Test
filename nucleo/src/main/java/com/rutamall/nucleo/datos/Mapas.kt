@@ -9,7 +9,6 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
-import kotlin.math.hypot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -141,39 +140,5 @@ fun descargar(url: String): ByteArray {
         c.disconnect()
     }
 }
-
-/** Aplica las posiciones que la gente corrigió en sitio. */
-fun Mall.conCorrecciones(l: List<Correccion>): Mall {
-    if (l.isEmpty()) return this
-    val m = l.associateBy { it.localId }
-    return copy(
-        locales =
-            locales.map { s ->
-                val k = m[s.id]?.takeIf { co -> pisos.any { it.id == co.piso } } ?: return@map s
-                val nodo =
-                    nodos.indices
-                        .filter { nodos[it][0].toInt() == k.piso }
-                        .minBy { hypot(nodos[it][1] - k.x, nodos[it][2] - k.y) }
-                val dx = (k.x - s.x).toFloat()
-                val dy = (k.y - s.y).toFloat()
-                val poly = if (k.piso == s.piso && hypot(dx, dy) < 3) s.poly else cuadro(k.x, k.y)
-                val (la, lo) = aGps(Punto(k.x, k.y))
-                s.copy(
-                    piso = k.piso,
-                    x = k.x,
-                    y = k.y,
-                    lat = la,
-                    lon = lo,
-                    nodo = nodo,
-                    poly = poly,
-                    conf = 4,
-                    alt = emptyList(),
-                )
-            }
-    )
-}
-
-private fun cuadro(x: Double, y: Double, r: Double = 3.0) =
-    listOf(x - r, y - r, x + r, y - r, x + r, y + r, x - r, y + r).map { it.toFloat() }
 
 private class MapaDanado(m: String) : IOException(m)

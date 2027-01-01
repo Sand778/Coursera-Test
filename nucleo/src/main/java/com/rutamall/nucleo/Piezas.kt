@@ -2,15 +2,16 @@ package com.rutamall.nucleo
 
 import android.content.Context
 import com.rutamall.nucleo.config.Configuraciones
+import com.rutamall.nucleo.config.FuenteConfig
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.cuenta.Cuentas
 import com.rutamall.nucleo.datos.Ajustes
 import com.rutamall.nucleo.datos.BaseDatos
-import com.rutamall.nucleo.datos.Ejemplos
 import com.rutamall.nucleo.datos.Favoritos
 import com.rutamall.nucleo.datos.MallActual
 import com.rutamall.nucleo.datos.Mapas
 import com.rutamall.nucleo.datos.Opiniones
+import com.rutamall.nucleo.datos.Retoque
 import com.rutamall.nucleo.datos.ZONA_PANAMA
 import com.rutamall.nucleo.puntos.Programa
 import com.rutamall.nucleo.rutas.Ubicacion
@@ -22,8 +23,10 @@ import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
@@ -39,9 +42,11 @@ class Piezas(
     val servidor: Servidor = Servidor(c),
     val reloj: Clock = Clock.system(ZONA_PANAMA),
     val modoLocal: Boolean = false,
-    val config: Configuraciones = Configuraciones(c, servidor),
+    val config: FuenteConfig = Configuraciones(c, servidor),
     val ajustes: Ajustes = Ajustes(c),
     val mapas: Mapas = Mapas(c),
+    val ubicacion: Ubicacion = Ubicacion(c),
+    retoques: (String) -> Flow<Retoque> = { flowOf { m -> m } },
 ) {
     init {
         Textos.usar(c)
@@ -50,11 +55,10 @@ class Piezas(
     /** Todo lo que las pantallas dejan trabajando cuelga de aquí. */
     val trabajo = SupervisorJob()
     val alcance = CoroutineScope(trabajo + Dispatchers.Main.immediate)
-    val cuentas = Cuentas(db, ajustes, servidor)
+    val cuentas = Cuentas(db, ajustes, servidor, reloj)
     val programa = Programa(db, servidor, reloj) { config.actual.puntos }
     val sincronizador = Sincronizador(db, servidor, cuentas)
-    val ubicacion = Ubicacion(c)
-    val malls = MallActual(db, mapas, ajustes, reloj, alcance)
+    val malls = MallActual(db, mapas, ajustes, reloj, alcance, retoques)
     val opiniones = Opiniones(db, cuentas, sincronizador, reloj, alcance)
     val favoritos = Favoritos(db, cuentas, reloj)
     val puente = Puente()
@@ -71,7 +75,7 @@ class Piezas(
 
     /** Las versiones anteriores dejaban ver datos de ejemplo en la app pública. */
     suspend fun quitarEjemplos() {
-        Ejemplos.borrar(db.q())
+        db.q().sinEjemplos()
         ajustes.cambia { it.copy(demo = false) }
     }
 }

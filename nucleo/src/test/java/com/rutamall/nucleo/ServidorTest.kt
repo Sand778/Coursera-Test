@@ -6,6 +6,7 @@ import com.rutamall.nucleo.datos.*
 import com.rutamall.nucleo.puntos.*
 import com.rutamall.nucleo.servidor.*
 import java.io.File
+import java.time.Clock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.*
@@ -50,7 +51,7 @@ class ServidorTest : ConTextos() {
     private val db = BaseDatos.memoria(c)
     private val s = Servidor(c, "http://127.0.0.1:${http.port}", "publica")
     private val aj = Ajustes(c)
-    private val cu = Cuentas(db, aj, s)
+    private val cu = Cuentas(db, aj, s, Clock.systemUTC())
     private val p = Programa(db, s) { REGLA_ACTUAL }
     private val sin = Sincronizador(db, s, cu)
     private val uid = "00000000-0000-0000-0000-0000000000aa"

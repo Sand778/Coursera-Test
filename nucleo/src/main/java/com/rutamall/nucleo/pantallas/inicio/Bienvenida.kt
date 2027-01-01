@@ -28,9 +28,11 @@ import com.rutamall.nucleo.rutas.PERMISOS_GPS
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.Cabecera
 import com.rutamall.nucleo.ui.comun.FilaMenu
+import com.rutamall.nucleo.ui.comun.LocalReloj
 import com.rutamall.nucleo.ui.comun.Redondel
 import com.rutamall.nucleo.ui.comun.colorHex
 import com.rutamall.nucleo.ui.tema.Tono
+import java.time.ZonedDateTime
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -131,7 +133,7 @@ internal fun TarjetaMall(
             Redondel(Icons.Rounded.Store, colorHex(m.color))
             Column(Modifier.weight(1f)) {
                 Text(m.name, style = MaterialTheme.typography.titleLarge)
-                val a = apertura(m.hours)
+                val a = apertura(m.hours, ZonedDateTime.now(LocalReloj.current))
                 Text(
                     listOfNotNull(txt(R.string.inicio_locales, m.stores), a?.texto).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,

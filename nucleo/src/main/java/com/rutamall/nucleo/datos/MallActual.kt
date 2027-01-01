@@ -27,6 +27,9 @@ class MallAbierto(val mall: Mall) {
     val rutas = Rutas(mall)
 }
 
+/** Cambia un mapa antes de usarlo. El Creador lo usa para mostrar lo que los dueños todavía no publican. */
+typealias Retoque = (Mall) -> Mall
+
 /** El mall que la persona está mirando y desde dónde parte. Solo se carga uno a la vez. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MallActual(
@@ -35,12 +38,15 @@ class MallActual(
     private val ajustes: Ajustes,
     private val reloj: Clock,
     alcance: CoroutineScope,
+    retoques: (String) -> Flow<Retoque>,
 ) {
     val id: Flow<String> = ajustes.valor.map { it.mallId }.filterNotNull().distinctUntilChanged()
     val abierto: StateFlow<MallAbierto?> =
         combine(id, mapas.manifiesto) { id, _ -> id }
             .flatMapLatest { id ->
-                db.q().correcciones(id).map { MallAbierto(mapas.mall(id).conCorrecciones(it)) }
+                combine(db.q().correcciones(id), retoques(id)) { l, retoca ->
+                    MallAbierto(retoca(mapas.mall(id)).conCorrecciones(l))
+                }
             }
             .flowOn(Dispatchers.Default)
             .stateIn(alcance, SharingStarted.Eagerly, null)
