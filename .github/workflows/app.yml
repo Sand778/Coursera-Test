@@ -14,7 +14,7 @@ jobs:
       - run: sudo servidor/probar.sh
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install shapely==2.2.0
+      - run: pip install -r tools/requisitos.txt
       - run: cd tools && python3 test_actualizar.py && python3 test_datos.py && python3 test_correcciones.py
   app:
     runs-on: ubuntu-latest
@@ -25,7 +25,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install shapely==2.2.0   # una prueba arma los mapas con lo que exporta el Creador
+      - run: pip install -r tools/requisitos.txt   # una prueba arma los mapas con lo que exporta el Creador
       - run: tools/probar_firma.sh
       # sin la llave de producción, que nunca está en GitHub: el APK sale con la de prueba y su nombre termina en -prueba
       - run: ./gradlew revisarFormato testDebugUnitTest lintDebug assembleRelease -PfirmaDePrueba

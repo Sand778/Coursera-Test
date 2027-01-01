@@ -30,7 +30,7 @@ class PuntaAPuntaTest : Maqueta() {
     private fun construye() {
         val p = ProcessBuilder("python3", "tools/construir_datos.py").directory(copia).redirectErrorStream(true).start()
         val salida = p.inputStream.bufferedReader().readText()
-        assertEquals("construir_datos.py necesita shapely 2:\n$salida", 0, p.waitFor())
+        assertEquals("construir_datos.py necesita tools/requisitos.txt:\n$salida", 0, p.waitFor())
     }
 
     @Test
