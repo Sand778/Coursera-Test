@@ -40,9 +40,28 @@ class Opiniones(
         sincronizador.borrar("resena", r.id)
     }
 
-    suspend fun comentar(l: Local, mallId: String, texto: String, respuestaA: String? = null) {
+    /** `oficial` es el nombre del local cuando responde él. */
+    suspend fun comentar(
+        l: Local,
+        mallId: String,
+        texto: String,
+        respuestaA: String? = null,
+        oficial: String? = null,
+    ) {
         val u = cuentas.yo()
-        q.guarda(Comentario(nuevoId(), l.id, mallId, respuestaA, u.id, u.usuario, texto.trim(), reloj.millis()))
+        q.guarda(
+            Comentario(
+                nuevoId(),
+                l.id,
+                mallId,
+                respuestaA,
+                u.id,
+                oficial ?: u.usuario,
+                texto.trim(),
+                reloj.millis(),
+                oficial = oficial != null,
+            )
+        )
         enviar()
     }
 
@@ -51,19 +70,37 @@ class Opiniones(
         sincronizador.borrar("comentario", c.id)
     }
 
-    /** `nombre` es quien lo publica: la persona o, si es oficial, la tienda. */
-    suspend fun precio(
-        localId: String,
-        mallId: String,
-        producto: String,
-        centavos: Long,
-        oficial: Boolean = false,
-        nombre: String? = null,
-    ) {
+    suspend fun precio(localId: String, mallId: String, producto: String, centavos: Long) {
         val u = cuentas.yo()
-        val firma = nombre ?: u.usuario
-        val p = Precio(nuevoId(), localId, mallId, producto.trim(), centavos, u.id, firma, reloj.millis(), oficial)
-        q.guarda(p)
+        q.guarda(Precio(nuevoId(), localId, mallId, producto.trim(), centavos, u.id, u.usuario, reloj.millis()))
+        enviar()
+    }
+
+    /** Precio que publica la tienda. Con `id` cambia uno que ya estaba. */
+    suspend fun precioOficial(c: Comercio, producto: String, centavos: Long, seccion: String, id: String? = null) {
+        val u = cuentas.yo()
+        val previo = id?.let { db.p().precio(it) }
+        q.guarda(
+            Precio(
+                id ?: nuevoId(),
+                c.localId,
+                c.mallId,
+                producto.trim(),
+                centavos,
+                u.id,
+                c.nombre,
+                reloj.millis(),
+                oficial = true,
+                seccion = seccion.trim(),
+                orden = previo?.orden ?: db.p().siguienteOrden(c.localId),
+            )
+        )
+        enviar()
+    }
+
+    /** Guarda la lista de la tienda en el orden en que se ve. */
+    suspend fun ordenar(l: List<Precio>) {
+        q.guardaPrecios(l.mapIndexedNotNull { i, p -> if (p.orden == i) null else p.copy(orden = i, sinc = false) })
         enviar()
     }
 

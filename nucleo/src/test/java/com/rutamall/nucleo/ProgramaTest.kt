@@ -1,18 +1,45 @@
 package com.rutamall.nucleo
 
+import androidx.compose.foundation.layout.size
 import androidx.test.core.app.ApplicationProvider
 import com.rutamall.nucleo.cuenta.*
+import com.rutamall.nucleo.cuenta.Cuentas
+import com.rutamall.nucleo.cuenta.ErrorCuenta
 import com.rutamall.nucleo.datos.*
+import com.rutamall.nucleo.datos.Ajustes
+import com.rutamall.nucleo.datos.BaseDatos
+import com.rutamall.nucleo.datos.Campana
+import com.rutamall.nucleo.datos.Comercio
+import com.rutamall.nucleo.datos.Cupon
+import com.rutamall.nucleo.datos.Manifiesto
+import com.rutamall.nucleo.datos.Mapas
+import com.rutamall.nucleo.datos.Movimiento
+import com.rutamall.nucleo.datos.Promo
+import com.rutamall.nucleo.datos.Publica
+import com.rutamall.nucleo.datos.ZONA_PANAMA
 import com.rutamall.nucleo.puntos.*
+import com.rutamall.nucleo.puntos.ErrorPuntos
+import com.rutamall.nucleo.puntos.LectorFactura
+import com.rutamall.nucleo.puntos.Programa
 import com.rutamall.nucleo.servidor.Servidor
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import java.time.*
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.robolectric.annotation.Config
@@ -32,7 +59,8 @@ class ProgramaTest : ConTextos() {
     private val db = BaseDatos.memoria(c)
     private val q = db.q()
     private val reloj = RelojFalso(LocalDateTime.of(2026, 11, 10, 12, 0))
-    private val p = Programa(db, Servidor(c, "", ""), reloj) { REGLA_ACTUAL }
+    private var conPuntos = true
+    private val p = Programa(db, Servidor(c, "", ""), reloj) { Programa.Vigente(REGLA_ACTUAL, 25, conPuntos, true) }
     private val metro = mall("metromall")
     private val tienda = metro.locales.first { it.name.contains("Tacontento", true) }
     private val otra = metro.locales.first { it.id != tienda.id }
@@ -158,6 +186,59 @@ class ProgramaTest : ConTextos() {
         falla("mínima") { p.validar(k.codigo, tienda, "metromall", 500) }
         runBlocking { assertTrue(p.validar(k.codigo, tienda, "metromall", 5000).mensaje.contains("2x1")) }
         falla("ejemplo") { p.usarPromo("u", pr.copy(id = "z", demo = true)) }
+    }
+
+    private val campana =
+        Campana(
+            "k",
+            "metromall",
+            "Campaña",
+            desde = "2026-11-01",
+            hasta = "2026-11-30",
+            centavosBoleto = 25_00,
+            locales = otra.id,
+            permiso = "J-1",
+            autorizada = true,
+            estado = Publica.PUBLICADO,
+        )
+
+    @Test
+    fun `la campana da boletos aunque los puntos esten apagados`() {
+        runBlocking {
+            conPuntos = false
+            db.p().guarda(campana)
+            val f = p.registrarFactura("u", otra, "metromall", 80_00, reloj.t.toLocalDate(), "F-9", leido(80_00), null)
+            assertEquals(0, f.puntos)
+            assertEquals(3, db.p().boletosPor(f.id))
+            assertEquals(0, saldo())
+            assertTrue("el local no debe nada", q.fondo(otra.id).first().isEmpty())
+        }
+        falla("todavía no participa") { compra(20_00) }
+    }
+
+    @Test
+    fun `una factura dudosa da boletos solo si se aprueba`() = runBlocking {
+        db.p().guarda(campana.copy(locales = ""))
+        val f = p.registrarFactura("u", tienda, "metromall", 60_00, reloj.t.toLocalDate(), "X9", leido(20_00), null)
+        assertEquals(0, db.p().boletosPor(f.id))
+        p.revisar(f, true)
+        assertEquals(2, db.p().boletosPor(f.id))
+    }
+
+    @Test
+    fun `cada codigo de promocion usado se anota una vez para cobrarlo`() {
+        val ms = reloj.millis()
+        val o =
+            Promo("o", tienda.id, "metromall", "15 %", "", "PORCENTAJE", 15, 0, ms - 1, ms + 86_400_000, true, "due")
+        runBlocking {
+            q.guarda(o)
+            val k = p.usarPromo("u", o)
+            p.validar(k.codigo, tienda, "metromall", 0)
+            val l = q.fondo(tienda.id).first()
+            assertEquals(listOf("CODIGO" to 25L), l.map { it.tipo to it.centavos })
+            assertEquals(1, db.p().codigosPorMes().single().cuantos)
+            assertEquals("2026-11", db.p().codigosPorMes().single().mes)
+        }
     }
 }
 

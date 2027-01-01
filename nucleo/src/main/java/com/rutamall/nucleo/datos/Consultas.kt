@@ -1,6 +1,13 @@
 package com.rutamall.nucleo.datos
 
 import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -41,7 +48,7 @@ interface Consultas {
 
     @Upsert suspend fun guardaPrecios(p: List<Precio>)
 
-    @Query("SELECT * FROM Precio WHERE localId=:l ORDER BY oficial DESC, producto")
+    @Query("SELECT * FROM Precio WHERE localId=:l ORDER BY oficial DESC, orden, producto")
     fun precios(l: String): Flow<List<Precio>>
 
     @Query("SELECT localId, AVG(centavos) promedio, COUNT(*) cuantos FROM Precio WHERE mallId=:m GROUP BY localId")
@@ -225,6 +232,14 @@ interface Consultas {
     @Query("DELETE FROM Factura WHERE usuarioId=:u") suspend fun vaciaFacturas(u: String)
 
     @Query("DELETE FROM Favorito WHERE usuarioId=:u") suspend fun vaciaFavoritos(u: String)
+
+    @Query("SELECT * FROM Resena WHERE usuarioId=:u") suspend fun misResenas(u: String): List<Resena>
+
+    @Query("SELECT * FROM Comentario WHERE usuarioId=:u") suspend fun misComentarios(u: String): List<Comentario>
+
+    @Query("SELECT * FROM Precio WHERE usuarioId=:u") suspend fun misPrecios(u: String): List<Precio>
+
+    @Query("SELECT * FROM Promo WHERE comercioId=:u") suspend fun misPromos(u: String): List<Promo>
 
     @Query("DELETE FROM Comercio WHERE usuarioId=:u") suspend fun vaciaComercios(u: String)
 

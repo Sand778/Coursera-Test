@@ -1,10 +1,22 @@
 package com.rutamall.nucleo.cuenta
 
 import android.net.Uri
+import androidx.compose.ui.semantics.getOrNull
 import androidx.room.withTransaction
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Ajustes
 import com.rutamall.nucleo.datos.BaseDatos
+import com.rutamall.nucleo.datos.Boleto
+import com.rutamall.nucleo.datos.Canje
+import com.rutamall.nucleo.datos.Comentario
+import com.rutamall.nucleo.datos.Comercio
+import com.rutamall.nucleo.datos.Cupon
+import com.rutamall.nucleo.datos.Factura
+import com.rutamall.nucleo.datos.Favorito
+import com.rutamall.nucleo.datos.Movimiento
+import com.rutamall.nucleo.datos.Precio
+import com.rutamall.nucleo.datos.Promo
+import com.rutamall.nucleo.datos.Resena
 import com.rutamall.nucleo.datos.Usuario
 import com.rutamall.nucleo.datos.nuevoId
 import com.rutamall.nucleo.servidor.Servidor
@@ -19,11 +31,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.*
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 
 class ErrorCuenta(mensaje: String) : Exception(mensaje)
 
@@ -195,6 +216,36 @@ class Cuentas(
         ajustes.cambia { it.copy(sesion = null) }
     }
 
+    /** Todo lo que se guarda de la persona, en JSON. Con servidor lo arma él; sin servidor sale de este teléfono. */
+    suspend fun misDatos(): String {
+        val u = yo()
+        val bonito = Json(servidor.json) { prettyPrint = true }
+        if (servidor.conSesion)
+            return bonito.encodeToString(
+                JsonElement.serializer(),
+                servidor.llamar("mis_datos", JsonObject(emptyMap())),
+            )
+        val q = db.q()
+        fun <T> JsonObjectBuilder.lista(n: String, s: KSerializer<T>, l: List<T>) =
+            put(n, bonito.encodeToJsonElement(ListSerializer(s), l))
+        val datos = buildJsonObject {
+            put("usuario", u.usuario)
+            put("correo", u.correo)
+            lista("resena", Resena.serializer(), q.misResenas(u.id))
+            lista("comentario", Comentario.serializer(), q.misComentarios(u.id))
+            lista("precio", Precio.serializer(), q.misPrecios(u.id))
+            lista("factura", Factura.serializer(), q.facturas(u.id).first())
+            lista("movimiento", Movimiento.serializer(), q.movimientosYa(u.id))
+            lista("cupon", Cupon.serializer(), q.cupones(u.id).first())
+            lista("canje", Canje.serializer(), q.canjes(u.id).first())
+            lista("boleto", Boleto.serializer(), db.p().boletos(u.id).first())
+            lista("favorito", Favorito.serializer(), q.favoritos(u.id).first())
+            lista("comercio", Comercio.serializer(), q.comercios(u.id).first())
+            lista("promo", Promo.serializer(), q.misPromos(u.id))
+        }
+        return bonito.encodeToString(JsonObject.serializer(), datos)
+    }
+
     /** Borra la cuenta y todo lo que guardó, también en el servidor si está conectado. */
     suspend fun borrar() {
         val u = id ?: return
@@ -213,6 +264,7 @@ class Cuentas(
             vaciaComentarios(u)
             vaciaPrecios(u)
             vaciaCierres(u)
+            db.p().vaciaBoletos(u)
             vaciaPromos(u)
             borraUsuario(u)
         }

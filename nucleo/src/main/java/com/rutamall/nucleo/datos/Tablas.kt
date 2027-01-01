@@ -1,6 +1,9 @@
 package com.rutamall.nucleo.datos
 
 import androidx.room.*
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
 import java.util.UUID
 import kotlinx.serialization.Serializable
 
@@ -46,6 +49,8 @@ data class Comentario(
     val fecha: Long,
     val demo: Boolean = false,
     val sinc: Boolean = false,
+    /** La escribió el propio local. */
+    val oficial: Boolean = false,
 )
 
 @Serializable
@@ -62,6 +67,9 @@ data class Precio(
     val oficial: Boolean = false,
     val demo: Boolean = false,
     val sinc: Boolean = false,
+    /** Como en un menú: «Bebidas», «Postres». Solo en la lista de la tienda. */
+    val seccion: String = "",
+    val orden: Int = 0,
 )
 
 /** tipo: PORCENTAJE (valor = %), MONTO (valor = centavos), DOS_POR_UNO, REGALO */
@@ -86,6 +94,7 @@ data class Promo(
 )
 
 /** estado: APROBADA, REVISION, RECHAZADA */
+@Serializable
 @Entity(indices = [Index("usuarioId"), Index("huella", unique = true)])
 data class Factura(
     @PrimaryKey val id: String,
@@ -106,6 +115,7 @@ data class Factura(
     val puntos: Long = 0,
 )
 
+@Serializable
 @Entity(indices = [Index("usuarioId")])
 data class Movimiento(
     @PrimaryKey val id: String,
@@ -117,6 +127,7 @@ data class Movimiento(
     val ref: String? = null,
 )
 
+@Serializable
 @Entity(indices = [Index("usuarioId")])
 data class Cupon(
     @PrimaryKey val id: String,
@@ -137,6 +148,7 @@ data class CierreAnual(val usuarioId: String, val anio: Int, val sobrante: Long,
  * Código que se muestra en caja. tipo: PUNTOS (valor = centavos), CUPON (valor = %), PROMO. estado: ACTIVO, USADO,
  * VENCIDO
  */
+@Serializable
 @Entity(indices = [Index("codigo", unique = true), Index("usuarioId")])
 data class Canje(
     @PrimaryKey val id: String,
@@ -156,9 +168,10 @@ data class Canje(
 )
 
 /**
- * Libro del fondo de puntos. Positivo: lo que debe la tienda (APORTE, COMISION). Negativo: lo que se le reconoce por el
- * descuento que dio (RECONOCIDO). Es solo un registro; la app no mueve dinero.
+ * Libro del fondo de puntos. Positivo: lo que debe la tienda (APORTE, COMISION, CODIGO). Negativo: lo que se le
+ * reconoce por el descuento que dio (RECONOCIDO). Es solo un registro; la app no mueve dinero.
  */
+@Serializable
 @Entity(indices = [Index("localId"), Index(value = ["ref", "tipo"], unique = true)])
 data class FondoMovimiento(
     @PrimaryKey val id: String,
@@ -171,6 +184,7 @@ data class FondoMovimiento(
     val ref: String,
 )
 
+@Serializable
 @Entity(primaryKeys = ["usuarioId", "localId"])
 data class Favorito(val usuarioId: String, val localId: String, val mallId: String, val fecha: Long)
 

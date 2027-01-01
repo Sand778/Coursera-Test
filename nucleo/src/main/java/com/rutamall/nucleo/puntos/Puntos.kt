@@ -75,4 +75,7 @@ fun dolares(centavos: Long): String =
 /** Montos redondos sin centavos: $5 en vez de $5.00. */
 fun dolaresCortos(centavos: Long): String = dolares(centavos).removeSuffix(".00")
 
+/** Como se escribe en un campo de texto: sin signo ni comas. */
+fun enDolares(centavos: Long): String = "%d.%02d".format(Locale.US, centavos / 100, centavos % 100)
+
 fun miles(n: Long): String = "%,d".format(Locale.US, n)

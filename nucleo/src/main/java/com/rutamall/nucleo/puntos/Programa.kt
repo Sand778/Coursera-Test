@@ -3,14 +3,31 @@ package com.rutamall.nucleo.puntos
 import androidx.room.withTransaction
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.*
+import com.rutamall.nucleo.datos.BaseDatos
+import com.rutamall.nucleo.datos.Boleto
+import com.rutamall.nucleo.datos.Canje
+import com.rutamall.nucleo.datos.CierreAnual
+import com.rutamall.nucleo.datos.Cupon
+import com.rutamall.nucleo.datos.Factura
+import com.rutamall.nucleo.datos.FondoMovimiento
+import com.rutamall.nucleo.datos.Local
+import com.rutamall.nucleo.datos.Movimiento
+import com.rutamall.nucleo.datos.Promo
+import com.rutamall.nucleo.datos.ZONA_PANAMA
+import com.rutamall.nucleo.datos.nuevoId
 import com.rutamall.nucleo.servidor.Servidor
 import com.rutamall.nucleo.textos.txt
+import com.rutamall.nucleo.ui.comun.donde
 import java.security.SecureRandom
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.serialization.json.*
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 class ErrorPuntos(mensaje: String) : Exception(mensaje)
 
@@ -22,10 +39,18 @@ class Programa(
     private val db: BaseDatos,
     private val servidor: Servidor,
     private val reloj: Clock = Clock.system(ZONA_PANAMA),
-    private val reglaVigente: () -> ReglaPuntos,
+    private val vigente: () -> Vigente,
 ) {
+    /** Lo que la configuración decide hoy sobre compras y códigos. */
+    class Vigente(
+        val regla: ReglaPuntos,
+        val codigoUsadoCentavos: Long = 0,
+        val conPuntos: Boolean = true,
+        val conCampanas: Boolean = false,
+    )
+
     val regla
-        get() = reglaVigente()
+        get() = vigente().regla
 
     private val q
         get() = db.q()
@@ -95,7 +120,8 @@ class Programa(
         jpg: ByteArray? = null,
     ): Factura {
         val r = regla
-        if (!servidor.conSesion && r.soloAliados && q.aliados(local.id) == 0)
+        val suma = vigente().conPuntos && (!r.soloAliados || q.aliados(local.id) > 0)
+        if (!servidor.conSesion && !suma && campanas(local.id, mallId, fecha).isEmpty())
             throw ErrorPuntos(txt(R.string.puntos_todavia_no_participa_en_el, local.name))
         val h = LectorFactura.huella(local.id, centavos, fecha, numero)
         if (q.existeHuella(h) > 0) throw ErrorPuntos(txt(R.string.puntos_esta_factura_ya_fue_registrada))
@@ -126,7 +152,7 @@ class Programa(
                 if (rev is LectorFactura.Revision.EnRevision) "REVISION" else "APROBADA",
                 (rev as? LectorFactura.Revision.EnRevision)?.motivo.orEmpty(),
                 ms(),
-                puntos = Puntos.porCompra(centavos, r),
+                puntos = if (suma) Puntos.porCompra(centavos, r) else 0,
             )
         if (servidor.conSesion) {
             jpg?.let { servidor.subirFoto("$u/${f.id}.jpg", it) }
@@ -156,6 +182,7 @@ class Programa(
                     sinc = true,
                 )
             q.guarda(g)
+            if (g.estado == "APROBADA") boletos(g)
             db.traerEstado(servidor, u)
             return g
         }
@@ -166,7 +193,21 @@ class Programa(
         return f
     }
 
+    private suspend fun campanas(localId: String, mallId: String, dia: LocalDate) =
+        if (vigente().conCampanas) db.p().campanasDel(mallId, dia.toString()).filter { it.participa(localId) }
+        else emptyList()
+
+    private suspend fun boletos(f: Factura) {
+        campanas(f.localId, f.mallId, LocalDate.parse(f.fecha)).forEach {
+            val n = it.boletos(f.centavos)
+            if (n > 0) db.p().anota(Boleto(it.id, f.id, f.usuarioId, n, ms()))
+        }
+    }
+
     private suspend fun sumar(f: Factura) {
+        boletos(f)
+        // una factura registrada solo por una campaña no suma puntos ni le cuesta al local
+        if (f.puntos == 0L) return
         q.guarda(Movimiento(nuevoId(), f.usuarioId, f.puntos, ahora().toString(), "COMPRA", f.comercio, f.id))
         val compra = txt(R.string.puntos_compra_de, dolares(f.centavos))
         anotar(f.localId, f.mallId, "APORTE", regla.aporte(f.centavos), compra, f.id)
@@ -362,15 +403,10 @@ class Programa(
                     }
             val usado = c.copy(estado = "USADO", usadoEn = local.name)
             q.guarda(usado)
-            if (c.tipo != "PROMO")
-                anotar(
-                    local.id,
-                    mallId,
-                    "RECONOCIDO",
-                    -descuento(c, compraCentavos),
-                    txt(R.string.puntos_codigo, c.codigo),
-                    c.id,
-                )
+            val (tipo, centavos) =
+                if (c.tipo == "PROMO") "CODIGO" to vigente().codigoUsadoCentavos
+                else "RECONOCIDO" to -descuento(c, compraCentavos)
+            anotar(local.id, mallId, tipo, centavos, txt(R.string.puntos_codigo, c.codigo), c.id)
             if (c.tipo == "CUPON")
                 c.ref?.let { q.cupon(it) }?.let { q.guarda(it.copy(usado = ms(), donde = local.name)) }
             Validado(usado, explica(c, compraCentavos))

@@ -3,6 +3,7 @@ package com.rutamall.nucleo.servidor
 import android.content.Context
 import android.net.Uri
 import android.util.Base64
+import androidx.compose.ui.semantics.getOrNull
 import androidx.core.content.edit
 import com.rutamall.nucleo.BuildConfig
 import com.rutamall.nucleo.R
@@ -19,6 +20,14 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.*
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNamingStrategy
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 class ErrorServidor(mensaje: String, val codigo: Int = 0) : IOException(mensaje)
 
@@ -187,8 +196,10 @@ class Servidor(
             pedir("GET", "/rest/v1/$tabla?$filtro", null, conSesion).ifEmpty { "[]" },
         )
 
-    suspend fun borrar(tabla: String, id: String) {
-        pedir("DELETE", "/rest/v1/$tabla?id=eq.$id", null, true)
+    suspend fun borrar(tabla: String, id: String) = borrarDonde(tabla, "id=eq.$id")
+
+    suspend fun borrarDonde(tabla: String, filtro: String) {
+        pedir("DELETE", "/rest/v1/$tabla?$filtro", null, true)
     }
 
     suspend fun llamar(funcion: String, datos: JsonObject): JsonElement =
@@ -198,18 +209,19 @@ class Servidor(
     suspend fun publica(funcion: String, datos: JsonObject): JsonElement =
         post("/rest/v1/rpc/$funcion", datos, sesion = false)
 
-    suspend fun subirFoto(ruta: String, jpg: ByteArray) {
-        pedir("POST", "/storage/v1/object/facturas/$ruta", jpg, true, mapOf("x-upsert" to "true"), "image/jpeg")
+    suspend fun subirFoto(ruta: String, jpg: ByteArray, caja: String = FACTURAS) {
+        pedir("POST", "/storage/v1/object/$caja/$ruta", jpg, true, mapOf("x-upsert" to "true"), "image/jpeg")
     }
 
-    suspend fun bajarFoto(ruta: String): ByteArray =
-        pedirBytes("GET", "/storage/v1/object/authenticated/facturas/$ruta", null, true)
+    /** Las fotos de los locales aprobadas se ven sin cuenta; las demás, no. */
+    suspend fun bajarFoto(ruta: String, caja: String = FACTURAS): ByteArray =
+        pedirBytes("GET", "/storage/v1/object/authenticated/$caja/$ruta", null, caja == FACTURAS || conSesion)
 
-    suspend fun borrarFotos(rutas: List<String>) {
+    suspend fun borrarFotos(rutas: List<String>, caja: String = FACTURAS) {
         rutas.chunked(100).forEach { l ->
             pedir(
                 "DELETE",
-                "/storage/v1/object/facturas",
+                "/storage/v1/object/$caja",
                 buildJsonObject { putJsonArray("prefixes") { l.forEach { add(it) } } }.toString().toByteArray(),
                 true,
             )
@@ -294,6 +306,8 @@ class Servidor(
 
     companion object {
         const val RETORNO = "rutamall://entrar"
+        const val FACTURAS = "facturas"
+        const val LOCALES_FOTOS = "locales"
         private val LOCALES = setOf("demo", "sinc", "foto", "puntos_locales")
     }
 }

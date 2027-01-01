@@ -1,6 +1,7 @@
 package com.rutamall.nucleo.datos
 
 import android.content.Context
+import androidx.compose.foundation.layout.size
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +31,12 @@ data class Preferencias(
     val recientes: List<String> = emptyList(),
     val ultimaRevision: Long = 0,
     val sesion: String? = null,
+    /** ¿Deja contar qué usa? Nulo: todavía no se le ha preguntado. */
+    val medir: Boolean? = null,
+    /** Quiere avisos de sus locales favoritos. */
+    val avisos: Boolean = false,
+    /** Paradas sugeridas que pidió no ver más. */
+    val ocultas: Set<String> = emptySet(),
 )
 
 /** Preferencias simples del teléfono, observables desde la interfaz. */
@@ -52,6 +59,9 @@ class Ajustes(c: Context) {
             p.getString("recientes", "")!!.split("|").filter { it.isNotEmpty() },
             p.getLong("revision", 0),
             p.getString("sesion", null),
+            if (p.contains("medir")) p.getBoolean("medir", false) else null,
+            p.getBoolean("avisos", false),
+            p.getStringSet("ocultas", null)?.toSet().orEmpty(),
         )
 
     fun cambia(f: (Preferencias) -> Preferencias) {
@@ -67,6 +77,9 @@ class Ajustes(c: Context) {
             putString("recientes", n.recientes.joinToString("|"))
             putLong("revision", n.ultimaRevision)
             putString("sesion", n.sesion)
+            n.medir?.let { putBoolean("medir", it) } ?: remove("medir")
+            putBoolean("avisos", n.avisos)
+            putStringSet("ocultas", n.ocultas)
         }
     }
 

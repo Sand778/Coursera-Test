@@ -52,8 +52,8 @@ class ServidorTest : ConTextos() {
     private val s = Servidor(c, "http://127.0.0.1:${http.port}", "publica")
     private val aj = Ajustes(c)
     private val cu = Cuentas(db, aj, s, Clock.systemUTC())
-    private val p = Programa(db, s) { REGLA_ACTUAL }
-    private val sin = Sincronizador(db, s, cu)
+    private val p = Programa(db, s) { Programa.Vigente(REGLA_ACTUAL, 25, true, true) }
+    private val sin = Sincronizador(db, s, cu, aj, Clock.systemUTC())
     private val uid = "00000000-0000-0000-0000-0000000000aa"
     private val tienda = mall("metromall").locales.first()
 
@@ -251,7 +251,10 @@ class ServidorTest : ConTextos() {
                 val tabla =
                     Regex("create table if not exists public\\.$t \\((.*?)\\);\n", RegexOption.DOT_MATCHES_ALL)
                         .find(sql)!!
-                        .groupValues[1]
+                        .groupValues[1] +
+                        Regex("alter table public\\.$t add column if not exists ([^;]+);").findAll(sql).joinToString {
+                            " " + it.groupValues[1]
+                        }
                 filas[0].jsonObject.keys.forEach { k ->
                     assertTrue(
                         "$t.$k no existe en el esquema",

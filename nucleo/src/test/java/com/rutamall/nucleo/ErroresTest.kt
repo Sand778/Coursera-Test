@@ -27,7 +27,7 @@ class ErroresTest : ConTextos() {
     private val q = db.q()
     private val reloj = RelojFalso(LocalDateTime.of(2026, 11, 10, 12, 0))
     private var regla = REGLA_ACTUAL
-    private val p = Programa(db, Servidor(c, "", ""), reloj) { regla }
+    private val p = Programa(db, Servidor(c, "", ""), reloj) { Programa.Vigente(regla, 0, true, false) }
     private val metro = mall("metromall")
     private val aliada = metro.locales[0]
     private val otra = metro.locales[1]
@@ -129,7 +129,9 @@ class ErroresTest : ConTextos() {
         aj.cambia { it.copy(sesion = "u") }
         q.guarda(Comercio("quitado", "u", "l", "metromall", "x", "12345", "APROBADO", 1, sinc = true))
         q.guarda(Comercio("sin-enviar", "u", "l2", "metromall", "x", "12345", "PENDIENTE", 1))
-        assertTrue(Sincronizador(db, s, Cuentas(db, aj, s, Clock.systemUTC())).traer("metromall"))
+        assertTrue(
+            Sincronizador(db, s, Cuentas(db, aj, s, Clock.systemUTC()), aj, Clock.systemUTC()).traer("metromall")
+        )
         assertEquals(listOf("sin-enviar"), q.comercios("u").first().map { it.id })
         http.shutdown()
     }
