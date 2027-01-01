@@ -181,8 +181,10 @@ data class Reporte(
     val creado: Long,
 )
 
+@Serializable
 data class CodigosMes(val localId: String, val mallId: String, val mes: String, val cuantos: Int, val centavos: Long)
 
+@Serializable
 data class SumaEvento(
     val mes: String,
     val mallId: String,

@@ -148,11 +148,17 @@ private fun DeCamino(z: Piezas, m: RutaModelo, nav: NavHostController) {
     val p = parada ?: return
     VioAnuncio(z, p.espacio)
     val tocar = alTocarAnuncio(z, p.espacio, nav)
+    TarjetaParada(p.lugar.nombre, p.desvioMetros, p.espacio.demo, { tocar?.invoke() }) { m.ocultar(p) }
+}
+
+/** Cómo se ve. El Creador la usa para la vista previa. */
+@Composable
+fun TarjetaParada(nombre: String, desvio: Int, demo: Boolean, tocar: () -> Unit, ocultar: () -> Unit) =
     Row(
         Modifier.fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable(role = Role.Button) { tocar?.invoke() }
+            .clickable(role = Role.Button, onClick = tocar)
             .padding(start = 14.dp)
             .testTag("parada"),
         verticalAlignment = Alignment.CenterVertically,
@@ -160,21 +166,19 @@ private fun DeCamino(z: Piezas, m: RutaModelo, nav: NavHostController) {
         Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 EtiquetaAnuncio()
-                if (p.espacio.demo) Ejemplo()
+                if (demo) Ejemplo()
             }
-            Text(p.lugar.nombre, style = MaterialTheme.typography.titleMedium)
+            Text(nombre, style = MaterialTheme.typography.titleMedium)
             Text(
-                if (p.desvioMetros == 0) txt(R.string.ruta_de_camino_sin_desvio)
-                else txt(R.string.ruta_de_camino, p.desvioMetros),
+                if (desvio == 0) txt(R.string.ruta_de_camino_sin_desvio) else txt(R.string.ruta_de_camino, desvio),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IconButton({ m.ocultar(p) }, Modifier.testTag("ocultar-parada")) {
+        IconButton(ocultar, Modifier.testTag("ocultar-parada")) {
             Icon(Icons.Rounded.Close, txt(R.string.ruta_ocultar_parada))
         }
     }
-}
 
 @Composable
 private fun CuantoFalta(ruta: Ruta, m: RutaModelo) {

@@ -27,6 +27,7 @@ import com.rutamall.nucleo.datos.Campana
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.Publica
 import com.rutamall.nucleo.pantallas.cuenta.fechaLarga
+import com.rutamall.nucleo.pantallas.cuenta.inicioCorto
 import com.rutamall.nucleo.puntos.dolaresCortos
 import com.rutamall.nucleo.puntos.miles
 import com.rutamall.nucleo.textos.txt
@@ -86,7 +87,7 @@ fun PantallaCampana(z: Piezas, nav: NavHostController, id: String) {
             )
             Text(
                 if (termino) txt(R.string.campana_termino, fechaLarga(c.hasta))
-                else txt(R.string.mall_desde_hasta, fechaLarga(c.desde), fechaLarga(c.hasta))
+                else txt(R.string.mall_desde_hasta, inicioCorto(c.desde, c.hasta), fechaLarga(c.hasta))
             )
             if (c.detalle.isNotEmpty()) Text(c.detalle)
             Text(participan(c, mall), style = MaterialTheme.typography.bodyMedium)
@@ -112,4 +113,4 @@ private fun participan(c: Campana, mall: Mall): String {
 }
 
 /** Nombres de una lista de locales guardada con comas. */
-internal fun Mall.nombres(locales: String) = locales.split(',').mapNotNull { porId[it]?.name }.joinToString(", ")
+fun Mall.nombres(locales: String) = locales.split(',').mapNotNull { porId[it]?.name }.joinToString(", ")

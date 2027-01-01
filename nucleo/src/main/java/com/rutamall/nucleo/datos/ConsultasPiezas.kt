@@ -14,15 +14,15 @@ import kotlinx.coroutines.flow.Flow
 interface ConsultasPiezas {
     @Query(
         "SELECT * FROM Espacio WHERE mallId=:m AND estado='PUBLICADO' AND desde<=:hoy AND hasta>=:hoy ORDER BY " +
-            "desde, id"
+            "demo, desde, id"
     )
     fun espacios(m: String, hoy: String): Flow<List<Espacio>>
 
     @Query("SELECT * FROM Espacio ORDER BY desde") fun todosLosEspacios(): Flow<List<Espacio>>
 
     @Query(
-        "SELECT * FROM Espacio WHERE mallId=:m AND tipo=:tipo AND clave=:clave AND id<>:id AND estado<>'TERMINADO' " +
-            "AND desde<=:hasta AND hasta>=:desde LIMIT 1"
+        "SELECT * FROM Espacio WHERE mallId=:m AND tipo=:tipo AND clave=:clave AND id<>:id AND demo=0 AND " +
+            "estado<>'TERMINADO' AND desde<=:hasta AND hasta>=:desde LIMIT 1"
     )
     suspend fun cruza(m: String, tipo: TipoEspacio, clave: String, desde: String, hasta: String, id: String): Espacio?
 
@@ -167,6 +167,8 @@ interface ConsultasPiezas {
 
     @Delete suspend fun borra(l: List<EventoDia>)
 
+    @Upsert suspend fun guardaEventos(l: List<EventoDia>)
+
     @Query("DELETE FROM EventoDia") suspend fun vaciaEventos()
 
     // ── avisos de favoritos ──
@@ -183,6 +185,8 @@ interface ConsultasPiezas {
 
     @Query("DELETE FROM FondoMovimiento WHERE localId=:l") suspend fun vaciaFondo(l: String)
 
+    @Query("DELETE FROM FondoMovimiento") suspend fun vaciaTodoElFondo()
+
     @Query("SELECT COUNT(*) FROM Promo WHERE localId=:l AND demo=0 AND desde>=:inicio AND id<>:id")
     suspend fun promosDesde(l: String, inicio: Long, id: String): Int
 
@@ -197,6 +201,8 @@ interface ConsultasPiezas {
     suspend fun sinPublicaciones(m: String, hoy: String)
 
     @Query("DELETE FROM Campana WHERE mallId=:m") suspend fun sinCampanas(m: String)
+
+    @Query("SELECT * FROM FotoLocal WHERE demo=1") suspend fun fotosDeEjemplo(): List<FotoLocal>
 
     @Query("DELETE FROM Espacio WHERE demo=1") suspend fun sinDemoE()
 

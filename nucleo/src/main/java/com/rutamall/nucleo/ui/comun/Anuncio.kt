@@ -42,6 +42,11 @@ fun EtiquetaAnuncio(modifier: Modifier = Modifier) =
 fun Presentado(z: Piezas, e: Espacio?, modifier: Modifier = Modifier) {
     if (e == null) return
     VioAnuncio(z, e)
+    PresentadoPor(e, modifier)
+}
+
+@Composable
+fun PresentadoPor(e: Espacio, modifier: Modifier = Modifier) =
     Row(
         modifier.padding(horizontal = 20.dp, vertical = 4.dp),
         Arrangement.spacedBy(8.dp),
@@ -51,7 +56,6 @@ fun Presentado(z: Piezas, e: Espacio?, modifier: Modifier = Modifier) {
         Text(txt(R.string.comun_presentado_por, e.titulo), style = MaterialTheme.typography.labelLarge)
         if (e.demo) Ejemplo()
     }
-}
 
 /** Lleva a donde dice el anuncio: una página o el local. */
 @Composable

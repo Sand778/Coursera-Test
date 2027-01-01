@@ -47,7 +47,7 @@ import com.rutamall.nucleo.vitrina.Vitrina
 
 /** Evento, cierre u horario especial que puso el mall. */
 @Composable
-internal fun AvisosMall(l: List<Publicacion>) =
+fun AvisosMall(l: List<Publicacion>) =
     Column(
         Modifier.padding(horizontal = 20.dp).padding(top = 18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -80,7 +80,12 @@ internal fun AvisosMall(l: List<Publicacion>) =
 @Composable
 internal fun AnuncioInicio(z: Piezas, e: Espacio, nav: NavHostController) {
     VioAnuncio(z, e)
-    val tocar = alTocarAnuncio(z, e, nav)
+    TarjetaAnuncio(e, alTocarAnuncio(z, e, nav)) { FotoGuardada(z, Imagenes.deAnuncio(e.id), null, it) }
+}
+
+/** Cómo se ve. El Creador la usa para la vista previa. */
+@Composable
+fun TarjetaAnuncio(e: Espacio, tocar: (() -> Unit)?, foto: @Composable (Modifier) -> Unit) {
     val forma = MaterialTheme.shapes.large
     Column(
         Modifier.padding(horizontal = 20.dp)
@@ -91,8 +96,7 @@ internal fun AnuncioInicio(z: Piezas, e: Espacio, nav: NavHostController) {
             .then(if (tocar == null) Modifier else Modifier.clickable(role = Role.Button, onClick = tocar))
             .testTag("anuncio")
     ) {
-        if (e.imagen)
-            FotoGuardada(z, Imagenes.deAnuncio(e.id), null, Modifier.fillMaxWidth().aspectRatio(2.2f).clip(forma))
+        if (e.imagen) foto(Modifier.fillMaxWidth().aspectRatio(2.2f).clip(forma))
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 EtiquetaAnuncio()

@@ -84,7 +84,7 @@ private fun Tarjeta(z: Piezas, p: Publicacion, mall: Mall, nav: NavHostControlle
 
 /** Lo que se lee igual en la lista y en el mapa. */
 @Composable
-internal fun DatosPublicacion(z: Piezas, p: Publicacion, mall: Mall) {
+fun DatosPublicacion(z: Piezas, p: Publicacion, mall: Mall) {
     val ctx = LocalContext.current
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (p.pagado) EtiquetaAnuncio()

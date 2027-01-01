@@ -233,6 +233,14 @@ private fun DescargarDatos(m: CuentaModelo) {
     }
 }
 
+/** El inicio de un periodo sin lo que ya dice el final: «12» y «25 de octubre de 2026». */
+fun inicioCorto(desde: String, hasta: String): String =
+    when {
+        desde.take(7) == hasta.take(7) -> fechaLarga(desde).substringBefore(" de ")
+        desde.take(4) == hasta.take(4) -> fechaLarga(desde).substringBeforeLast(" de ")
+        else -> fechaLarga(desde)
+    }
+
 fun fechaLarga(s: String): String =
     try {
         LocalDate.parse(s).format(DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale("es")))

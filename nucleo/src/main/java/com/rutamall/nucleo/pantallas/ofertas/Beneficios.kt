@@ -18,6 +18,7 @@ import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.Publicacion
 import com.rutamall.nucleo.pantallas.cuenta.fechaLarga
+import com.rutamall.nucleo.pantallas.cuenta.inicioCorto
 import com.rutamall.nucleo.pantallas.mall.nombres
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.Dato
@@ -26,7 +27,7 @@ import com.rutamall.nucleo.ui.comun.EtiquetaAnuncio
 
 /** Beneficio de un banco: condiciones, hasta cuándo y dónde aplica. La app no pide datos de tarjetas. */
 @Composable
-internal fun TarjetaBeneficio(p: Publicacion, mall: Mall) =
+fun TarjetaBeneficio(p: Publicacion, mall: Mall) =
     Surface(Modifier.fillMaxWidth(), MaterialTheme.shapes.large, MaterialTheme.colorScheme.surface) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -40,6 +41,9 @@ internal fun TarjetaBeneficio(p: Publicacion, mall: Mall) =
                 else txt(R.string.ofertas_aplica_en, mall.nombres(p.locales)),
                 Icons.Rounded.Storefront,
             )
-            Dato(txt(R.string.mall_desde_hasta, fechaLarga(p.desde), fechaLarga(p.hasta)), Icons.Rounded.Schedule)
+            Dato(
+                txt(R.string.mall_desde_hasta, inicioCorto(p.desde, p.hasta), fechaLarga(p.hasta)),
+                Icons.Rounded.Schedule,
+            )
         }
     }
