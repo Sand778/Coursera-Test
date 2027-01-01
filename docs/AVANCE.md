@@ -9,7 +9,7 @@ Para continuar: lee primero [`INSTRUCCIONES.md`](INSTRUCCIONES.md) y después es
 | 2 · Errores y reglas | Lista |
 | 3 · Configuración e interruptores | Lista |
 | 4 · App pública nueva | Lista |
-| 5 · App del Creador | En curso |
+| 5 · App del Creador | Lista |
 | 6 · Las piezas | Pendiente |
 | 7 · Web y QR | Pendiente |
 | 8 · Cierre | Pendiente |
@@ -67,3 +67,13 @@ Pruebas: 62 de la app y 55 comprobaciones del servidor.
 - Accesibilidad revisada por pruebas: letra al 200 % sin cortes, 48 dp, nombres para TalkBack y contraste AA en claro y oscuro.
 - Baños, cajeros, escaleras y entradas tienen un identificador fijo, que usarán los códigos QR.
 - Pruebas: 83 de la app. En 1.200 rutas de muestra solo cambió la frase de llegada.
+
+## Fase 5 · App del Creador
+
+- Módulo `:creador` con Hoy, Malls, Comercial, Pruebas y Ajustes. Usa las mismas pantallas del público en «Ver como», con una base de datos aparte.
+- `PuntaAPuntaTest` hace lo que pide la fase: corrige Metromall, exporta, corre `construir_datos.py` y abre el resultado con el descargador de la app pública. El mapa publicado es igual al que se veía en el Creador.
+- Servidor: funciones `admin_*`, cada una con su permiso. `servidor/prueba.sql` llama a todas como persona sin permiso, como revisor y como dueño: 148 comprobaciones.
+- La app pública no tiene llamadas de administración. La única que comparte es `revisar_factura`, con la que un comercio confirma las compras de su propio local.
+- El generador de códigos QR de Malls va en la fase 7, y el calendario de Comercial (destacados, campañas, avisos, empleos) en la fase 6, junto con esas piezas.
+- Pruebas: 135 en total, 52 de ellas del Creador.
+

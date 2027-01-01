@@ -23,3 +23,15 @@ Una línea por decisión. Lo que no está en el encargo y se resolvió con la op
 - **En un teléfono en inglés, las pantallas que no están traducidas salen en español.** Los nombres de pisos y pasillos no se traducen, porque así están en los letreros.
 - **Las versiones viejas con ejemplos encendidos se limpian solas** al abrir la app nueva.
 - **Una oferta que empieza hoy aparece al momento;** las vencidas se retiran cada minuto.
+- **Los textos del Creador van escritos en el código** y no en `strings.xml`: es una app interna y solo en español.
+- **El borrador de la configuración vive en el teléfono de quien lo edita.** Lo que se comparte entre dueños es Pruebas y Público.
+- **No se puede publicar lo que nadie pasó a Pruebas.** Antes de la primera vez, Pruebas trae todas las funciones encendidas solo para mirarlas; publicar eso encendería todo de golpe.
+- **La configuración que traía la app queda en el historial** con la primera publicación, para poder volver a ella.
+- **Con servidor, las posiciones verificadas se comparten al momento.** Nombres, horarios, locales nuevos y servicios del mapa salen con la exportación, porque cambian el archivo del mapa.
+- **Un revisor aprueba locales, pero no el suyo.** Un dueño sí puede.
+- **El Creador usa huella o el PIN del teléfono.** En modo local se puede seguir si el teléfono no tiene ninguno, porque nada sale de él; con servidor es obligatorio.
+- **Sin internet se conserva el último permiso que dio el servidor,** para no cortar un recorrido a la mitad. El servidor lo vuelve a comprobar en cada acción.
+- **Un texto de la app se busca por lo que dice,** no por su nombre, y no deja guardar si falta un dato que la app completa (`%1$s`).
+- **El recorrido ordena los locales** desde una entrada, por pasillo y piso a piso, para no subir y bajar escaleras.
+- **Los mapas se rehacen solos** cuando se sube `tools/fuentes/correcciones.json` a `master`.
+- **En la barra de cinco pestañas la letra crece hasta 125 %;** al doble, los nombres no caben. El resto de la pantalla crece completo.

@@ -2,6 +2,8 @@
 
 App Android para no perderse en los malls de Panamá: buscas un local y te lleva paso a paso, con escaleras y elevadores. Se usa sin cuenta. Además tiene reseñas, precios, promociones y un programa de puntos con facturas, que los dueños encienden cuando haya servidor.
 
+Son dos apps con el mismo núcleo: **RutaMall+**, para el público, y **RutaMall+ Creador**, solo para los dueños, donde se corrigen los mapas y se decide qué se enciende ([guía](docs/GUIA_CREADOR.md)).
+
 Malls incluidos: **Albrook Mall** (657 locales), **Multiplaza** (312), **Metromall** (216), **Altaplaza** (141) y **Soho Mall** (28).
 
 ## Compilar
@@ -9,7 +11,7 @@ Malls incluidos: **Albrook Mall** (657 locales), **Multiplaza** (312), **Metroma
 Necesitas JDK 17 o superior y el SDK de Android 36.
 
 ```bash
-./gradlew :app:assembleRelease -PfirmaDePrueba   # APK de prueba en app/build/outputs/apk/release/
+./gradlew assembleRelease -PfirmaDePrueba        # los dos APK, en app/ y creador/, carpeta build/outputs/apk/release/
 ./gradlew spotlessApply                          # da formato al código; revisarFormato lo comprueba
 ./gradlew testDebugUnitTest                      # pruebas de rutas, puntos, facturas, pantallas y servidor
 ```
@@ -40,6 +42,7 @@ Android no deja instalar una versión firmada con otra llave encima de la anteri
 |---|---|
 | `nucleo/` | Lo que comparten las apps: datos, mapas, rutas, puntos, servidor, cuentas, diseño y pantallas (Kotlin y Jetpack Compose) |
 | `app/` | La app del público: arranque, ícono y tarea semanal |
+| `creador/` | La app de los dueños: recorrido, editor de mapa, comercial, pruebas y configuración |
 | `data/v1/` | Mapas que la app descarga, y `locales_gps.csv` con la latitud y longitud de cada local |
 | `tools/` | Programas que arman los mapas y actualizan los directorios |
 | `servidor/` | Base de datos opcional para compartir reseñas, promociones y puntos ([guía](docs/SERVIDOR.md)) |
@@ -50,7 +53,7 @@ Hay dos tipos de cambio:
 
 | Cambio | Cómo llega al público |
 |---|---|
-| Textos, orden del inicio, funciones encendidas, reglas de puntos, precios de planes, anuncios, posiciones de locales | Al tocar **Publicar** en el Creador. No hay que instalar nada |
+| Textos, orden del inicio, funciones encendidas, reglas de puntos, precios de planes, posiciones de locales | Desde el Creador: con servidor, al tocar **Publicar**; sin servidor, al subir el archivo que exporta. No hay que instalar nada |
 | Pantallas o funciones nuevas de código | Con una versión nueva de la app. Llega apagada, se prueba en el Creador y luego se enciende |
 
 La app busca la configuración cada vez que se abre, en este orden:
@@ -83,7 +86,7 @@ Por mall: en Albrook 507 de 657 locales salen del plano oficial. En Metromall, 2
 
 El plano de Albrook está transcrito en `tools/plano_albrook.py` (número de cada local, baños y cajeros). Cuando el mall publique uno nuevo, se edita ese archivo y se corre `tools/construir_datos.py`.
 
-Cualquier usuario puede corregir un local desde su ficha, y también se puede fijar a mano en `tools/fuentes/`. Con el servidor activo, una corrección se comparte cuando tres personas coinciden.
+Cualquier usuario puede corregir un local desde su ficha, y los dueños las verifican caminando con el Creador: eso queda en `tools/fuentes/correcciones.json` y nada lo mueve después. Con el servidor activo, una corrección se comparte cuando tres personas coinciden.
 
 ## Créditos
 

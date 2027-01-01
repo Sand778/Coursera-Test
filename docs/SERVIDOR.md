@@ -1,6 +1,6 @@
 # Encender el servidor
 
-Sin servidor, RutaMall funciona completa en un solo teléfono: mapas, rutas, cuenta con correo, reseñas, precios y puntos se guardan ahí mismo. Con servidor, todo eso se **comparte** entre usuarios, y se activan Google y Facebook. Se usa [Supabase](https://supabase.com), que tiene plan gratuito.
+Sin servidor, el público usa la app como invitado: mapas, buscador, rutas, favoritos y «Mi auto». Con servidor se agregan las cuentas, las reseñas, los precios, las ofertas y los puntos, que se comparten entre teléfonos, y el equipo del Creador trabaja junto. Se usa [Supabase](https://supabase.com), que tiene plan gratuito.
 
 ## 1. Crear el proyecto
 
@@ -18,7 +18,7 @@ url=https://TU-PROYECTO.supabase.co
 anonKey=TU_CLAVE_PUBLICA
 ```
 
-Compila otra vez con `./gradlew :app:assembleRelease`. Para que GitHub también lo haga, guarda `SUPABASE_URL` y `SUPABASE_ANON_KEY` en **Settings > Secrets and variables > Actions > Variables**.
+Compila otra vez las dos apps con `./gradlew assembleRelease`. Para que GitHub también lo haga, guarda `SUPABASE_URL` y `SUPABASE_ANON_KEY` en **Settings > Secrets and variables > Actions > Variables**.
 
 ## 3. Google y Facebook
 
@@ -31,16 +31,31 @@ En **Authentication > Providers** activa cada uno y pega sus credenciales:
 
 La app no necesita más cambios: los dos botones empiezan a funcionar.
 
-## 4. Aprobar comercios aliados
+## 4. El primer dueño
 
-Cuando una tienda se registra desde **Cuenta > Soy un comercio**, entra como pendiente. Confirma por teléfono que es el dueño y apruébala en el editor SQL:
+La app del Creador usa la misma dirección y la misma clave pública, y muestra «Esta cuenta no tiene acceso» a quien no esté en la tabla `administrador`. Ninguna app puede escribir en esa tabla, así que el primer dueño se agrega a mano:
+
+1. Crea tu cuenta en RutaMall+ con tu correo y confírmala.
+2. En el editor SQL de Supabase, cambia `TU-CORREO` y ejecuta:
 
 ```sql
-select id, nombre, local_id, contacto from comercio where estado = 'PENDIENTE';
-update comercio set estado = 'APROBADO' where id = 'EL-ID';
+insert into administrador (usuario_id, rol)
+select id, 'DUENO' from auth.users where email = 'TU-CORREO';
 ```
 
-Desde ese momento puede publicar promociones y precios oficiales, validar códigos y revisar facturas de su local.
+3. Entra al Creador con ese correo y contraseña. Desde ahí, en **Ajustes → Dueños y revisores**, agregas a los demás.
+
+Si el editor responde `INSERT 0 0`, ese correo todavía no tiene cuenta.
+
+| Acción | Revisor | Dueño |
+|---|---|---|
+| Aprobar locales y facturas, fijar posiciones | Sí | Sí |
+| Publicar la configuración, ver cobros y planes, leer la bitácora | No | Sí |
+| Agregar o quitar personas | No | Sí, menos al último dueño |
+
+El permiso se comprueba dentro de cada función del servidor: esconder un botón no es la protección.
+
+Cuando una tienda se registra desde **Mi cuenta → Tengo un local**, entra como pendiente y aparece en **Hoy**. Confirma por teléfono que es el dueño antes de aprobarla.
 
 ## 5. Ajustes del programa de puntos
 
