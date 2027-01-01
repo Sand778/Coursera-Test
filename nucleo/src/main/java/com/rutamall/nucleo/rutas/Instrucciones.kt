@@ -159,7 +159,7 @@ internal class Instrucciones(
     private fun pasilloEn(a: Int, b: Int): String? {
         if (a >= b) return null
         val lineas = mall.pisos.firstOrNull { it.id == p[a].piso }?.lines ?: return null
-        val largo = HashMap<String, Double>()
+        val largo = LinkedHashMap<String, Double>()
         for (k in a until b) {
             val mx = (p[k].x + p[k + 1].x) / 2
             val my = (p[k].y + p[k + 1].y) / 2
