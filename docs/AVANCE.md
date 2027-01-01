@@ -5,8 +5,8 @@ Para continuar: lee primero [`INSTRUCCIONES.md`](INSTRUCCIONES.md) y después es
 | Fase | Estado |
 |---|---|
 | 0 · Punto de partida | Lista |
-| 1 · Ordenar sin cambiar el comportamiento | En curso |
-| 2 · Errores y reglas | Pendiente |
+| 1 · Ordenar sin cambiar el comportamiento | Lista |
+| 2 · Errores y reglas | En curso |
 | 3 · Configuración e interruptores | Pendiente |
 | 4 · App pública nueva | Pendiente |
 | 5 · App del Creador | Pendiente |
@@ -28,3 +28,12 @@ Medido sobre el commit `9333b02`, antes de tocar código:
 | Capturas | 37 pantallas guardadas para comparar en la fase 1 |
 
 Los errores E1 a E11 del encargo siguen presentes en este punto.
+
+## Fase 1 · Ordenar sin cambiar el comportamiento
+
+- Módulos `:nucleo` y `:app`. El APK copia los mapas de `data/v1/` al compilar.
+- Formato con Spotless y ktfmt; `./gradlew revisarFormato` lo exige en el CI.
+- Una pantalla por archivo, agrupadas por función en `nucleo/.../pantallas/`.
+- 48 pruebas en verde. De 37 capturas, 32 son idénticas y 5 cambian solo por la hora del día («abierto» o «cerrado», vencimiento del código) y por el QR, que es aleatorio.
+- Se corrigió una carrera en el cierre de las pruebas de pantallas, que las dejaba colgadas de vez en cuando.
+- Queda para la fase 4: un ViewModel por pantalla y bajar de 400 líneas `Local.kt` y `Ruta.kt`, porque esas pantallas se rehacen ahí.

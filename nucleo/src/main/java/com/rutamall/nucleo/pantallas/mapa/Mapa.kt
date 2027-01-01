@@ -1,4 +1,4 @@
-package com.rutamall.nucleo.ui.pantallas
+package com.rutamall.nucleo.pantallas.mapa
 
 import android.Manifest
 import androidx.activity.compose.BackHandler
@@ -19,7 +19,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -32,6 +31,12 @@ import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.datos.*
+import com.rutamall.nucleo.pantallas.comercio.*
+import com.rutamall.nucleo.pantallas.cuenta.*
+import com.rutamall.nucleo.pantallas.inicio.*
+import com.rutamall.nucleo.pantallas.local.*
+import com.rutamall.nucleo.pantallas.ofertas.*
+import com.rutamall.nucleo.pantallas.ruta.*
 import com.rutamall.nucleo.puntos.*
 import com.rutamall.nucleo.rutas.*
 import com.rutamall.nucleo.ui.*
@@ -39,63 +44,6 @@ import com.rutamall.nucleo.ui.comun.*
 import com.rutamall.nucleo.ui.mapa.*
 import com.rutamall.nucleo.ui.tema.*
 import kotlinx.coroutines.launch
-
-@Composable
-fun SelectorPiso(
-    m: Mall,
-    piso: Int,
-    modifier: Modifier = Modifier,
-    resaltar: Set<Int> = emptySet(),
-    alElegir: (Int) -> Unit,
-) =
-    Surface(
-        modifier,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 5.dp,
-    ) {
-        Column(Modifier.padding(4.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            m.pisos
-                .sortedByDescending { it.id }
-                .forEach { p ->
-                    val on = p.id == piso
-                    Box(
-                        Modifier.size(46.dp, 42.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (on) Tono.Sol else Color.Transparent)
-                            .clickable(role = Role.RadioButton) { alElegir(p.id) }
-                            .semantics {
-                                selected = on
-                                contentDescription = p.name
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            corto(p),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = if (on) Tono.Tinta else MaterialTheme.colorScheme.onSurface,
-                        )
-                        if (p.id in resaltar && !on)
-                            Box(
-                                Modifier.align(Alignment.TopEnd)
-                                    .padding(6.dp)
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(Tono.Coral)
-                            )
-                    }
-                }
-        }
-    }
-
-private fun corto(p: Piso) =
-    when {
-        p.name.startsWith("Planta Baja") -> "PB"
-        p.name.startsWith("Planta Alta") -> "PA"
-        p.name.startsWith("Sótano") -> "S"
-        p.name.startsWith("Nivel") -> "N${p.name.filter { it.isDigit() }}"
-        else -> "${p.id}"
-    }
 
 @Composable
 fun PantallaMapa(e: Estado, nav: NavHostController) {
@@ -375,196 +323,3 @@ private fun ChipMapa(t: String, i: ImageVector, on: Boolean, f: () -> Unit) =
             Text(t, style = MaterialTheme.typography.labelLarge)
         }
     }
-
-@Composable
-fun BotonMapa(i: ImageVector, d: String, modifier: Modifier = Modifier, f: () -> Unit) =
-    Surface(
-        f,
-        modifier.size(48.dp),
-        shape = RoundedCornerShape(15.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 5.dp,
-    ) {
-        Box(contentAlignment = Alignment.Center) { Icon(i, d, tint = MaterialTheme.colorScheme.onSurface) }
-    }
-
-@Composable
-private fun ListaServicios(e: Estado, a: MallAbierto, k: String, cerrar: () -> Unit, ir: (Int) -> Unit) {
-    val m = a.mall
-    val org = e.origen
-    val cost = remember(org, a) { org?.let { a.rutas.costos(it) } }
-    val l =
-        m.servicios
-            .withIndex()
-            .filter { it.value.kind == k }
-            .sortedBy { cost?.get(it.value.nodo) ?: it.value.piso.toDouble() }
-    Column(Modifier.padding(vertical = 10.dp)) {
-        Row(Modifier.padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                when (k) {
-                    "wc" -> "Baños"
-                    "atm" -> "Cajeros automáticos"
-                    "elevator" -> "Elevadores"
-                    "escalator" -> "Escaleras eléctricas"
-                    "exit" -> "Entradas y salidas"
-                    else -> "Servicios"
-                },
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            IconButton(cerrar) { Icon(Icons.Rounded.Close, "Cerrar") }
-        }
-        LazyColumn(Modifier.heightIn(max = 210.dp)) {
-            items(l) { (i, s) ->
-                Row(
-                    Modifier.fillMaxWidth().clickable { ir(i) }.padding(horizontal = 20.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Redondel(iconoServicio(k), colorServicio(k), 36.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(s.name, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            m.nombrePiso(s.piso) +
-                                (cost
-                                    ?.get(s.nodo)
-                                    ?.takeIf { it < 1e6 }
-                                    ?.let { " · a ${Rutas.redondea(it.toInt().coerceAtLeast(1))}" } ?: "") +
-                                if (s.conf == 1) " · por confirmar" else "",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Icon(Icons.Rounded.Directions, "Cómo llegar", tint = MaterialTheme.colorScheme.primary)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DialogoAuto(e: Estado, a: MallAbierto, piso: Int, yo: Yo?, cerrar: () -> Unit, ir: () -> Unit) {
-    val m = a.mall
-    val hay = e.lugarAuto()
-    val ent = m.servicios.filter { it.kind == "exit" }
-    var i by remember { mutableIntStateOf(0) }
-    var nota by remember { mutableStateOf(e.prefs.value.estacionado?.nota.orEmpty()) }
-    AlertDialog(
-        cerrar,
-        title = { Text("¿Dónde dejaste el auto?") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Elige la entrada más cercana a tu puesto.", style = MaterialTheme.typography.bodyMedium)
-                ent.forEachIndexed { k, s ->
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .selectable(i == k, role = Role.RadioButton) { i = k }
-                            .heightIn(min = 44.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(i == k, null)
-                        Spacer(Modifier.width(10.dp))
-                        Text(s.name, style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-                OutlinedTextField(
-                    nota,
-                    { nota = it.take(60) },
-                    Modifier.fillMaxWidth().padding(top = 6.dp),
-                    label = { Text("Nota (opcional)") },
-                    placeholder = { Text("Nivel 2, columna C14") },
-                    singleLine = true,
-                )
-            }
-        },
-        confirmButton = {
-            TextButton({
-                ent.getOrNull(i)?.let { e.estacionar(Punto(it.x, it.y), it.piso, nota) }
-                cerrar()
-            }) {
-                Text("Guardar")
-            }
-        },
-        dismissButton = {
-            if (hay != null)
-                Row {
-                    TextButton({
-                        e.olvidarAuto()
-                        cerrar()
-                    }) {
-                        Text("Olvidar")
-                    }
-                    TextButton({
-                        cerrar()
-                        ir()
-                    }) {
-                        Text("Llévame")
-                    }
-                }
-            else TextButton(cerrar) { Text("Cancelar") }
-        },
-    )
-}
-
-/** La persona toca el lugar real del local y su mapa se corrige. */
-@Composable
-fun PantallaCorregir(e: Estado, nav: NavHostController, id: String) {
-    val ab by e.abierto.collectAsStateWithLifecycle()
-    val a = ab ?: return
-    val l = a.mall.porId[id] ?: return
-    var piso by rememberSaveable { mutableIntStateOf(l.piso) }
-    var p by remember { mutableStateOf<Punto?>(null) }
-    val cam = remember {
-        Camara()
-    }
-        .apply {
-            margenArriba = with(LocalDensity.current) { 60.dp.toPx() }
-            margenAbajo = with(LocalDensity.current) { 60.dp.toPx() }
-        }
-    LaunchedEffect(cam.tam, piso) {
-        if (cam.tam != Size.Zero && !cam.lista) {
-            cam.encuadra(
-                listOf(Offset(l.x.toFloat() - 40, l.y.toFloat() - 40), Offset(l.x.toFloat() + 40, l.y.toFloat() + 40))
-            )
-        }
-    }
-    Column(Modifier.fillMaxSize()) {
-        Encabezado("Corregir ${l.name}", { nav.popBackStack() })
-        Box(Modifier.weight(1f)) {
-            Plano(
-                a.mall,
-                piso,
-                cam,
-                elegido = l.id,
-                marcas = listOfNotNull(p?.let { Marca(piso, it.x, it.y, "corregir") }),
-                alTocarPunto = { p = it },
-            ) {}
-            Surface(
-                Modifier.padding(12.dp).align(Alignment.TopCenter),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 5.dp,
-            ) {
-                Text(
-                    if (p == null) "Toca en el plano dónde está de verdad."
-                    else "¿Es aquí? Toca otra vez para moverlo.",
-                    Modifier.padding(14.dp),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
-            SelectorPiso(a.mall, piso, Modifier.align(Alignment.CenterEnd).padding(12.dp)) {
-                piso = it
-                p = null
-            }
-            p?.let { q ->
-                BotonSol(
-                    "Guardar posición",
-                    Icons.Rounded.Check,
-                    Modifier.align(Alignment.BottomCenter).padding(16.dp).navigationBarsPadding().fillMaxWidth(),
-                ) {
-                    e.corregir(l, piso, q) { nav.popBackStack() }
-                }
-            }
-        }
-    }
-}

@@ -137,10 +137,12 @@ class ServidorTest {
             val hoy = p.hoy()
             resp["/rest/v1/rpc/mi_estado"] =
                 200 to
-                    """{"movimientos":[{"id":"m1","puntos":25500,"fecha":"${hoy}T10:00:00","tipo":"COMPRA","detalle":"Tacos","ref":null}],""" +
+                    """{"movimientos":[{"id":"m1","puntos":25500,"fecha":"${hoy}T10:00:00","tipo":"COMPRA",""" +
+                        """"detalle":"Tacos","ref":null}],""" +
                         """"cupones":[{"id":"c1","porcentaje":35,"anio":${hoy.year - 1},""" +
                         """"vence":"${hoy.plusDays(3)}","usado":null,"donde":""}],""" +
-                        """"canjes":[{"id":"k1","codigo":"RM-ABCD-EFGH","tipo":"PUNTOS","valor":1000,"puntos":10000,""" +
+                        """"canjes":[{"id":"k1","codigo":"RM-ABCD-EFGH","tipo":"PUNTOS",""" +
+                        """"valor":1000,"puntos":10000,""" +
                         """"ref":null,"titulo":"${'$'}10.00 de descuento","local_id":null,""" +
                         """"creado":1,"vence":9999999999999,"estado":"ACTIVO","usado_en":""}],""" +
                         """"cierres":[{"anio":${hoy.year - 1},"sobrante":35000}],"facturas":[]}"""

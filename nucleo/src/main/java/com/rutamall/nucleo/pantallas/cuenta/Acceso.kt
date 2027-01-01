@@ -1,4 +1,4 @@
-package com.rutamall.nucleo.ui.pantallas
+package com.rutamall.nucleo.pantallas.cuenta
 
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.*
@@ -25,6 +25,12 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import com.rutamall.nucleo.datos.*
+import com.rutamall.nucleo.pantallas.comercio.*
+import com.rutamall.nucleo.pantallas.inicio.*
+import com.rutamall.nucleo.pantallas.local.*
+import com.rutamall.nucleo.pantallas.mapa.*
+import com.rutamall.nucleo.pantallas.ofertas.*
+import com.rutamall.nucleo.pantallas.ruta.*
 import com.rutamall.nucleo.puntos.*
 import com.rutamall.nucleo.rutas.*
 import com.rutamall.nucleo.ui.*

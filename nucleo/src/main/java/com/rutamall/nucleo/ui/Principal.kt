@@ -14,7 +14,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
-import com.rutamall.nucleo.ui.pantallas.*
+import com.rutamall.nucleo.pantallas.comercio.*
+import com.rutamall.nucleo.pantallas.cuenta.*
+import com.rutamall.nucleo.pantallas.inicio.*
+import com.rutamall.nucleo.pantallas.local.*
+import com.rutamall.nucleo.pantallas.mapa.*
+import com.rutamall.nucleo.pantallas.ofertas.*
+import com.rutamall.nucleo.pantallas.ruta.*
 import com.rutamall.nucleo.ui.tema.Tono
 
 private data class Pestana(
