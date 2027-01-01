@@ -128,6 +128,14 @@ class LectorFacturaTest : ConTextos() {
             .trimIndent()
 
     @Test
+    fun `lee el numero aunque la palabra factura este en otro renglon`() {
+        val n = { t: String -> LectorFactura.leer(t).numero }
+        assertEquals("0000012345", n("FACTURA ELECTRONICA\nNumerO: 0000012345\nFecha: 28/12/2026"))
+        assertEquals("000123", n("No. 000123\nTOTAL 5.00"))
+        assertNull(n("Numero de cliente 44512\nNota 2026\nNoviembre 12345"))
+    }
+
+    @Test
     fun `lee total fecha y numero sin confundir efectivo ni cambio`() {
         val d = LectorFactura.leer(fiscal)
         assertEquals(990L, d.totalCentavos)

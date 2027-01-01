@@ -47,6 +47,17 @@ object LectorFactura {
             "tasa",
         )
 
+    /** La cámara a veces parte el número en dos: por eso acepta un segundo grupo. */
+    private const val CIFRAS = """([0-9][0-9A-Z-]{2,24}(?: [0-9]{1,6}(?![0-9.,/:-]))?)"""
+    private val NUMERO =
+        Regex(
+            """(?:FACTURA|FACT|COMPROBANTE|DOC(?:UMENTO)?|TICKET|RECIBO)[^0-9\n]{0,14}$CIFRAS""",
+            RegexOption.IGNORE_CASE,
+        )
+
+    /** «Número: 0000012345», solo al inicio del renglón: así no se confunde con el del cliente o el de la caja. */
+    private val NUMERO_SOLO = Regex("""^(?:N[UÚ]MERO|NRO|NO|N[°º])[\s.:#°º]{1,4}$CIFRAS""", RegexOption.IGNORE_CASE)
+
     fun leer(texto: String, hoy: LocalDate = LocalDate.now(ZONA_PANAMA)): Datos {
         val lineas = texto.lines().map { it.trim() }.filter { it.isNotEmpty() }
         val todos = lineas.flatMap(::montos)
@@ -129,17 +140,7 @@ object LectorFactura {
         Regex("""\bFE[0-9A-Z-]{20,}\b""").find(l.joinToString("\n"))?.let {
             return it.value
         } // CUFE de factura electrónica
-        for (x in l) {
-            val m =
-                Regex(
-                        """(?:FACTURA|FACT|COMPROBANTE|DOC(?:UMENTO)?|TICKET|RECIBO)[^0-9\n]{0,14}""" +
-                            """([0-9][0-9A-Z-]{2,24}(?: [0-9]{1,6}(?![0-9.,/:-]))?)""",
-                        RegexOption.IGNORE_CASE,
-                    )
-                    .find(x)
-            if (m != null) return m.groupValues[1].replace(" ", "")
-        } // la cámara a veces parte el número en dos
-        return null
+        return l.firstNotNullOfOrNull { NUMERO.find(it) ?: NUMERO_SOLO.find(it) }?.groupValues?.get(1)?.replace(" ", "")
     }
 
     /** Huella para impedir registrar dos veces la misma factura. */
