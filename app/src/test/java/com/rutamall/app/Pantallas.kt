@@ -1,7 +1,11 @@
 package com.rutamall.app
 
 import android.app.Application
+import android.net.Uri
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -45,6 +49,7 @@ abstract class Pantallas(private val conTodo: Boolean = true) {
 
     /** Con todas las funciones encendidas, o tal como sale al público sin servidor. */
     protected val z: Piezas = piezas()
+    protected val enlace = mutableStateOf<Uri?>(null)
     protected lateinit var nav: NavHostController
 
     private fun piezas(): Piezas {
@@ -79,17 +84,23 @@ abstract class Pantallas(private val conTodo: Boolean = true) {
         r.setContent {
             TemaRutaMall(oscuro) {
                 nav = rememberNavController()
-                Principal(z, nav = nav)
+                Principal(z, enlace.value, nav) { enlace.value = null }
             }
         }
         if (mall != null) espera { z.malls.abierto.value?.mall?.id == mall }
         r.waitForIdle()
     }
 
+    /** Si no llega, deja la captura de lo que había en pantalla. */
     protected fun espera(f: () -> Boolean) =
-        r.waitUntil(15_000) {
-            ShadowLooper.idleMainLooper()
-            f()
+        try {
+            r.waitUntil(15_000) {
+                ShadowLooper.idleMainLooper()
+                f()
+            }
+        } catch (e: ComposeTimeoutException) {
+            foto("falla_${javaClass.simpleName}_${System.nanoTime() % 1000}")
+            throw e
         }
 
     protected fun ir(ruta: String) {

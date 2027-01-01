@@ -1,22 +1,36 @@
 package com.rutamall.nucleo.pantallas.ofertas
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.R
+import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Promo
 import com.rutamall.nucleo.datos.ZONA_PANAMA
-import com.rutamall.nucleo.pantallas.local.abrir
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Modelo
 import com.rutamall.nucleo.ui.comun.BotonBorde
@@ -45,7 +59,10 @@ fun PantallaOfertas(z: Piezas, nav: NavHostController) {
     val todas by m.ofertas.collectAsStateWithLifecycle()
     val man by z.mapas.manifiesto.collectAsStateWithLifecycle()
     val mall = ab?.mall ?: return
-    val l = todas?.filter { it.mallId == mall.id && it.localId in mall.porId } ?: return
+    val funciones by m.funciones.collectAsStateWithLifecycle()
+    val vitrina by z.vitrina.collectAsStateWithLifecycle()
+    val conPromos = Funcion.PROMOS in funciones
+    val l = todas?.filter { conPromos && it.mallId == mall.id && it.localId in mall.porId } ?: return
     Column(Modifier.fillMaxSize()) {
         Encabezado(txt(R.string.ofertas_ofertas_en, mall.short))
         LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -53,7 +70,17 @@ fun PantallaOfertas(z: Piezas, nav: NavHostController) {
                 val s = mall.porId.getValue(p.localId)
                 TarjetaPromo(p, s, s.donde(mall), Modifier.fillMaxWidth()) { nav.navigate("local/${s.id}") }
             }
-            if (l.isEmpty()) {
+            if (vitrina.beneficios.isNotEmpty()) {
+                item {
+                    Text(
+                        txt(R.string.ofertas_beneficios),
+                        Modifier.padding(top = 10.dp).semantics { heading() },
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                }
+                items(vitrina.beneficios, key = { it.id }) { TarjetaBeneficio(it, mall) }
+            }
+            if (l.isEmpty() && vitrina.beneficios.isEmpty()) {
                 val otros = man.malls.filter { o -> o.id != mall.id && todas.orEmpty().any { it.mallId == o.id } }
                 item {
                     Text(

@@ -41,7 +41,6 @@ import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.pantallas.comercio.activo
-import com.rutamall.nucleo.pantallas.local.abrir
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Modelo
 import com.rutamall.nucleo.ui.Motivo

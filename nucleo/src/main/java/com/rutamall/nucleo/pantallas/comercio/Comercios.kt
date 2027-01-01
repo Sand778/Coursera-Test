@@ -20,7 +20,6 @@ import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Comercio
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.pantallas.cuenta.ElegirLocal
-import com.rutamall.nucleo.pantallas.local.abrir
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Encabezado

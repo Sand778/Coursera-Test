@@ -8,6 +8,15 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,19 +24,35 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Accessible
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.*
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -35,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.R
+import com.rutamall.nucleo.datos.lugar
 import com.rutamall.nucleo.pantallas.ofertas.TarjetaPromo
 import com.rutamall.nucleo.rutas.Giro
 import com.rutamall.nucleo.rutas.Ruta
@@ -42,6 +68,10 @@ import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Dato
+import com.rutamall.nucleo.ui.comun.Ejemplo
+import com.rutamall.nucleo.ui.comun.EtiquetaAnuncio
+import com.rutamall.nucleo.ui.comun.VioAnuncio
+import com.rutamall.nucleo.ui.comun.alTocarAnuncio
 import com.rutamall.nucleo.ui.tema.Tono
 import kotlin.math.ceil
 import kotlin.math.max
@@ -95,6 +125,7 @@ internal fun PanelRuta(
                 }
             }
             Aproximada(e)
+            DeCamino(z, m, nav)
             TextButton({ abierto = !abierto }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("mas-ruta")) {
                 Text(if (abierto) txt(R.string.ruta_ocultar_pasos) else txt(R.string.ruta_ver_todos_los_pasos))
                 Icon(if (abierto) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess, null)
@@ -106,6 +137,41 @@ internal fun PanelRuta(
                     TodosLosPasos(m, e)
                 }
             }
+        }
+    }
+}
+
+/** Una parada pagada que casi no desvía. Se puede ocultar y no cambia la ruta. */
+@Composable
+private fun DeCamino(z: Piezas, m: RutaModelo, nav: NavHostController) {
+    val parada by m.parada.collectAsStateWithLifecycle()
+    val p = parada ?: return
+    VioAnuncio(z, p.espacio)
+    val tocar = alTocarAnuncio(z, p.espacio, nav)
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(role = Role.Button) { tocar?.invoke() }
+            .padding(start = 14.dp)
+            .testTag("parada"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                EtiquetaAnuncio()
+                if (p.espacio.demo) Ejemplo()
+            }
+            Text(p.lugar.nombre, style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (p.desvioMetros == 0) txt(R.string.ruta_de_camino_sin_desvio)
+                else txt(R.string.ruta_de_camino, p.desvioMetros),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton({ m.ocultar(p) }, Modifier.testTag("ocultar-parada")) {
+            Icon(Icons.Rounded.Close, txt(R.string.ruta_ocultar_parada))
         }
     }
 }

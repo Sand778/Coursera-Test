@@ -1,9 +1,14 @@
 package com.rutamall.nucleo.ui.tema
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -20,6 +25,7 @@ object Tono {
     val Coral = Color(0xFFFF5A4E)
     val CoralOscuro = Color(0xFFD93A2F)
     val Sol = Color(0xFFFFC531)
+    val SolOscuro = Color(0xFFB87A00)
     val Turquesa = Color(0xFF19C5B4)
     val TurquesaOscuro = Color(0xFF00786D)
     val Cobalto = Color(0xFF2546E0)

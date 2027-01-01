@@ -1,6 +1,21 @@
 package com.rutamall.nucleo.pantallas.cuenta
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -14,11 +29,23 @@ import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material.icons.rounded.Store
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -27,10 +54,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.R
+import com.rutamall.nucleo.avisos.Avisos
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Canje
 import com.rutamall.nucleo.datos.Usuario
-import com.rutamall.nucleo.pantallas.local.abrir
 import com.rutamall.nucleo.puntos.miles
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Motivo
@@ -41,13 +68,18 @@ import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.FilaLocal
 import com.rutamall.nucleo.ui.comun.FilaMenu
 import com.rutamall.nucleo.ui.comun.Formulario
+import com.rutamall.nucleo.ui.comun.Interruptor
 import com.rutamall.nucleo.ui.comun.Seccion
 import com.rutamall.nucleo.ui.comun.Vacio
 import com.rutamall.nucleo.ui.comun.colorHex
 import com.rutamall.nucleo.ui.conCuenta
 import com.rutamall.nucleo.ui.modelo
 import com.rutamall.nucleo.ui.tema.Tono
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
 
 @Composable
 fun PantallaCuenta(z: Piezas, nav: NavHostController) {
@@ -221,6 +253,30 @@ internal fun FilaCodigo(c: Canje, abrir: () -> Unit) =
         }
     }
 
+/** El permiso se pide solo cuando la persona enciende los avisos. */
+@Composable
+private fun Avisarme(z: Piezas) {
+    val m = modelo { CuentaModelo(z) }
+    val ctx = LocalContext.current
+    val p by z.ajustes.valor.collectAsStateWithLifecycle()
+    val l = z.config.actual.limites
+    val pedir =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            if (Avisos.permitido(ctx)) m.avisos(true) else z.puente.avisa(txt(R.string.cuenta_avisos_sin_permiso))
+        }
+    Interruptor(
+        txt(R.string.cuenta_avisarme),
+        txt(R.string.cuenta_avisarme_detalle, l.avisosPersonaSemana, hora(l.avisosHoraDesde), hora(l.avisosHoraHasta)),
+        p.avisos && Avisos.permitido(ctx),
+    ) { si ->
+        if (!si || Avisos.permitido(ctx)) m.avisos(si)
+        else if (Build.VERSION.SDK_INT >= 33) pedir.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else z.puente.avisa(txt(R.string.cuenta_avisos_sin_permiso))
+    }
+}
+
+private fun hora(h: Int) = LocalTime.of(h % 24, 0).format(DateTimeFormatter.ofPattern("h a", Locale("es")))
+
 @Composable
 fun PantallaFavoritos(z: Piezas, nav: NavHostController) {
     val lista by remember { z.favoritos.lista }.collectAsStateWithLifecycle(null)
@@ -232,6 +288,7 @@ fun PantallaFavoritos(z: Piezas, nav: NavHostController) {
     Column(Modifier.fillMaxSize()) {
         Encabezado(txt(R.string.cuenta_favoritos), { nav.popBackStack() })
         LazyColumn(contentPadding = PaddingValues(vertical = 12.dp)) {
+            if (todos.isNotEmpty() && z.tiene(Funcion.AVISOS_FAVORITOS)) item { Avisarme(z) }
             items(aqui, key = { it.id }) { FilaLocal(it, mall, alTocar = { nav.navigate("local/${it.id}") }) }
             if (todos.isEmpty())
                 item {

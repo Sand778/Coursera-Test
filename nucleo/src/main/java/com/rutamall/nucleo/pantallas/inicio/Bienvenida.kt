@@ -22,7 +22,6 @@ import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.ResumenMall
 import com.rutamall.nucleo.datos.apertura
-import com.rutamall.nucleo.pantallas.local.abrir
 import com.rutamall.nucleo.rutas.Gps
 import com.rutamall.nucleo.rutas.PERMISOS_GPS
 import com.rutamall.nucleo.textos.txt

@@ -4,6 +4,18 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -17,8 +29,17 @@ import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,6 +69,7 @@ import com.rutamall.nucleo.ui.comun.Cabecera
 import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.Insignia
 import com.rutamall.nucleo.ui.comun.Vacio
+import com.rutamall.nucleo.ui.comun.abrir
 import com.rutamall.nucleo.ui.comun.donde
 import com.rutamall.nucleo.ui.comun.fuerte
 import com.rutamall.nucleo.ui.comun.icono
@@ -101,6 +123,7 @@ private fun Ficha(z: Piezas, m: LocalModelo, l: Local, mall: Mall, nav: NavHostC
     val comentarios by m.comentarios.collectAsStateWithLifecycle()
     val precios by m.precios.collectAsStateWithLifecycle()
     val yo by m.yo.collectAsStateWithLifecycle()
+    val vitrina by m.vitrina.collectAsStateWithLifecycle()
     var hoja by rememberSaveable { mutableStateOf(Hoja.INFORMACION) }
     val hojas = buildList {
         add(Hoja.INFORMACION)
@@ -123,7 +146,7 @@ private fun Ficha(z: Piezas, m: LocalModelo, l: Local, mall: Mall, nav: NavHostC
                 ) {
                     nav.navigate("ruta/${l.id}")
                 }
-                if (Funcion.PUNTOS in funciones)
+                if (Funcion.PUNTOS in funciones || vitrina.campanas.any { it.participa(l.id) })
                     BotonBorde(
                         txt(R.string.local_registrar_compra),
                         Icons.Rounded.PhotoCamera,
@@ -144,11 +167,15 @@ private fun Ficha(z: Piezas, m: LocalModelo, l: Local, mall: Mall, nav: NavHostC
                 Pestanas(hojas, visible) { hoja = it }
             }
         when (visible) {
-            Hoja.INFORMACION -> item { Informacion(z, l, mall, nav) }
+            Hoja.INFORMACION -> item { Informacion(z, m, l, mall, nav) }
             Hoja.PRECIOS -> precios(z, m, mall.id, precios, yo, nav)
             Hoja.OPINIONES -> opiniones(z, m, l, mall, resenas, comentarios, yo, nav)
         }
     }
+    if (m.reporte != null)
+        DialogoReportar({ m.reporte = null }) { motivo ->
+            nav.conCuenta(z, Motivo.OPINAR) { m.reportar(mall.id, motivo) }
+        }
 }
 
 @Composable
@@ -167,6 +194,7 @@ private fun Pestanas(hojas: List<Hoja>, visible: Hoja, elegir: (Hoja) -> Unit) {
 
 @Composable
 private fun CabeceraLocal(z: Piezas, m: LocalModelo, l: Local, mall: Mall, nav: NavHostController) {
+    val vitrina by m.vitrina.collectAsStateWithLifecycle()
     val fav by m.favorito.collectAsStateWithLifecycle()
     val c = l.categoria
     Cabecera(c.fuerte, listOf(Color.White), .28f) {
@@ -194,13 +222,15 @@ private fun CabeceraLocal(z: Piezas, m: LocalModelo, l: Local, mall: Mall, nav: 
             Text(l.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall)
             Text(l.donde(mall), style = MaterialTheme.typography.bodyLarge)
             if (l.conf == 1) Text(txt(R.string.local_ubicacion_aproximada), style = MaterialTheme.typography.bodyMedium)
-            apertura(l.hours ?: mall.hours, ZonedDateTime.now(z.reloj))?.let {
-                Insignia(
-                    it.texto,
-                    if (it.abierto) Tono.Tinta else Color.White,
-                    Modifier.padding(top = 4.dp),
-                    if (it.abierto) Color.White else Tono.Tinta,
-                )
+            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                apertura(l.hours ?: mall.hours, ZonedDateTime.now(z.reloj))?.let {
+                    Insignia(
+                        it.texto,
+                        if (it.abierto) Tono.Tinta else Color.White,
+                        frente = if (it.abierto) Color.White else Tono.Tinta,
+                    )
+                }
+                if (l.id in vitrina.nuevos) Insignia(txt(R.string.comun_nuevo), Tono.Turquesa, frente = Tono.Tinta)
             }
         }
     }

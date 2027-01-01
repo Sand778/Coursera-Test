@@ -1,6 +1,15 @@
 package com.rutamall.nucleo.pantallas.local
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -11,8 +20,20 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,6 +42,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.R
@@ -76,7 +98,7 @@ internal fun LazyListScope.opiniones(
         }
     }
     items(resenas, key = { it.id }) { r ->
-        FilaResena(r, r.usuarioId == yo) { m.hacer { z.opiniones.borrar(r) } }
+        FilaResena(r, r.usuarioId == yo, { m.reporta("RESENA", r.id) }) { m.hacer { z.opiniones.borrar(r) } }
     }
     item { Seccion(txt(R.string.local_preguntas)) }
     item {
@@ -84,13 +106,14 @@ internal fun LazyListScope.opiniones(
     }
     items(comentarios.filter { it.respuestaA == null }, key = { it.id }) { k ->
         Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-            FilaComentario(k, yo, { m.respondeA = k }) { m.hacer { z.opiniones.borrar(k) } }
+            val reportar = { c: Comentario -> m.reporta("COMENTARIO", c.id) }
+            FilaComentario(k, yo, { m.respondeA = k }, reportar) { m.hacer { z.opiniones.borrar(k) } }
             comentarios
                 .filter { it.respuestaA == k.id }
                 .sortedBy { it.fecha }
                 .forEach { r ->
                     Box(Modifier.padding(start = 42.dp, top = 8.dp)) {
-                        FilaComentario(r, yo, null) { m.hacer { z.opiniones.borrar(r) } }
+                        FilaComentario(r, yo, null, reportar) { m.hacer { z.opiniones.borrar(r) } }
                     }
                 }
         }
@@ -125,7 +148,7 @@ private fun ResumenResenas(l: List<Resena>) {
 }
 
 @Composable
-private fun FilaResena(r: Resena, mia: Boolean, borrar: () -> Unit) =
+private fun FilaResena(r: Resena, mia: Boolean, reportar: () -> Unit, borrar: () -> Unit) =
     Row(Modifier.padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Avatar(r.nombre)
         Column(Modifier.weight(1f)) {
@@ -154,11 +177,20 @@ private fun FilaResena(r: Resena, mia: Boolean, borrar: () -> Unit) =
             IconButton(borrar) {
                 Icon(Icons.Rounded.DeleteOutline, txt(R.string.local_borrar_mi_resena), Modifier.size(20.dp))
             }
+        else if (!r.demo) BotonReportar(reportar)
     }
 
 @Composable
 private fun Preguntar(m: LocalModelo, enviar: () -> Unit) =
     Column(Modifier.padding(horizontal = 20.dp)) {
+        val suyo by m.suyo.collectAsStateWithLifecycle()
+        suyo?.let {
+            Text(
+                txt(R.string.local_respondes_como, it.nombre),
+                Modifier.padding(bottom = 4.dp),
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
         m.respondeA?.let {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

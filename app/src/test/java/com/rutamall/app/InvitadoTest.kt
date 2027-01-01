@@ -11,7 +11,20 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.core.net.toUri
+import com.rutamall.nucleo.datos.Campana
+import com.rutamall.nucleo.datos.Categoria
+import com.rutamall.nucleo.datos.Espacio
+import com.rutamall.nucleo.datos.FichaLocal
+import com.rutamall.nucleo.datos.Publica
+import com.rutamall.nucleo.datos.Publicacion
+import com.rutamall.nucleo.datos.Revision
+import com.rutamall.nucleo.datos.TipoEspacio
+import com.rutamall.nucleo.datos.TipoPublicacion
+import com.rutamall.nucleo.datos.ZONA_PANAMA
 import com.rutamall.nucleo.rutas.Lugar
+import com.rutamall.nucleo.ui.comun.donde
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -106,5 +119,62 @@ class InvitadoTest : Pantallas(conTodo = false) {
         espera { hay("Siguiente") }
         foto("05_ruta_oscuro")
         assertEquals("altaplaza", z.malls.abierto.value!!.mall.id)
+    }
+
+    /** Aunque ya haya contenido guardado en el teléfono, lo apagado no asoma. */
+    @Test
+    fun `lo apagado no aparece aunque haya contenido`() {
+        val hoy = LocalDate.now(ZONA_PANAMA).toString()
+        abre("metromall")
+        val l = local("Tacontento")
+        runBlocking {
+            for (t in TipoEspacio.entries) {
+                val clave = if (t == TipoEspacio.PATROCINIO || t == TipoEspacio.CATEGORIA) "COMIDA" else l.id
+                val e = Espacio(t.name, "metromall", t, clave, l.id, "Pieza apagada", desde = hoy, hasta = hoy)
+                db.p().guarda(e.copy(estado = Publica.PUBLICADO))
+            }
+            for (t in TipoPublicacion.entries) {
+                val x = Publicacion(t.name, "metromall", t, l.id, "Pieza apagada", desde = hoy, hasta = hoy)
+                db.p().guarda(x.copy(estado = Publica.PUBLICADO))
+            }
+            db.p().guarda(FichaLocal(l.id, "metromall", "Pieza apagada", estado = Revision.APROBADA, fecha = 1))
+            val k =
+                Campana("k", "metromall", "Pieza apagada", desde = hoy, hasta = hoy, centavosBoleto = 1, permiso = "x")
+            db.p().guarda(k.copy(estado = Publica.PUBLICADO))
+        }
+        val nada = { donde: String ->
+            r.waitForIdle()
+            for (t in listOf("Pieza apagada", "Anuncio", "Nuevo", "Permitir", "Presentado", "Más en")) assertFalse(
+                "$donde: $t",
+                hay(t),
+            )
+        }
+        nada("inicio")
+        r.runOnUiThread { z.puente.categoria = Categoria.COMIDA }
+        ir("buscar")
+        nada("buscar")
+        ir("local/${l.id}")
+        espera { hay("Cómo llegar") }
+        nada("ficha")
+        ir("ajustes")
+        assertFalse(hay("Privacidad"))
+        ir("favoritos")
+        assertFalse(hay("Avisarme"))
+    }
+
+    @Test
+    fun `un enlace que no existe no rompe la app`() {
+        abre("metromall")
+        fun abreEnlace(x: String) {
+            r.runOnUiThread { enlace.value = x.toUri() }
+            espera { enlace.value == null }
+        }
+        for (x in listOf("local/no-existe?m=metromall", "local/a%2Fb?m=ninguno", "local", "otra-cosa")) abreEnlace(
+            "rutamall://$x"
+        )
+        assertEquals("inicio", nav.currentDestination?.route)
+        val cine = runBlocking { z.mapas.mall("altaplaza") }.locales.first { it.name.contains("Cin") }
+        abreEnlace("rutamall://local/${cine.id}?m=altaplaza")
+        espera { hay(cine.name) && hay("Cómo llegar") }
     }
 }

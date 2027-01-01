@@ -1,17 +1,42 @@
 package com.rutamall.nucleo.pantallas.cuenta
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -20,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.R
+import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Tema
 import com.rutamall.nucleo.pantallas.comercio.activo
 import com.rutamall.nucleo.puntos.miles
@@ -35,12 +61,14 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.Locale
 import kotlin.math.min
+import kotlinx.coroutines.launch
 
 @Composable
 fun PantallaAjustes(z: Piezas, nav: NavHostController) {
     val m = modelo { CuentaModelo(z) }
     val p by z.ajustes.valor.collectAsStateWithLifecycle()
     val u by m.usuario.collectAsStateWithLifecycle()
+    val funciones by m.funciones.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         Encabezado(txt(R.string.cuenta_ajustes), { nav.popBackStack() })
         LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
@@ -77,6 +105,17 @@ fun PantallaAjustes(z: Piezas, nav: NavHostController) {
             }
             item { Seccion(txt(R.string.cuenta_mapas)) }
             item { MapasAlDia(z, m) }
+            if (Funcion.MEDICION in funciones) {
+                item { Seccion(txt(R.string.cuenta_privacidad)) }
+                item {
+                    Interruptor(
+                        txt(R.string.cuenta_contar_uso),
+                        txt(R.string.cuenta_contar_uso_detalle),
+                        p.medir == true,
+                        z.medicion::acepta,
+                    )
+                }
+            }
             if (u != null) {
                 item { Seccion(txt(R.string.cuenta_tu_cuenta)) }
                 item { Sesion(z, m) { nav.popBackStack() } }
@@ -153,6 +192,7 @@ private fun Sesion(z: Piezas, m: CuentaModelo, alSalir: () -> Unit) {
             Spacer(Modifier.width(10.dp))
             Text(txt(R.string.cuenta_cerrar_sesion))
         }
+        DescargarDatos(m)
         TextButton({ borra = true }, Modifier.heightIn(min = 48.dp), colors = rojo) {
             Icon(Icons.Rounded.DeleteForever, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
@@ -177,6 +217,20 @@ private fun Sesion(z: Piezas, m: CuentaModelo, alSalir: () -> Unit) {
             },
             dismissButton = { TextButton({ borra = false }) { Text(txt(R.string.cuenta_conservar)) } },
         )
+}
+
+@Composable
+private fun DescargarDatos(m: CuentaModelo) {
+    val ctx = LocalContext.current
+    val guardar =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            if (uri != null) m.guardarMisDatos(ctx, uri)
+        }
+    TextButton({ guardar.launch("mis-datos-rutamall.json") }, Modifier.heightIn(min = 48.dp).testTag("mis-datos")) {
+        Icon(Icons.Rounded.Download, null, Modifier.size(20.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(txt(R.string.cuenta_descargar_mis_datos))
+    }
 }
 
 fun fechaLarga(s: String): String =

@@ -1,13 +1,42 @@
 package com.rutamall.app
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import com.rutamall.nucleo.datos.*
+import com.rutamall.nucleo.datos.Comercio
+import com.rutamall.nucleo.datos.Cupon
+import com.rutamall.nucleo.datos.Revision
+import com.rutamall.nucleo.datos.Suscripcion
+import com.rutamall.nucleo.datos.ZONA_PANAMA
+import com.rutamall.nucleo.datos.lugar
+import com.rutamall.nucleo.datos.porSeccion
 import com.rutamall.nucleo.rutas.Lugar
 import com.rutamall.nucleo.ui.PedidoMapa
+import com.rutamall.nucleo.ui.comun.abrir
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AccesoTest : Pantallas() {
@@ -306,28 +335,127 @@ class ComercioTest : Pantallas() {
     private val lista
         get() = r.onAllNodes(hasScrollToNodeAction())[0]
 
+    private fun administra(mall: String, nombre: String) {
+        abre(mall)
+        val l = local(nombre)
+        runBlocking { db.q().guarda(Comercio("k", "u", l.id, mall, l.name, "6000-0000", "PRUEBA", 0)) }
+    }
+
+    private fun escribe(campo: String, t: String) = r.onNodeWithTag(campo).performTextReplacement(t)
+
+    private fun toca(descripcion: String) = r.onNodeWithContentDescription(descripcion).performClick()
+
     @Test
-    fun `publica una oferta y valida un codigo`() {
-        abre("metromall")
-        val l = local("Tacontento")
+    fun `valida un codigo antes que nada`() {
+        administra("metromall", "Tacontento")
         puntos(5000)
         ir("comercio")
         foto("25_tengo_un_local")
-        runBlocking { db.q().guarda(Comercio("k", "u", l.id, "metromall", l.name, "6000-0000", "PRUEBA", 0)) }
         ir("comercio/k")
         espera { hay("Validar código") }
-        r.onAllNodesWithText("Crear")[0].performClick()
-        r.onNodeWithTag("promo-valor").performTextInput("15")
-        r.onNodeWithTag("promo-titulo").performTextInput("15 % en tacos")
-        foto("25b_oferta_nueva")
-        lista.performScrollToNode(hasTestTag("promo-publicar"))
-        r.onNodeWithTag("promo-publicar").performClick()
-        espera { hay("Hasta el") }
-        lista.performScrollToNode(hasTestTag("campo-codigo"))
         val k = runBlocking { z.programa.canjearPuntos("u", 5000) }
-        r.onNodeWithTag("campo-codigo").performTextInput(k.codigo)
+        escribe("campo-codigo", k.codigo)
         r.onNodeWithTag("validar").performClick()
         espera { hay("Descuenta $5.00") }
-        foto("25c_comercio")
+        foto("25b_comercio")
+    }
+
+    @Test
+    fun `publica edita y duplica una oferta`() {
+        administra("metromall", "Tacontento")
+        // sin plan pagado solo cabe una oferta nueva al mes
+        val plan = z.config.actual.planes.first { it.promosMes == null }.id
+        ir("comercio/k/OFERTAS")
+        fun nueva() {
+            espera { r.onAllNodesWithTag("crear-oferta").fetchSemanticsNodes().isNotEmpty() }
+            r.onNodeWithTag("crear-oferta").performClick()
+        }
+        fun crea(valor: String, titulo: String) {
+            nueva()
+            escribe("promo-valor", valor)
+            escribe("promo-titulo", titulo)
+            lista.performScrollToNode(hasTestTag("promo-publicar"))
+            r.onNodeWithTag("promo-publicar").performClick()
+        }
+        nueva()
+        escribe("promo-valor", "15")
+        escribe("promo-titulo", "15 % en tacos")
+        lista.performScrollToNode(hasTestTag("vista-previa"))
+        foto("25c_oferta_nueva")
+        lista.performScrollToNode(hasTestTag("promo-publicar"))
+        r.onNodeWithTag("promo-publicar").performClick()
+        espera { hay("Hasta el") && !hay("Oferta publicada") }
+        r.onNodeWithText("Editar").performClick()
+        escribe("promo-titulo", "15 % en todo")
+        lista.performScrollToNode(hasTestTag("promo-publicar"))
+        r.onNodeWithTag("promo-publicar").performClick()
+        espera { hay("Cambios guardados") }
+        espera { !hay("Cambios guardados") && hay("15 % en todo") && !hay("15 % en tacos") }
+        crea("20", "Otra")
+        espera { hay("Tu plan permite 1 oferta") }
+        espera { !hay("Tu plan permite 1 oferta") }
+        r.onNodeWithText("Cancelar").performClick()
+        val l = local("Tacontento")
+        runBlocking { db.q().guarda(Suscripcion(l.id, "metromall", plan, "2020-01-01", "2099-12-31")) }
+        r.onNodeWithText("Duplicar").performClick()
+        escribe("promo-titulo", "15 % de nuevo")
+        lista.performScrollToNode(hasTestTag("promo-publicar"))
+        r.onNodeWithTag("promo-publicar").performClick()
+        espera { runBlocking { db.q().promosDe(l.id).first() }.size == 2 }
+        espera { hay("Oferta publicada") }
+        espera { !hay("Oferta publicada") }
+        foto("25d_ofertas")
+    }
+
+    @Test
+    fun `arma la lista de precios por secciones`() {
+        administra("metromall", "Tacontento")
+        ir("comercio/k/PRECIOS")
+        fun agrega(p: String, c: String, s: String) {
+            espera { r.onAllNodesWithTag("agregar-producto").fetchSemanticsNodes().isNotEmpty() }
+            r.onNodeWithTag("agregar-producto").performClick()
+            escribe("precio-producto", p)
+            escribe("precio-valor", c)
+            escribe("precio-seccion", s)
+            r.onNodeWithText("Guardar").performClick()
+            espera { hay(p) }
+        }
+        agrega("Tacos al pastor", "8.50", "Platos")
+        agrega("Agua", "1.25", "Bebidas")
+        agrega("Quesadilla", "7", "Platos")
+        val id = local("Tacontento").id
+        fun orden() = runBlocking { db.q().precios(id).first() }.porSeccion().map { it.producto }
+        espera { orden() == listOf("Tacos al pastor", "Quesadilla", "Agua") }
+        foto("25e_lista_de_precios")
+        toca("Subir Quesadilla")
+        espera { orden() == listOf("Quesadilla", "Tacos al pastor", "Agua") }
+        toca("Subir Bebidas")
+        espera { orden() == listOf("Agua", "Quesadilla", "Tacos al pastor") }
+        ir("local/$id")
+        r.onNodeWithText("Precios").performClick()
+        espera { hay("Bebidas") && hay("Platos") }
+        foto("25f_precios_en_la_ficha")
+    }
+
+    @Test
+    fun `ficha reporte y plan`() {
+        administra("metromall", "Tacontento")
+        val l = local("Tacontento")
+        ir("comercio/k/FICHA")
+        espera { hay("Cuenta qué ofreces") }
+        escribe("ficha-descripcion", "Tacos hechos al momento.")
+        escribe("ficha-whatsapp", "6123-4567")
+        escribe("ficha-instagram", "@tacontento.pa")
+        r.onNodeWithTag("ficha-enviar").performScrollTo().performClick()
+        espera { hay("En revisión") }
+        foto("25g_ficha")
+        val f = runBlocking { db.p().ficha(l.id, Revision.REVISION) }!!
+        assertEquals("50761234567" to "tacontento.pa", f.whatsapp to f.instagram)
+        ir("comercio/k/REPORTE")
+        espera { hay("Menos de 10") }
+        foto("25h_reporte")
+        ir("comercio/k/PLAN")
+        espera { hay("1 oferta al mes") }
+        foto("25i_plan")
     }
 }

@@ -12,6 +12,17 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -23,7 +34,20 @@ import androidx.compose.material.icons.rounded.LocationSearching
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.ZoomOutMap
 import androidx.compose.material3.*
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -47,8 +71,10 @@ import com.rutamall.nucleo.datos.Categoria
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.MallAbierto
+import com.rutamall.nucleo.datos.Publicacion
 import com.rutamall.nucleo.datos.Punto
 import com.rutamall.nucleo.datos.nombre
+import com.rutamall.nucleo.pantallas.mall.DatosPublicacion
 import com.rutamall.nucleo.pantallas.ruta.icono
 import com.rutamall.nucleo.rutas.Gps
 import com.rutamall.nucleo.rutas.PERMISOS_GPS
@@ -57,6 +83,7 @@ import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.CajaBuscar
 import com.rutamall.nucleo.ui.comun.FilaLocal
+import com.rutamall.nucleo.ui.comun.Insignia
 import com.rutamall.nucleo.ui.comun.icono
 import com.rutamall.nucleo.ui.comun.iconoServicio
 import com.rutamall.nucleo.ui.comun.resumen
@@ -72,6 +99,7 @@ import com.rutamall.nucleo.ui.ofertas
 import com.rutamall.nucleo.ui.resumenes
 import com.rutamall.nucleo.ui.tema.LocalColoresMapa
 import com.rutamall.nucleo.ui.tema.Tono
+import com.rutamall.nucleo.vitrina.Vitrina
 import kotlin.math.max
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -99,6 +127,7 @@ private fun Mapa(z: Piezas, m: MapaModelo, a: MallAbierto, nav: NavHostControlle
     val piso = m.piso(mall)
     val prefs by z.ajustes.valor.collectAsStateWithLifecycle()
     val ofertas by m.conOferta.collectAsStateWithLifecycle()
+    val vitrina by m.vitrina.collectAsStateWithLifecycle()
     val alcance = rememberCoroutineScope()
     val cam = remember(mall.id) { Camara() }
     with(LocalDensity.current) {
@@ -138,11 +167,13 @@ private fun Mapa(z: Piezas, m: MapaModelo, a: MallAbierto, nav: NavHostControlle
             filtro = m.categoria,
             servicio = m.servicio,
             promos = ofertas,
+            pines = vitrina.pines,
             yo = aqui,
             marcas =
                 listOfNotNull(
                     prefs.estacionado?.takeIf { it.mallId == mall.id }?.let { Marca(it.piso, it.x, it.y, "auto") }
-                ),
+                ) + vitrina.disponibles.mapNotNull { it.marca() },
+            alTocarMarca = { k -> if (k.id.isNotEmpty()) m.verDisponible(k.id) },
             alMover = { yo.siguiendo = false },
             alTocarServicio = { m.verServicio(mall, it.kind) },
         ) {
@@ -167,7 +198,7 @@ private fun Mapa(z: Piezas, m: MapaModelo, a: MallAbierto, nav: NavHostControlle
             BotonMapa(Icons.Rounded.DirectionsCar, txt(R.string.comun_mi_auto)) { nav.navigate("auto") }
         }
         AnimatedVisibility(
-            m.elegido != null || m.servicio != null,
+            m.elegido != null || m.servicio != null || m.disponible != null,
             Modifier.align(Alignment.BottomCenter),
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
@@ -180,7 +211,9 @@ private fun Mapa(z: Piezas, m: MapaModelo, a: MallAbierto, nav: NavHostControlle
             ) {
                 val l = mall.porId[m.elegido]
                 val k = m.servicio
-                if (l != null) FichaCorta(m, l, mall, l.id in ofertas, nav)
+                val d = vitrina.disponibles.firstOrNull { it.id == m.disponible }
+                if (d != null) FichaDisponible(z, d, mall, m::limpiar)
+                else if (l != null) FichaCorta(m, l, mall, l.id in ofertas, vitrina, nav)
                 else if (k != null) ListaServicios(z, a, k, m::limpiar) { nav.navigate("ruta/poi-$it") }
             }
         }
@@ -222,7 +255,14 @@ private fun BarraMapa(m: MapaModelo, mall: Mall, buscar: () -> Unit) {
 
 /** Lo esencial del local que se tocó en el plano. */
 @Composable
-private fun FichaCorta(m: MapaModelo, l: Local, mall: Mall, oferta: Boolean, nav: NavHostController) {
+private fun FichaCorta(
+    m: MapaModelo,
+    l: Local,
+    mall: Mall,
+    oferta: Boolean,
+    vitrina: Vitrina,
+    nav: NavHostController,
+) {
     val res by m.resumenes.collectAsStateWithLifecycle()
     val funciones by m.funciones.collectAsStateWithLifecycle()
     Column(Modifier.padding(bottom = 14.dp)) {
@@ -231,6 +271,8 @@ private fun FichaCorta(m: MapaModelo, l: Local, mall: Mall, oferta: Boolean, nav
             mall,
             resumen = res[l.id].takeIf { Funcion.RESENAS in funciones },
             oferta = oferta,
+            nuevo = l.id in vitrina.nuevos,
+            anuncio = l.id in vitrina.pines,
             alTocar = { nav.navigate("local/${l.id}") },
         ) {
             IconButton({ m.elegir(null) }) { Icon(Icons.Rounded.Close, txt(R.string.comun_cerrar)) }
@@ -250,6 +292,21 @@ private fun FichaCorta(m: MapaModelo, l: Local, mall: Mall, oferta: Boolean, nav
         }
     }
 }
+
+/** Dónde queda en el plano, si el mall lo dijo. */
+private fun Publicacion.marca(): Marca? {
+    return Marca(piso ?: return null, x ?: return null, y ?: return null, "disponible", id)
+}
+
+@Composable
+private fun FichaDisponible(z: Piezas, p: Publicacion, mall: Mall, cerrar: () -> Unit) =
+    Row(Modifier.padding(start = 20.dp, top = 8.dp, bottom = 14.dp, end = 4.dp)) {
+        Column(Modifier.weight(1f).padding(top = 8.dp)) {
+            Insignia(txt(R.string.mapa_disponible), Tono.Turquesa)
+            DatosPublicacion(z, p, mall)
+        }
+        IconButton(cerrar) { Icon(Icons.Rounded.Close, txt(R.string.comun_cerrar)) }
+    }
 
 @Composable
 private fun ChipMapa(t: String, i: ImageVector, on: Boolean, f: () -> Unit) =

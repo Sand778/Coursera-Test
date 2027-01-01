@@ -2,6 +2,20 @@ package com.rutamall.nucleo.pantallas.inicio
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -15,7 +29,18 @@ import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.*
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -32,12 +57,13 @@ import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Categoria
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.nombre
-import com.rutamall.nucleo.pantallas.local.abrir
 import com.rutamall.nucleo.pantallas.ruta.icono
 import com.rutamall.nucleo.rutas.Rutas
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.FilaLocal
+import com.rutamall.nucleo.ui.comun.Presentado
 import com.rutamall.nucleo.ui.comun.Vacio
+import com.rutamall.nucleo.ui.comun.VioAnuncio
 import com.rutamall.nucleo.ui.comun.icono
 import com.rutamall.nucleo.ui.comun.resumen
 import com.rutamall.nucleo.ui.modelo
@@ -55,6 +81,7 @@ fun PantallaBuscar(z: Piezas, nav: NavHostController) {
     val res by m.resumenes.collectAsStateWithLifecycle()
     val ofertas by m.conOferta.collectAsStateWithLifecycle()
     val funciones by z.funciones.collectAsStateWithLifecycle()
+    val vitrina by m.vitrina.collectAsStateWithLifecycle()
     val foco = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (cat == null && t.isEmpty()) foco.requestFocus() }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
@@ -67,6 +94,7 @@ fun PantallaBuscar(z: Piezas, nav: NavHostController) {
                 return@LazyColumn
             }
             item {
+                cat?.let { Presentado(z, vitrina.presenta(it.name)) }
                 Text(
                     if (x.lista.size == 1) txt(R.string.inicio_1_local_en, x.mall.short)
                     else txt(R.string.inicio_locales_en, x.lista.size, x.mall.short),
@@ -75,17 +103,27 @@ fun PantallaBuscar(z: Piezas, nav: NavHostController) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            items(x.lista, key = { it.local.id }) { (l, metros) ->
+            items(x.lista, key = { it.local.id }) { h ->
+                val (l, metros, anuncio) = h
+                anuncio?.let { VioAnuncio(z, it) }
                 FilaLocal(
                     l,
                     x.mall,
                     extra = metros?.let { txt(R.string.comun_a_distancia, Rutas.redondea(it.coerceAtLeast(1))) },
                     resumen = res[l.id].takeIf { Funcion.RESENAS in funciones },
                     oferta = l.id in ofertas && Funcion.PROMOS in funciones,
-                    alTocar = { nav.navigate("local/${l.id}") },
+                    nuevo = l.id in vitrina.nuevos,
+                    anuncio = anuncio != null,
+                    alTocar = {
+                        m.toco(h)
+                        nav.navigate("local/${l.id}")
+                    },
                 ) {
                     FilledIconButton(
-                        { nav.navigate("ruta/${l.id}") },
+                        {
+                            m.toco(h)
+                            nav.navigate("ruta/${l.id}")
+                        },
                         Modifier.size(48.dp),
                         shape = RoundedCornerShape(15.dp),
                         colors = IconButtonDefaults.filledIconButtonColors(Tono.Sol, Tono.Tinta),

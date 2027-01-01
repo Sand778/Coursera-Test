@@ -5,6 +5,22 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -20,8 +36,25 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,6 +77,7 @@ import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.MallAbierto
 import com.rutamall.nucleo.pantallas.local.aCentavos
 import com.rutamall.nucleo.puntos.dolares
+import com.rutamall.nucleo.puntos.enDolares
 import com.rutamall.nucleo.puntos.miles
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonBorde
@@ -69,7 +103,7 @@ fun PantallaFactura(z: Piezas, nav: NavHostController, localId: String?) {
     val (tomar, elegir) =
         rememberFoto({ m.error = txt(R.string.cuenta_no_encontramos_la_camara_elige) }) { m.leer(ctx, it, a) }
     m.lista?.let { f ->
-        Celebracion(f, { nav.popBackStack() }) {
+        Celebracion(f, m.boletos, { nav.popBackStack() }) {
             nav.popBackStack()
             nav.navigate("local/${f.localId}")
         }
@@ -93,7 +127,8 @@ fun PantallaFactura(z: Piezas, nav: NavHostController, localId: String?) {
             }
         }
         BotonSol(
-            if (m.enviando) txt(R.string.cuenta_guardando) else txt(R.string.cuenta_sumar_mis_puntos),
+            if (m.enviando) txt(R.string.cuenta_guardando)
+            else if (m.conPuntos) txt(R.string.cuenta_sumar_mis_puntos) else txt(R.string.cuenta_registrar_la_compra),
             Icons.Rounded.Stars,
             Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
                 .navigationBarsPadding()
@@ -204,7 +239,11 @@ private fun Campos(m: FacturaModelo, a: MallAbierto, local: Local?) {
         prefix = { Text("$") },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        supportingText = { aCentavos(m.total)?.let { Text(txt(R.string.cuenta_ganas_puntos, miles(m.puntos(it)))) } },
+        supportingText = {
+            aCentavos(m.total)
+                ?.takeIf { m.conPuntos }
+                ?.let { Text(txt(R.string.cuenta_ganas_puntos, miles(m.puntos(it)))) }
+        },
     )
     val otros = m.leido?.candidatos.orEmpty()
     if (otros.size > 1)
@@ -259,7 +298,16 @@ fun ElegirLocal(a: MallAbierto, alElegir: (Local) -> Unit) {
 }
 
 @Composable
-private fun Celebracion(f: Factura, cerrar: () -> Unit, verLocal: () -> Unit) {
+private fun Boletos(n: Int) {
+    if (n > 0)
+        Text(
+            if (n == 1) txt(R.string.factura_1_boleto) else txt(R.string.factura_boletos, miles(n.toLong())),
+            style = MaterialTheme.typography.titleLarge,
+        )
+}
+
+@Composable
+private fun Celebracion(f: Factura, boletos: Int, cerrar: () -> Unit, verLocal: () -> Unit) {
     val ok = f.estado == "APROBADA"
     Column(
         Modifier.fillMaxSize()
@@ -274,7 +322,10 @@ private fun Celebracion(f: Factura, cerrar: () -> Unit, verLocal: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
     ) {
         CompositionLocalProvider(LocalContentColor provides if (ok) Tono.Tinta else Color.White) {
-            if (ok) {
+            if (ok && f.puntos == 0L) {
+                Text(txt(R.string.factura_registrada, f.comercio), style = MaterialTheme.typography.displaySmall)
+                Boletos(boletos)
+            } else if (ok) {
                 Text(
                     "+${miles(contando(f.puntos))}",
                     style = MaterialTheme.typography.displayLarge.copy(fontSize = 68.sp, lineHeight = 70.sp),
@@ -283,10 +334,12 @@ private fun Celebracion(f: Factura, cerrar: () -> Unit, verLocal: () -> Unit) {
                     txt(R.string.cuenta_puntos_por_tu_compra_en, f.comercio),
                     style = MaterialTheme.typography.headlineMedium,
                 )
+                Boletos(boletos)
             } else {
                 Text(txt(R.string.cuenta_tu_factura_esta_en_revision), style = MaterialTheme.typography.displaySmall)
                 Text(
-                    txt(R.string.cuenta_si_esta_todo_bien_los, f.motivo, miles(f.puntos)),
+                    if (f.puntos == 0L) txt(R.string.factura_en_revision, f.motivo)
+                    else txt(R.string.cuenta_si_esta_todo_bien_los, f.motivo, miles(f.puntos)),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }

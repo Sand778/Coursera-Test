@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.take
 
 class InicioModelo(z: Piezas) : Modelo(z) {
+    val vitrina = z.vitrina
     val resumenes = z.resumenes().mantener(emptyMap())
     /** Ofertas vigentes del mall abierto, con su local. */
     val ofertas: StateFlow<List<Pair<Promo, Local>>> =

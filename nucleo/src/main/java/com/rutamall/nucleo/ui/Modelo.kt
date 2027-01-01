@@ -2,6 +2,10 @@ package com.rutamall.nucleo.ui
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -76,7 +80,13 @@ fun Piezas.ofertas(): Flow<List<Promo>> = ofertasVigentes(db.q(), reloj)
 @Composable inline fun <reified T : Modelo> modelo(crossinline crear: () -> T): T = viewModel { crear() }
 
 /** Lo que una pantalla le deja pedido al mapa. */
-data class PedidoMapa(val servicio: String? = null, val categoria: Categoria? = null, val localId: String? = null)
+data class PedidoMapa(
+    val servicio: String? = null,
+    val categoria: Categoria? = null,
+    val localId: String? = null,
+    /** Id de un local disponible para alquilar. */
+    val disponible: String? = null,
+)
 
 /** Recados de una pantalla a otra. */
 class Puente {

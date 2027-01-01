@@ -1,15 +1,28 @@
 package com.rutamall.nucleo.pantallas.local
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -49,31 +62,50 @@ internal fun LazyListScope.precios(
                 }
         }
     }
-    items(precios, key = { it.id }) { p ->
-        Row(Modifier.padding(horizontal = 20.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(p.producto, Modifier.weight(1f, false), style = MaterialTheme.typography.titleSmall)
-                    if (p.oficial) Insignia(txt(R.string.local_de_la_tienda), Tono.Turquesa)
-                    if (p.demo) Ejemplo()
-                }
+    // la lista de la tienda va por secciones, como un menú; lo demás, debajo
+    var seccion = ""
+    precios.forEach { p ->
+        if (p.oficial && p.seccion.isNotEmpty() && p.seccion != seccion) {
+            seccion = p.seccion
+            item(key = "s-$seccion") {
                 Text(
-                    "${p.nombre} · ${hace(p.fecha, LocalReloj.current.millis())}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    p.seccion,
+                    Modifier.padding(horizontal = 20.dp).padding(top = 14.dp).semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
-            Text(dolares(p.centavos), style = MaterialTheme.typography.titleMedium)
-            if (p.usuarioId == yo)
-                IconButton({ m.hacer { z.opiniones.borrar(p) } }) {
-                    Icon(Icons.Rounded.DeleteOutline, txt(R.string.comun_borrar_algo, p.producto), Modifier.size(20.dp))
-                }
+        }
+        item(key = p.id) {
+            FilaPrecio(p, p.usuarioId == yo, { m.reporta("PRECIO", p.id) }) { m.hacer { z.opiniones.borrar(p) } }
         }
     }
 }
+
+@Composable
+private fun FilaPrecio(p: Precio, mio: Boolean, reportar: () -> Unit, borrar: () -> Unit) =
+    Row(Modifier.padding(horizontal = 20.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(p.producto, Modifier.weight(1f, false), style = MaterialTheme.typography.titleSmall)
+                if (p.oficial) Insignia(txt(R.string.local_de_la_tienda), Tono.Turquesa)
+                if (p.demo) Ejemplo()
+            }
+            Text(
+                "${p.nombre} · ${hace(p.fecha, LocalReloj.current.millis())}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(dolares(p.centavos), style = MaterialTheme.typography.titleMedium)
+        if (mio)
+            IconButton(borrar) {
+                Icon(Icons.Rounded.DeleteOutline, txt(R.string.comun_borrar_algo, p.producto), Modifier.size(20.dp))
+            }
+        else if (!p.oficial && !p.demo) BotonReportar(reportar)
+    }
 
 @Composable
 private fun Promedios(m: LocalModelo, precios: List<Precio>) {

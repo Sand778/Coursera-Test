@@ -1,6 +1,8 @@
 package com.rutamall.nucleo.pantallas.comercio
 
 import android.graphics.BitmapFactory
+import android.util.Log
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,18 +11,19 @@ import androidx.compose.ui.graphics.asImageBitmap
 import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.cuenta.ErrorCuenta
+import com.rutamall.nucleo.datos.CobroVisto
 import com.rutamall.nucleo.datos.Comercio
 import com.rutamall.nucleo.datos.Factura
 import com.rutamall.nucleo.datos.Local
-import com.rutamall.nucleo.datos.Promo
+import com.rutamall.nucleo.datos.Revision
 import com.rutamall.nucleo.datos.nuevoId
 import com.rutamall.nucleo.pantallas.local.aCentavos
-import com.rutamall.nucleo.pantallas.local.opiniones
 import com.rutamall.nucleo.pantallas.local.precios
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Modelo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -42,15 +45,61 @@ class ComerciosModelo(z: Piezas) : Modelo(z) {
     }
 }
 
-class ComercioModelo(z: Piezas, id: String) : Modelo(z) {
+/** Base de las pantallas de un local administrado. */
+abstract class DelComercio(z: Piezas, id: String) : Modelo(z) {
     val comercio = deLaPersona<Comercio?>(null) { u -> q.comercios(u).map { l -> l.firstOrNull { it.id == id } } }
-    private val deEste = comercio.filterNotNull().distinctUntilChanged()
+    protected val deEste = comercio.filterNotNull().distinctUntilChanged()
     val local: StateFlow<Local?> = deEste.map { z.mapas.mall(it.mallId).porId[it.localId] }.mantener(null)
-    val ofertas =
-        deEste.flatMapLatest { q.promosDe(it.localId) }.map { l -> l.filter { !it.demo } }.mantener(emptyList())
+    val plan =
+        deEste.flatMapLatest { z.miLocal.suscripcion(it.localId) }.map { it to z.miLocal.plan(it) }.mantener(null)
+
+    /** Plan y movimientos al día, si hay servidor. */
+    protected fun refrescar(listo: (List<CobroVisto>) -> Unit = {}) =
+        hacer({ Log.i("Comercio", it) }) {
+            listo(z.miLocal.refrescar(deEste.first().localId))
+        }
+}
+
+class ComercioModelo(z: Piezas, id: String) : DelComercio(z, id) {
     val porRevisar = deEste.flatMapLatest { q.porRevisar(it.localId) }.mantener(emptyList())
-    val precios =
-        deEste.flatMapLatest { q.precios(it.localId) }.map { l -> l.filter { it.oficial } }.mantener(emptyList())
+
+    /** Una línea por pantalla, para saber cómo va sin abrirla. */
+    val detalles: StateFlow<Map<ParteComercio, String>> =
+        deEste
+            .flatMapLatest { c ->
+                combine(
+                    q.promosDe(c.localId),
+                    q.precios(c.localId),
+                    z.db.p().fichas(c.localId),
+                    z.db.p().fotos(c.localId),
+                    plan,
+                ) { o, p, f, g, pl ->
+                    val vivas = o.count { !it.demo && it.activa && it.hasta > z.reloj.millis() }
+                    val productos = p.count { it.oficial && !it.demo }
+                    val espera = f.any { it.estado == Revision.REVISION } || g.any { it.estado == Revision.REVISION }
+                    mapOf(
+                        ParteComercio.OFERTAS to
+                            when (vivas) {
+                                0 -> txt(R.string.comercio_sin_ofertas_activas)
+                                1 -> txt(R.string.comercio_1_oferta_activa)
+                                else -> txt(R.string.comercio_ofertas_activas, vivas)
+                            },
+                        ParteComercio.PRECIOS to
+                            when (productos) {
+                                0 -> txt(R.string.comercio_sin_productos)
+                                1 -> txt(R.string.comercio_1_producto)
+                                else -> txt(R.string.comercio_productos, productos)
+                            },
+                        ParteComercio.FICHA to
+                            if (espera) txt(R.string.ficha_en_revision)
+                            else if (f.isEmpty() && g.isEmpty()) txt(R.string.ficha_sin_ficha)
+                            else txt(R.string.ficha_aprobada),
+                        ParteComercio.REPORTE to txt(R.string.comercio_reporte_detalle),
+                        ParteComercio.PLAN to pl?.second?.nombre.orEmpty(),
+                    )
+                }
+            }
+            .mantener(emptyMap())
 
     var codigo by mutableStateOf("")
     var compra by mutableStateOf("")
@@ -63,6 +112,7 @@ class ComercioModelo(z: Piezas, id: String) : Modelo(z) {
             val c = comercio.filterNotNull().first()
             if (c.activo) z.sincronizador.traerDudosas(c.localId)
         }
+        refrescar()
     }
 
     fun escribe(t: String) {
@@ -77,25 +127,11 @@ class ComercioModelo(z: Piezas, id: String) : Modelo(z) {
             resultado = null
         }) {
             resultado = z.programa.validar(codigo, l, mallId, aCentavos(compra) ?: 0).mensaje
+            if (!z.servidor.conSesion) z.medicion.usoCodigo(l.id, mallId)
             error = null
             codigo = ""
             compra = ""
         }
-
-    fun publicar(p: Promo) = hacer {
-        q.guarda(p)
-        avisa(txt(R.string.comercio_oferta_publicada))
-        enviar()
-    }
-
-    fun terminar(p: Promo) = hacer {
-        q.guarda(p.copy(activa = false, sinc = false))
-        enviar()
-    }
-
-    fun precio(c: Comercio, producto: String, centavos: Long) = hacer {
-        z.opiniones.precio(c.localId, c.mallId, producto, centavos, true, c.nombre)
-    }
 
     fun revisar(f: Factura, aprobar: Boolean) = hacer { z.programa.revisar(f, aprobar) }
 
@@ -108,10 +144,6 @@ class ComercioModelo(z: Piezas, id: String) : Modelo(z) {
         q.borraComercio(c.id)
         z.sincronizador.borrar("comercio", c.id)
         listo()
-    }
-
-    private fun enviar() {
-        z.alcance.launch { z.sincronizador.enviar() }
     }
 }
 

@@ -1,40 +1,74 @@
 package com.rutamall.nucleo.ui.mapa
 
-import androidx.compose.ui.draw.clipToBounds
 import android.graphics.Paint
 import androidx.compose.animation.core.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.res.ResourcesCompat
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.*
+import com.rutamall.nucleo.datos.Categoria
+import com.rutamall.nucleo.datos.Local
+import com.rutamall.nucleo.datos.Mall
+import com.rutamall.nucleo.datos.Punto
+import com.rutamall.nucleo.datos.Servicio
+import com.rutamall.nucleo.pantallas.ruta.icono
 import com.rutamall.nucleo.rutas.Ruta
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.*
+import com.rutamall.nucleo.ui.comun.animal
+import com.rutamall.nucleo.ui.comun.colorHex
+import com.rutamall.nucleo.ui.comun.colorServicio
+import com.rutamall.nucleo.ui.comun.encima
+import com.rutamall.nucleo.ui.comun.iconoServicio
+import com.rutamall.nucleo.ui.comun.sinMovimiento
+import com.rutamall.nucleo.ui.comun.tinte
 import com.rutamall.nucleo.ui.tema.LocalColoresMapa
 import com.rutamall.nucleo.ui.tema.Tono
 import kotlin.math.*
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.hypot
 
 data class Yo(val piso: Int, val x: Double, val y: Double, val rumbo: Double?, val error: Float = 0f)
 
-data class Marca(val piso: Int, val x: Double, val y: Double, val tipo: String) // "destino", "auto", "corregir"
+/** `tipo`: «destino», «auto», «corregir» o «disponible». */
+data class Marca(val piso: Int, val x: Double, val y: Double, val tipo: String, val id: String = "")
 
 @Composable
 fun Plano(
@@ -46,12 +80,14 @@ fun Plano(
     filtro: Categoria? = null,
     servicio: String? = null,
     promos: Set<String> = emptySet(),
+    pines: Set<String> = emptySet(),
     ruta: Ruta? = null,
     avance: Double = 0.0,
     yo: Yo? = null,
     marcas: List<Marca> = emptyList(),
     alMover: () -> Unit = {},
     alTocarServicio: (Servicio) -> Unit = {},
+    alTocarMarca: (Marca) -> Unit = {},
     alTocarPunto: ((Punto) -> Unit)? = null,
     alTocar: (Local?) -> Unit,
 ) {
@@ -87,11 +123,14 @@ fun Plano(
     val categorias = Categoria.entries.associateWith { rememberVectorPainter(it.icono) }
     val pin = rememberVectorPainter(iconoServicio(""))
     val auto = rememberVectorPainter(Categoria.AUTOMOTRIZ.icono)
+    val llave = rememberVectorPainter(Icons.Rounded.Key)
     val poi = remember(mall, piso) { mall.servicios.filter { it.piso == piso } }
     val tocar by rememberUpdatedState(alTocar)
     val mover by rememberUpdatedState(alMover)
     val punto by rememberUpdatedState(alTocarPunto)
     val tocarS by rememberUpdatedState(alTocarServicio)
+    val tocarM by rememberUpdatedState(alTocarMarca)
+    val lasMarcas by rememberUpdatedState(marcas)
 
     Canvas(
         modifier
@@ -120,6 +159,16 @@ fun Plano(
                         return@detectTapGestures
                     }
                     val r = 20.dp.toPx()
+                    lasMarcas
+                        .firstOrNull {
+                            it.piso == piso &&
+                                it.id.isNotEmpty() &&
+                                (camara.aPantalla(it.x, it.y) - o).getDistance() < r
+                        }
+                        ?.let {
+                            tocarM(it)
+                            return@detectTapGestures
+                        }
                     val s =
                         poi.filter { camara.zoom > 1.5 || it.kind == servicio }
                             .minByOrNull { (camara.aPantalla(it.x, it.y) - o).getDistance() }
@@ -159,10 +208,12 @@ fun Plano(
                     lerp(
                         base,
                         col.edificio,
-                        if (elegido == f.local.id) 0f else if (!activo) .84f else .22f + col.mezcla * .5f,
+                        if (elegido == f.local.id || activo && f.local.id in pines) 0f
+                        else if (!activo) .84f else .22f + col.mezcla * .5f,
                     )
                 drawPath(f.camino, c)
                 drawPath(f.camino, col.suelo, style = Stroke((if (f.local.kiosk) .8.dp else 1.2.dp).toPx() / z))
+                if (f.local.id in pines) drawPath(f.camino, Tono.SolOscuro, style = Stroke(2.6.dp.toPx() / z))
                 if (elegido == f.local.id)
                     drawPath(
                         f.camino,
@@ -210,6 +261,13 @@ fun Plano(
                 val s = camara.aPantalla(f.cx, f.cy)
                 rotulo(f.local.name, s.x, s.y, sp * 1.25f, col.texto, col.halo)
             }
+        // el destacado es más visible pero no se sale de su propio local: no tapa a los vecinos
+        for (f in d.formas) {
+            if (f.local.id !in pines || f.local.id == elegido || filtro != null && f.local.categoria != filtro) continue
+            val r = min(sqrt(f.area) * z * .42f, 13.dp.toPx())
+            val s = camara.aPantalla(f.cx, f.cy)
+            if (r > 5.dp.toPx() && visible.contains(s)) chapa(s, categorias.getValue(f.local.categoria), Tono.Sol, r)
+        }
         poi.sortedBy { if (it.kind == "exit") 0 else 1 }
             .forEach { q ->
                 val s = camara.aPantalla(q.x, q.y)
@@ -278,6 +336,7 @@ fun Plano(
             .forEach { m ->
                 val s = camara.aPantalla(m.x, m.y)
                 if (m.tipo == "auto") chapa(s, auto, Tono.Tinta, 14.dp.toPx())
+                else if (m.tipo == "disponible") chapa(s, llave, Tono.TurquesaOscuro, 12.dp.toPx())
                 else {
                     val t = 44.dp.toPx()
                     val sube = if (quieto) 0f else abs(sin(fase * PI)).toFloat() * 5.dp.toPx()

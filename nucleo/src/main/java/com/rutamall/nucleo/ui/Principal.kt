@@ -8,14 +8,31 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocalOffer
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
@@ -33,8 +50,11 @@ import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Preferencias
+import com.rutamall.nucleo.datos.TipoPublicacion
 import com.rutamall.nucleo.pantallas.comercio.PantallaComercio
 import com.rutamall.nucleo.pantallas.comercio.PantallaComercios
+import com.rutamall.nucleo.pantallas.comercio.PantallaParteComercio
+import com.rutamall.nucleo.pantallas.comercio.ParteComercio
 import com.rutamall.nucleo.pantallas.comercio.activo
 import com.rutamall.nucleo.pantallas.cuenta.PantallaAcceso
 import com.rutamall.nucleo.pantallas.cuenta.PantallaAjustes
@@ -48,6 +68,8 @@ import com.rutamall.nucleo.pantallas.inicio.PantallaBienvenida
 import com.rutamall.nucleo.pantallas.inicio.PantallaBuscar
 import com.rutamall.nucleo.pantallas.inicio.PantallaInicio
 import com.rutamall.nucleo.pantallas.local.PantallaLocal
+import com.rutamall.nucleo.pantallas.mall.PantallaCampana
+import com.rutamall.nucleo.pantallas.mall.PantallaPublicaciones
 import com.rutamall.nucleo.pantallas.mapa.PantallaAuto
 import com.rutamall.nucleo.pantallas.mapa.PantallaCorregir
 import com.rutamall.nucleo.pantallas.mapa.PantallaMapa
@@ -82,23 +104,21 @@ fun Principal(
     val prefs by z.ajustes.valor.collectAsStateWithLifecycle()
     val config by z.config.valor.collectAsStateWithLifecycle()
     val funciones by z.funciones.collectAsStateWithLifecycle()
+    val vitrina by z.vitrina.collectAsStateWithLifecycle()
     val barra = remember { SnackbarHostState() }
     SideEffect { Textos.cambios = config.textos }
     LaunchedEffect(z) { z.puente.avisos.collect { barra.showSnackbar(it, duration = SnackbarDuration.Short) } }
     PonerAlDia(z, prefs)
     LaunchedEffect(enlace) {
-        if (enlace?.host != "entrar") return@LaunchedEffect
+        if (enlace == null) return@LaunchedEffect
+        abrirEnlace(z, nav, enlace)
         alUsarEnlace()
-        try {
-            z.cuentas.completarSocial(enlace)
-        } catch (e: ErrorServidor) {
-            z.puente.avisa(e.message.orEmpty())
-        }
     }
     val pestanas = buildList {
         add(Pestana("inicio", txt(R.string.comun_inicio), Icons.Rounded.Home))
         add(Pestana("mapa", txt(R.string.comun_mapa), Icons.Rounded.Map))
-        if (Funcion.PROMOS in funciones) add(Pestana("ofertas", txt(R.string.comun_ofertas), Icons.Rounded.LocalOffer))
+        if (Funcion.PROMOS in funciones || vitrina.beneficios.isNotEmpty())
+            add(Pestana("ofertas", txt(R.string.comun_ofertas), Icons.Rounded.LocalOffer))
         add(Pestana("cuenta", txt(R.string.comun_mi_cuenta), Icons.Rounded.Person))
     }
     val actual = nav.currentBackStackEntryAsState().value?.destination?.route
@@ -149,6 +169,12 @@ private fun NavGraphBuilder.pantallas(z: Piezas, nav: NavHostController) {
     composable("codigo/{id}") { PantallaCodigo(z, nav, it.dato("id")) }
     composable("comercio") { PantallaComercios(z, nav) }
     composable("comercio/{id}") { PantallaComercio(z, nav, it.dato("id")) }
+    composable("comercio/{id}/{parte}") {
+        PantallaParteComercio(z, nav, it.dato("id"), ParteComercio.valueOf(it.dato("parte")))
+    }
+    composable("empleos") { PantallaPublicaciones(z, nav, TipoPublicacion.EMPLEO) }
+    composable("disponibles") { PantallaPublicaciones(z, nav, TipoPublicacion.DISPONIBLE) }
+    composable("campana/{id}") { PantallaCampana(z, nav, it.dato("id")) }
 }
 
 private fun NavBackStackEntry.dato(n: String): String = checkNotNull(arguments?.getString(n)) { "Falta $n en la ruta" }
@@ -170,6 +196,7 @@ private fun PonerAlDia(z: Piezas, prefs: Preferencias) {
         val m = prefs.mallId ?: return@LaunchedEffect
         if (!z.servidor.activo) return@LaunchedEffect
         z.sincronizador.enviar()
+        z.sincronizador.enviarTotales()
         z.sincronizador.traer(m)
     }
 }

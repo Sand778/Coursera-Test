@@ -1,12 +1,30 @@
 package com.rutamall.nucleo.pantallas.local
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,6 +38,7 @@ import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.Avatar
 import com.rutamall.nucleo.ui.comun.Ejemplo
 import com.rutamall.nucleo.ui.comun.Formulario
+import com.rutamall.nucleo.ui.comun.Insignia
 import com.rutamall.nucleo.ui.comun.LocalReloj
 import com.rutamall.nucleo.ui.comun.hace
 import com.rutamall.nucleo.ui.tema.Tono
@@ -81,7 +100,13 @@ internal fun Cifra(n: String, t: String, c: Color, modifier: Modifier) =
     }
 
 @Composable
-internal fun FilaComentario(k: Comentario, yo: String?, responder: (() -> Unit)?, borrar: () -> Unit) =
+internal fun FilaComentario(
+    k: Comentario,
+    yo: String?,
+    responder: (() -> Unit)?,
+    reportar: (Comentario) -> Unit,
+    borrar: () -> Unit,
+) =
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Avatar(k.nombre, 30.dp)
         Column(Modifier.weight(1f)) {
@@ -98,6 +123,7 @@ internal fun FilaComentario(k: Comentario, yo: String?, responder: (() -> Unit)?
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (k.oficial) Insignia(txt(R.string.local_del_local), Tono.Turquesa)
                 if (k.demo) Ejemplo()
             }
             Text(k.texto, style = MaterialTheme.typography.bodyMedium)
@@ -106,4 +132,5 @@ internal fun FilaComentario(k: Comentario, yo: String?, responder: (() -> Unit)?
         }
         if (k.usuarioId == yo)
             IconButton(borrar) { Icon(Icons.Rounded.DeleteOutline, txt(R.string.comun_borrar), Modifier.size(20.dp)) }
+        else if (!k.demo) BotonReportar { reportar(k) }
     }
