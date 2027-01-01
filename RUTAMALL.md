@@ -111,7 +111,7 @@ Los mapas guardan de dónde salió cada posición. El público solo ve «Ubicaci
 
 Por mall: en Albrook 507 de 657 locales salen del plano oficial. En Metromall, 209 de 216 tienen GPS o número. En Multiplaza, Altaplaza y Soho todas son aproximadas, porque esos malls no publican un plano con medidas.
 
-El plano de Albrook está transcrito en `tools/plano_albrook.py` (número de cada local, baños y cajeros). Cuando el mall publique uno nuevo, se edita ese archivo y se corre `tools/construir_datos.py`.
+El plano de Albrook está transcrito en `tools/plano_albrook.py` (número de cada local, baños y cajeros). Cuando el mall publique uno nuevo, se edita ese archivo y se corre `tools/construir_datos.py` (antes, una sola vez, `pip install -r tools/requisitos.txt`).
 
 Cualquier usuario puede corregir un local desde su ficha, y los dueños las verifican caminando con el Creador: eso queda en `tools/fuentes/correcciones.json` y nada lo mueve después. Con el servidor activo, una corrección se comparte cuando tres personas coinciden.
 

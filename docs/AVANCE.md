@@ -128,6 +128,7 @@ Medido en un emulador con Android 11, sin aceleración y con la tarjeta gráfica
 - El plano se podía arrastrar hasta perder de vista el edificio.
 - El número de la factura no se leía si la palabra «factura» estaba en otro renglón.
 - Con letra grande, los anillos del encabezado llegaban al título.
+- **La actualización semanal habría fallado en GitHub:** faltaba instalar `scipy`. Lo mostró la primera corrida del pull request. Las librerías de `tools/` están ahora en `tools/requisitos.txt`.
 
 ### Repaso en el emulador, con los APK de versión
 
@@ -146,4 +147,4 @@ Pruebas: 199 de las apps, 23 de la web y 260 comprobaciones del servidor, ademá
 - Un letrero impreso en papel y una factura real.
 - Un iPhone: la web se probó en Chromium.
 - Un proyecto real de Supabase y el acceso con Google o Facebook. El servidor se probó en PostgreSQL.
-- Los flujos de GitHub: corren cuando haya pull request o el proyecto llegue a `master`.
+- La actualización semanal dentro de GitHub: solo corre en `master`. Se ejecutó completa en una copia limpia, con Python 3.12 y los sitios reales.
