@@ -21,16 +21,39 @@ import com.rutamall.nucleo.ui.Principal
 import com.rutamall.nucleo.ui.tema.TemaRutaMall
 
 class MainActivity : ComponentActivity() {
-    private val estado: Estado by viewModels { viewModelFactory { initializer { Estado(application, (application as App).piezas) } } }
+    private val estado: Estado by viewModels {
+        viewModelFactory { initializer { Estado(application, (application as App).piezas) } }
+    }
     private val retorno = mutableStateOf<Uri?>(null)
 
     override fun onCreate(b: Bundle?) {
-        installSplashScreen(); super.onCreate(b)
-        enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT))
+        installSplashScreen()
+        super.onCreate(b)
+        enableEdgeToEdge(
+            SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        )
         if (b == null) recibir(intent)
-        setContent { val p by estado.prefs.collectAsStateWithLifecycle()
-            TemaRutaMall(when (p.tema) { Tema.CLARO -> false; Tema.OSCURO -> true; else -> isSystemInDarkTheme() }) { Principal(estado, retorno.value) { retorno.value = null } } }
+        setContent {
+            val p by estado.prefs.collectAsStateWithLifecycle()
+            TemaRutaMall(
+                when (p.tema) {
+                    Tema.CLARO -> false
+                    Tema.OSCURO -> true
+                    else -> isSystemInDarkTheme()
+                }
+            ) {
+                Principal(estado, retorno.value) { retorno.value = null }
+            }
+        }
     }
-    override fun onNewIntent(i: Intent) { super.onNewIntent(i); recibir(i) }
-    private fun recibir(i: Intent?) { i?.data?.takeIf { it.scheme == "rutamall" }?.let { retorno.value = it } }
+
+    override fun onNewIntent(i: Intent) {
+        super.onNewIntent(i)
+        recibir(i)
+    }
+
+    private fun recibir(i: Intent?) {
+        i?.data?.takeIf { it.scheme == "rutamall" }?.let { retorno.value = it }
+    }
 }

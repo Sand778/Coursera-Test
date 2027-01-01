@@ -38,12 +38,13 @@ class TareaDatos(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
 
     companion object {
         fun programar(c: Context, conServidor: Boolean) =
-            WorkManager.getInstance(c).enqueueUniquePeriodicWork(
-                "datos",
-                ExistingPeriodicWorkPolicy.KEEP,
-                PeriodicWorkRequestBuilder<TareaDatos>(if (conServidor) 1 else 7, TimeUnit.DAYS)
-                    .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
-                    .build(),
-            )
+            WorkManager.getInstance(c)
+                .enqueueUniquePeriodicWork(
+                    "datos",
+                    ExistingPeriodicWorkPolicy.KEEP,
+                    PeriodicWorkRequestBuilder<TareaDatos>(if (conServidor) 1 else 7, TimeUnit.DAYS)
+                        .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
+                        .build(),
+                )
     }
 }

@@ -9,15 +9,29 @@ plugins {
     id("com.diffplug.spotless") version "8.12.0"
 }
 
-// Formato único: `./gradlew spotlessApply` lo aplica y `spotlessCheck` lo exige en el CI.
+// Formato único: `./gradlew spotlessApply` lo aplica y `./gradlew revisarFormato` lo exige en el CI.
 spotless {
     kotlin {
         target("*/src/**/*.kt")
         ktfmt("0.64").kotlinlangStyle().configure { it.setMaxWidth(120) }
-        custom("120 caracteres por línea") { texto ->
-            val larga = texto.lines().indexOfFirst { it.length > 120 }
-            check(larga < 0) { "la línea ${larga + 1} pasa de 120 caracteres: ${texto.lines()[larga].trim().take(60)}…" }
-            texto
-        }
     }
 }
+
+/** ktfmt no parte los textos largos: esta tarea avisa si una línea pasa de 120 caracteres. */
+abstract class LineasLargas : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val codigo: ConfigurableFileCollection
+
+    @TaskAction
+    fun revisar() {
+        val largas =
+            codigo.flatMap { f ->
+                f.readLines().mapIndexedNotNull { i, l -> if (l.length > 120) "${f.path}:${i + 1}" else null }
+            }
+        if (largas.isNotEmpty()) throw GradleException("Líneas de más de 120 caracteres:\n" + largas.joinToString("\n"))
+    }
+}
+
+val lineasLargas =
+    tasks.register<LineasLargas>("lineasLargas") { codigo.from(fileTree(rootDir) { include("*/src/**/*.kt") }) }
+
+tasks.register("revisarFormato") { dependsOn("spotlessCheck", lineasLargas) }

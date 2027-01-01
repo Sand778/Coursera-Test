@@ -10,6 +10,7 @@ Necesitas JDK 17 o superior y el SDK de Android 36.
 
 ```bash
 ./gradlew :app:assembleRelease      # APK en app/build/outputs/apk/release/
+./gradlew spotlessApply             # da formato al código; revisarFormato lo comprueba
 ./gradlew testDebugUnitTest         # pruebas de rutas, puntos, facturas, pantallas y servidor
 ```
 
