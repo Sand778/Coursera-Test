@@ -1,4 +1,4 @@
-package com.rutamall.nucleo.datos
+package com.rutamall.creador.datos
 
 import kotlin.random.Random
 
@@ -52,9 +52,8 @@ object Ejemplos {
             Triple("15 % por pagar con la app", "PORCENTAJE", 15L),
         )
 
-    suspend fun cargar(q: Consultas, mall: Mall) {
+    suspend fun cargar(q: Consultas, mall: Mall, t: Long) {
         val r = Random(mall.id.hashCode())
-        val t = System.currentTimeMillis()
         val dia = 86_400_000L
         val elegidos =
             mall.locales
@@ -143,12 +142,5 @@ object Ejemplos {
                 )
             }
         )
-    }
-
-    suspend fun borrar(q: Consultas) {
-        q.sinDemoR()
-        q.sinDemoC()
-        q.sinDemoP()
-        q.sinDemoO()
     }
 }

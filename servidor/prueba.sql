@@ -128,3 +128,67 @@ select pg_temp.igual('el dueño publica y todos lo ven', config_publica() -> 'fu
 select pg_temp.igual('la versión sube sola', (config_publica() ->> 'version')::int, :v);
 select pg_temp.igual('queda en el historial con su nota', config_historial() -> 0 ->> 'nota', 'Abrimos empleos');
 reset role; select pg_temp.igual('y en la bitácora', (select accion from bitacora order by id desc limit 1), 'CONFIG_PUBLICO');
+
+-- ─────────── app del Creador: el dueño puede, el revisor solo lo suyo, y nadie más ───────────
+select pg_temp.soy('');
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000e1', 'eva@x.com', '{"usuario":"Eva"}'), ('00000000-0000-0000-0000-0000000000e2', 'fede@x.com', '{"usuario":"Fede"}');
+insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at) values ('00000000-0000-0000-0000-0000000000e3', 'sin@x.com', '{"usuario":"Sin"}', null);
+\set E '\'00000000-0000-0000-0000-0000000000e1\''
+\set F '\'00000000-0000-0000-0000-0000000000e2\''
+insert into comercio values ('eeeeeeee-0000-0000-0000-000000000001', :E, 'l9', 'metromall', 'Panadería', '6000-1111', 'PENDIENTE', 1), ('eeeeeeee-0000-0000-0000-000000000002', :C, 'l10', 'metromall', 'Del revisor', '6000-2222', 'PENDIENTE', 2);
+insert into factura (id, usuario_id, local_id, mall_id, comercio, centavos, fecha, huella, estado, creado, puntos) values ('ffffffff-0000-0000-0000-000000000001', :E, 'l40', 'metromall', 'Tacos', 700, current_date, 'h-e1', 'REVISION', 5, 70), ('ffffffff-0000-0000-0000-000000000002', :C, 'l8', 'metromall', 'Otro', 800, current_date, 'h-c1', 'REVISION', 6, 80);
+set role authenticated; select pg_temp.soy(:E); select proponer_posicion('l20', 'metromall', 2, 5, 5);
+-- quien no es del equipo no logra ninguna, ni llamando directo
+create or replace function pg_temp.todas(quien text, error text) returns void language plpgsql as $$ declare q text; begin
+  foreach q in array array['admin_hoy()', 'admin_comercio(''eeeeeeee-0000-0000-0000-000000000001'', true)', 'admin_posicion(''l20'', ''metromall'', 2, 1, 1)', 'admin_aliados()', 'admin_suscripcion(''l1'', ''metromall'', ''impulso'', current_date, current_date + 30)',
+    'admin_cobros()', 'admin_cobro(''{}'')', 'admin_cobro_borrar(gen_random_uuid())', 'admin_equipo()', 'admin_equipo_poner(''eva@x.com'', ''DUENO'')', 'admin_equipo_quitar(''00000000-0000-0000-0000-00000000000b'')', 'admin_bitacora()', 'config_historial()', 'config_publicar(''publico'', ''{}'', ''hola'')'] loop
+    perform pg_temp.falla(quien || ' no puede ' || split_part(q, '(', 1), 'select ' || q, error); end loop; end $$;
+select pg_temp.todas('un cliente', 'no tiene acceso');
+select pg_temp.falla('un cliente no revisa facturas ajenas', $$select revisar_factura('ffffffff-0000-0000-0000-000000000002', true)$$, 'Solo el local');
+select pg_temp.falla('las posiciones oficiales no se escriben directo', $$insert into posicion_oficial values ('l1', 'm', 1, 1, 1)$$, 'permission denied');
+select pg_temp.falla('los cobros no se leen directo', $$select * from cobro$$, 'permission denied');
+select pg_temp.falla('los planes no se escriben directo', $$insert into suscripcion values ('l1', 'm', 'x', current_date, current_date)$$, 'permission denied');
+reset role; select pg_temp.soy(''); insert into comercio values (gen_random_uuid(), :F, 'l30', 'metromall', 'De Fede', '6000-3333', 'APROBADO', 3);
+set role authenticated; select pg_temp.soy(:F); select pg_temp.todas('un comercio aliado', 'no tiene acceso');
+select pg_temp.falla('un comercio no revisa facturas de otro', $$select revisar_factura('ffffffff-0000-0000-0000-000000000001', true)$$, 'Solo el local');
+set role anon; select pg_temp.soy(''); select pg_temp.todas('sin cuenta', 'permission denied');
+-- el revisor aprueba y verifica
+set role authenticated; select pg_temp.soy(:C);
+select pg_temp.igual('el revisor ve lo pendiente', jsonb_array_length(admin_hoy() -> 'comercios') + jsonb_array_length(admin_hoy() -> 'posiciones'), 4);
+select admin_comercio('eeeeeeee-0000-0000-0000-000000000001', true);
+select pg_temp.falla('el revisor no aprueba su propio local', $$select admin_comercio('eeeeeeee-0000-0000-0000-000000000002', true)$$, 'tu propio local');
+select revisar_factura('ffffffff-0000-0000-0000-000000000001', true);
+select pg_temp.falla('ni sus propias facturas', $$select revisar_factura('ffffffff-0000-0000-0000-000000000002', true)$$, 'propias');
+select admin_posicion('l20', 'metromall', 2, 5, 5);
+select pg_temp.igual('la posición oficial llega a todos', posiciones_confirmadas('metromall') -> 0 ->> 'local_id', 'l20');
+select pg_temp.igual('el revisor ve los aliados', jsonb_array_length(admin_aliados() -> 'comercios') > 0, true);
+select pg_temp.falla('el revisor no cambia planes', $$select admin_suscripcion('l1', 'metromall', 'impulso', current_date, current_date + 30)$$, 'no tiene acceso');
+select pg_temp.falla('el revisor no ve cobros', $$select admin_cobros()$$, 'no tiene acceso');
+select pg_temp.falla('el revisor no cambia roles', $$select admin_equipo_poner('eva@x.com', 'REVISOR')$$, 'no tiene acceso');
+select pg_temp.falla('el revisor no quita dueños', $$select admin_equipo_quitar('00000000-0000-0000-0000-00000000000b')$$, 'no tiene acceso');
+select pg_temp.falla('el revisor no lee la bitácora', $$select admin_bitacora()$$, 'no tiene acceso');
+reset role; select pg_temp.igual('aprobar cambia el estado', (select estado from comercio where id = 'eeeeeeee-0000-0000-0000-000000000001'), 'APROBADO');
+select pg_temp.igual('la factura aprobada suma', (select puntos from movimiento where ref = 'ffffffff-0000-0000-0000-000000000001'), 70::bigint);
+-- la posición oficial manda sobre tres personas de acuerdo
+select pg_temp.soy(''); insert into correccion (usuario_id, local_id, mall_id, piso, x, y) values (:C, 'l20', 'metromall', 1, 90, 90), (:E, 'l20', 'metromall', 1, 91, 90), (:F, 'l20', 'metromall', 1, 90, 91);
+set role anon; select pg_temp.igual('la oficial manda sobre la gente', (posiciones_confirmadas('metromall') -> 0 ->> 'x')::numeric, 5::numeric);
+-- el dueño
+set role authenticated; select pg_temp.soy(:B);
+select admin_posicion('l20', 'metromall', 1, 90, 90, false); select pg_temp.igual('descartar borra la propuesta', jsonb_array_length(admin_hoy() -> 'posiciones'), 1); -- queda la de l7 en otro mall
+select admin_suscripcion('l1', 'metromall', 'impulso', current_date, current_date + 30);
+select pg_temp.igual('el dueño pone un plan', admin_aliados() -> 'planes' -> 0 ->> 'plan', 'impulso');
+select pg_temp.falla('el plan tiene que existir', $$select admin_suscripcion('l1', 'metromall', 'oro', current_date, current_date + 30)$$, 'no existe');
+select admin_cobro('{"id":"aaaaaaaa-0000-0000-0000-000000000001","mall_id":"metromall","cliente":"Tacos","concepto":"Plan Impulso","centavos":2500,"vence":"2026-01-31"}');
+select admin_cobro('{"id":"aaaaaaaa-0000-0000-0000-000000000001","mall_id":"metromall","cliente":"Tacos","concepto":"Plan Impulso","centavos":2500,"vence":"2026-01-31","cobrado":"2026-02-01","nota":"Yappy"}');
+select pg_temp.igual('el cobro se corrige sin repetirse', admin_cobros() -> 0 ->> 'cobrado', '2026-02-01');
+select pg_temp.igual('hay un solo cobro', jsonb_array_length(admin_cobros()), 1);
+select admin_cobro_borrar('aaaaaaaa-0000-0000-0000-000000000001'); select pg_temp.igual('y se puede borrar', jsonb_array_length(admin_cobros()), 0);
+select pg_temp.falla('no se quita al último dueño', $$select admin_equipo_quitar(auth.uid())$$, 'último dueño');
+select pg_temp.falla('ni se le baja el rol', $$select admin_equipo_poner('beto@x.com', 'REVISOR')$$, 'último dueño');
+select pg_temp.falla('ni borrando su cuenta', $$select borrar_mi_cuenta()$$, 'último dueño');
+select pg_temp.falla('un correo sin confirmar no entra al equipo', $$select admin_equipo_poner('sin@x.com', 'DUENO')$$, 'confirmada');
+select admin_equipo_poner(' Eva@x.com', 'DUENO'); select pg_temp.igual('el equipo crece', jsonb_array_length(admin_equipo()), 3);
+select admin_equipo_quitar(:C); select pg_temp.igual('y se quita un revisor', jsonb_array_length(admin_equipo()), 2);
+select pg_temp.igual('todo queda en la bitácora', (select array_agg(distinct b ->> 'accion' order by b ->> 'accion') from jsonb_array_elements(admin_bitacora()) b),
+  array['COBRO', 'COBRO_BORRADO', 'COMERCIO_APROBADO', 'CONFIG_PUBLICO', 'EQUIPO', 'EQUIPO_QUITADO', 'FACTURA_APROBADA', 'PLAN', 'POSICION_DESCARTADA', 'POSICION_FIJADA']);
+select pg_temp.soy(:C); select pg_temp.falla('al quitarlo pierde el acceso', $$select admin_hoy()$$, 'no tiene acceso');

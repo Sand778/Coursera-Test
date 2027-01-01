@@ -60,6 +60,21 @@ create table if not exists public.bitacora (
   usuario_id uuid references auth.users on delete set null,
   quien text not null default '', accion text not null, detalle jsonb not null default '{}', creado timestamptz not null default now());
 
+-- Posición que fijó alguien del equipo en el mall: manda sobre lo que proponga cualquier persona.
+create table if not exists public.posicion_oficial (
+  local_id text primary key, mall_id text not null, piso int not null, x double precision not null, y double precision not null,
+  autor uuid references auth.users on delete set null, fecha timestamptz not null default now());
+create index if not exists posicion_oficial_mall on public.posicion_oficial (mall_id);
+-- Plan contratado por cada local aliado. Los planes y sus precios salen de la configuración.
+create table if not exists public.suscripcion (
+  local_id text primary key, mall_id text not null, plan text not null, desde date not null, hasta date not null check (hasta >= desde),
+  nota text not null default '' check (char_length(nota) <= 300), creado timestamptz not null default now());
+-- Registro manual de lo cobrado y lo pendiente. La app no mueve dinero.
+create table if not exists public.cobro (
+  id uuid primary key, mall_id text not null, local_id text, cliente text not null check (char_length(cliente) between 1 and 80), concepto text not null check (char_length(concepto) between 1 and 120),
+  centavos bigint not null check (centavos between 1 and 100000000), vence date not null, cobrado date, nota text not null default '' check (char_length(nota) <= 300), creado timestamptz not null default now());
+create index if not exists cobro_mall on public.cobro (mall_id, vence);
+
 -- Límites internos del servidor, que la app no necesita conocer.
 create table if not exists public.config (clave text primary key, valor text not null);
 insert into public.config values ('puntos_por_dia', '100000') on conflict do nothing;  -- en centavos: lo que pase de $1,000 al día queda en revisión
@@ -239,10 +254,10 @@ end $$;
 do $$ declare t text; begin foreach t in array array['resena', 'comentario', 'precio'] loop
   execute format('drop trigger if exists sella on public.%I; create trigger sella before insert or update on public.%I for each row execute function public.sella()', t, t); end loop; end $$;
 
--- una solicitud de comercio siempre entra pendiente; solo se aprueba desde el panel
+-- una solicitud de comercio siempre entra pendiente; solo la aprueba el equipo, con admin_comercio()
 create or replace function public.cuida_comercio() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if auth.uid() is null then return new; end if;
+  if auth.uid() is null or current_setting('rutamall.equipo', true) = 'si' then return new; end if;
   new.usuario_id := auth.uid();
   if tg_op = 'INSERT' then new.estado := 'PENDIENTE'; new.creado := public.ahora_ms(); else new.estado := old.estado; new.local_id := old.local_id; new.mall_id := old.mall_id; new.creado := old.creado; end if;
   return new;
@@ -250,7 +265,7 @@ end $$;
 drop trigger if exists cuida on public.comercio; create trigger cuida before insert or update on public.comercio for each row execute function public.cuida_comercio();
 
 -- ─────────────────────────── permisos ───────────────────────────
-do $$ declare t text; begin foreach t in array array['config', 'config_version', 'administrador', 'bitacora', 'fondo_movimiento', 'perfil', 'comercio', 'resena', 'comentario', 'precio', 'promo', 'correccion', 'factura', 'movimiento', 'cupon', 'cierre', 'canje'] loop
+do $$ declare t text; begin foreach t in array array['config', 'config_version', 'administrador', 'bitacora', 'posicion_oficial', 'suscripcion', 'cobro', 'fondo_movimiento', 'perfil', 'comercio', 'resena', 'comentario', 'precio', 'promo', 'correccion', 'factura', 'movimiento', 'cupon', 'cierre', 'canje'] loop
   execute format('alter table public.%I enable row level security; revoke all on public.%I from anon, authenticated', t, t); end loop;
   foreach t in array array['resena', 'comentario', 'precio'] loop
     execute format('grant select on public.%I to anon, authenticated; grant insert, update, delete on public.%I to authenticated', t, t);
@@ -350,10 +365,11 @@ create or replace function public.revisar_factura(p_id uuid, p_aprobar boolean) 
 declare u uuid := public.yo(); f public.factura;
 begin
   select * into f from public.factura where id = p_id for update;
-  if f.id is null or not public.administra(f.local_id) then raise exception 'Solo el local puede revisar esta factura.'; end if;
+  if f.id is null or not (public.administra(f.local_id) or public.mi_rol() is not null) then raise exception 'Solo el local puede revisar esta factura.'; end if;
   if f.usuario_id = u then raise exception 'No puedes aprobar tus propias facturas.'; end if;
   if f.estado <> 'REVISION' then return; end if;
   update public.factura set estado = case when p_aprobar then 'APROBADA' else 'RECHAZADA' end, motivo = case when p_aprobar then '' else 'El comercio no la reconoció.' end where id = p_id;
+  if not public.administra(f.local_id) then perform public.anotar(case when p_aprobar then 'FACTURA_APROBADA' else 'FACTURA_RECHAZADA' end, jsonb_build_object('comercio', f.comercio, 'centavos', f.centavos, 'factura', f.id)); end if;
   if p_aprobar then perform public.poner_al_dia(f.usuario_id); perform public.sumar_factura(f); end if;
 end $$;
 
@@ -448,13 +464,140 @@ create or replace function public.proponer_posicion(p_local text, p_mall text, p
 create or replace function public.posiciones_confirmadas(p_mall text) returns jsonb language sql stable security definer set search_path = '' as $$
   with grupo as (select a.local_id, a.piso, a.usuario_id, count(*) n, avg(b.x) x, avg(b.y) y, exists (select 1 from public.comercio c where c.usuario_id = a.usuario_id and c.local_id = a.local_id and c.estado = 'APROBADO') dueno
       from public.correccion a join public.correccion b on b.local_id = a.local_id and b.piso = a.piso and (b.x - a.x) ^ 2 + (b.y - a.y) ^ 2 <= 100 where a.mall_id = p_mall group by a.local_id, a.piso, a.usuario_id),
-  mejor as (select distinct on (local_id) * from grupo where n >= 3 or dueno order by local_id, dueno desc, n desc)
-  select coalesce(jsonb_agg(jsonb_build_object('local_id', local_id, 'piso', piso, 'x', x, 'y', y)), '[]') from mejor $$;
+  mejor as (select distinct on (local_id) * from grupo where n >= 3 or dueno order by local_id, dueno desc, n desc),
+  -- lo que fijó alguien del equipo en el mall manda sobre todo lo demás
+  todas as (select local_id, piso, x, y from public.posicion_oficial where mall_id = p_mall union all
+    select local_id, piso, x, y from mejor m where not exists (select 1 from public.posicion_oficial o where o.local_id = m.local_id))
+  select coalesce(jsonb_agg(jsonb_build_object('local_id', local_id, 'piso', piso, 'x', x, 'y', y)), '[]') from todas $$;
+
+-- ─────────────────────────── app del Creador ───────────────────────────
+-- Lo que espera una decisión: lo ve todo el equipo. Los cobros van aparte, solo para dueños.
+create or replace function public.admin_hoy() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.exige_equipo();
+  return jsonb_build_object(
+    'comercios', (select coalesce(jsonb_agg(to_jsonb(c) order by c.creado), '[]') from public.comercio c where estado = 'PENDIENTE'),
+    'facturas', (select coalesce(jsonb_agg(jsonb_build_object('id', f.id, 'usuario_id', f.usuario_id, 'quien', p.usuario, 'local_id', f.local_id, 'mall_id', f.mall_id, 'comercio', f.comercio,
+        'centavos', f.centavos, 'fecha', f.fecha, 'numero', f.numero, 'motivo', f.motivo) order by f.creado), '[]')
+      from (select * from public.factura where estado = 'REVISION' order by creado limit 200) f left join public.perfil p on p.id = f.usuario_id),
+    'posiciones', (select coalesce(jsonb_agg(jsonb_build_object('local_id', local_id, 'mall_id', mall_id, 'piso', piso, 'x', x, 'y', y, 'personas', n)), '[]') from (
+      select distinct on (a.local_id) a.local_id, a.mall_id, a.piso, count(*) n, avg(b.x) x, avg(b.y) y
+      from public.correccion a join public.correccion b on b.local_id = a.local_id and b.piso = a.piso and (b.x - a.x) ^ 2 + (b.y - a.y) ^ 2 <= 100
+      group by a.local_id, a.mall_id, a.piso, a.usuario_id order by a.local_id, n desc) g));
+end $$;
+
+create or replace function public.admin_comercio(p_id uuid, p_aprobar boolean) returns void language plpgsql security definer set search_path = '' as $$
+declare c public.comercio;
+begin
+  perform public.exige_equipo();
+  select * into c from public.comercio where id = p_id for update;
+  if c.id is null then raise exception 'Esa solicitud ya no existe.'; end if;
+  if c.usuario_id = auth.uid() and public.mi_rol() <> 'DUENO' then raise exception 'No puedes aprobar tu propio local.'; end if;
+  perform set_config('rutamall.equipo', 'si', true);
+  update public.comercio set estado = case when p_aprobar then 'APROBADO' else 'RECHAZADO' end where id = p_id;
+  perform set_config('rutamall.equipo', '', true);
+  perform public.anotar(case when p_aprobar then 'COMERCIO_APROBADO' else 'COMERCIO_RECHAZADO' end, jsonb_build_object('nombre', c.nombre, 'local', c.local_id));
+end $$;
+
+-- Fija la posición de un local, o descarta la que propuso la gente.
+create or replace function public.admin_posicion(p_local text, p_mall text, p_piso int, p_x double precision, p_y double precision, p_aceptar boolean default true) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.exige_equipo();
+  if p_aceptar then
+    insert into public.posicion_oficial values (p_local, p_mall, p_piso, p_x, p_y, auth.uid(), now())
+      on conflict (local_id) do update set mall_id = excluded.mall_id, piso = excluded.piso, x = excluded.x, y = excluded.y, autor = excluded.autor, fecha = now();
+    delete from public.correccion where local_id = p_local;
+  else
+    delete from public.correccion where local_id = p_local and piso = p_piso and (x - p_x) ^ 2 + (y - p_y) ^ 2 <= 225;
+  end if;
+  perform public.anotar(case when p_aceptar then 'POSICION_FIJADA' else 'POSICION_DESCARTADA' end, jsonb_build_object('local', p_local, 'mall', p_mall));
+end $$;
+
+create or replace function public.admin_aliados() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.exige_equipo();
+  return jsonb_build_object(
+    'comercios', (select coalesce(jsonb_agg(to_jsonb(c) order by c.nombre), '[]') from public.comercio c where estado = 'APROBADO'),
+    'planes', (select coalesce(jsonb_agg(to_jsonb(s) - 'creado'), '[]') from public.suscripcion s));
+end $$;
+create or replace function public.admin_suscripcion(p_local text, p_mall text, p_plan text, p_desde date, p_hasta date, p_nota text default '') returns void language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.exige_dueno();
+  if not exists (select 1 from jsonb_array_elements(public.config_actual('publico') -> 'planes') p where p ->> 'id' = p_plan) then raise exception 'Ese plan no existe en la configuración.'; end if;
+  insert into public.suscripcion (local_id, mall_id, plan, desde, hasta, nota) values (p_local, p_mall, p_plan, p_desde, p_hasta, coalesce(p_nota, ''))
+    on conflict (local_id) do update set mall_id = excluded.mall_id, plan = excluded.plan, desde = excluded.desde, hasta = excluded.hasta, nota = excluded.nota;
+  perform public.anotar('PLAN', jsonb_build_object('local', p_local, 'plan', p_plan, 'hasta', p_hasta));
+end $$;
+
+-- Dinero, equipo y bitácora: solo dueños.
+create or replace function public.admin_cobros() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.exige_dueno();
+  return (select coalesce(jsonb_agg(to_jsonb(c) - 'creado' order by c.vence), '[]') from public.cobro c);
+end $$;
+create or replace function public.admin_cobro(p_cobro jsonb) returns void language plpgsql security definer set search_path = '' as $$
+declare c public.cobro;
+begin
+  perform public.exige_dueno();
+  c := jsonb_populate_record(null::public.cobro, p_cobro); c.nota := coalesce(c.nota, ''); c.creado := now();
+  insert into public.cobro select c.* on conflict (id) do update set mall_id = excluded.mall_id, local_id = excluded.local_id, cliente = excluded.cliente, concepto = excluded.concepto,
+    centavos = excluded.centavos, vence = excluded.vence, cobrado = excluded.cobrado, nota = excluded.nota;
+  perform public.anotar('COBRO', jsonb_build_object('cliente', c.cliente, 'centavos', c.centavos, 'cobrado', c.cobrado));
+end $$;
+create or replace function public.admin_cobro_borrar(p_id uuid) returns void language plpgsql security definer set search_path = '' as $$
+declare c public.cobro;
+begin
+  perform public.exige_dueno();
+  delete from public.cobro where id = p_id returning * into c;
+  if c.id is not null then perform public.anotar('COBRO_BORRADO', jsonb_build_object('cliente', c.cliente, 'centavos', c.centavos, 'concepto', c.concepto)); end if;
+end $$;
+create or replace function public.admin_equipo() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.exige_dueno();
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', a.usuario_id, 'usuario', coalesce(p.usuario, ''), 'correo', u.email, 'rol', a.rol) order by a.rol, a.creado), '[]')
+    from public.administrador a join auth.users u on u.id = a.usuario_id left join public.perfil p on p.id = a.usuario_id);
+end $$;
+create or replace function public.admin_equipo_poner(p_correo text, p_rol text) returns void language plpgsql security definer set search_path = '' as $$
+declare u uuid;
+begin
+  perform public.exige_dueno();
+  if p_rol not in ('DUENO', 'REVISOR') then raise exception 'Ese rol no existe.'; end if;
+  -- sin confirmar, el correo podría ser de otra persona
+  select id into u from auth.users where lower(email) = lower(trim(p_correo)) and email_confirmed_at is not null;
+  if u is null then raise exception 'No hay una cuenta confirmada con ese correo. Pídele que la cree primero en la app.'; end if;
+  insert into public.administrador (usuario_id, rol) values (u, p_rol) on conflict (usuario_id) do update set rol = excluded.rol;
+  perform public.anotar('EQUIPO', jsonb_build_object('correo', lower(trim(p_correo)), 'rol', p_rol));
+end $$;
+create or replace function public.admin_equipo_quitar(p_usuario uuid) returns void language plpgsql security definer set search_path = '' as $$
+declare correo text;
+begin
+  perform public.exige_dueno();
+  select email into correo from auth.users where id = p_usuario;
+  delete from public.administrador where usuario_id = p_usuario;
+  perform public.anotar('EQUIPO_QUITADO', jsonb_build_object('correo', correo));
+end $$;
+-- Ni una función, ni borrar la cuenta, ni el panel pueden dejar la app sin dueño.
+create or replace function public.cuida_dueno() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform pg_advisory_xact_lock(7262001);  -- dos dueños que se quitan a la vez
+  if old.rol = 'DUENO' and (tg_op = 'DELETE' or new.rol <> 'DUENO') and not exists (select 1 from public.administrador where rol = 'DUENO' and usuario_id <> old.usuario_id) then
+    raise exception 'No se puede quitar al último dueño. Agrega otro primero.'; end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end $$;
+drop trigger if exists cuida on public.administrador; create trigger cuida before update or delete on public.administrador for each row execute function public.cuida_dueno();
+create or replace function public.admin_bitacora() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.exige_dueno();
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'creado', (extract(epoch from creado) * 1000)::bigint, 'quien', quien, 'accion', accion, 'detalle', detalle) order by id desc), '[]')
+    from (select * from public.bitacora order by id desc limit 300) b);
+end $$;
 
 -- Nadie ejecuta nada salvo lo que las apps necesitan. Las funciones nuevas nacen cerradas: hay que agregarlas aquí.
 do $$ declare f record;
   con_cuenta constant text[] := array['registrar_factura', 'revisar_factura', 'crear_canje', 'validar_codigo', 'mi_estado', 'cambiar_usuario', 'mi_usuario',
-    'borrar_mi_cuenta', 'proponer_posicion', 'administra', 'mi_rol', 'config_publicar', 'config_historial'];
+    'borrar_mi_cuenta', 'proponer_posicion', 'administra', 'mi_rol', 'config_publicar', 'config_historial',
+    'admin_hoy', 'admin_comercio', 'admin_posicion', 'admin_aliados', 'admin_suscripcion', 'admin_cobros', 'admin_cobro', 'admin_cobro_borrar', 'admin_equipo', 'admin_equipo_poner',
+    'admin_equipo_quitar', 'admin_bitacora'];
   sin_cuenta constant text[] := array['posiciones_confirmadas', 'config_publica'];
 begin
   for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f'
@@ -468,4 +611,4 @@ end $$;
 -- ─────────────────────────── fotos de facturas (privadas) ───────────────────────────
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('facturas', 'facturas', false, 6291456, array['image/jpeg']) on conflict (id) do nothing;
 drop policy if exists rutamall_suya on storage.objects; create policy rutamall_suya on storage.objects for all to authenticated using (bucket_id = 'facturas' and (storage.foldername(name))[1] = (select auth.uid())::text) with check (bucket_id = 'facturas' and (storage.foldername(name))[1] = (select auth.uid())::text);
-drop policy if exists rutamall_revisa on storage.objects; create policy rutamall_revisa on storage.objects for select to authenticated using (bucket_id = 'facturas' and exists (select 1 from public.factura f where f.usuario_id || '/' || f.id || '.jpg' = name and f.estado = 'REVISION' and public.administra(f.local_id)));
+drop policy if exists rutamall_revisa on storage.objects; create policy rutamall_revisa on storage.objects for select to authenticated using (bucket_id = 'facturas' and exists (select 1 from public.factura f where f.usuario_id || '/' || f.id || '.jpg' = name and f.estado = 'REVISION' and (public.administra(f.local_id) or public.mi_rol() is not null)));
