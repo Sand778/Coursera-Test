@@ -3,6 +3,7 @@ package com.rutamall.nucleo.ui.mapa
 import androidx.compose.animation.core.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
@@ -22,6 +23,11 @@ class Camara {
     var margenAbajo = 0f
     var margenDerecha = 0f
     var lista by mutableStateOf(false)
+
+    /**
+     * Hasta dónde puede ir el centro al mover el plano con el dedo, en metros: así el edificio no se pierde de vista.
+     */
+    var limites: Rect? = null
     private val medioX
         get() = (tam.width - margenDerecha) / 2
 
@@ -51,6 +57,10 @@ class Camara {
         val d = aMetros(foco + pan)
         cx += antes.x - d.x
         cy += antes.y - d.y
+        limites?.let {
+            cx = cx.coerceIn(it.left.toDouble(), it.right.toDouble())
+            cy = cy.coerceIn(it.top.toDouble(), it.bottom.toDouble())
+        }
     }
 
     private data class Vista(val x: Double, val y: Double, val z: Double, val g: Double)
