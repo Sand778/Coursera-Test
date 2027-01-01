@@ -19,14 +19,16 @@ import androidx.room.*
             Favorito::class,
             Comercio::class,
             Correccion::class,
+            FondoMovimiento::class,
         ],
-    version = 1,
+    version = 2,
 )
 abstract class BaseDatos : RoomDatabase() {
     abstract fun q(): Consultas
 
     companion object {
-        fun abrir(c: Context) = Room.databaseBuilder(c, BaseDatos::class.java, "rutamall.db").build()
+        fun abrir(c: Context) =
+            Room.databaseBuilder(c, BaseDatos::class.java, "rutamall.db").addMigrations(*MIGRACIONES).build()
 
         fun memoria(c: Context) =
             Room.inMemoryDatabaseBuilder(c, BaseDatos::class.java).allowMainThreadQueries().build()

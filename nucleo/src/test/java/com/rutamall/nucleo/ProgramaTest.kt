@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -34,10 +35,16 @@ class ProgramaTest {
     private val db = BaseDatos.memoria(c)
     private val q = db.q()
     private val reloj = RelojFalso(LocalDateTime.of(2026, 11, 10, 12, 0))
-    private val p = Programa(db, Servidor(c, "", ""), reloj)
+    private val p = Programa(db, Servidor(c, "", ""), reloj) { REGLA_ACTUAL }
     private val metro = mall("metromall")
     private val tienda = metro.locales.first { it.name.contains("Tacontento", true) }
     private val otra = metro.locales.first { it.id != tienda.id }
+
+    /** Solo suman las tiendas aliadas. */
+    @Before
+    fun aliada() = runBlocking {
+        q.guarda(Comercio("t", "due", tienda.id, "metromall", tienda.name, "6000-0000", "APROBADO", 1))
+    }
 
     @After fun cierra() = db.close()
 
@@ -95,8 +102,8 @@ class ProgramaTest {
             val k = p.canjearPuntos("u", 10_000)
             assertEquals(1000L, k.valor)
             assertEquals(2345, saldo())
-            assertTrue(p.validar(k.codigo.lowercase(), tienda, 25_00).mensaje.contains("Cobra $15.00"))
-            falla("ya se usó") { p.validar(k.codigo, tienda, 0) }
+            assertTrue(p.validar(k.codigo.lowercase(), tienda, "metromall", 25_00).mensaje.contains("Cobra $15.00"))
+            falla("ya se usó") { p.validar(k.codigo, tienda, "metromall", 0) }
         }
         falla("suficientes") { p.canjearPuntos("u", 3000) }
         falla("1,000") { p.canjearPuntos("u", 1500) }
@@ -128,11 +135,11 @@ class ProgramaTest {
             assertEquals("2027-04-30", cu[0].vence)
             p.ponerAlDia("u")
             assertEquals("no se duplica", 1, q.cupones("u").first().size)
-            assertEquals(50_000L, q.cierresNuevos("u").first().single().sobrante)
+            assertEquals(50_000L, q.cierresNuevos("u", 1000).first().single().sobrante)
             reloj.t = LocalDateTime.of(2027, 4, 30, 20, 0)
             val k = p.usarCupon("u", cu[0].id)
             assertEquals("mismo código si se pide otra vez", k.id, p.usarCupon("u", cu[0].id).id)
-            assertTrue(p.validar(k.codigo, otra, 40_00).mensaje.contains("Cobra $20.00"))
+            assertTrue(p.validar(k.codigo, otra, "metromall", 40_00).mensaje.contains("Cobra $20.00"))
             assertNotNull(q.cupon(cu[0].id)!!.usado)
         }
         falla("ya se usó") { p.usarCupon("u", q.cupones("u").first()[0].id) }
@@ -150,9 +157,9 @@ class ProgramaTest {
         val pr = Promo("p", tienda.id, "metromall", "2x1", "", "DOS_POR_UNO", 0, 1000, 0, Long.MAX_VALUE, true, "due")
         runBlocking { q.guarda(pr) }
         val k = runBlocking { p.usarPromo("u", pr) }
-        falla("otra tienda") { p.validar(k.codigo, otra, 5000) }
-        falla("mínima") { p.validar(k.codigo, tienda, 500) }
-        runBlocking { assertTrue(p.validar(k.codigo, tienda, 5000).mensaje.contains("2x1")) }
+        falla("otra tienda") { p.validar(k.codigo, otra, "metromall", 5000) }
+        falla("mínima") { p.validar(k.codigo, tienda, "metromall", 500) }
+        runBlocking { assertTrue(p.validar(k.codigo, tienda, "metromall", 5000).mensaje.contains("2x1")) }
         falla("ejemplo") { p.usarPromo("u", pr.copy(id = "z", demo = true)) }
     }
 }

@@ -1,0 +1,28 @@
+{
+  "esquema": 1,
+  "version": 1,
+  "version_minima_app": 1,
+  "funciones": {
+    "resenas": true, "precios": true, "qr_ubicacion": true,
+    "promos": false, "puntos": false, "medicion": false, "fichas_fotos": false,
+    "destacados": false, "anuncios": false, "parada_sugerida": false,
+    "avisos_favoritos": false, "avisos_mall": false, "campanas": false,
+    "empleos": false, "locales_disponibles": false, "beneficios_banco": false
+  },
+  "puntos": {
+    "puntos_por_dolar": 10, "puntos_por_dolar_descuento": 1000, "solo_aliados": true,
+    "cupon_tope_porcentaje": 50, "cupon_tope_por_valor": true,
+    "auto_aprobar": false, "revisar_desde_centavos": 20000,
+    "facturas_por_dia": 15, "aporte_fondo_pct": 1.0, "comision_pct": 0.5
+  },
+  "planes": [
+    { "id": "basico", "nombre": "Básico", "centavos_mes": 0 },
+    { "id": "impulso", "nombre": "Impulso", "centavos_mes": 2500 },
+    { "id": "destacado", "nombre": "Destacado", "centavos_mes": 7500 }
+  ],
+  "codigo_usado_centavos": 50,
+  "parte_mall_pct": 20,
+  "url_base": "",
+  "inicio": ["buscador", "atajos", "ofertas", "categorias", "favoritos", "recientes"],
+  "textos": {}
+}

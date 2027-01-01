@@ -2,35 +2,36 @@ package com.rutamall.nucleo.puntos
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.Locale
+import kotlin.math.abs
 
 /**
- * Reglas del programa de puntos (función pura, sin Android, para poder probarlas): · 1 centavo comprado = 1 punto. ·
- * 1.000 puntos = $1,00 de descuento; se canjean en bloques de 1.000. · Los puntos se acumulan durante el año y se
- * reinician el 1 de enero (hora de Panamá). · Lo que sobra al cierre se convierte en cupones: cada 1.000 puntos = 1 %
- * (10.000 → 10 %, 50.000 → 50 %). · Los cupones vencen el 30 de abril del año siguiente (primeros cuatro meses).
+ * Cálculos del programa de puntos: funciones puras que reciben la regla vigente.
+ * - Los puntos se acumulan durante el año y se reinician el 1 de enero (hora de Panamá).
+ * - Lo que sobra al cierre se convierte en cupones: los puntos que valen $1 dan 1 %.
+ * - Los cupones vencen el 30 de abril del año siguiente (primeros cuatro meses).
  */
 object Puntos {
-    const val PUNTOS_POR_DOLAR_DE_DESCUENTO = 1000
-    const val TOPE_CUPON = 50
     const val CODIGO_HORAS = 24L
 
-    fun porCompra(centavos: Long): Long = centavos.coerceAtLeast(0)
+    fun porCompra(centavos: Long, r: ReglaPuntos): Long = centavos.coerceAtLeast(0) * r.puntosPorDolar / 100
 
-    /** Descuento en centavos: 1.000 puntos = 100 centavos. */
-    fun descuentoCentavos(puntos: Long): Long = puntos / PUNTOS_POR_DOLAR_DE_DESCUENTO * 100
+    /** Descuento en centavos. Solo cuentan los bloques completos de $1. */
+    fun descuentoCentavos(puntos: Long, r: ReglaPuntos): Long = puntos / r.puntosPorDolarDescuento * 100
 
-    fun canjeables(puntos: Long): Long =
-        puntos.coerceAtLeast(0) / PUNTOS_POR_DOLAR_DE_DESCUENTO * PUNTOS_POR_DOLAR_DE_DESCUENTO
+    fun canjeables(puntos: Long, r: ReglaPuntos): Long =
+        puntos.coerceAtLeast(0) / r.puntosPorDolarDescuento * r.puntosPorDolarDescuento
 
-    fun porcentajeCupon(puntos: Long): Int = (puntos.coerceAtLeast(0) / 1000).coerceAtMost(100_000).toInt()
+    /** topeCentavos: lo máximo que descuenta; null si la regla no pone tope. */
+    data class CuponNuevo(val porcentaje: Int, val topeCentavos: Long?)
 
-    /** Un cupón nunca pasa de 50 %: si sobra más, se reparte en varios cupones (80.000 pts → 50 % + 30 %). */
-    fun cupones(puntos: Long): List<Int> {
-        var p = porcentajeCupon(puntos)
-        val out = ArrayList<Int>()
+    /** Si sobra más de lo que cabe en un cupón, se reparte en varios (con máximo 50 %: 80.000 pts dan 50 % + 30 %). */
+    fun cupones(puntos: Long, r: ReglaPuntos): List<CuponNuevo> {
+        var p = (puntos.coerceAtLeast(0) / r.puntosPorDolarDescuento).coerceAtMost(100_000).toInt()
+        val out = ArrayList<CuponNuevo>()
         while (p > 0) {
-            val c = minOf(p, TOPE_CUPON)
-            out += c
+            val c = minOf(p, r.cuponTopePorcentaje)
+            out += CuponNuevo(c, if (r.cuponTopePorValor) c * 100L else null)
             p -= c
         }
         return out
@@ -40,7 +41,7 @@ object Puntos {
 
     data class Movimiento(val puntos: Long, val fecha: LocalDateTime)
 
-    data class Cierre(val anio: Int, val sobrante: Long, val cupones: List<Int>, val vence: LocalDate)
+    data class Cierre(val anio: Int, val sobrante: Long, val cupones: List<CuponNuevo>, val vence: LocalDate)
 
     fun saldo(mov: List<Movimiento>, anio: Int): Long = mov.filter { it.fecha.year == anio }.sumOf { it.puntos }
 
@@ -48,21 +49,30 @@ object Puntos {
      * Cierres pendientes: un cierre por cada año anterior a hoy con movimientos y sin cerrar, aunque la app pasara años
      * sin abrirse.
      */
-    fun cierresPendientes(mov: List<Movimiento>, cerrados: Set<Int>, hoy: LocalDate): List<Cierre> =
+    fun cierresPendientes(
+        mov: List<Movimiento>,
+        cerrados: Set<Int>,
+        hoy: LocalDate,
+        r: ReglaPuntos,
+    ): List<Cierre> =
         mov.map { it.fecha.year }
             .distinct()
             .filter { it < hoy.year && it !in cerrados }
             .sorted()
             .map { a ->
                 val s = saldo(mov, a).coerceAtLeast(0)
-                Cierre(a, s, cupones(s), vencimiento(a))
+                Cierre(a, s, cupones(s, r), vencimiento(a))
             }
 
     /** Descuento de un cupón sobre una compra, en centavos. */
-    fun aplicarCupon(centavos: Long, porcentaje: Int): Long = centavos * porcentaje / 100
+    fun aplicarCupon(centavos: Long, porcentaje: Int, topeCentavos: Long?): Long =
+        minOf(centavos * porcentaje / 100, topeCentavos ?: Long.MAX_VALUE)
 }
 
 fun dolares(centavos: Long): String =
-    "$" + "%,d".format(java.util.Locale.US, centavos / 100) + "." + "%02d".format(kotlin.math.abs(centavos % 100))
+    "$" + "%,d".format(Locale.US, centavos / 100) + "." + "%02d".format(abs(centavos % 100))
 
-fun miles(n: Long): String = "%,d".format(java.util.Locale.US, n)
+/** Montos redondos sin centavos: $5 en vez de $5.00. */
+fun dolaresCortos(centavos: Long): String = dolares(centavos).removeSuffix(".00")
+
+fun miles(n: Long): String = "%,d".format(Locale.US, n)

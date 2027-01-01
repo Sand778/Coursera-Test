@@ -158,18 +158,30 @@ object LectorFactura {
     }
 
     /** Decide si la factura da puntos de una vez, queda en revisión o no aplica. */
-    fun revisar(centavos: Long, fecha: LocalDate, leido: Datos?, hoy: LocalDate, comprasHoy: Int): Revision =
+    fun revisar(
+        centavos: Long,
+        fecha: LocalDate,
+        leido: Datos?,
+        hoy: LocalDate,
+        comprasHoy: Int,
+        regla: ReglaPuntos,
+    ): Revision =
         when {
             centavos <= 0 -> Revision.Rechazada("Escribe el total de la compra.")
             fecha > hoy -> Revision.Rechazada("La fecha de la factura todavía no llega.")
             fecha < hoy.minusDays(30) -> Revision.Rechazada("Solo aceptamos facturas de los últimos 30 días.")
             fecha.year < hoy.year -> Revision.Rechazada("Esta compra es del año pasado y esos puntos ya cerraron.")
-            comprasHoy >= 15 -> Revision.Rechazada("Ya registraste 15 facturas hoy. Vuelve mañana.")
+            comprasHoy >= regla.facturasPorDia ->
+                Revision.Rechazada("Ya registraste $comprasHoy facturas hoy. Vuelve mañana.")
             leido == null || leido.candidatos.isEmpty() -> Revision.EnRevision("No pudimos leer el total en la foto.")
             centavos !in leido.candidatos -> Revision.EnRevision("El total que escribiste no aparece en la foto.")
             leido.fecha != null && leido.fecha != fecha ->
                 Revision.EnRevision("La fecha no coincide con la de la foto.")
-            centavos > 200_000 -> Revision.EnRevision("Las compras de más de $2,000 se revisan a mano.")
+            !regla.autoAprobar -> Revision.EnRevision("El local la confirma antes de sumar.")
+            centavos > regla.revisarDesdeCentavos ->
+                Revision.EnRevision(
+                    "Las compras de más de ${dolaresCortos(regla.revisarDesdeCentavos)} se revisan a mano."
+                )
             else -> Revision.Aprobada
         }
 }

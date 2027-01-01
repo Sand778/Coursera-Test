@@ -54,7 +54,7 @@ class ServidorTest {
     private val s = Servidor(c, "http://127.0.0.1:${http.port}", "publica")
     private val aj = Ajustes(c)
     private val cu = Cuentas(db, aj, s)
-    private val p = Programa(db, s)
+    private val p = Programa(db, s) { REGLA_ACTUAL }
     private val sin = Sincronizador(db, s, cu)
     private val uid = "00000000-0000-0000-0000-0000000000aa"
     private val tienda = mall("metromall").locales.first()
@@ -163,7 +163,7 @@ class ServidorTest {
             resp["/rest/v1/rpc/crear_canje"] = 200 to "\"RM-ABCD-EFGH\""
             assertEquals("k1", p.canjearPuntos(uid, 10_000).id)
             resp["/rest/v1/rpc/validar_codigo"] = 200 to """{"tipo":"PUNTOS","valor":1000,"titulo":"x"}"""
-            assertTrue(p.validar("rm abcd efgh", tienda, 4000).mensaje.contains("Cobra $30.00"))
+            assertTrue(p.validar("rm abcd efgh", tienda, "metromall", 4000).mensaje.contains("Cobra $30.00"))
             p.revisar(
                 Factura("f", "otro", tienda.id, "metromall", "x", 1, "$hoy", null, "h", null, "REVISION", "", 1),
                 true,

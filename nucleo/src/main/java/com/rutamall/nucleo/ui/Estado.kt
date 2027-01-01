@@ -13,9 +13,11 @@ import com.rutamall.nucleo.puntos.ErrorPuntos
 import com.rutamall.nucleo.puntos.Puntos
 import com.rutamall.nucleo.rutas.*
 import com.rutamall.nucleo.servidor.ErrorServidor
+import java.time.Clock
 import java.time.LocalDateTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -45,7 +47,11 @@ class Estado(app: Application, val z: Piezas) : AndroidViewModel(app) {
         mallId.flatMapLatest { q.resumenes(it) }.map { l -> l.associateBy { it.localId } }.mantener(emptyMap())
     val precios =
         mallId.flatMapLatest { q.resumenPrecios(it) }.map { l -> l.associateBy { it.localId } }.mantener(emptyMap())
-    val promos: StateFlow<List<Promo>> = q.promos(System.currentTimeMillis()).mantener(emptyList())
+    val promos: StateFlow<List<Promo>> =
+        cadaMinuto(z.reloj).flatMapLatest { q.promos(it) }.distinctUntilChanged().mantener(emptyList())
+    val regla
+        get() = z.config.actual.puntos
+
     private val conUsuario = z.ajustes.valor.map { it.sesion }.distinctUntilChanged()
     val movimientos =
         conUsuario.flatMapLatest { u -> if (u == null) flowOf(emptyList()) else q.movimientos(u) }.mantener(emptyList())
@@ -66,7 +72,9 @@ class Estado(app: Application, val z: Piezas) : AndroidViewModel(app) {
         conUsuario.flatMapLatest { u -> if (u == null) flowOf(emptyList()) else q.facturas(u) }.mantener(emptyList())
     val cierres =
         conUsuario
-            .flatMapLatest { u -> if (u == null) flowOf(emptyList()) else q.cierresNuevos(u) }
+            .flatMapLatest { u ->
+                if (u == null) flowOf(emptyList()) else q.cierresNuevos(u, regla.puntosPorDolarDescuento)
+            }
             .mantener(emptyList())
     val favoritos =
         conUsuario.flatMapLatest { u -> if (u == null) flowOf(emptyList()) else q.favoritos(u) }.mantener(emptyList())
@@ -284,6 +292,14 @@ class Estado(app: Application, val z: Piezas) : AndroidViewModel(app) {
     }
 
     fun cierreVisto(c: CierreAnual) = hacer { q.guarda(c.copy(visto = true)) }
+}
+
+/** La hora, al empezar a mirar y luego cada minuto. Al volver a la app se empieza a mirar otra vez. */
+fun cadaMinuto(reloj: Clock, cada: Long = 60_000): Flow<Long> = flow {
+    while (true) {
+        emit(reloj.millis())
+        delay(cada)
+    }
 }
 
 fun Servicio.lugar() = Lugar(name, listOf(nodo), Punto(x, y), piso)

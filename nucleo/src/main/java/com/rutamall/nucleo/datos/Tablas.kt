@@ -102,6 +102,8 @@ data class Factura(
     val motivo: String = "",
     val creado: Long,
     val sinc: Boolean = false,
+    /** Los que dará esta compra. Se fijan al registrarla: un cambio de regla no los toca. */
+    val puntos: Long = 0,
 )
 
 @Entity(indices = [Index("usuarioId")])
@@ -124,6 +126,8 @@ data class Cupon(
     val vence: String,
     val usado: Long? = null,
     val donde: String = "",
+    /** Lo máximo que descuenta, en centavos. */
+    val topeCentavos: Long? = null,
 )
 
 @Entity(primaryKeys = ["usuarioId", "anio"])
@@ -148,6 +152,23 @@ data class Canje(
     val vence: Long,
     val estado: String = "ACTIVO",
     val usadoEn: String = "",
+    val topeCentavos: Long? = null,
+)
+
+/**
+ * Libro del fondo de puntos. Positivo: lo que debe la tienda (APORTE, COMISION). Negativo: lo que se le reconoce por el
+ * descuento que dio (RECONOCIDO). Es solo un registro; la app no mueve dinero.
+ */
+@Entity(indices = [Index("localId"), Index(value = ["ref", "tipo"], unique = true)])
+data class FondoMovimiento(
+    @PrimaryKey val id: String,
+    val localId: String,
+    val mallId: String,
+    val tipo: String,
+    val centavos: Long,
+    val fecha: Long,
+    val detalle: String,
+    val ref: String,
 )
 
 @Entity(primaryKeys = ["usuarioId", "localId"])

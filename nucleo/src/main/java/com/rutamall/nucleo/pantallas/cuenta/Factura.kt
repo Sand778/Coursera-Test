@@ -215,7 +215,9 @@ fun PantallaFactura(e: Estado, nav: NavHostController, localId: String?) {
                 prefix = { Text("$") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                supportingText = { aCentavos(total)?.let { Text("Ganas ${miles(Puntos.porCompra(it))} puntos") } },
+                supportingText = {
+                    aCentavos(total)?.let { Text("Ganas ${miles(Puntos.porCompra(it, e.regla))} puntos") }
+                },
             )
             leido
                 ?.candidatos
@@ -350,7 +352,7 @@ private fun Celebracion(f: Factura, opinar: () -> Unit, cerrar: () -> Unit) {
         CompositionLocalProvider(LocalContentColor provides if (ok) Tono.Tinta else Color.White) {
             if (ok) {
                 Text(
-                    "+${miles(contando(f.centavos))}",
+                    "+${miles(contando(f.puntos))}",
                     style = MaterialTheme.typography.displayLarge.copy(fontSize = 68.sp, lineHeight = 70.sp),
                 )
                 Text("puntos por tu compra en ${f.comercio}", style = MaterialTheme.typography.headlineMedium)
@@ -358,7 +360,7 @@ private fun Celebracion(f: Factura, opinar: () -> Unit, cerrar: () -> Unit) {
                 Text("Tu factura está en revisión", style = MaterialTheme.typography.displaySmall)
                 Text(
                     "${f.motivo} El local la revisará " +
-                        "y los ${miles(f.centavos)} puntos llegarán a tu saldo si está todo bien.",
+                        "y los ${miles(f.puntos)} puntos llegarán a tu saldo si está todo bien.",
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }

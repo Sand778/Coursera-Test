@@ -110,8 +110,8 @@ interface Consultas {
 
     @Query("SELECT * FROM CierreAnual WHERE usuarioId=:u") suspend fun cierresYa(u: String): List<CierreAnual>
 
-    @Query("SELECT * FROM CierreAnual WHERE usuarioId=:u AND visto=0 AND sobrante>=1000 ORDER BY anio DESC")
-    fun cierresNuevos(u: String): Flow<List<CierreAnual>>
+    @Query("SELECT * FROM CierreAnual WHERE usuarioId=:u AND visto=0 AND sobrante>=:minimo ORDER BY anio DESC")
+    fun cierresNuevos(u: String, minimo: Int): Flow<List<CierreAnual>>
 
     @Upsert suspend fun guarda(c: Canje)
 
@@ -140,6 +140,15 @@ interface Consultas {
 
     @Query("DELETE FROM Comercio WHERE id=:id") suspend fun borraComercio(id: String)
 
+    /** PRUEBA es una tienda aprobada en modo local, sin servidor. */
+    @Query("SELECT COUNT(*) FROM Comercio WHERE localId=:l AND estado IN ('APROBADO', 'PRUEBA')")
+    suspend fun aliados(l: String): Int
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun anota(f: FondoMovimiento)
+
+    @Query("SELECT * FROM FondoMovimiento WHERE localId=:l ORDER BY fecha DESC")
+    fun fondo(l: String): Flow<List<FondoMovimiento>>
+
     @Upsert suspend fun guarda(c: Correccion)
 
     @Query("SELECT * FROM Correccion WHERE mallId=:m") fun correcciones(m: String): Flow<List<Correccion>>
@@ -162,6 +171,8 @@ interface Consultas {
     @Query("DELETE FROM Precio WHERE mallId=:m AND sinc=1") suspend fun sinCopiaP(m: String)
 
     @Query("DELETE FROM Promo WHERE mallId=:m AND sinc=1") suspend fun sinCopiaO(m: String)
+
+    @Query("DELETE FROM Comercio WHERE usuarioId=:u AND sinc=1") suspend fun sinCopiaComercios(u: String)
 
     @Query("SELECT localId FROM Correccion WHERE mallId=:m AND sinc=0")
     suspend fun misCorrecciones(m: String): List<String>

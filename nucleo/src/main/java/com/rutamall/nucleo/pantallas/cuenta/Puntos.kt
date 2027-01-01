@@ -57,6 +57,7 @@ fun PantallaPuntos(e: Estado, nav: NavHostController) {
     var ayuda by remember { mutableStateOf(false) }
     val hoy = e.z.programa.hoy()
     val ahora = System.currentTimeMillis()
+    val bloque = e.regla.puntosPorDolarDescuento.toLong()
     val dias = ChronoUnit.DAYS.between(hoy, LocalDate.of(hoy.year + 1, 1, 1))
     val claros = canjes.filter { it.estado == "ACTIVO" && it.vence > ahora }
     val vivos = cupones.filter { it.usado == null && LocalDate.parse(it.vence) >= hoy }
@@ -78,19 +79,19 @@ fun PantallaPuntos(e: Estado, nav: NavHostController) {
                         modifier = Modifier.testTag("saldo"),
                     )
                     Text(
-                        "= ${dolares(Puntos.descuentoCentavos(puntos))} de descuento",
+                        "= ${dolares(Puntos.descuentoCentavos(puntos, e.regla))} de descuento",
                         style = MaterialTheme.typography.titleLarge,
                     )
-                    val resto = (puntos % 1000).toInt()
+                    val resto = puntos % bloque
                     LinearProgressIndicator(
-                        { resto / 1000f },
+                        { resto / bloque.toFloat() },
                         Modifier.padding(top = 16.dp).fillMaxWidth().height(10.dp).clip(CircleShape),
                         color = Tono.Tinta,
                         trackColor = Color.White.copy(alpha = .6f),
                         drawStopIndicator = {},
                     )
                     Text(
-                        "Te faltan ${miles((1000 - resto).toLong())} puntos para tu próximo dólar",
+                        "Te faltan ${miles(bloque - resto)} puntos para tu próximo dólar",
                         Modifier.padding(top = 6.dp),
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -108,7 +109,7 @@ fun PantallaPuntos(e: Estado, nav: NavHostController) {
                         Button(
                             { canjea = true },
                             Modifier.weight(1f).heightIn(min = 52.dp),
-                            enabled = puntos >= 1000,
+                            enabled = puntos >= bloque,
                             shape = RoundedCornerShape(16.dp),
                             colors =
                                 ButtonDefaults.buttonColors(
@@ -187,7 +188,10 @@ fun PantallaPuntos(e: Estado, nav: NavHostController) {
                     ) {
                         Text("${c.porcentaje} %", style = MaterialTheme.typography.displaySmall)
                         Column(Modifier.padding(start = 16.dp).weight(1f)) {
-                            Text("de descuento", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "de descuento" + c.topeCentavos?.let { ", hasta ${dolaresCortos(it)}" }.orEmpty(),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
                             Text(
                                 "Por tus puntos de ${c.anio}. Vence el ${LocalDate.parse(c.vence).format(FECHA)}.",
                                 style = MaterialTheme.typography.bodySmall,
@@ -271,28 +275,30 @@ fun PantallaPuntos(e: Estado, nav: NavHostController) {
                 Vacio(
                     Icons.Rounded.ReceiptLong,
                     "Gana puntos con tu primera factura",
-                    "Tómale una foto al recibo. Cada centavo es un punto: " +
-                        "una compra de $10 te da 1,000 puntos, que valen $1.",
+                    "Tómale una foto al recibo. " + ejemploCompra(e.regla),
                 )
             }
     }
     if (canjea) {
-        val max = Puntos.canjeables(puntos)
+        val max = Puntos.canjeables(puntos, e.regla)
         var n by remember { mutableFloatStateOf(max.toFloat()) }
-        val elegidos = (n / 1000).toLong().coerceAtLeast(1) * 1000
+        val elegidos = (n / bloque).toLong().coerceAtLeast(1) * bloque
         AlertDialog(
             { canjea = false },
             title = { Text("Canjear puntos") },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(dolares(Puntos.descuentoCentavos(elegidos)), style = MaterialTheme.typography.displayMedium)
+                    Text(
+                        dolares(Puntos.descuentoCentavos(elegidos, e.regla)),
+                        style = MaterialTheme.typography.displayMedium,
+                    )
                     Text("${miles(elegidos)} puntos", style = MaterialTheme.typography.bodyLarge)
-                    if (max > 1000)
+                    if (max > bloque)
                         Slider(
                             n,
                             { n = it },
-                            valueRange = 1000f..max.toFloat(),
-                            steps = ((max / 1000).toInt() - 2).coerceIn(0, 60),
+                            valueRange = bloque.toFloat()..max.toFloat(),
+                            steps = ((max / bloque).toInt() - 2).coerceIn(0, 60),
                         )
                     Text(
                         "Te damos un código para mostrar en caja en un local aliado. " +
@@ -326,11 +332,10 @@ fun PantallaPuntos(e: Estado, nav: NavHostController) {
                 ) {
                     listOf(
                             "Compra y registra la foto de tu factura. Tienes 30 días.",
-                            "1 centavo = 1 punto. Una compra de $25.50 suma 2,550 puntos.",
-                            "1,000 puntos = $1 de descuento en los locales aliados. 10,000 puntos = $10.",
+                            ejemploCompra(e.regla),
+                            "${miles(bloque)} puntos = $1 de descuento en los locales aliados.",
                             "El 1 de enero los puntos vuelven a cero.",
-                            "Lo que no usaste se vuelve cupón: 10,000 puntos = 10 %, 50,000 = 50 %. " +
-                                "Cada cupón llega a 50 % como máximo; si te sobró más, recibes varios.",
+                            ejemploCupon(e.regla),
                             "Los cupones se usan hasta el 30 de abril.",
                         )
                         .forEachIndexed { i, t ->
@@ -343,4 +348,19 @@ fun PantallaPuntos(e: Estado, nav: NavHostController) {
             },
             confirmButton = { TextButton({ ayuda = false }) { Text("Entendido") } },
         )
+}
+
+private fun ejemploCompra(r: ReglaPuntos): String {
+    val compra = 10_000L
+    val p = Puntos.porCompra(compra, r)
+    return "Cada dólar suma ${r.puntosPorDolar} puntos. Una compra de ${dolaresCortos(compra)} " +
+        "te da ${miles(p)}, que valen ${dolaresCortos(Puntos.descuentoCentavos(p, r))}."
+}
+
+private fun ejemploCupon(r: ReglaPuntos): String {
+    val sobran = 5L * r.puntosPorDolarDescuento
+    val c = Puntos.cupones(sobran, r).first()
+    return "Lo que no usaste se vuelve cupón: ${miles(sobran)} puntos dan uno de " +
+        Programa.tituloCupon(c.porcentaje, c.topeCentavos) +
+        "."
 }

@@ -1,8 +1,10 @@
 package com.rutamall.nucleo
 
+import com.rutamall.nucleo.config.Configuracion
 import com.rutamall.nucleo.datos.*
 import com.rutamall.nucleo.puntos.LectorFactura
 import com.rutamall.nucleo.puntos.Puntos
+import com.rutamall.nucleo.puntos.ReglaPuntos
 import com.rutamall.nucleo.puntos.dolares
 import com.rutamall.nucleo.rutas.*
 import java.io.File
@@ -17,23 +19,32 @@ fun mall(id: String): Mall = json.decodeFromString(File("../data/v1/$id.json").r
 
 val TODOS = listOf("albrook", "metromall", "multiplaza", "altaplaza", "soho")
 
+/** La regla con la que nació la app: 1 centavo = 1 punto. */
+val REGLA_ACTUAL: ReglaPuntos =
+    Configuracion.json
+        .decodeFromString<Configuracion>(File("../data/v1/config.json").readText())
+        .puntos
+        .copy(puntosPorDolar = 100, autoAprobar = true)
+
 class PuntosTest {
+    private val r = REGLA_ACTUAL
+
     @Test
     fun `un centavo es un punto y mil puntos un dolar`() {
-        assertEquals(2550L, Puntos.porCompra(2550))
-        assertEquals(100L, Puntos.descuentoCentavos(1000))
-        assertEquals(1000L, Puntos.descuentoCentavos(10_000))
-        assertEquals(9000L, Puntos.canjeables(9_999))
-        assertEquals(0L, Puntos.descuentoCentavos(999))
+        assertEquals(2550L, Puntos.porCompra(2550, r))
+        assertEquals(100L, Puntos.descuentoCentavos(1000, r))
+        assertEquals(1000L, Puntos.descuentoCentavos(10_000, r))
+        assertEquals(9000L, Puntos.canjeables(9_999, r))
+        assertEquals(0L, Puntos.descuentoCentavos(999, r))
         assertEquals("$1,234.05", dolares(123405))
     }
 
     @Test
     fun `sobrante se vuelve cupones`() {
-        assertEquals(listOf(10), Puntos.cupones(10_000))
-        assertEquals(listOf(50), Puntos.cupones(50_000))
-        assertEquals(listOf(50, 30), Puntos.cupones(80_500))
-        assertEquals(emptyList<Int>(), Puntos.cupones(999))
+        assertEquals(listOf(10), Puntos.cupones(10_000, r).map { it.porcentaje })
+        assertEquals(listOf(50), Puntos.cupones(50_000, r).map { it.porcentaje })
+        assertEquals(listOf(50, 30), Puntos.cupones(80_500, r).map { it.porcentaje })
+        assertEquals(emptyList<Int>(), Puntos.cupones(999, r).map { it.porcentaje })
         assertEquals(LocalDate.of(2027, 4, 30), Puntos.vencimiento(2026))
     }
 
@@ -46,13 +57,48 @@ class PuntosTest {
                 Puntos.Movimiento(12_000, LocalDateTime.of(2026, 1, 1, 0, 0)),
             )
         assertEquals(12_000L, Puntos.saldo(m, 2026))
-        assertTrue(Puntos.cierresPendientes(m, emptySet(), LocalDate.of(2024, 12, 31)).isEmpty())
-        val c = Puntos.cierresPendientes(m, emptySet(), LocalDate.of(2027, 1, 1))
+        assertTrue(Puntos.cierresPendientes(m, emptySet(), LocalDate.of(2024, 12, 31), r).isEmpty())
+        val c = Puntos.cierresPendientes(m, emptySet(), LocalDate.of(2027, 1, 1), r)
         assertEquals(listOf(2024, 2026), c.map { it.anio })
-        assertEquals(listOf(25), c[0].cupones)
+        assertEquals(listOf(25), c[0].cupones.map { it.porcentaje })
         assertEquals(LocalDate.of(2025, 4, 30), c[0].vence)
-        assertEquals(listOf(12), c[1].cupones)
-        assertEquals(listOf(2026), Puntos.cierresPendientes(m, setOf(2024), LocalDate.of(2027, 1, 1)).map { it.anio })
+        assertEquals(listOf(12), c[1].cupones.map { it.porcentaje })
+        assertEquals(
+            listOf(2026),
+            Puntos.cierresPendientes(m, setOf(2024), LocalDate.of(2027, 1, 1), r).map { it.anio },
+        )
+    }
+}
+
+/** Las dos reglas que los dueños pueden escoger, sobre una compra de $100. */
+class ReglasTest {
+    private val sostenible =
+        Configuracion.json.decodeFromString<Configuracion>(File("../data/v1/config.json").readText()).puntos
+
+    @Test
+    fun `cien dolares con la regla actual y con la sostenible`() {
+        assertEquals(10_000L, Puntos.porCompra(100_00, REGLA_ACTUAL))
+        assertEquals(10_00L, Puntos.descuentoCentavos(10_000, REGLA_ACTUAL))
+        assertEquals(10.0, REGLA_ACTUAL.devuelvePct, 0.0)
+        assertEquals("la regla inicial es la sostenible", 1_000L, Puntos.porCompra(100_00, sostenible))
+        assertEquals(1_00L, Puntos.descuentoCentavos(1_000, sostenible))
+        assertEquals(1.0, sostenible.devuelvePct, 0.0)
+    }
+
+    @Test
+    fun `el cupon nunca descuenta mas de lo que valian los puntos`() {
+        val c = Puntos.cupones(5_000, sostenible).single()
+        assertEquals(5, c.porcentaje)
+        assertEquals(5_00L, c.topeCentavos)
+        assertEquals("5 % de $60", 3_00L, Puntos.aplicarCupon(60_00, c.porcentaje, c.topeCentavos))
+        assertEquals("5 % de $900 serían $45", 5_00L, Puntos.aplicarCupon(900_00, c.porcentaje, c.topeCentavos))
+        assertNull(Puntos.cupones(5_000, sostenible.copy(cuponTopePorValor = false)).single().topeCentavos)
+    }
+
+    @Test
+    fun `aporte y comision redondean al centavo`() {
+        assertEquals(26L, sostenible.aporte(25_50))
+        assertEquals(13L, sostenible.comision(25_50))
     }
 }
 
@@ -108,12 +154,14 @@ class LectorFacturaTest {
         val d = LectorFactura.leer(fiscal)
         assertEquals(LectorFactura.huella("a", 990, f, "00012345"), LectorFactura.huella("a", 990, f, "00012345"))
         assertNotEquals(LectorFactura.huella("a", 990, f, "1"), LectorFactura.huella("a", 990, f, "2"))
-        assertEquals(LectorFactura.Revision.Aprobada, LectorFactura.revisar(990, f, d, h, 0))
-        assertTrue(LectorFactura.revisar(99000, f, d, h, 0) is LectorFactura.Revision.EnRevision)
-        assertTrue(LectorFactura.revisar(990, f, null, h, 0) is LectorFactura.Revision.EnRevision)
-        assertTrue(LectorFactura.revisar(990, f.minusDays(60), d, h, 0) is LectorFactura.Revision.Rechazada)
+        assertEquals(LectorFactura.Revision.Aprobada, LectorFactura.revisar(990, f, d, h, 0, REGLA_ACTUAL))
+        assertTrue(LectorFactura.revisar(99000, f, d, h, 0, REGLA_ACTUAL) is LectorFactura.Revision.EnRevision)
+        assertTrue(LectorFactura.revisar(990, f, null, h, 0, REGLA_ACTUAL) is LectorFactura.Revision.EnRevision)
         assertTrue(
-            LectorFactura.revisar(990, LocalDate.of(2026, 12, 30), d, LocalDate.of(2027, 1, 2), 0)
+            LectorFactura.revisar(990, f.minusDays(60), d, h, 0, REGLA_ACTUAL) is LectorFactura.Revision.Rechazada
+        )
+        assertTrue(
+            LectorFactura.revisar(990, LocalDate.of(2026, 12, 30), d, LocalDate.of(2027, 1, 2), 0, REGLA_ACTUAL)
                 is LectorFactura.Revision.Rechazada
         )
     }

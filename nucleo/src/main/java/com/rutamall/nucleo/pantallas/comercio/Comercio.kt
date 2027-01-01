@@ -167,7 +167,7 @@ fun PantallaComercio(e: Estado, nav: NavHostController, id: String) {
                                 mal = it
                                 ok = null
                             }) {
-                                ok = e.z.programa.validar(cod, s!!, aCentavos(compra) ?: 0).mensaje
+                                ok = e.z.programa.validar(cod, s!!, c.mallId, aCentavos(compra) ?: 0).mensaje
                                 mal = null
                                 cod = ""
                                 compra = ""

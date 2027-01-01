@@ -140,7 +140,7 @@ fun PantallaInicio(e: Estado, nav: NavHostController) {
                         Text("Tus puntos de ${c.anio} ahora son cupones", style = MaterialTheme.typography.titleLarge)
                         Text(
                             "Cerraste el año con ${miles(c.sobrante)} puntos: " +
-                                "${Puntos.cupones(c.sobrante).joinToString(" + ") { "$it %" }} de descuento. " +
+                                "${Puntos.cupones(c.sobrante, e.regla).joinToString(" + ") { "${it.porcentaje} %" }} de descuento. " +
                                 "Úsalos antes del 30 de abril.",
                             Modifier.padding(top = 4.dp),
                             style = MaterialTheme.typography.bodyMedium,
@@ -234,8 +234,9 @@ fun PantallaInicio(e: Estado, nav: NavHostController) {
                     Column(Modifier.weight(1f)) {
                         Text("${miles(contando(puntos))} puntos", style = MaterialTheme.typography.headlineMedium)
                         Text(
-                            if (puntos >= 1000) "Valen ${dolares(Puntos.descuentoCentavos(puntos))} de descuento"
-                            else "Cada centavo que compras es un punto",
+                            if (puntos >= e.regla.puntosPorDolarDescuento)
+                                "Valen ${dolares(Puntos.descuentoCentavos(puntos, e.regla))} de descuento"
+                            else "Cada dólar que compras suma ${miles(e.regla.puntosPorDolar.toLong())}",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Button(

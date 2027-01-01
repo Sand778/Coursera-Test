@@ -301,6 +301,7 @@ class PuntosPantallaTest : Pantallas() {
                         35,
                         LocalDate.now(ZONA_PANAMA).year - 1,
                         LocalDate.now(ZONA_PANAMA).plusDays(20).toString(),
+                        topeCentavos = 35_00,
                     )
                 )
         }
@@ -326,7 +327,7 @@ class PuntosPantallaTest : Pantallas() {
         abre("metromall")
         ir("factura/${local("Tacontento").id}")
         r.onNodeWithTag("total").performTextInput("25.50")
-        assertTrue(hay("2,550"))
+        assertTrue(hay("Ganas 255 puntos"))
         foto("17_factura")
     }
 }

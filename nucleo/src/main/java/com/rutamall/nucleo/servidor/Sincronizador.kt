@@ -99,8 +99,10 @@ class Sincronizador(private val db: BaseDatos, private val s: Servidor, private 
             cuentas.id
                 ?.takeIf { s.conSesion }
                 ?.let { u ->
-                    s.bajar("comercio", Comercio.serializer(), "usuario_id=eq.$u").forEach {
-                        q.guarda(it.copy(sinc = true))
+                    val l = s.bajar("comercio", Comercio.serializer(), "usuario_id=eq.$u")
+                    db.withTransaction {
+                        q.sinCopiaComercios(u)
+                        l.forEach { q.guarda(it.copy(sinc = true)) }
                     }
                 }
             true
@@ -125,6 +127,7 @@ class Sincronizador(private val db: BaseDatos, private val s: Servidor, private 
         val estado: String,
         val motivo: String = "",
         val creado: Long,
+        val puntos: Long = 0,
     )
 
     /** Facturas de clientes que un comercio aprobado debe revisar. */
@@ -157,6 +160,7 @@ class Sincronizador(private val db: BaseDatos, private val s: Servidor, private 
                             it.motivo,
                             it.creado,
                             true,
+                            it.puntos,
                         )
                     )
                 }
