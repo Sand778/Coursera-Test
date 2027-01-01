@@ -14,5 +14,9 @@ Lo que no se puede hacer todavía, quién lo da y dónde se agrega cuando llegue
 | Dominio propio y publicación de la web | Los dueños | Carpeta `web/` y la dirección en la configuración (`url_base`) |
 | Llave de firma de producción y publicación en Google Play | Los dueños | `keystore.properties`, según `RUTAMALL.md` |
 | App nativa de iPhone | Más adelante | La web cubre mientras tanto |
+| Textos del mall, vacantes, locales disponibles y beneficios de bancos reales | Cada mall, local o banco | Creador → Comercial → Publicar |
+| Anunciantes y sus imágenes | Los dueños | Creador → Comercial → Destacados y anuncios |
+| Campaña real y autorización de la Junta de Control de Juegos | El mall que la organiza | Creador → Comercial → Campañas |
+| Visitas reales para los reportes | El público, cuando se encienda «Medición anónima» | Creador → Comercial → Reporte del mall |
 | Consulta de facturas a la DGI | Por investigar | `LectorFactura` y `registrar_factura` |
 | Textos legales definitivos, contratos y registro de la marca | Un abogado | `docs/PRIVACIDAD.md` es solo un borrador |

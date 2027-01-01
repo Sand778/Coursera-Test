@@ -86,5 +86,8 @@ Cambiar una regla no modifica puntos ya ganados, ni los de una factura que esper
 - Un código se usa una sola vez y solo lo valida un comercio aprobado. Nadie aprueba sus propias facturas.
 - Las fotos son privadas: las ve su dueño y, mientras esté en revisión, el comercio de esa compra.
 - Borrar la cuenta elimina sus datos y sus fotos.
+- La base de datos impide vender dos veces el mismo espacio y publicar una campaña sin su autorización.
+- Una ficha o una foto de un local no se ve hasta que el equipo la aprueba.
+- Las estadísticas llegan como totales por día: el servidor no recibe quién las hizo.
 
 Prueba todo en tu computadora con `servidor/probar.sh` (necesita PostgreSQL instalado).

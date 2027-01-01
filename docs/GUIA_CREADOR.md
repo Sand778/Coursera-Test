@@ -47,9 +47,39 @@ Sirve cuando haya servidor. En modo local puedes practicarlo desde **Pruebas →
 1. La solicitud aparece en **Hoy** con el nombre del local y el contacto.
 2. **Llama al local** y confirma que quien pide es el dueño o el encargado. La app no puede comprobarlo.
 3. Toca **Aprobar** o **Rechazar**.
-4. Para darle un plan, ve a **Comercial** y toca **Poner un plan**.
+4. Para darle un plan, ve a **Comercial → Locales aliados** y toca **Poner un plan**.
+
+Después, lo que el local cambie en su ficha y cada foto que suba también pasan por **Hoy**. Hasta que lo apruebes, el público sigue viendo lo anterior.
 
 La app no mueve dinero. En **Comercial → Cobros** anotas lo que cobras por fuera, y en **Estado de cuenta por mall** sacas el PDF o la hoja de cálculo con la parte que le toca a cada mall.
+
+## Vender un espacio
+
+Necesita la función encendida: **Destacados**, **Anuncios** o **Parada sugerida**.
+
+1. En **Comercial → Destacados y anuncios**, escoge el mall. El calendario muestra cinco semanas: verde es publicado, amarillo es borrador y lo blanco está libre.
+2. Toca una semana libre, escoge el local, mira **Así se verá** y toca **Publicar**. Con **Guardar borrador** apartas el lugar sin que nadie lo vea.
+3. Si el espacio ya es de otro en esas fechas, el botón no se enciende y te dice de quién es.
+
+Todo lo pagado sale con la palabra «Anuncio». No se puede quitar.
+
+Para un local que abre, **Paquete de apertura** crea de una vez el primer lugar en su categoría, la insignia «Nuevo» y un aviso.
+
+## Publicar avisos, empleos y campañas
+
+Están en **Comercial → Publicar**. Cada uno pide lo mínimo y muestra cómo se verá antes de publicar.
+
+- **Avisos a favoritos:** le llegan a quien guardó el local y aceptó avisos. Cada teléfono revisa varias veces al día, así que no son instantáneos.
+- **Campañas:** el botón de publicar se enciende cuando confirmas la autorización de la Junta de Control de Juegos y escribes su número. La app cuenta boletos; el sorteo lo hace el mall.
+- **Exportar boletos** saca una lista con correos de personas. Entrégala solo al mall que hace el sorteo.
+
+## Cobrar los códigos usados
+
+En **Comercial → Cobros** aparece cuánto debe cada local por los códigos validados en caja. Cuando termina el mes, toca **Pasarlo a un cobro**.
+
+## Reportes
+
+**Reporte del mall** y **Estudio de mercado** se llenan con visitas reales cuando la función **Medición anónima** está encendida y la gente acepta. Lo que pasó menos de 10 veces sale como «Menos de 10», para que una cifra no señale a una persona.
 
 ## Probar una función y publicarla
 
@@ -69,8 +99,9 @@ La app pública nace con casi todo apagado. Una función se enciende en tres pas
 
 ¿Algo salió mal? En **Ajustes → Historial** toca **Volver a esta versión**.
 
-Dos cosas que conviene saber:
+Tres cosas que conviene saber:
 
+- **Para ver una función sin escribir nada,** enciende **Pruebas → Una muestra de todo**. Los ejemplos dicen EJEMPLO y solo existen en tus pruebas.
 - **Una función sin contenido no se ve**, aunque esté encendida. Si nadie ha publicado una oferta, la pestaña Ofertas no aparece.
 - **Reseñas, precios, ofertas y puntos necesitan el servidor.** Sin él, el público no los ve aunque los enciendas, porque lo que alguien escriba se quedaría en su propio teléfono.
 

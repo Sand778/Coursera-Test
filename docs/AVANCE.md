@@ -10,7 +10,7 @@ Para continuar: lee primero [`INSTRUCCIONES.md`](INSTRUCCIONES.md) y después es
 | 3 · Configuración e interruptores | Lista |
 | 4 · App pública nueva | Lista |
 | 5 · App del Creador | Lista |
-| 6 · Las piezas | Pendiente |
+| 6 · Las piezas | Lista |
 | 7 · Web y QR | Pendiente |
 | 8 · Cierre | Pendiente |
 
@@ -76,4 +76,17 @@ Pruebas: 62 de la app y 55 comprobaciones del servidor.
 - La app pública no tiene llamadas de administración. La única que comparte es `revisar_factura`, con la que un comercio confirma las compras de su propio local.
 - El generador de códigos QR de Malls va en la fase 7, y el calendario de Comercial (destacados, campañas, avisos, empleos) en la fase 6, junto con esas piezas.
 - Pruebas: 135 en total, 52 de ellas del Creador.
+- Revisado en un emulador con Android 11: las cinco secciones abren sin errores y usa 78 MB de memoria.
 
+## Fase 6 · Las piezas
+
+- Las 24 piezas de la sección 7 están hechas, menos la web y los QR, que van en la fase 7. En el canal público siguen apagadas, salvo reseñas, precios y QR.
+- Cada pieza se crea en el Creador con vista previa. En **Pruebas → Una muestra de todo** se cargan ejemplos de todas, marcados EJEMPLO.
+- `InvitadoTest` llena la app con contenido de cada pieza y comprueba que, apagadas, no aparece ninguna.
+- El mismo espacio no se vende dos veces: lo impiden el teléfono y el servidor, con una restricción en la base de datos.
+- Una campaña no se publica sin la autorización y su número. Antes de registrar una compra, la app dice qué datos recibirá el mall.
+- Medición: totales por día, sin usuario ni código del teléfono, y solo si la persona acepta. Los reportes no dicen cifras menores de 10.
+- Hoy también pide revisar fichas, fotos y contenido reportado. Comercial suma calendario, paquete de apertura, campañas, códigos por cobrar, reporte del mall y estudio de mercado.
+- Se corrigió de paso: los enlaces a un local no comprobaban que existiera, y el calendario de Comercial decía «Libre» mientras cargaba.
+- Las pruebas de pantallas se detenían a veces por una carrera de Robolectric al abrir imágenes. Ahora se abre una antes de empezar; 14 repeticiones seguidas sin fallas.
+- Pruebas: 181 en total y 260 comprobaciones del servidor.

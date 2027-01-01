@@ -35,3 +35,18 @@ Una línea por decisión. Lo que no está en el encargo y se resolvió con la op
 - **El recorrido ordena los locales** desde una entrada, por pasillo y piso a piso, para no subir y bajar escaleras.
 - **Los mapas se rehacen solos** cuando se sube `tools/fuentes/correcciones.json` a `master`.
 - **En la barra de cinco pestañas la letra crece hasta 125 %;** al doble, los nombres no caben. El resto de la pantalla crece completo.
+- **Un espacio y una publicación tienen tres estados:** borrador, publicado y terminado. Un borrador ya aparta su lugar en el calendario.
+- **El anuncio de inicio se vende por semana,** de lunes a domingo. Los demás espacios, por fechas.
+- **Todo lo que se vende o se publica se crea en el Creador.** El comercio solo maneja su ficha, fotos, precios y ofertas.
+- **La imagen de un anuncio publicado no se cambia:** los teléfonos ya la guardaron. Se termina y se hace otro.
+- **El plan Básico permite 1 oferta al mes** (`promos_mes`); un plan sin ese dato no tiene límite.
+- **Los topes de avisos, desvío, días y fotos están en `limites`,** en la configuración, y se editan en el Creador.
+- **Los avisos a favoritos los reparte cada teléfono** al revisar lo publicado. El local no sabe quién los recibió.
+- **Una ficha nueva no reemplaza la anterior hasta que se aprueba.**
+- **Los códigos usados se cobran por local y por mes terminado.** Repetir el envío no crea otro cobro.
+- **Un boleto por cada tanto de compra** (por ejemplo $20), contado por factura. El monto no se puede cambiar cuando ya hay boletos.
+- **Una campaña se sigue viendo 30 días después de terminar,** para que cada persona consulte sus boletos.
+- **La lista de boletos trae el correo** porque el mall tiene que avisar a quien gane. Se le dice a la persona antes de registrar la compra.
+- **Las cifras menores de 10 salen como «Menos de 10»** y los reportes no nombran las búsquedas que ocurrieron menos veces.
+- **El estudio de mercado va por categoría,** sin nombres de locales.
+- **Los ejemplos no ocupan el calendario** ni salen en las listas de Comercial: solo se ven en «Ver como» y en los reportes, con su etiqueta.
