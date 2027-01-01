@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -114,6 +115,16 @@ fun PantallaMall(t: Taller, nav: NavHostController, id: String) {
                 "Nombre, categoría, horario y contacto. También abrió o cerró.",
             ) {
                 nav.navigate("locales/$id")
+            }
+        }
+        item {
+            FilaMenu(
+                Icons.Rounded.QrCode2,
+                Tono.TurquesaOscuro,
+                "Letreros «Usted está aquí»",
+                "Un código para cada entrada, elevador y escalera, listo para imprimir.",
+            ) {
+                nav.navigate("letreros/$id")
             }
         }
     }

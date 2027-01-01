@@ -76,6 +76,7 @@ import com.rutamall.creador.pantallas.hoy.PantallaHoy
 import com.rutamall.creador.pantallas.malls.AlAbrir
 import com.rutamall.creador.pantallas.malls.PantallaEditor
 import com.rutamall.creador.pantallas.malls.PantallaFicha
+import com.rutamall.creador.pantallas.malls.PantallaLetreros
 import com.rutamall.creador.pantallas.malls.PantallaLocales
 import com.rutamall.creador.pantallas.malls.PantallaMall
 import com.rutamall.creador.pantallas.malls.PantallaMalls
@@ -191,6 +192,7 @@ private fun NavGraphBuilder.pantallas(t: Taller, rol: Rol, nav: NavHostControlle
         val con = AlAbrir(it.opcional("local"), it.propuesta(), it.opcional("nuevo") != null)
         PantallaEditor(t, nav, it.dato("mall"), con)
     }
+    composable("letreros/{mall}") { PantallaLetreros(t, nav, it.dato("mall")) }
     composable("recorrido/{mall}") { PantallaRecorrido(t, nav, it.dato("mall")) }
     composable("comercial") { if (dueno) PantallaComercial(nav) else PantallaAliados(t, nav, false) }
     composable("pruebas") { PantallaPruebas(t, nav) }
