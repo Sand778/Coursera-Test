@@ -74,6 +74,7 @@ import com.rutamall.nucleo.ui.comun.donde
 import com.rutamall.nucleo.ui.comun.fuerte
 import com.rutamall.nucleo.ui.comun.icono
 import com.rutamall.nucleo.ui.comun.letraGrande
+import com.rutamall.nucleo.ui.comun.pie
 import com.rutamall.nucleo.ui.conCuenta
 import com.rutamall.nucleo.ui.mapa.camino
 import com.rutamall.nucleo.ui.modelo
@@ -131,7 +132,7 @@ private fun Ficha(z: Piezas, m: LocalModelo, l: Local, mall: Mall, nav: NavHostC
         if (Funcion.RESENAS in funciones) add(Hoja.OPINIONES)
     }
     val visible = hoja.takeIf { it in hojas } ?: Hoja.INFORMACION
-    LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = PaddingValues(bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = PaddingValues(bottom = pie(40.dp))) {
         item { CabeceraLocal(z, m, l, mall, nav) }
         item {
             Column(

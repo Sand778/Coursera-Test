@@ -52,6 +52,7 @@ import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.FotoGuardada
 import com.rutamall.nucleo.ui.comun.Insignia
+import com.rutamall.nucleo.ui.comun.pie
 import com.rutamall.nucleo.ui.tema.Tono
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -111,7 +112,7 @@ internal fun MiFicha(m: MiFichaModelo) {
     val c = comercio ?: return
     if (!cargada) return
     Column(
-        Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
+        Modifier.verticalScroll(rememberScrollState()).padding(20.dp).padding(bottom = pie()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ficha?.let { EstadoRevision(it.estado) }

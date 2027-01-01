@@ -91,7 +91,9 @@ import com.rutamall.creador.pantallas.pruebas.color
 import com.rutamall.nucleo.datos.TipoEspacio
 import com.rutamall.nucleo.datos.TipoPublicacion
 import com.rutamall.nucleo.pantallas.ruta.icono
+import com.rutamall.nucleo.ui.comun.LocalPie
 import com.rutamall.nucleo.ui.comun.LocalReloj
+import com.rutamall.nucleo.ui.comun.altoDelPie
 import com.rutamall.nucleo.ui.pestana
 import com.rutamall.nucleo.ui.tema.Tono
 import java.time.LocalDate
@@ -117,11 +119,12 @@ fun Creador(t: Taller, rol: Rol, nav: NavHostController = rememberNavController(
     }
     if (!t.modoLocal) LaunchedEffect(t) { t.bd.q().ultimoCambio().collect { t.envio.envia() } }
     val actual = nav.currentBackStackEntryAsState().value?.destination?.route
-    CompositionLocalProvider(LocalReloj provides t.reloj) {
+    val conBarra = Seccion.entries.any { it.ruta == actual }
+    CompositionLocalProvider(LocalReloj provides t.reloj, LocalPie provides altoDelPie(conBarra)) {
         Scaffold(
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
-                if (Seccion.entries.any { it.ruta == actual })
+                if (conBarra)
                     Column {
                         if (t.modoLocal) AvisoLocal()
                         Barra(actual) { nav.pestana(it) }

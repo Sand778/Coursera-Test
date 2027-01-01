@@ -74,12 +74,15 @@ fun Modifier.mola(
     alfa: Float = 1f,
     izquierda: Boolean = false,
     anillos: Int = 6,
+    tope: Dp = 230.dp,
 ) = drawBehind {
+    // con letra grande la caja crece, pero los anillos no: llegarían hasta el texto
+    val alto = min(size.height, tope.toPx())
     val g = grosor.toPx()
     val paso = g * 2.1f
-    val base = Size(size.height * .16f, size.height * .16f)
-    val cx = if (izquierda) size.height * .1f else size.width - size.height * .18f
-    val cy = size.height * .22f
+    val base = Size(alto * .16f, alto * .16f)
+    val cx = if (izquierda) alto * .1f else size.width - alto * .18f
+    val cy = alto * .22f
     for (i in 0 until anillos) {
         val w = base.width + i * paso * 2
         val h = base.height + i * paso * 2
@@ -315,6 +318,7 @@ fun Cabecera(
     color: Color = Tono.Tinta,
     lineas: List<Color> = listOf(Tono.Coral, Tono.Sol, Tono.Turquesa),
     alfa: Float = 1f,
+    anillos: Int = 6,
     contenido: @Composable ColumnScope.() -> Unit,
 ) =
     Surface(
@@ -322,5 +326,8 @@ fun Cabecera(
         contentColor = color.encima(),
         shape = RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp),
     ) {
-        Column(Modifier.fillMaxWidth().mola(lineas, alfa = alfa).statusBarsPadding(), content = contenido)
+        Column(
+            Modifier.fillMaxWidth().mola(lineas, alfa = alfa, anillos = anillos).statusBarsPadding(),
+            content = contenido,
+        )
     }

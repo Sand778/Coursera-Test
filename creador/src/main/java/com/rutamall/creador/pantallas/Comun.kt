@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -46,6 +45,7 @@ import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.puntos.ErrorPuntos
 import com.rutamall.nucleo.servidor.ErrorServidor
 import com.rutamall.nucleo.ui.comun.Encabezado
+import com.rutamall.nucleo.ui.comun.pie
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -97,7 +97,7 @@ fun Hoja(
         Encabezado(titulo, atras, Selva, acciones)
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 12.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(top = 12.dp, bottom = pie(32.dp)),
             content = contenido,
         )
     }
@@ -188,8 +188,6 @@ fun <N : Any> CampoNumero(
 fun entero(t: String) = t.trim().toIntOrNull()?.takeIf { it >= 0 }
 
 fun decimal(t: String) = t.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it >= 0 }
-
-@Composable fun Modifier.alPie() = navigationBarsPadding().imePadding()
 
 /** El mall con las correcciones de los dueños. Nulo mientras carga. */
 @Composable

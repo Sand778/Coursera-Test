@@ -35,6 +35,7 @@ import com.rutamall.nucleo.ui.PedidoMapa
 import com.rutamall.nucleo.ui.comun.Ejemplo
 import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.EtiquetaAnuncio
+import com.rutamall.nucleo.ui.comun.pie
 import com.rutamall.nucleo.ui.modelo
 import com.rutamall.nucleo.ui.pestana
 
@@ -53,7 +54,10 @@ fun PantallaPublicaciones(z: Piezas, nav: NavHostController, tipo: TipoPublicaci
     val l = if (empleos) v.empleos else v.disponibles
     Column(Modifier.fillMaxSize()) {
         Encabezado(txt(if (empleos) R.string.mall_empleos else R.string.mall_disponibles), { nav.popBackStack() })
-        LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(
+            contentPadding = PaddingValues(20.dp, 20.dp, 20.dp, pie(20.dp)),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             items(l, key = { it.id }) { Tarjeta(z, it, mall, nav) }
             if (l.isEmpty())
                 item { Text(txt(if (empleos) R.string.mall_sin_empleos else R.string.mall_sin_disponibles)) }

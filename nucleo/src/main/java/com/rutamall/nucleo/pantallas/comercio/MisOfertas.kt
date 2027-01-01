@@ -31,6 +31,7 @@ import com.rutamall.nucleo.pantallas.cuenta.fechaLarga
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Insignia
+import com.rutamall.nucleo.ui.comun.pie
 import com.rutamall.nucleo.ui.comun.resumen
 import com.rutamall.nucleo.ui.ofertas
 import com.rutamall.nucleo.ui.tema.Tono
@@ -66,7 +67,7 @@ internal fun MisOfertas(m: MisOfertasModelo) {
     val local by m.local.collectAsStateWithLifecycle()
     val ofertas by m.ofertas.collectAsStateWithLifecycle()
     val c = comercio ?: return
-    LazyColumn(contentPadding = PaddingValues(vertical = 16.dp)) {
+    LazyColumn(contentPadding = PaddingValues(top = 16.dp, bottom = pie(16.dp))) {
         val b = m.borrador
         item {
             if (b == null)

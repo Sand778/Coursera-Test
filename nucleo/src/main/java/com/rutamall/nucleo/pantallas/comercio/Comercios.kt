@@ -26,6 +26,7 @@ import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.Formulario
 import com.rutamall.nucleo.ui.comun.Insignia
 import com.rutamall.nucleo.ui.comun.Vacio
+import com.rutamall.nucleo.ui.comun.pie
 import com.rutamall.nucleo.ui.modelo
 import com.rutamall.nucleo.ui.tema.Tono
 import kotlinx.coroutines.flow.take
@@ -42,7 +43,7 @@ fun PantallaComercios(z: Piezas, nav: NavHostController) {
     var nuevo by remember { mutableStateOf<Local?>(null) }
     Column(Modifier.fillMaxSize()) {
         Encabezado(txt(R.string.comun_tengo_un_local), { nav.popBackStack() })
-        LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = pie(30.dp))) {
             if (l.isEmpty())
                 item {
                     Vacio(

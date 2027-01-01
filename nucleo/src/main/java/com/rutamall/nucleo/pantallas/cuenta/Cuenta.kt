@@ -72,6 +72,7 @@ import com.rutamall.nucleo.ui.comun.Interruptor
 import com.rutamall.nucleo.ui.comun.Seccion
 import com.rutamall.nucleo.ui.comun.Vacio
 import com.rutamall.nucleo.ui.comun.colorHex
+import com.rutamall.nucleo.ui.comun.pie
 import com.rutamall.nucleo.ui.conCuenta
 import com.rutamall.nucleo.ui.modelo
 import com.rutamall.nucleo.ui.tema.Tono
@@ -287,7 +288,7 @@ fun PantallaFavoritos(z: Piezas, nav: NavHostController) {
     val aqui = todos.mapNotNull { mall.porId[it.localId] }
     Column(Modifier.fillMaxSize()) {
         Encabezado(txt(R.string.cuenta_favoritos), { nav.popBackStack() })
-        LazyColumn(contentPadding = PaddingValues(vertical = 12.dp)) {
+        LazyColumn(contentPadding = PaddingValues(top = 12.dp, bottom = pie(12.dp))) {
             if (todos.isNotEmpty() && z.tiene(Funcion.AVISOS_FAVORITOS)) item { Avisarme(z) }
             items(aqui, key = { it.id }) { FilaLocal(it, mall, alTocar = { nav.navigate("local/${it.id}") }) }
             if (todos.isEmpty())

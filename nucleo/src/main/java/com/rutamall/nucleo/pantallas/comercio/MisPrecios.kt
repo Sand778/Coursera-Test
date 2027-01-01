@@ -52,6 +52,7 @@ import com.rutamall.nucleo.puntos.enDolares
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Formulario
+import com.rutamall.nucleo.ui.comun.pie
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
@@ -97,7 +98,7 @@ internal fun MisPrecios(m: MisPreciosModelo) {
     val precios by m.precios.collectAsStateWithLifecycle()
     val c = comercio ?: return
     val secciones = precios.map { it.seccion }.filter { it.isNotEmpty() }.distinct()
-    LazyColumn(contentPadding = PaddingValues(vertical = 16.dp)) {
+    LazyColumn(contentPadding = PaddingValues(top = 16.dp, bottom = pie(16.dp))) {
         item {
             val e = m.edita
             if (e == null)

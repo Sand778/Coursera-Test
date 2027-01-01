@@ -38,6 +38,7 @@ import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.FilaMenu
 import com.rutamall.nucleo.ui.comun.Seccion
 import com.rutamall.nucleo.ui.comun.Vacio
+import com.rutamall.nucleo.ui.comun.pie
 import com.rutamall.nucleo.ui.modelo
 
 @Composable
@@ -74,7 +75,7 @@ private fun Panel(m: ComercioModelo, c: Comercio, abrir: (ParteComercio) -> Unit
     val funciones by m.funciones.collectAsStateWithLifecycle()
     val detalles by m.detalles.collectAsStateWithLifecycle()
     var ver by remember { mutableStateOf<Factura?>(null) }
-    LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
+    LazyColumn(contentPadding = PaddingValues(bottom = pie(30.dp))) {
         if (Funcion.PROMOS in funciones || Funcion.PUNTOS in funciones)
             item { ValidarCodigo(m, local != null) { local?.let { m.validar(it, c.mallId) } } }
         if (porRevisar.isNotEmpty()) {

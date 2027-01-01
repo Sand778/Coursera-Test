@@ -10,6 +10,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
@@ -79,7 +80,9 @@ import com.rutamall.nucleo.pantallas.ruta.icono
 import com.rutamall.nucleo.servidor.ErrorServidor
 import com.rutamall.nucleo.textos.Textos
 import com.rutamall.nucleo.textos.txt
+import com.rutamall.nucleo.ui.comun.LocalPie
 import com.rutamall.nucleo.ui.comun.LocalReloj
+import com.rutamall.nucleo.ui.comun.altoDelPie
 import com.rutamall.nucleo.ui.comun.icono
 import com.rutamall.nucleo.ui.tema.Tono
 
@@ -122,13 +125,14 @@ fun Principal(
         add(Pestana("cuenta", txt(R.string.comun_mi_cuenta), Icons.Rounded.Person))
     }
     val actual = nav.currentBackStackEntryAsState().value?.destination?.route
-    CompositionLocalProvider(LocalReloj provides z.reloj) {
+    val conBarra = prefs.mallId != null && pestanas.any { it.ruta == actual }
+    CompositionLocalProvider(LocalReloj provides z.reloj, LocalPie provides altoDelPie(conBarra)) {
         Scaffold(
-            snackbarHost = { SnackbarHost(barra) },
+            // sin barra de pestañas, el aviso quedaría debajo de los botones del teléfono
+            snackbarHost = { SnackbarHost(barra, if (conBarra) Modifier else Modifier.navigationBarsPadding()) },
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
-                if (prefs.mallId != null && pestanas.any { it.ruta == actual })
-                    BarraPestanas(pestanas, actual) { nav.pestana(it) }
+                if (conBarra) BarraPestanas(pestanas, actual) { nav.pestana(it) }
             },
         ) { m ->
             Box(Modifier.padding(m)) {

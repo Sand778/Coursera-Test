@@ -48,6 +48,7 @@ import com.rutamall.nucleo.ui.comun.Seccion
 import com.rutamall.nucleo.ui.comun.Vacio
 import com.rutamall.nucleo.ui.comun.contando
 import com.rutamall.nucleo.ui.comun.mola
+import com.rutamall.nucleo.ui.comun.pie
 import com.rutamall.nucleo.ui.modelo
 import com.rutamall.nucleo.ui.tema.Tono
 import java.time.LocalDate
@@ -72,7 +73,7 @@ fun PantallaPuntos(z: Piezas, nav: NavHostController) {
     LaunchedEffect(Unit) { m.hacer { z.cuentas.id?.let { z.programa.ponerAlDia(it) } } }
     var canjea by rememberSaveable { mutableStateOf(false) }
     var ayuda by rememberSaveable { mutableStateOf(false) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 30.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = pie(30.dp))) {
         item { CabeceraPuntos(puntos, m.regla, { nav.popBackStack() }, { nav.navigate("factura") }) { canjea = true } }
         item { Reinicio(z.programa.hoy()) { ayuda = true } }
         if (cupones.isNotEmpty()) {
@@ -307,7 +308,7 @@ fun PantallaFacturas(z: Piezas, nav: NavHostController) {
     val l by m.facturas.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         Encabezado(txt(R.string.cuenta_mis_facturas), { nav.popBackStack() })
-        LazyColumn(contentPadding = PaddingValues(vertical = 12.dp)) {
+        LazyColumn(contentPadding = PaddingValues(top = 12.dp, bottom = pie(12.dp))) {
             if (l.isEmpty())
                 item {
                     Vacio(

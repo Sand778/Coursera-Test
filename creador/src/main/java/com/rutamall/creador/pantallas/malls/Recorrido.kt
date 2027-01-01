@@ -53,6 +53,7 @@ import com.rutamall.nucleo.ui.comun.Seccion
 import com.rutamall.nucleo.ui.comun.Vacio
 import com.rutamall.nucleo.ui.comun.donde
 import com.rutamall.nucleo.ui.comun.letraGrande
+import com.rutamall.nucleo.ui.comun.pie
 import com.rutamall.nucleo.ui.mapa.Camara
 import com.rutamall.nucleo.ui.mapa.Plano
 import com.rutamall.nucleo.ui.tema.Tono
@@ -190,7 +191,7 @@ private fun Pregunta(m: RecorridoModelo, r: Repasado, l: Local, nav: NavHostCont
 /** Todos los locales por pasillo, con lo que ya se revisó. Tocar uno lo pone de primero. */
 @Composable
 private fun Fila(m: RecorridoModelo, r: Repasado, l: List<Pasillo>, modifier: Modifier) =
-    LazyColumn(modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 32.dp)) {
+    LazyColumn(modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = pie(32.dp))) {
         l.forEachIndexed { i, p ->
             item("p$i") {
                 val piso = r.mall.nombrePiso(p.piso)

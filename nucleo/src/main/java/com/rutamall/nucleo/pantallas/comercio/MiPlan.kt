@@ -30,6 +30,7 @@ import com.rutamall.nucleo.ui.comun.Dato
 import com.rutamall.nucleo.ui.comun.LocalReloj
 import com.rutamall.nucleo.ui.comun.Seccion
 import com.rutamall.nucleo.ui.comun.hace
+import com.rutamall.nucleo.ui.comun.pie
 import kotlin.math.abs
 import kotlinx.coroutines.flow.flatMapLatest
 
@@ -50,7 +51,7 @@ internal fun MiPlan(m: MiPlanModelo) {
     val plan by m.plan.collectAsStateWithLifecycle()
     val fondo by m.fondo.collectAsStateWithLifecycle()
     val (suscripcion, p) = plan ?: return
-    LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(contentPadding = PaddingValues(bottom = pie(24.dp))) {
         item {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(p.nombre, style = MaterialTheme.typography.displaySmall)

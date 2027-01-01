@@ -56,61 +56,62 @@ internal fun CabeceraInicio(
     conBuscador: Boolean,
     conQr: Boolean,
     elegir: () -> Unit,
-) = Cabecera {
-    Surface(
-        elegir,
-        Modifier.padding(start = 20.dp, end = 72.dp, top = 14.dp).testTag("elegir-mall"),
-        shape = RoundedCornerShape(16.dp),
-        color = Tono.Sol,
-        contentColor = Tono.Tinta,
-    ) {
-        Row(
-            Modifier.padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp).heightIn(min = 40.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f, false)) {
-                Text(
-                    mall?.name ?: txt(R.string.inicio_abriendo_el_mapa),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                apertura(mall?.hours.orEmpty(), ZonedDateTime.now(z.reloj))?.let {
-                    Text(it.texto, style = MaterialTheme.typography.labelSmall)
-                }
-            }
-            Icon(Icons.Rounded.ExpandMore, txt(R.string.inicio_cambiar_de_mall), Modifier.padding(start = 6.dp))
-        }
-    }
-    Text(
-        txt(R.string.inicio_a_donde_quieres_ir),
-        Modifier.padding(horizontal = 20.dp).padding(top = 20.dp).semantics { heading() },
-        style = MaterialTheme.typography.displayMedium,
-    )
-    origen?.let {
-        Text(
-            txt(R.string.inicio_estas_en, it),
-            Modifier.padding(horizontal = 20.dp).padding(top = 8.dp).testTag("estas-en"),
+) =
+    Cabecera(anillos = 4) { // con más, los anillos pasarían por detrás del título
+        Surface(
+            elegir,
+            Modifier.padding(start = 20.dp, end = 72.dp, top = 14.dp).testTag("elegir-mall"),
+            shape = RoundedCornerShape(16.dp),
             color = Tono.Sol,
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
-    if (conBuscador)
-        Row(
-            Modifier.padding(horizontal = 20.dp).padding(top = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            contentColor = Tono.Tinta,
         ) {
-            CajaBuscar(
-                txt(R.string.inicio_busca_una_tienda_o_un),
-                Color.White,
-                Tono.Tinta,
-                Modifier.weight(1f).testTag("buscar"),
+            Row(
+                Modifier.padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp).heightIn(min = 40.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                nav.navigate("buscar")
+                Column(Modifier.weight(1f, false)) {
+                    Text(
+                        mall?.name ?: txt(R.string.inicio_abriendo_el_mapa),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    apertura(mall?.hours.orEmpty(), ZonedDateTime.now(z.reloj))?.let {
+                        Text(it.texto, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                Icon(Icons.Rounded.ExpandMore, txt(R.string.inicio_cambiar_de_mall), Modifier.padding(start = 6.dp))
             }
-            if (conQr) BotonQr(z, nav)
         }
-    Spacer(Modifier.height(24.dp))
-}
+        Text(
+            txt(R.string.inicio_a_donde_quieres_ir),
+            Modifier.padding(horizontal = 20.dp).padding(top = 20.dp).semantics { heading() },
+            style = MaterialTheme.typography.displayMedium,
+        )
+        origen?.let {
+            Text(
+                txt(R.string.inicio_estas_en, it),
+                Modifier.padding(horizontal = 20.dp).padding(top = 8.dp).testTag("estas-en"),
+                color = Tono.Sol,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        if (conBuscador)
+            Row(
+                Modifier.padding(horizontal = 20.dp).padding(top = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                CajaBuscar(
+                    txt(R.string.inicio_busca_una_tienda_o_un),
+                    Color.White,
+                    Tono.Tinta,
+                    Modifier.weight(1f).testTag("buscar"),
+                ) {
+                    nav.navigate("buscar")
+                }
+                if (conQr) BotonQr(z, nav)
+            }
+        Spacer(Modifier.height(24.dp))
+    }
 
 /** Lee un letrero «Usted está aquí». Muchas cámaras no abren los códigos de la app: por eso también se leen aquí. */
 @Composable

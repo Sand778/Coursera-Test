@@ -36,6 +36,7 @@ import com.rutamall.nucleo.ui.Motivo
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Ejemplo
 import com.rutamall.nucleo.ui.comun.Encabezado
+import com.rutamall.nucleo.ui.comun.pie
 import com.rutamall.nucleo.ui.conCuenta
 import com.rutamall.nucleo.ui.modelo
 import com.rutamall.nucleo.ui.tema.Tono
@@ -60,7 +61,7 @@ fun PantallaCampana(z: Piezas, nav: NavHostController, id: String) {
         val mall = ab?.mall ?: return
         val termino = c.hasta < z.programa.hoy().toString() || c.estado == Publica.TERMINADO
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
+            Modifier.verticalScroll(rememberScrollState()).padding(20.dp).padding(bottom = pie()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (c.demo) Ejemplo()

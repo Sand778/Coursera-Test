@@ -23,6 +23,7 @@ import com.rutamall.nucleo.medicion.Reportes
 import com.rutamall.nucleo.puntos.miles
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.Seccion
+import com.rutamall.nucleo.ui.comun.pie
 import kotlinx.coroutines.flow.first
 
 class MiReporteModelo(z: Piezas, id: String) : DelComercio(z, id) {
@@ -41,7 +42,7 @@ class MiReporteModelo(z: Piezas, id: String) : DelComercio(z, id) {
 @Composable
 internal fun MiReporte(m: MiReporteModelo) {
     val l = m.reporte ?: return
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = pie(24.dp))) {
         listOf(7 to R.string.reporte_semana, 30 to R.string.reporte_mes).forEach { (dias, t) ->
             Seccion(txt(t))
             l.filter { it.dias == dias }

@@ -55,6 +55,7 @@ import com.rutamall.nucleo.ui.comun.Elegir
 import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.Interruptor
 import com.rutamall.nucleo.ui.comun.Seccion
+import com.rutamall.nucleo.ui.comun.pie
 import com.rutamall.nucleo.ui.modelo
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -71,7 +72,7 @@ fun PantallaAjustes(z: Piezas, nav: NavHostController) {
     val funciones by m.funciones.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         Encabezado(txt(R.string.cuenta_ajustes), { nav.popBackStack() })
-        LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = pie(30.dp))) {
             item { Seccion(txt(R.string.cuenta_rutas)) }
             item {
                 Interruptor(
