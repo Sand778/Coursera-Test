@@ -6,7 +6,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": true,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-louis-vuitton"
  },
  {
   "name": "Chanel",
@@ -15,7 +16,8 @@
   "unit": "",
   "src": "osm",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-chanel"
  },
  {
   "name": "Bottega Veneta",
@@ -24,7 +26,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-bottega-veneta"
  },
  {
   "name": "Prada",
@@ -33,7 +36,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-prada"
  },
  {
   "name": "B&B Italia",
@@ -42,7 +46,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-b-b-italia"
  },
  {
   "name": "Omoda-Jaecoo",
@@ -51,7 +56,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-omoda-jaecoo"
  },
  {
   "name": "Banistmo",
@@ -60,7 +66,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-banistmo"
  },
  {
   "name": "Allegro Tours",
@@ -69,7 +76,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-allegro-tours"
  },
  {
   "name": "L'Erbolario",
@@ -78,7 +86,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-l-erbolario"
  },
  {
   "name": "Tim Hortons",
@@ -87,7 +96,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-tim-hortons"
  },
  {
   "name": "Olga Recio",
@@ -96,7 +106,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-olga-recio"
  },
  {
   "name": "Bacho",
@@ -105,7 +116,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-bacho"
  },
  {
   "name": "Metro Hip",
@@ -114,7 +126,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-metro-hip"
  },
  {
   "name": "Ciao Bella",
@@ -123,7 +136,8 @@
   "unit": "C-38",
   "src": "citelis",
   "nivel_confirmado": true,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-ciao-bella"
  },
  {
   "name": "Foster's",
@@ -132,7 +146,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": true,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-foster-s"
  },
  {
   "name": "Nación Sushi",
@@ -141,7 +156,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-nacion-sushi"
  },
  {
   "name": "Leños & Carbón",
@@ -150,7 +166,8 @@
   "unit": "",
   "src": "osm",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-lenos-carbon"
  },
  {
   "name": "Saks Experience",
@@ -159,7 +176,8 @@
   "unit": "",
   "src": "web",
   "nivel_confirmado": true,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-saks-experience"
  },
  {
   "name": "Rockefeller Café Bistró",
@@ -168,7 +186,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-rockefeller-cafe-bistro"
  },
  {
   "name": "Emporium Salón",
@@ -177,7 +196,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": true,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-emporium-salon"
  },
  {
   "name": "Gelatiamo",
@@ -186,7 +206,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": true,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-gelatiamo"
  },
  {
   "name": "Cinépolis VIP",
@@ -195,7 +216,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-cinepolis-vip"
  },
  {
   "name": "Playtown",
@@ -204,7 +226,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-playtown"
  },
  {
   "name": "Artemisa Teatro",
@@ -213,7 +236,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-artemisa-teatro"
  },
  {
   "name": "Power Club",
@@ -222,7 +246,8 @@
   "unit": "",
   "src": "citelis",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-power-club"
  },
  {
   "name": "Calaca Chula",
@@ -231,7 +256,8 @@
   "unit": "",
   "src": "web",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-calaca-chula"
  },
  {
   "name": "Lidó Express",
@@ -240,7 +266,8 @@
   "unit": "",
   "src": "web",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-lido-express"
  },
  {
   "name": "Cinnabon",
@@ -249,6 +276,7 @@
   "unit": "",
   "src": "web",
   "nivel_confirmado": false,
-  "url": "https://www.citelis.com.mx/life-center/soho-city-center"
+  "url": "https://www.citelis.com.mx/life-center/soho-city-center",
+  "id": "soho-cinnabon"
  }
 ]

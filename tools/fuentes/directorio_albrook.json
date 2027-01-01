@@ -12,7 +12,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-toptechnology"
  },
  {
   "name": "Yogen Früz",
@@ -29,7 +30,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-yogen-fruz"
  },
  {
   "name": "579 Fashion Store",
@@ -44,7 +46,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-579-fashion-store"
  },
  {
   "name": "Adams",
@@ -59,7 +62,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-adams"
  },
  {
   "name": "Adidas",
@@ -74,7 +78,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-adidas"
  },
  {
   "name": "Administración de Kioskos de Albrook Mall",
@@ -89,7 +94,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-administracion-de-kioskos-de-albrook-mall"
  },
  {
   "name": "Adore",
@@ -104,7 +110,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-adore"
  },
  {
   "name": "Aéropostale",
@@ -119,7 +126,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-aeropostale"
  },
  {
   "name": "Agent",
@@ -134,7 +142,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-agent"
  },
  {
   "name": "Akasha Planetario",
@@ -149,7 +158,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-akasha-planetario"
  },
  {
   "name": "Alberto Pons Guayaberas",
@@ -164,7 +174,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-alberto-pons-guayaberas"
  },
  {
   "name": "Albrook Bowling",
@@ -179,7 +190,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-albrook-bowling"
  },
  {
   "name": "All Bag",
@@ -194,7 +206,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-all-bag"
  },
  {
   "name": "All Bag",
@@ -209,7 +222,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-all-bag-tigre"
  },
  {
   "name": "Anime King",
@@ -224,7 +238,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-anime-king"
  },
  {
   "name": "Antony Morato",
@@ -239,7 +254,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-antony-morato"
  },
  {
   "name": "APC Intelidat",
@@ -254,7 +270,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 6:30pm",
    "Domingos: Cerrado"
-  ]
+  ],
+  "id": "albrook-apc-intelidat"
  },
  {
   "name": "Arhoma",
@@ -269,7 +286,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-arhoma"
  },
  {
   "name": "Arrocha",
@@ -284,7 +302,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-arrocha"
  },
  {
   "name": "Artesanías y Recuerdos",
@@ -299,7 +318,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-artesanias-y-recuerdos"
  },
  {
   "name": "Arturo's",
@@ -316,7 +336,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-arturo-s"
  },
  {
   "name": "Asados Gaby Dana",
@@ -333,7 +354,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-asados-gaby-dana"
  },
  {
   "name": "Asados Gaby Dana",
@@ -350,7 +372,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-asados-gaby-dana-magic-zone-food-music"
  },
  {
   "name": "Athanasiou",
@@ -365,7 +388,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-athanasiou"
  },
  {
   "name": "Athen's Pizza",
@@ -381,7 +405,8 @@
   "url": "https://www.albrookmall.com/locales/athen-s-pizza.html",
   "hours": [
    "Lunes a domingos: 11:00am a 9:00pm"
-  ]
+  ],
+  "id": "albrook-athen-s-pizza"
  },
  {
   "name": "Aurosport",
@@ -394,9 +419,10 @@
   "sub": [],
   "url": "https://www.albrookmall.com/locales/aurosport-tigre.html",
   "hours": [
-   "Lunes a sábados de 10:00am a 8:00pm",
+   "Lunes a sábados de 10:00am a 8:00pm",
    "Domingo de 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-aurosport"
  },
  {
   "name": "Avon",
@@ -411,7 +437,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-avon"
  },
  {
   "name": "Ay Mi Negra",
@@ -428,7 +455,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-ay-mi-negra"
  },
  {
   "name": "BAC Panamá",
@@ -443,7 +471,8 @@
   "hours": [
    "Lunes a viernes: 10:00 a.m. a 5:00 p.m.",
    "Sábados: 10:00 a.m. a 2:00 p.m."
-  ]
+  ],
+  "id": "albrook-bac-panama"
  },
  {
   "name": "Bamboo",
@@ -458,7 +487,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-bamboo"
  },
  {
   "name": "Bamboo",
@@ -473,7 +503,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-bamboo-tigre"
  },
  {
   "name": "Banco General",
@@ -488,7 +519,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-banco-general"
  },
  {
   "name": "Banesco",
@@ -503,7 +535,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-banesco"
  },
  {
   "name": "Banistmo",
@@ -518,7 +551,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-banistmo"
  },
  {
   "name": "Bath & Body Works",
@@ -533,7 +567,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-bath-body-works"
  },
  {
   "name": "BBB Shoes & Boots",
@@ -548,7 +583,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-bbb-shoes-boots"
  },
  {
   "name": "Beauty Bar by Soleil",
@@ -563,7 +599,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-beauty-bar-by-soleil"
  },
  {
   "name": "Ben Betesh",
@@ -578,7 +615,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-ben-betesh"
  },
  {
   "name": "Biosalud",
@@ -593,7 +631,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-biosalud"
  },
  {
   "name": "BodyBuildingLatino",
@@ -608,7 +647,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-bodybuildinglatino"
  },
  {
   "name": "Boltio",
@@ -623,7 +663,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-boltio"
  },
  {
   "name": "Boltio",
@@ -638,7 +679,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-boltio-pinguino"
  },
  {
   "name": "Bonage",
@@ -653,7 +695,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-bonage"
  },
  {
   "name": "Boulevard",
@@ -670,7 +713,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-boulevard"
  },
  {
   "name": "Bra Guru",
@@ -685,7 +729,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-bra-guru"
  },
  {
   "name": "Brihanna's Collection",
@@ -700,7 +745,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-brihanna-s-collection"
  },
  {
   "name": "Bupi Leathers",
@@ -715,7 +761,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-bupi-leathers"
  },
  {
   "name": "Burbujas",
@@ -730,7 +777,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-burbujas"
  },
  {
   "name": "Burger King",
@@ -747,7 +795,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-burger-king"
  },
  {
   "name": "Burger King",
@@ -764,7 +813,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-burger-king-carrusel-food-court"
  },
  {
   "name": "Burger King",
@@ -781,7 +831,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-burger-king-magic-zone-food-music"
  },
  {
   "name": "Café Baru & shawarma",
@@ -796,7 +847,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cafe-baru-shawarma"
  },
  {
   "name": "Cafe Met",
@@ -811,7 +863,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cafe-met"
  },
  {
   "name": "Caja de Ahorros",
@@ -826,7 +879,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-caja-de-ahorros"
  },
  {
   "name": "Calvin Klein Jeans",
@@ -841,7 +895,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-calvin-klein-jeans"
  },
  {
   "name": "Calvin Klein Underwear",
@@ -856,7 +911,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-calvin-klein-underwear"
  },
  {
   "name": "Calza Shoes",
@@ -871,7 +927,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-calza-shoes"
  },
  {
   "name": "Calza Shoes",
@@ -886,7 +943,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-calza-shoes-hipopotamo"
  },
  {
   "name": "Carl's Jr.",
@@ -903,7 +961,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-carl-s-jr"
  },
  {
   "name": "Carlo Biagi",
@@ -918,7 +977,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-carlo-biagi"
  },
  {
   "name": "Carnaby",
@@ -933,7 +993,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-carnaby"
  },
  {
   "name": "Carter's",
@@ -948,7 +1009,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-carter-s"
  },
  {
   "name": "Casiolandia",
@@ -963,7 +1025,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-casiolandia"
  },
  {
   "name": "Cell Shop",
@@ -978,7 +1041,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cell-shop"
  },
  {
   "name": "Centro de Préstamos La Bendición",
@@ -993,7 +1057,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-centro-de-prestamos-la-bendicion"
  },
  {
   "name": "Chicken Factory",
@@ -1009,7 +1074,8 @@
   "url": "https://www.albrookmall.com/locales/chicken-factory-terrazas.html",
   "hours": [
    "Lunes a Domingos: 11:30am a 8:30pm"
-  ]
+  ],
+  "id": "albrook-chicken-factory"
  },
  {
   "name": "Chicken Factory",
@@ -1025,7 +1091,8 @@
   "url": "https://www.albrookmall.com/locales/chicken-factory-magic-zone.html",
   "hours": [
    "Lunes a Domingos: 11:30am a 8:30pm"
-  ]
+  ],
+  "id": "albrook-chicken-factory-magic-zone-food-music"
  },
  {
   "name": "China Wok",
@@ -1042,7 +1109,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-china-wok"
  },
  {
   "name": "Chocolatísimo",
@@ -1057,7 +1125,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-chocolatisimo"
  },
  {
   "name": "Churrería Manolo",
@@ -1076,7 +1145,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-churreria-manolo"
  },
  {
   "name": "Cinemark",
@@ -1091,7 +1161,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cinemark"
  },
  {
   "name": "Cinnabon",
@@ -1108,7 +1179,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cinnabon"
  },
  {
   "name": "Cinnabon",
@@ -1125,7 +1197,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cinnabon-terraza-express-food"
  },
  {
   "name": "Cinnabon",
@@ -1142,7 +1215,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cinnabon-magic-zone-food-music"
  },
  {
   "name": "Citizen",
@@ -1157,7 +1231,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-citizen"
  },
  {
   "name": "City Moda",
@@ -1172,7 +1247,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-city-moda"
  },
  {
   "name": "City Moda",
@@ -1187,7 +1263,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-city-moda-tigre"
  },
  {
   "name": "CLC Librería",
@@ -1202,7 +1279,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-clc-libreria"
  },
  {
   "name": "Clínica de Ortodoncia de Panamá",
@@ -1217,7 +1295,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-clinica-de-ortodoncia-de-panama"
  },
  {
   "name": "Clínica de Ortodoncia y Estética Dental",
@@ -1232,7 +1311,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-clinica-de-ortodoncia-y-estetica-dental"
  },
  {
   "name": "Clínica Dental Solutions",
@@ -1247,7 +1327,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-clinica-dental-solutions"
  },
  {
   "name": "Clínica Especializada de la Visión",
@@ -1262,7 +1343,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-clinica-especializada-de-la-vision"
  },
  {
   "name": "Clínicas Ópticas Panamá",
@@ -1277,7 +1359,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-clinicas-opticas-panama"
  },
  {
   "name": "Columbia",
@@ -1292,7 +1375,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-columbia"
  },
  {
   "name": "Conway",
@@ -1307,7 +1391,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-conway"
  },
  {
   "name": "Cooesan",
@@ -1322,7 +1407,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cooesan"
  },
  {
   "name": "Coopeve",
@@ -1337,7 +1423,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-coopeve"
  },
  {
   "name": "Copa Airlines",
@@ -1352,7 +1439,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-copa-airlines"
  },
  {
   "name": "Copy Red",
@@ -1367,7 +1455,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-copy-red"
  },
  {
   "name": "Cotton Candy",
@@ -1382,7 +1471,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cotton-candy"
  },
  {
   "name": "Cotton Store",
@@ -1397,7 +1487,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cotton-store"
  },
  {
   "name": "Credicorp Bank",
@@ -1412,7 +1503,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-credicorp-bank"
  },
  {
   "name": "Créditos Mundiales",
@@ -1427,7 +1519,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-creditos-mundiales"
  },
  {
   "name": "Crocs",
@@ -1442,7 +1535,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-crocs"
  },
  {
   "name": "Cubavera",
@@ -1457,7 +1551,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cubavera"
  },
  {
   "name": "Cubitt",
@@ -1472,7 +1567,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-cubitt"
  },
  {
   "name": "D Lash",
@@ -1487,7 +1583,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-d-lash"
  },
  {
   "name": "Danilo Adames Joyeros",
@@ -1502,7 +1599,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-danilo-adames-joyeros"
  },
  {
   "name": "Dark Stage",
@@ -1517,7 +1615,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-dark-stage"
  },
  {
   "name": "Deep Sea",
@@ -1532,7 +1631,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-deep-sea"
  },
  {
   "name": "Del Mar al Campo",
@@ -1549,7 +1649,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-del-mar-al-campo"
  },
  {
   "name": "Depi Express",
@@ -1564,7 +1665,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-depi-express"
  },
  {
   "name": "Depilarte",
@@ -1579,7 +1681,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-depilarte"
  },
  {
   "name": "Desigual",
@@ -1594,7 +1697,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-desigual"
  },
  {
   "name": "Diamonds",
@@ -1609,7 +1713,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-diamonds"
  },
  {
   "name": "Digital Phones",
@@ -1624,7 +1729,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-digital-phones"
  },
  {
   "name": "Do It Center",
@@ -1639,7 +1745,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-do-it-center"
  },
  {
   "name": "Domino's",
@@ -1656,7 +1763,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-domino-s"
  },
  {
   "name": "Domino's",
@@ -1673,7 +1781,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-domino-s-carrusel-food-court"
  },
  {
   "name": "Don Chicho",
@@ -1688,7 +1797,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-don-chicho"
  },
  {
   "name": "Don Pan",
@@ -1705,7 +1815,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-don-pan"
  },
  {
   "name": "Don Pan",
@@ -1722,7 +1833,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-don-pan-carrusel-food-court"
  },
  {
   "name": "Dr. Smartphone",
@@ -1737,7 +1849,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-dr-smartphone"
  },
  {
   "name": "Dragon Cell",
@@ -1752,7 +1865,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-dragon-cell"
  },
  {
   "name": "Durán Coffee Store",
@@ -1767,7 +1881,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-duran-coffee-store"
  },
  {
   "name": "E-Vision",
@@ -1782,7 +1897,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-e-vision"
  },
  {
   "name": "El Asador",
@@ -1799,7 +1915,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-el-asador"
  },
  {
   "name": "El Contendor",
@@ -1814,7 +1931,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-el-contendor"
  },
  {
   "name": "El Costo",
@@ -1829,7 +1947,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-el-costo"
  },
  {
   "name": "El Lector",
@@ -1844,7 +1963,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-el-lector"
  },
  {
   "name": "El Trapiche",
@@ -1860,7 +1980,8 @@
   "url": "https://www.albrookmall.com/locales/el-trapiche.html",
   "hours": [
    "Lunes a domingos: 7:00am a 9:00pm"
-  ]
+  ],
+  "id": "albrook-el-trapiche"
  },
  {
   "name": "Ela",
@@ -1875,7 +1996,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-ela"
  },
  {
   "name": "Elemento Store",
@@ -1890,7 +2012,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-elemento-store"
  },
  {
   "name": "Empeños Más Me Dan",
@@ -1905,7 +2028,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-empenos-mas-me-dan"
  },
  {
   "name": "EPK",
@@ -1920,7 +2044,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-epk"
  },
  {
   "name": "Essence Nature",
@@ -1935,7 +2060,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-essence-nature"
  },
  {
   "name": "Estampa",
@@ -1950,7 +2076,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-estampa"
  },
  {
   "name": "Evalectric",
@@ -1965,7 +2092,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-evalectric"
  },
  {
   "name": "Evalectric",
@@ -1980,7 +2108,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-evalectric-canguro"
  },
  {
   "name": "Everlast",
@@ -1995,7 +2124,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-everlast"
  },
  {
   "name": "EYS Collection",
@@ -2010,7 +2140,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-eys-collection"
  },
  {
   "name": "EYS Collection",
@@ -2025,7 +2156,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-eys-collection-canguro"
  },
  {
   "name": "Fantastic Casino",
@@ -2039,7 +2171,8 @@
   "url": "https://www.albrookmall.com/locales/fantastic-casino.html",
   "hours": [
    "Lunes a sábados: 5:30am a 11:00pm"
-  ]
+  ],
+  "id": "albrook-fantastic-casino"
  },
  {
   "name": "Farmacia Súper99",
@@ -2054,7 +2187,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-farmacia-super99"
  },
  {
   "name": "FCC Smart",
@@ -2069,7 +2203,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-fcc-smart"
  },
  {
   "name": "FCC Smart",
@@ -2084,7 +2219,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-fcc-smart-leon"
  },
  {
   "name": "FCC Smart",
@@ -2099,7 +2235,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-fcc-smart-oso-panda"
  },
  {
   "name": "Félix B. Maduro",
@@ -2114,7 +2251,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-felix-b-maduro"
  },
  {
   "name": "Financiera San Benito",
@@ -2129,7 +2267,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 7:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-financiera-san-benito"
  },
  {
   "name": "Fire Combat",
@@ -2144,7 +2283,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-fire-combat"
  },
  {
   "name": "FIT Lab",
@@ -2159,7 +2299,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-fit-lab"
  },
  {
   "name": "Foot Health",
@@ -2174,7 +2315,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-foot-health"
  },
  {
   "name": "Foot Health",
@@ -2189,7 +2331,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-foot-health-canguro"
  },
  {
   "name": "Forever Slim",
@@ -2204,7 +2347,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-forever-slim"
  },
  {
   "name": "Fragance",
@@ -2219,7 +2363,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-fragance"
  },
  {
   "name": "Fraiche",
@@ -2234,7 +2379,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-fraiche"
  },
  {
   "name": "Friday's",
@@ -2252,7 +2398,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-friday-s"
  },
  {
   "name": "Friking",
@@ -2267,7 +2414,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-friking"
  },
  {
   "name": "Fruti Jugos",
@@ -2284,7 +2432,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-fruti-jugos"
  },
  {
   "name": "Full Pizza",
@@ -2301,7 +2450,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-full-pizza"
  },
  {
   "name": "Full Pizza",
@@ -2318,7 +2468,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-full-pizza-carrusel-food-court"
  },
  {
   "name": "Gelarti",
@@ -2335,7 +2486,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-gelarti"
  },
  {
   "name": "Gelarti",
@@ -2352,7 +2504,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-gelarti-magic-zone-food-music"
  },
  {
   "name": "Gelarti",
@@ -2369,7 +2522,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-gelarti-tigre"
  },
  {
   "name": "Gelarti",
@@ -2386,7 +2540,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-gelarti-hipopotamo"
  },
  {
   "name": "Giga",
@@ -2401,7 +2556,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-giga"
  },
  {
   "name": "Giorgio's",
@@ -2418,7 +2574,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-giorgio-s"
  },
  {
   "name": "Gold Element",
@@ -2433,7 +2590,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-gold-element"
  },
  {
   "name": "Golden Moda",
@@ -2448,7 +2606,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-golden-moda"
  },
  {
   "name": "Gordo Burgers & Fries",
@@ -2465,7 +2624,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-gordo-burgers-fries"
  },
  {
   "name": "GP Batteries",
@@ -2480,7 +2640,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-gp-batteries"
  },
  {
   "name": "Guess",
@@ -2495,7 +2656,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-guess"
  },
  {
   "name": "Gustavo Salazar",
@@ -2510,7 +2672,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-gustavo-salazar"
  },
  {
   "name": "Häagen-Dazs",
@@ -2527,7 +2690,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-haagen-dazs"
  },
  {
   "name": "Happy Color",
@@ -2542,7 +2706,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-happy-color"
  },
  {
   "name": "Helios",
@@ -2557,7 +2722,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-helios"
  },
  {
   "name": "Hotel Marriott Panamá",
@@ -2572,7 +2738,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-hotel-marriott-panama"
  },
  {
   "name": "Hoteles Decameron",
@@ -2587,7 +2754,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-hoteles-decameron"
  },
  {
   "name": "I Love Beauty",
@@ -2602,7 +2770,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-i-love-beauty"
  },
  {
   "name": "I Love My Phone",
@@ -2617,7 +2786,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-i-love-my-phone"
  },
  {
   "name": "Iberjoyas",
@@ -2632,7 +2802,8 @@
   "hours": [
    "Lunes a jueves: 10:00am a 7:00pm",
    "Viernes y sábado: 10:00am a 9:00pm"
-  ]
+  ],
+  "id": "albrook-iberjoyas"
  },
  {
   "name": "ICEE",
@@ -2649,7 +2820,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-icee"
  },
  {
   "name": "Impacto",
@@ -2664,7 +2836,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-impacto"
  },
  {
   "name": "Íntima Secret",
@@ -2679,7 +2852,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-intima-secret"
  },
  {
   "name": "Íntima Secret",
@@ -2694,7 +2868,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-intima-secret-elefante"
  },
  {
   "name": "Invicta",
@@ -2709,7 +2884,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-invicta"
  },
  {
   "name": "Jamar",
@@ -2724,7 +2900,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-jamar"
  },
  {
   "name": "Jean Decort",
@@ -2739,7 +2916,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-jean-decort"
  },
  {
   "name": "Joem",
@@ -2754,7 +2932,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-joem"
  },
  {
   "name": "Johnny Cotton",
@@ -2769,7 +2948,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-johnny-cotton"
  },
  {
   "name": "Joyería Basilea Orfebres",
@@ -2784,7 +2964,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-joyeria-basilea-orfebres"
  },
  {
   "name": "Joyería Gold Finger",
@@ -2799,7 +2980,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-joyeria-gold-finger"
  },
  {
   "name": "Joyería Momentos",
@@ -2814,7 +2996,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-joyeria-momentos"
  },
  {
   "name": "Joyeria Sapir",
@@ -2829,7 +3012,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-joyeria-sapir"
  },
  {
   "name": "Juan Valdéz",
@@ -2846,7 +3030,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-juan-valdez"
  },
  {
   "name": "July Sport Center",
@@ -2861,7 +3046,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-july-sport-center"
  },
  {
   "name": "Kakkoii",
@@ -2876,7 +3062,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-kakkoii"
  },
  {
   "name": "Kenneth Cole",
@@ -2891,7 +3078,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-kenneth-cole"
  },
  {
   "name": "Kenneth Cole",
@@ -2906,7 +3094,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-kenneth-cole-rinoceronte"
  },
  {
   "name": "Kenneth Cole",
@@ -2921,7 +3110,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-kenneth-cole-canguro"
  },
  {
   "name": "KGB",
@@ -2936,7 +3126,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-kgb"
  },
  {
   "name": "Kicks",
@@ -2951,7 +3142,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-kicks"
  },
  {
   "name": "King Sport",
@@ -2966,7 +3158,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-king-sport"
  },
  {
   "name": "Kristals",
@@ -2981,7 +3174,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-kristals"
  },
  {
   "name": "La Casa del Helado",
@@ -2998,7 +3192,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-la-casa-del-helado"
  },
  {
   "name": "La Oca Loca",
@@ -3013,7 +3208,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-la-oca-loca"
  },
  {
   "name": "La Parrilla de la Estancia",
@@ -3029,7 +3225,8 @@
   "url": "https://www.albrookmall.com/locales/la-parrilla-de-la-estancia-magic-zone.html",
   "hours": [
    "Lunes a Domingos: 11:30am a 8:30pm"
-  ]
+  ],
+  "id": "albrook-la-parrilla-de-la-estancia"
  },
  {
   "name": "La Parrilla de la Estancia",
@@ -3045,7 +3242,8 @@
   "url": "https://www.albrookmall.com/locales/la-parrilla-de-la-estancia.html",
   "hours": [
    "Lunes a Domingos: 11:30am a 8:30pm"
-  ]
+  ],
+  "id": "albrook-la-parrilla-de-la-estancia-carrusel-food-court"
  },
  {
   "name": "Lacoste",
@@ -3060,7 +3258,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-lacoste"
  },
  {
   "name": "Lacoste",
@@ -3075,7 +3274,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-lacoste-canguro"
  },
  {
   "name": "Ladies Spa Boutique",
@@ -3090,7 +3290,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-ladies-spa-boutique"
  },
  {
   "name": "Las Totumas",
@@ -3107,7 +3308,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-las-totumas"
  },
  {
   "name": "LC Waikiki",
@@ -3122,7 +3324,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-lc-waikiki"
  },
  {
   "name": "Le Parfum",
@@ -3137,7 +3340,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-le-parfum"
  },
  {
   "name": "Leños & Carbón",
@@ -3154,7 +3358,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-lenos-carbon"
  },
  {
   "name": "Leños & Carbón",
@@ -3171,7 +3376,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-lenos-carbon-hipopotamo"
  },
  {
   "name": "Leños & Carbón",
@@ -3188,7 +3394,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-lenos-carbon-carrusel-food-court"
  },
  {
   "name": "Lentemanía",
@@ -3203,7 +3410,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-lentemania"
  },
  {
   "name": "Leonardo",
@@ -3220,7 +3428,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-leonardo"
  },
  {
   "name": "Leonardo",
@@ -3237,7 +3446,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-leonardo-dino"
  },
  {
   "name": "Leroy Optical",
@@ -3252,7 +3462,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-leroy-optical"
  },
  {
   "name": "Levi's",
@@ -3267,7 +3478,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-levi-s"
  },
  {
   "name": "LEZENGE Style Center",
@@ -3282,7 +3494,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-lezenge-style-center"
  },
  {
   "name": "Life Phone",
@@ -3297,7 +3510,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-life-phone"
  },
  {
   "name": "Like New",
@@ -3312,7 +3526,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-like-new"
  },
  {
   "name": "Little Mic",
@@ -3327,7 +3542,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-little-mic"
  },
  {
   "name": "Lumicentro",
@@ -3342,7 +3558,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-lumicentro"
  },
  {
   "name": "Luryx",
@@ -3357,7 +3574,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-luryx"
  },
  {
   "name": "Luryx",
@@ -3372,7 +3590,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-luryx-rinoceronte"
  },
  {
   "name": "Luryx",
@@ -3387,7 +3606,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-luryx-koala"
  },
  {
   "name": "Mac Store",
@@ -3402,7 +3622,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mac-store"
  },
  {
   "name": "Madison Store",
@@ -3417,7 +3638,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-madison-store"
  },
  {
   "name": "Mambo Pan & Café",
@@ -3434,7 +3656,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mambo-pan-cafe"
  },
  {
   "name": "Mambo Pan & Café",
@@ -3451,7 +3674,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mambo-pan-cafe-leon"
  },
  {
   "name": "MariPau",
@@ -3466,7 +3690,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-maripau"
  },
  {
   "name": "Marita Shop",
@@ -3481,7 +3706,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-marita-shop"
  },
  {
   "name": "Más Móvil",
@@ -3496,7 +3722,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mas-movil"
  },
  {
   "name": "Masters Technology",
@@ -3511,7 +3738,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-masters-technology"
  },
  {
   "name": "McDonald's",
@@ -3528,7 +3756,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mcdonald-s"
  },
  {
   "name": "McDonald's",
@@ -3545,7 +3774,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mcdonald-s-terraza-express-food"
  },
  {
   "name": "McDonald's",
@@ -3562,7 +3792,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mcdonald-s-leon"
  },
  {
   "name": "McDonald's",
@@ -3579,7 +3810,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mcdonald-s-carrusel-food-court"
  },
  {
   "name": "Medical Therapy",
@@ -3594,7 +3826,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-medical-therapy"
  },
  {
   "name": "Mega Fashion Ten",
@@ -3609,7 +3842,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mega-fashion-ten"
  },
  {
   "name": "Mega Fashion Ten",
@@ -3624,7 +3858,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mega-fashion-ten-cebra"
  },
  {
   "name": "Mega Smile",
@@ -3639,7 +3874,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mega-smile"
  },
  {
   "name": "Melena Beauty Supplies",
@@ -3654,7 +3890,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-melena-beauty-supplies"
  },
  {
   "name": "Melo Pet & Garden",
@@ -3669,7 +3906,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-melo-pet-garden"
  },
  {
   "name": "Men's Club",
@@ -3684,7 +3922,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-men-s-club"
  },
  {
   "name": "Menta",
@@ -3699,7 +3938,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-menta"
  },
  {
   "name": "Metro Plus",
@@ -3714,7 +3954,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-metro-plus"
  },
  {
   "name": "Mi",
@@ -3729,7 +3970,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mi"
  },
  {
   "name": "Mi Churro",
@@ -3746,7 +3988,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mi-churro"
  },
  {
   "name": "Mi Dentista",
@@ -3761,7 +4004,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mi-dentista"
  },
  {
   "name": "Milan Parfums",
@@ -3776,7 +4020,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-milan-parfums"
  },
  {
   "name": "Mineral and Beads",
@@ -3791,7 +4036,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mineral-and-beads"
  },
  {
   "name": "Mitsuwa",
@@ -3808,7 +4054,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mitsuwa"
  },
  {
   "name": "Mokha Jeans",
@@ -3823,7 +4070,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mokha-jeans"
  },
  {
   "name": "Moose",
@@ -3838,7 +4086,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-moose"
  },
  {
   "name": "Mr. Chen",
@@ -3855,7 +4104,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mr-chen"
  },
  {
   "name": "Mr. Jones",
@@ -3870,7 +4120,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mr-jones"
  },
  {
   "name": "Mr. Jones",
@@ -3885,7 +4136,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mr-jones-pinguino"
  },
  {
   "name": "Multimax",
@@ -3900,7 +4152,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-multimax"
  },
  {
   "name": "Multivacaciones Decameron",
@@ -3915,7 +4168,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-multivacaciones-decameron"
  },
  {
   "name": "Mumuso",
@@ -3930,7 +4184,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mumuso"
  },
  {
   "name": "Mumuso",
@@ -3945,7 +4200,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mumuso-hipopotamo"
  },
  {
   "name": "Mundo Celular",
@@ -3960,7 +4216,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mundo-celular"
  },
  {
   "name": "Music Planet",
@@ -3975,7 +4232,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-music-planet"
  },
  {
   "name": "MW Movil",
@@ -3990,7 +4248,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mw-movil"
  },
  {
   "name": "My Party Place",
@@ -4005,7 +4264,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-my-party-place"
  },
  {
   "name": "Mystic Planet",
@@ -4020,7 +4280,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-mystic-planet"
  },
  {
   "name": "Nación Bistro",
@@ -4037,7 +4298,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-nacion-bistro"
  },
  {
   "name": "Nacion Sushi",
@@ -4051,9 +4313,9 @@
   "url": "https://www.albrookmall.com/locales/nacion-sushi.html",
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
-   "Domingos: 11:00am a 7:00pm",
-   "Web: https://nacionsushi.com/pa/restaurantes/"
-  ]
+   "Domingos: 11:00am a 7:00pm"
+  ],
+  "id": "albrook-nacion-sushi"
  },
  {
   "name": "Naftatech",
@@ -4068,7 +4330,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-naftatech"
  },
  {
   "name": "Nation",
@@ -4083,7 +4346,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-nation"
  },
  {
   "name": "Nation",
@@ -4098,7 +4362,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-nation-hipopotamo"
  },
  {
   "name": "Nautica",
@@ -4113,7 +4378,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-nautica"
  },
  {
   "name": "Necty",
@@ -4128,7 +4394,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-necty"
  },
  {
   "name": "Nevada",
@@ -4143,7 +4410,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-nevada"
  },
  {
   "name": "New Balance",
@@ -4158,7 +4426,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-new-balance"
  },
  {
   "name": "Next Shoes",
@@ -4173,7 +4442,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-next-shoes"
  },
  {
   "name": "Novey",
@@ -4188,7 +4458,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-novey"
  },
  {
   "name": "Ntech",
@@ -4203,7 +4474,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-ntech"
  },
  {
   "name": "Oh Toro Ramen & Sushi",
@@ -4220,7 +4492,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-oh-toro-ramen-sushi"
  },
  {
   "name": "Old Navy",
@@ -4235,7 +4508,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-old-navy"
  },
  {
   "name": "Only Nails",
@@ -4250,7 +4524,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-only-nails"
  },
  {
   "name": "Óptica López",
@@ -4265,7 +4540,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-optica-lopez"
  },
  {
   "name": "Óptica Sossa y Arango",
@@ -4280,7 +4556,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-optica-sossa-y-arango"
  },
  {
   "name": "Opticentro Xpress",
@@ -4295,7 +4572,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-opticentro-xpress"
  },
  {
   "name": "Optiglass",
@@ -4310,7 +4588,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-optiglass"
  },
  {
   "name": "Óptika Optikal",
@@ -4325,7 +4604,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-optika-optikal"
  },
  {
   "name": "Optimax Visual Center",
@@ -4340,7 +4620,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-optimax-visual-center"
  },
  {
   "name": "Oro Cash",
@@ -4355,7 +4636,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-oro-cash"
  },
  {
   "name": "Oro Gold",
@@ -4370,7 +4652,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-oro-gold"
  },
  {
   "name": "Oscar de la Renta",
@@ -4385,7 +4668,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-oscar-de-la-renta"
  },
  {
   "name": "Outdoor Adventure",
@@ -4400,7 +4684,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-outdoor-adventure"
  },
  {
   "name": "Outdoors Adventure",
@@ -4415,7 +4700,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-outdoors-adventure"
  },
  {
   "name": "Panafoto",
@@ -4430,7 +4716,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-panafoto"
  },
  {
   "name": "Panamá Culture Roots",
@@ -4445,7 +4732,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-panama-culture-roots"
  },
  {
   "name": "Panamá Culture Roots",
@@ -4460,7 +4748,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-panama-culture-roots-hipopotamo"
  },
  {
   "name": "Panama Hat",
@@ -4475,7 +4764,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-panama-hat"
  },
  {
   "name": "Panamá Sonríe",
@@ -4490,7 +4780,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-panama-sonrie"
  },
  {
   "name": "Parfois",
@@ -4505,7 +4796,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-parfois"
  },
  {
   "name": "Pasta Mía",
@@ -4522,7 +4814,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-pasta-mia"
  },
  {
   "name": "Pastelería Venecia",
@@ -4539,7 +4832,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-pasteleria-venecia"
  },
  {
   "name": "Paul",
@@ -4556,7 +4850,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-paul"
  },
  {
   "name": "Payless Shoes",
@@ -4571,7 +4866,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-payless-shoes"
  },
  {
   "name": "Perfumes Factory",
@@ -4586,7 +4882,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-perfumes-factory"
  },
  {
   "name": "Perfumes Factory",
@@ -4601,7 +4898,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-perfumes-factory-elefante"
  },
  {
   "name": "Perry Ellis",
@@ -4616,7 +4914,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-perry-ellis"
  },
  {
   "name": "Phone Store PTY",
@@ -4631,7 +4930,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-phone-store-pty"
  },
  {
   "name": "Photo Arte",
@@ -4646,7 +4946,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-photo-arte"
  },
  {
   "name": "Photura",
@@ -4661,7 +4962,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-photura"
  },
  {
   "name": "Pícara Store",
@@ -4676,7 +4978,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-picara-store"
  },
  {
   "name": "Pío Pío",
@@ -4693,7 +4996,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-pio-pio"
  },
  {
   "name": "Pizza Hut",
@@ -4710,7 +5014,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-pizza-hut"
  },
  {
   "name": "Planetarium",
@@ -4725,7 +5030,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-planetarium"
  },
  {
   "name": "Planetarium PA",
@@ -4740,7 +5046,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-planetarium-pa"
  },
  {
   "name": "Platinum Joyeros",
@@ -4755,7 +5062,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-platinum-joyeros"
  },
  {
   "name": "Play N Trade",
@@ -4770,7 +5078,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-play-n-trade"
  },
  {
   "name": "Pop Party",
@@ -4785,7 +5094,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-pop-party"
  },
  {
   "name": "Popeyes",
@@ -4802,7 +5112,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-popeyes"
  },
  {
   "name": "Poppy's",
@@ -4817,7 +5128,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-poppy-s"
  },
  {
   "name": "Premier",
@@ -4832,7 +5144,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-premier"
  },
  {
   "name": "Premier",
@@ -4847,7 +5160,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-premier-pinguino"
  },
  {
   "name": "Premier",
@@ -4862,7 +5176,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-premier-pinguinob"
  },
  {
   "name": "Premier",
@@ -4877,7 +5192,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-premier-elefante"
  },
  {
   "name": "Premium Brands",
@@ -4892,7 +5208,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-premium-brands"
  },
  {
   "name": "Premium Brands - Calzados",
@@ -4907,7 +5224,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-premium-brands-calzados"
  },
  {
   "name": "Préstamos 911",
@@ -4922,7 +5240,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-prestamos-911"
  },
  {
   "name": "Psycho Bunny",
@@ -4937,7 +5256,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-psycho-bunny"
  },
  {
   "name": "Puma",
@@ -4952,7 +5272,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-puma"
  },
  {
   "name": "Racing Gourmet",
@@ -4969,7 +5290,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-racing-gourmet"
  },
  {
   "name": "Racing Gourmet",
@@ -4986,7 +5308,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-racing-gourmet-carrusel-food-court"
  },
  {
   "name": "Ramguiflex",
@@ -5001,7 +5324,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-ramguiflex"
  },
  {
   "name": "Rebaja Moda",
@@ -5016,7 +5340,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-rebaja-moda"
  },
  {
   "name": "Rebaja Moda",
@@ -5031,7 +5356,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-rebaja-moda-pinguino"
  },
  {
   "name": "Rebaja Moda",
@@ -5046,7 +5372,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-rebaja-moda-delfin"
  },
  {
   "name": "Recuerdos de Panamá",
@@ -5061,7 +5388,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-recuerdos-de-panama"
  },
  {
   "name": "Red Precio",
@@ -5076,7 +5404,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-red-precio"
  },
  {
   "name": "Relojín",
@@ -5091,7 +5420,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-relojin"
  },
  {
   "name": "Relojín",
@@ -5106,7 +5436,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-relojin-tigre"
  },
  {
   "name": "Renato",
@@ -5121,7 +5452,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-renato"
  },
  {
   "name": "Röd Cricket",
@@ -5136,7 +5468,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-rod-cricket"
  },
  {
   "name": "Rodelag",
@@ -5151,7 +5484,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-rodelag"
  },
  {
   "name": "Rostro Perfecto",
@@ -5166,7 +5500,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-rostro-perfecto"
  },
  {
   "name": "Route 66",
@@ -5181,7 +5516,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-route-66"
  },
  {
   "name": "Running Balboa",
@@ -5196,7 +5532,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-running-balboa"
  },
  {
   "name": "S3rigrafhy",
@@ -5211,7 +5548,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-s3rigrafhy"
  },
  {
   "name": "Sacha",
@@ -5226,7 +5564,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sacha"
  },
  {
   "name": "Saks",
@@ -5241,7 +5580,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-saks"
  },
  {
   "name": "Samsung",
@@ -5256,7 +5596,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-samsung"
  },
  {
   "name": "Sandspot",
@@ -5271,7 +5612,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sandspot"
  },
  {
   "name": "Scape",
@@ -5286,7 +5628,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-scape"
  },
  {
   "name": "Seven Seven",
@@ -5301,7 +5644,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-seven-seven"
  },
  {
   "name": "Shoe Box",
@@ -5316,7 +5660,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-shoe-box"
  },
  {
   "name": "Silver Collection",
@@ -5331,7 +5676,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-silver-collection"
  },
  {
   "name": "Skechers",
@@ -5346,7 +5692,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-skechers"
  },
  {
   "name": "Smart Fit",
@@ -5361,7 +5708,8 @@
   "hours": [
    "Lunes a viernes: 5:00am a 9:00pm",
    "Sábados y domingos: 7:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-smart-fit"
  },
  {
   "name": "Sneakers Store",
@@ -5376,7 +5724,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sneakers-store"
  },
  {
   "name": "Sonams",
@@ -5391,7 +5740,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sonams"
  },
  {
   "name": "Sonicel",
@@ -5406,7 +5756,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sonicel"
  },
  {
   "name": "Sophie",
@@ -5421,7 +5772,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sophie"
  },
  {
   "name": "Sophistic",
@@ -5436,7 +5788,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sophistic"
  },
  {
   "name": "Space Playworld",
@@ -5451,7 +5804,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-space-playworld"
  },
  {
   "name": "Spazio Argento",
@@ -5466,7 +5820,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-spazio-argento"
  },
  {
   "name": "Speedo",
@@ -5481,7 +5836,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-speedo"
  },
  {
   "name": "Splendor",
@@ -5496,7 +5852,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-splendor"
  },
  {
   "name": "Sporting Shoes",
@@ -5511,7 +5868,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sporting-shoes"
  },
  {
   "name": "Sporting Shoes",
@@ -5526,7 +5884,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sporting-shoes-canguro"
  },
  {
   "name": "Sporting Shoes",
@@ -5541,7 +5900,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sporting-shoes-tigre"
  },
  {
   "name": "Sportline América",
@@ -5556,7 +5916,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sportline-america"
  },
  {
   "name": "Sportline World",
@@ -5571,7 +5932,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sportline-world"
  },
  {
   "name": "St. Jack's",
@@ -5586,7 +5948,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-st-jack-s"
  },
  {
   "name": "Starbucks",
@@ -5603,7 +5966,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-starbucks"
  },
  {
   "name": "Steren",
@@ -5618,7 +5982,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-steren"
  },
  {
   "name": "Steven's",
@@ -5633,7 +5998,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-steven-s"
  },
  {
   "name": "Stop Signs",
@@ -5648,7 +6014,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-stop-signs"
  },
  {
   "name": "Studio F",
@@ -5663,7 +6030,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-studio-f"
  },
  {
   "name": "Subway",
@@ -5680,7 +6048,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-subway"
  },
  {
   "name": "Subway",
@@ -5697,7 +6066,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-subway-terraza-express-food"
  },
  {
   "name": "Subway",
@@ -5714,7 +6084,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-subway-carrusel-food-court"
  },
  {
   "name": "Súper 99",
@@ -5729,7 +6100,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-super-99"
  },
  {
   "name": "Super Brands 24",
@@ -5744,7 +6116,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-super-brands-24"
  },
  {
   "name": "Super Deportes",
@@ -5759,7 +6132,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-super-deportes"
  },
  {
   "name": "Super Dollar",
@@ -5774,7 +6148,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-super-dollar"
  },
  {
   "name": "Super Xtra",
@@ -5788,7 +6163,8 @@
   "url": "https://www.albrookmall.com/locales/super-xtra.html",
   "hours": [
    "Lunes a domingo: 7:00am a 11:00pm"
-  ]
+  ],
+  "id": "albrook-super-xtra"
  },
  {
   "name": "Sushi Express",
@@ -5805,7 +6181,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-sushi-express"
  },
  {
   "name": "Suvlas",
@@ -5822,7 +6199,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-suvlas"
  },
  {
   "name": "Swarovski",
@@ -5837,7 +6215,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-swarovski"
  },
  {
   "name": "Tabaco y Ron",
@@ -5852,7 +6231,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tabaco-y-ron"
  },
  {
   "name": "Taco Bell",
@@ -5869,7 +6249,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-taco-bell"
  },
  {
   "name": "Taco Bell",
@@ -5886,7 +6267,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-taco-bell-carrusel-food-court"
  },
  {
   "name": "Tactical Army",
@@ -5901,7 +6283,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tactical-army"
  },
  {
   "name": "Techno Store",
@@ -5916,7 +6299,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-techno-store"
  },
  {
   "name": "Tecni-Cell",
@@ -5931,7 +6315,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tecni-cell"
  },
  {
   "name": "Tecnobyte Store",
@@ -5946,7 +6331,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tecnobyte-store"
  },
  {
   "name": "The Collector 507",
@@ -5961,7 +6347,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-the-collector-507"
  },
  {
   "name": "The Midi",
@@ -5976,7 +6363,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-the-midi"
  },
  {
   "name": "Thomas Sabo",
@@ -5991,7 +6379,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-thomas-sabo"
  },
  {
   "name": "Tienda Total",
@@ -6006,7 +6395,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tienda-total"
  },
  {
   "name": "Tigo",
@@ -6021,7 +6411,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tigo"
  },
  {
   "name": "Titán",
@@ -6036,7 +6427,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-titan"
  },
  {
   "name": "Todo a Dollar",
@@ -6051,7 +6443,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-todo-a-dollar"
  },
  {
   "name": "Todo Celular",
@@ -6066,7 +6459,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-todo-celular"
  },
  {
   "name": "Todo Celular Four",
@@ -6081,7 +6475,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-todo-celular-four"
  },
  {
   "name": "Todo Celular Two",
@@ -6096,7 +6491,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-todo-celular-two"
  },
  {
   "name": "Tommy Hilfiger",
@@ -6111,7 +6507,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tommy-hilfiger"
  },
  {
   "name": "Tommy Hilfiger Kids",
@@ -6126,7 +6523,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tommy-hilfiger-kids"
  },
  {
   "name": "Tommy Jeans",
@@ -6141,7 +6539,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tommy-jeans"
  },
  {
   "name": "Top Fitness",
@@ -6156,7 +6555,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-top-fitness"
  },
  {
   "name": "Totto",
@@ -6171,7 +6571,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-totto"
  },
  {
   "name": "Totto",
@@ -6186,7 +6587,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-totto-pinguino"
  },
  {
   "name": "Totto Tú",
@@ -6201,7 +6603,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-totto-tu"
  },
  {
   "name": "TShirt's Max",
@@ -6216,7 +6619,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tshirt-s-max"
  },
  {
   "name": "Tutti Bag",
@@ -6231,7 +6635,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tutti-bag"
  },
  {
   "name": "TV Offer",
@@ -6246,7 +6651,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-tv-offer"
  },
  {
   "name": "U.S. Polo Assn.",
@@ -6261,7 +6667,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-u-s-polo-assn"
  },
  {
   "name": "U.S. Polo Assn.",
@@ -6276,7 +6683,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-u-s-polo-assn-delfin"
  },
  {
   "name": "U.S. Polo Assn.",
@@ -6291,7 +6699,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-u-s-polo-assn-rinoceronte"
  },
  {
   "name": "Up Date",
@@ -6306,7 +6715,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-up-date"
  },
  {
   "name": "Vélez",
@@ -6321,7 +6731,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos - Festivos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-velez"
  },
  {
   "name": "Vélez",
@@ -6336,7 +6747,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos - Festivos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-velez-dino"
  },
  {
   "name": "Vélez",
@@ -6351,7 +6763,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos - Festivos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-velez-rinoceronte"
  },
  {
   "name": "Victoria Ankker",
@@ -6366,7 +6779,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-victoria-ankker"
  },
  {
   "name": "Victoria's Secret",
@@ -6381,7 +6795,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-victoria-s-secret"
  },
  {
   "name": "Vinevera",
@@ -6396,7 +6811,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-vinevera"
  },
  {
   "name": "Vinevera",
@@ -6411,7 +6827,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-vinevera-hipopotamo"
  },
  {
   "name": "Visual Point",
@@ -6426,7 +6843,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-visual-point"
  },
  {
   "name": "Watch Me",
@@ -6441,7 +6859,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-watch-me"
  },
  {
   "name": "Wendy's",
@@ -6458,7 +6877,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-wendy-s"
  },
  {
   "name": "Wendy's",
@@ -6475,7 +6895,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-wendy-s-carrusel-food-court"
  },
  {
   "name": "Western Union",
@@ -6490,7 +6911,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-western-union"
  },
  {
   "name": "Wing Zone",
@@ -6507,7 +6929,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-wing-zone"
  },
  {
   "name": "Wing Zone",
@@ -6524,7 +6947,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-wing-zone-carrusel-food-court"
  },
  {
   "name": "Wok to Walk",
@@ -6541,7 +6965,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-wok-to-walk"
  },
  {
   "name": "Wong",
@@ -6556,7 +6981,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-wong"
  },
  {
   "name": "Worldtime / Swatch",
@@ -6571,7 +6997,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-worldtime-swatch"
  },
  {
   "name": "Wowacc",
@@ -6586,7 +7013,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-wowacc"
  },
  {
   "name": "Xtreme Mobile",
@@ -6601,7 +7029,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-xtreme-mobile"
  },
  {
   "name": "ZAF",
@@ -6616,7 +7045,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-zaf"
  },
  {
   "name": "ZAF Beauty Supply",
@@ -6631,7 +7061,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-zaf-beauty-supply"
  },
  {
   "name": "Zara",
@@ -6646,7 +7077,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-zara"
  },
  {
   "name": "Zaxy",
@@ -6661,7 +7093,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-zaxy"
  },
  {
   "name": "Zaxy",
@@ -6676,7 +7109,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-zaxy-elefante"
  },
  {
   "name": "Ziora",
@@ -6691,7 +7125,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-ziora"
  },
  {
   "name": "Canguro",
@@ -6706,7 +7141,8 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-canguro"
  },
  {
   "name": "Oh Toro",
@@ -6721,6 +7157,7 @@
   "hours": [
    "Lunes a sábados: 10:00am a 8:00pm",
    "Domingos: 11:00am a 7:00pm"
-  ]
+  ],
+  "id": "albrook-oh-toro"
  }
 ]

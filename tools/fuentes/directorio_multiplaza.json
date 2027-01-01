@@ -4,2183 +4,2495 @@
   "level": 2,
   "unit": "B-304",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/adidas-kids-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/adidas-kids-multiplaza-panama",
+  "id": "multiplaza-adidas-kids"
  },
  {
   "name": "Adidas Original",
   "level": 2,
   "unit": "B-163",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/adidas-originals-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/adidas-originals-multiplaza-panama",
+  "id": "multiplaza-adidas-original"
  },
  {
   "name": "Adidas Performance",
   "level": 2,
   "unit": "B-258-1",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/adidas-performance-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/adidas-performance-multiplaza-panama",
+  "id": "multiplaza-adidas-performance"
  },
  {
   "name": "Adolfo Dominguez",
   "level": 1,
   "unit": "A328",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/adolfo-dominguez-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/adolfo-dominguez-multiplaza-panama",
+  "id": "multiplaza-adolfo-dominguez"
  },
  {
   "name": "Adore",
   "level": 1,
   "unit": "A-140",
   "cat": "belleza",
-  "url": "https://multiplaza.com/panama/tiendas/adore-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/adore-multiplaza-panama",
+  "id": "multiplaza-adore"
  },
  {
   "name": "Aerie",
   "level": 1,
   "unit": "A-279-1",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/aerie-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/aerie-multiplaza-panama",
+  "id": "multiplaza-aerie"
  },
  {
   "name": "Aeropostale",
   "level": 2,
   "unit": "B-102-2",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/aeropostale-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/aeropostale-multiplaza-panama",
+  "id": "multiplaza-aeropostale"
  },
  {
   "name": "Aldo",
   "level": 1,
   "unit": "A-277",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/aldo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/aldo-multiplaza-panama",
+  "id": "multiplaza-aldo"
  },
  {
   "name": "Aliss",
   "level": 2,
   "unit": "B-250",
   "cat": "departamentos",
-  "url": "https://multiplaza.com/panama/tiendas/aliss-home-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/aliss-home-multiplaza-panama",
+  "id": "multiplaza-aliss"
  },
  {
   "name": "ALO",
   "level": 1,
   "unit": "A-132-1",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/alo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/alo-multiplaza-panama",
+  "id": "multiplaza-alo"
  },
  {
   "name": "American Eagle Outfitters",
   "level": 1,
   "unit": "A-358",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/american-eagle-outfitters-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/american-eagle-outfitters-multiplaza-panama",
+  "id": "multiplaza-american-eagle-outfitters"
  },
  {
   "name": "Anker",
   "level": 1,
   "unit": "KD-14",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/anker-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/anker-multiplaza-panama",
+  "id": "multiplaza-anker"
  },
  {
   "name": "Antony Morato",
   "level": 1,
   "unit": "A-114-1",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/antony-morato-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/antony-morato-multiplaza-panama",
+  "id": "multiplaza-antony-morato"
  },
  {
   "name": "Apm Monaco",
   "level": 1,
   "unit": "A-348",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/apm-monaco-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/apm-monaco-multiplaza-panama",
+  "id": "multiplaza-apm-monaco"
  },
  {
   "name": "Artesanias Souvenir Panama",
   "level": 1,
   "unit": "K-A17",
   "cat": "regalos",
-  "url": "https://multiplaza.com/panama/tiendas/artesanias-souvenir-panama-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/artesanias-souvenir-panama-multiplaza-panama",
+  "id": "multiplaza-artesanias-souvenir-panama"
  },
  {
   "name": "Arturo Calle",
   "level": 1,
   "unit": "A-320",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/arturo-calle-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/arturo-calle-multiplaza-panama",
+  "id": "multiplaza-arturo-calle"
  },
  {
   "name": "Baby Cottons",
   "level": 1,
   "unit": "QUIOSCO K-A42",
   "cat": "ninos",
-  "url": "https://multiplaza.com/panama/tiendas/baby-cottons-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/baby-cottons-multiplaza-panama",
+  "id": "multiplaza-baby-cottons"
  },
  {
   "name": "Bac Panama",
   "level": 3,
   "unit": "CBC-01",
   "cat": "bancos",
-  "url": "https://multiplaza.com/panama/tiendas/bac-panama-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/bac-panama-multiplaza-panama",
+  "id": "multiplaza-bac-panama"
  },
  {
   "name": "Balucchi Preziosi",
   "level": 1,
   "unit": "",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/baluchi-preziosi-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/baluchi-preziosi-multiplaza-panama",
+  "id": "multiplaza-balucchi-preziosi"
  },
  {
   "name": "Bamboo Confort",
   "level": 1,
   "unit": "KA-07",
   "cat": "hogar",
-  "url": "https://multiplaza.com/panama/tiendas/bamboo-confort-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/bamboo-confort-multiplaza-panama",
+  "id": "multiplaza-bamboo-confort"
  },
  {
   "name": "Banana Republic",
   "level": 2,
   "unit": "B-237-1",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/banana-republic-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/banana-republic-multiplaza-panama",
+  "id": "multiplaza-banana-republic"
  },
  {
   "name": "Banco General",
   "level": 3,
   "unit": "CBC-03",
   "cat": "bancos",
-  "url": "https://multiplaza.com/panama/tiendas/banco-general-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/banco-general-multiplaza-panama",
+  "id": "multiplaza-banco-general"
  },
  {
   "name": "Banesco",
   "level": 3,
   "unit": "CBC-04",
   "cat": "bancos",
-  "url": "https://multiplaza.com/panama/tiendas/banesco-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/banesco-multiplaza-panama",
+  "id": "multiplaza-banesco"
  },
  {
   "name": "Banistmo",
   "level": 3,
   "unit": "CBC-05",
   "cat": "bancos",
-  "url": "https://multiplaza.com/panama/tiendas/banistmo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/banistmo-multiplaza-panama",
+  "id": "multiplaza-banistmo"
  },
  {
   "name": "Barceló Hair",
   "level": 1,
   "unit": "B264",
   "cat": "belleza",
-  "url": "https://multiplaza.com/panama/tiendas/barcelo-hair-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/barcelo-hair-multiplaza-panama",
+  "id": "multiplaza-barcelo-hair"
  },
  {
   "name": "Bath & Body Works",
   "level": 1,
   "unit": "A-280/A-283",
   "cat": "belleza",
-  "url": "https://multiplaza.com/panama/tiendas/bath-body-works-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/bath-body-works-multiplaza-panama",
+  "id": "multiplaza-bath-body-works"
  },
  {
   "name": "Bbb",
   "level": 1,
   "unit": "A-336",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/bbb-shoes-boots-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/bbb-shoes-boots-multiplaza-panama",
+  "id": "multiplaza-bbb"
  },
  {
   "name": "Bellagio",
   "level": 1,
   "unit": "A168",
   "cat": "belleza",
-  "url": "https://multiplaza.com/panama/tiendas/bellagio-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/bellagio-multiplaza-panama",
+  "id": "multiplaza-bellagio"
  },
  {
   "name": "Bellini",
   "level": 1,
   "unit": "A-209",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/bellini-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/bellini-multiplaza-panama",
+  "id": "multiplaza-bellini"
  },
  {
   "name": "Bershka",
   "level": 1,
   "unit": "KA-07",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/bershka-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/bershka-multiplaza-panama",
+  "id": "multiplaza-bershka"
  },
  {
   "name": "Big Bag",
   "level": 2,
   "unit": "B-280",
   "cat": "accesorios",
-  "url": "https://multiplaza.com/panama/tiendas/big-bag-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/big-bag-multiplaza-panama",
+  "id": "multiplaza-big-bag"
  },
  {
   "name": "Bimba y Lola",
   "level": 1,
   "unit": "A-134-1-2",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/bimba-y-lola-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/bimba-y-lola-multiplaza-panama",
+  "id": "multiplaza-bimba-y-lola"
  },
  {
   "name": "Bioritmo",
   "level": 1,
   "unit": "PRIMER Y A-292",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/bioritmo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/bioritmo-multiplaza-panama",
+  "id": "multiplaza-bioritmo"
  },
  {
   "name": "Birkenstock",
   "level": 2,
   "unit": "B-308",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/birkenstock-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/birkenstock-multiplaza-panama",
+  "id": "multiplaza-birkenstock"
  },
  {
   "name": "Boggi Milano",
   "level": 1,
   "unit": "A-306 Y 307",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/boggi-milano-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/boggi-milano-multiplaza-panama",
+  "id": "multiplaza-boggi-milano"
  },
  {
   "name": "Bonage",
   "level": 1,
   "unit": "A-287",
   "cat": "accesorios",
-  "url": "https://multiplaza.com/panama/tiendas/bonage-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/bonage-multiplaza-panama",
+  "id": "multiplaza-bonage"
  },
  {
   "name": "Boss",
   "level": 1,
   "unit": "A-314",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/boss-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/boss-multiplaza-panama",
+  "id": "multiplaza-boss"
  },
  {
   "name": "Boss Kids",
   "level": 1,
   "unit": "A-207",
   "cat": "ninos",
-  "url": "https://multiplaza.com/panama/tiendas/boss-kids-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/boss-kids-multiplaza-panama",
+  "id": "multiplaza-boss-kids"
  },
  {
   "name": "Boutique Seiko",
   "level": 1,
   "unit": "A-268",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/seiko-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/seiko-multiplaza-panama",
+  "id": "multiplaza-boutique-seiko"
  },
  {
   "name": "Breitling",
   "level": 1,
   "unit": "A-325-1",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/breitling-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/breitling-multiplaza-panama",
+  "id": "multiplaza-breitling"
  },
  {
   "name": "Bulova",
   "level": 1,
   "unit": "A-184",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/bulova-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/bulova-multiplaza-panama",
+  "id": "multiplaza-bulova"
  },
  {
   "name": "Calvin Klein",
   "level": 1,
   "unit": "A-314-2",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/calvin-klein-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/calvin-klein-multiplaza-panama",
+  "id": "multiplaza-calvin-klein"
  },
  {
   "name": "Carolina Herrera",
   "level": 1,
   "unit": "A-245-1-A",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/carolina-herrera-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/carolina-herrera-multiplaza-panama",
+  "id": "multiplaza-carolina-herrera"
  },
  {
   "name": "Carolina Lemke Berlin",
   "level": 2,
   "unit": "KD-23",
   "cat": "accesorios",
-  "url": "https://multiplaza.com/panama/tiendas/carolina-lemke-berlin-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/carolina-lemke-berlin-multiplaza-panama",
+  "id": "multiplaza-carolina-lemke-berlin"
  },
  {
   "name": "Carter's",
   "level": 1,
   "unit": "A-110",
   "cat": "ninos",
-  "url": "https://multiplaza.com/panama/tiendas/carters-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/carters-multiplaza-panama",
+  "id": "multiplaza-carter-s"
  },
  {
   "name": "Cartier",
   "level": 1,
   "unit": "A-258-2",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/cartier-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/cartier-multiplaza-panama",
+  "id": "multiplaza-cartier"
  },
  {
   "name": "Casio Store",
   "level": 1,
   "unit": "K-39",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/casio-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/casio-multiplaza-panama",
+  "id": "multiplaza-casio-store"
  },
  {
   "name": "Cell Tech",
   "level": 3,
   "unit": "CSC-03",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/cell-tech-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/cell-tech-multiplaza-panama",
+  "id": "multiplaza-cell-tech"
  },
  {
   "name": "Chanel",
   "level": 1,
   "unit": "LUXURY AVENUE E354",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/chanel-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/chanel-multiplaza-panama",
+  "id": "multiplaza-chanel"
  },
  {
   "name": "Chuck E. Cheese",
   "level": 3,
   "unit": "C-358",
   "cat": "ninos",
-  "url": "https://multiplaza.com/panama/tiendas/chuck-e-cheese-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/chuck-e-cheese-multiplaza-panama",
+  "id": "multiplaza-chuck-e-cheese"
  },
  {
   "name": "Cinépolis",
   "level": 3,
   "unit": "C-SC-01",
   "cat": "entretenimiento",
-  "url": "https://multiplaza.com/panama/tiendas/cinepolis-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/cinepolis-multiplaza-panama",
+  "id": "multiplaza-cinepolis"
  },
  {
   "name": "Citta Salon",
   "level": 1,
   "unit": "A-284",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/citta-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/citta-multiplaza-panama",
+  "id": "multiplaza-citta-salon"
  },
  {
   "name": "Clarks",
   "level": 1,
   "unit": "A-338-1",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/clarks-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/clarks-multiplaza-panama",
+  "id": "multiplaza-clarks"
  },
  {
   "name": "Cole Haan",
   "level": 2,
   "unit": "B-165",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/cole-haan-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/cole-haan-multiplaza-panama",
+  "id": "multiplaza-cole-haan"
  },
  {
   "name": "Columbia",
   "level": 1,
   "unit": "A330",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/columbia-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/columbia-multiplaza-panama",
+  "id": "multiplaza-columbia"
  },
  {
   "name": "Converse",
   "level": 2,
   "unit": "B-107",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/converse-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/converse-multiplaza-panama",
+  "id": "multiplaza-converse"
  },
  {
   "name": "Copa Airlines",
   "level": 2,
   "unit": "KC-83",
   "cat": "servicios",
-  "url": "https://multiplaza.com/panama/tiendas/copaairlines-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/copaairlines-multiplaza-panama",
+  "id": "multiplaza-copa-airlines"
  },
  {
   "name": "Cortefiel",
   "level": 2,
   "unit": "",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/cortefiel-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/cortefiel-multiplaza-panama",
+  "id": "multiplaza-cortefiel"
  },
  {
   "name": "Crocs",
   "level": 2,
   "unit": "B-124",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/crocs-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/crocs-multiplaza-panama",
+  "id": "multiplaza-crocs"
  },
  {
   "name": "Decathlon",
   "level": 2,
   "unit": "",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/decathlon-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/decathlon-multiplaza-panama",
+  "id": "multiplaza-decathlon"
  },
  {
   "name": "Desigual",
   "level": 1,
   "unit": "A-344",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/desigual-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/desigual-multiplaza-panama",
+  "id": "multiplaza-desigual"
  },
  {
   "name": "Diesel",
   "level": 1,
   "unit": "A-113",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/diesel-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/diesel-multiplaza-panama",
+  "id": "multiplaza-diesel"
  },
  {
   "name": "DJI",
   "level": 1,
   "unit": "B-321-2",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/dji-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/dji-multiplaza-panama",
+  "id": "multiplaza-dji"
  },
  {
   "name": "DKNY",
   "level": 1,
   "unit": "A-298",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/dkny-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/dkny-multiplaza-panama",
+  "id": "multiplaza-dkny"
  },
  {
   "name": "Do It Center",
   "level": 1,
   "unit": "A-116",
   "cat": "hogar",
-  "url": "https://multiplaza.com/panama/tiendas/do-it-center-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/do-it-center-multiplaza-panama",
+  "id": "multiplaza-do-it-center"
  },
  {
   "name": "Dockers",
   "level": 2,
   "unit": "",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/dockers-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/dockers-multiplaza-panama",
+  "id": "multiplaza-dockers"
  },
  {
   "name": "Dolce & Gabbana",
   "level": 1,
   "unit": "A-255",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/dolce-gabbana-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/dolce-gabbana-multiplaza-panama",
+  "id": "multiplaza-dolce-gabbana"
  },
  {
   "name": "Domani",
   "level": 1,
   "unit": "A-118",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/domani-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/domani-multiplaza-panama",
+  "id": "multiplaza-domani"
  },
  {
   "name": "Eddie Bauer",
   "level": 2,
   "unit": "B-270",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/eddie-bauer-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/eddie-bauer-multiplaza-panama",
+  "id": "multiplaza-eddie-bauer"
  },
  {
   "name": "El Ganso",
   "level": 2,
   "unit": "B-236",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/el-ganso-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/el-ganso-multiplaza-panama",
+  "id": "multiplaza-el-ganso"
  },
  {
   "name": "El Hombre de la Mancha",
   "level": 2,
   "unit": "B-195",
   "cat": "regalos",
-  "url": "https://multiplaza.com/panama/tiendas/el-hombre-de-la-mancha-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/el-hombre-de-la-mancha-multiplaza-panama",
+  "id": "multiplaza-el-hombre-de-la-mancha"
  },
  {
   "name": "ELA",
   "level": 2,
   "unit": "182",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/ela-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/ela-multiplaza-panama",
+  "id": "multiplaza-ela"
  },
  {
   "name": "Entremares",
   "level": 2,
   "unit": "B-157",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/entremares-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/entremares-multiplaza-panama",
+  "id": "multiplaza-entremares"
  },
  {
   "name": "Ermenegildo Zegna",
   "level": 1,
   "unit": "LUXURY AVENUE E-348",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/ermenegildo-zegna-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/ermenegildo-zegna-multiplaza-panama",
+  "id": "multiplaza-ermenegildo-zegna"
  },
  {
   "name": "Estampa",
   "level": 1,
   "unit": "A-104",
   "cat": "departamentos",
-  "url": "https://multiplaza.com/panama/tiendas/estampa-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/estampa-multiplaza-panama",
+  "id": "multiplaza-estampa"
  },
  {
   "name": "Everlast",
   "level": 1,
   "unit": "B-334",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/everlast-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/everlast-multiplaza-panama",
+  "id": "multiplaza-everlast"
  },
  {
   "name": "Express",
   "level": 2,
   "unit": "B-262",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/express-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/express-multiplaza-panama",
+  "id": "multiplaza-express"
  },
  {
   "name": "Faconnable",
   "level": 1,
   "unit": "",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/faconnable-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/faconnable-multiplaza-panama",
+  "id": "multiplaza-faconnable"
  },
  {
   "name": "Farm Rio",
   "level": 1,
   "unit": "PLAZA DE LA LUNA A-297.",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/farm-rio-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/farm-rio-multiplaza-panama",
+  "id": "multiplaza-farm-rio"
  },
  {
   "name": "Farmás",
   "level": 3,
   "unit": "CSC-01",
   "cat": "salud",
-  "url": "https://multiplaza.com/panama/tiendas/farmas-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/farmas-multiplaza-panama",
+  "id": "multiplaza-farmas"
  },
  {
   "name": "FCC",
   "level": 2,
   "unit": "B-328",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/fcc-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/fcc-multiplaza-panama",
+  "id": "multiplaza-fcc"
  },
  {
   "name": "Felix B. Maduro",
   "level": 1,
   "unit": "A-129",
   "cat": "departamentos",
-  "url": "https://multiplaza.com/panama/tiendas/felix-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/felix-multiplaza-panama",
+  "id": "multiplaza-felix-b-maduro"
  },
  {
   "name": "Fit Market",
   "level": 2,
   "unit": "B-141",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/fit-market-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/fit-market-multiplaza-panama",
+  "id": "multiplaza-fit-market"
  },
  {
   "name": "Fitlab",
   "level": 2,
   "unit": "B-181",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/fitlab-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/fitlab-multiplaza-panama",
+  "id": "multiplaza-fitlab"
  },
  {
   "name": "Florsheim",
   "level": 1,
   "unit": "A-302",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/florsheim-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/florsheim-multiplaza-panama",
+  "id": "multiplaza-florsheim"
  },
  {
   "name": "Forest Sleep",
   "level": 2,
   "unit": "B-336",
   "cat": "hogar",
-  "url": "https://multiplaza.com/panama/tiendas/forest-sleep-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/forest-sleep-multiplaza-panama",
+  "id": "multiplaza-forest-sleep"
  },
  {
   "name": "Freedom Moses",
   "level": 2,
   "unit": "B-185-1",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/freedom-moses-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/freedom-moses-multiplaza-panama",
+  "id": "multiplaza-freedom-moses"
  },
  {
   "name": "Furla",
   "level": 1,
   "unit": "A-160",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/furla-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/furla-multiplaza-panama",
+  "id": "multiplaza-furla"
  },
  {
   "name": "Fuzion Salon",
   "level": 2,
   "unit": "B-142",
   "cat": "belleza",
-  "url": "https://multiplaza.com/panama/tiendas/fuzion-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/fuzion-multiplaza-panama",
+  "id": "multiplaza-fuzion-salon"
  },
  {
   "name": "Fuzion Spot",
   "level": 2,
   "unit": "B-121",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/fuzion-spot-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/fuzion-spot-multiplaza-panama",
+  "id": "multiplaza-fuzion-spot"
  },
  {
   "name": "GAP",
   "level": 1,
   "unit": "B53 54 55",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/gap-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/gap-multiplaza-panama",
+  "id": "multiplaza-gap"
  },
  {
   "name": "Garmin",
   "level": 2,
   "unit": "B-234",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/garmin-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/garmin-multiplaza-panama",
+  "id": "multiplaza-garmin"
  },
  {
   "name": "Gelatiamo",
   "level": 3,
   "unit": "KC-64",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/tiendas/gelatiamo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/gelatiamo-multiplaza-panama",
+  "id": "multiplaza-gelatiamo"
  },
  {
   "name": "GIO",
   "level": 1,
   "unit": "A-242-1-2",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/gio-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/gio-multiplaza-panama",
+  "id": "multiplaza-gio"
  },
  {
   "name": "GNC",
   "level": 2,
   "unit": "B-152",
   "cat": "salud",
-  "url": "https://multiplaza.com/panama/tiendas/gnc-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/gnc-multiplaza-panama",
+  "id": "multiplaza-gnc"
  },
  {
   "name": "Guayaberas",
   "level": 2,
   "unit": "B-192",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/guayaberas-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/guayaberas-multiplaza-panama",
+  "id": "multiplaza-guayaberas"
  },
  {
   "name": "Gucci",
   "level": 1,
   "unit": "LUXURY AVENUE E-356",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/gucci-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/gucci-multiplaza-panama",
+  "id": "multiplaza-gucci"
  },
  {
   "name": "Guess",
   "level": 1,
   "unit": "A-184",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/guess-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/guess-multiplaza-panama",
+  "id": "multiplaza-guess"
  },
  {
   "name": "H&M",
   "level": 1,
   "unit": "A-266-1",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/hm-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/hm-multiplaza-panama",
+  "id": "multiplaza-h-m"
  },
  {
   "name": "H&M Home",
   "level": 1,
   "unit": "A-156/A-215",
   "cat": "hogar",
-  "url": "https://multiplaza.com/panama/tiendas/hm-home-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/hm-home-multiplaza-panama",
+  "id": "multiplaza-h-m-home"
  },
  {
   "name": "Helly Hansen",
   "level": 2,
   "unit": "B-279",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/helly-hansen-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/helly-hansen-multiplaza-panama",
+  "id": "multiplaza-helly-hansen"
  },
  {
   "name": "Hermes",
   "level": 1,
   "unit": "E-357",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/hermes-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/hermes-multiplaza-panama",
+  "id": "multiplaza-hermes"
  },
  {
   "name": "Hidow",
   "level": 1,
   "unit": "K-A18",
   "cat": "belleza",
-  "url": "https://multiplaza.com/panama/tiendas/hidow-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/hidow-multiplaza-panama",
+  "id": "multiplaza-hidow"
  },
  {
   "name": "HUGO",
   "level": 1,
   "unit": "A127 1",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/hugo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/hugo-multiplaza-panama",
+  "id": "multiplaza-hugo"
  },
  {
   "name": "Inédito",
   "level": 1,
   "unit": "A-138",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/inedito-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/inedito-multiplaza-panama",
+  "id": "multiplaza-inedito"
  },
  {
   "name": "Jansport",
   "level": 2,
   "unit": "",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/jansport-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/jansport-multiplaza-panama",
+  "id": "multiplaza-jansport"
  },
  {
   "name": "Jimmy Choo",
   "level": 1,
   "unit": "A-257-1",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/jimmy-choo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/jimmy-choo-multiplaza-panama",
+  "id": "multiplaza-jimmy-choo"
  },
  {
   "name": "Kalosh",
   "level": 2,
   "unit": "B-138",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/kalosh-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/kalosh-multiplaza-panama",
+  "id": "multiplaza-kalosh"
  },
  {
   "name": "Karl Lagerfeld",
   "level": 1,
   "unit": "A176",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/karl-lagerfeld-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/karl-lagerfeld-multiplaza-panama",
+  "id": "multiplaza-karl-lagerfeld"
  },
  {
   "name": "Kate Spade",
   "level": 1,
   "unit": "A-134-2",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/kate-spade-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/kate-spade-multiplaza-panama",
+  "id": "multiplaza-kate-spade"
  },
  {
   "name": "Kenneth Cole",
   "level": 1,
   "unit": "A-307-2-2",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/kenneth-cole-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/kenneth-cole-multiplaza-panama",
+  "id": "multiplaza-kenneth-cole"
  },
  {
   "name": "Kicks",
   "level": 2,
   "unit": "B-315-3",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/kicks-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/kicks-multiplaza-panama",
+  "id": "multiplaza-kicks"
  },
  {
   "name": "Kids Playground",
   "level": 2,
   "unit": "KD-30/ K-B55",
   "cat": "ninos",
-  "url": "https://multiplaza.com/panama/tiendas/kids-playground-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/kids-playground-multiplaza-panama",
+  "id": "multiplaza-kids-playground"
  },
  {
   "name": "L'Occitane",
   "level": 1,
   "unit": "A-161",
   "cat": "belleza",
-  "url": "https://multiplaza.com/panama/tiendas/loccitane-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/loccitane-multiplaza-panama",
+  "id": "multiplaza-l-occitane"
  },
  {
   "name": "La Esquina",
   "level": 1,
   "unit": "A-267",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/la-esquina-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/la-esquina-multiplaza-panama",
+  "id": "multiplaza-la-esquina"
  },
  {
   "name": "La Martina",
   "level": 1,
   "unit": "A- 279",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/la-martina-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/la-martina-multiplaza-panama",
+  "id": "multiplaza-la-martina"
  },
  {
   "name": "La Retoucherie de Manuela",
   "level": 2,
   "unit": "B-228",
   "cat": "servicios",
-  "url": "https://multiplaza.com/panama/tiendas/la-retoucherie-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/la-retoucherie-multiplaza-panama",
+  "id": "multiplaza-la-retoucherie-de-manuela"
  },
  {
   "name": "La Riviera",
   "level": 1,
   "unit": "A-208",
   "cat": "departamentos",
-  "url": "https://multiplaza.com/panama/tiendas/la-riviera-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/la-riviera-multiplaza-panama",
+  "id": "multiplaza-la-riviera"
  },
  {
   "name": "La Riviera Luggage",
   "level": 1,
   "unit": "A-208",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/la-riviera-luggage-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/la-riviera-luggage-multiplaza-panama",
+  "id": "multiplaza-la-riviera-luggage"
  },
  {
   "name": "La Tintoreria de Manuela",
   "level": 2,
   "unit": "B-227",
   "cat": "servicios",
-  "url": "https://multiplaza.com/panama/tiendas/tintoneria-de-manuela-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tintoneria-de-manuela-multiplaza-panama",
+  "id": "multiplaza-la-tintoreria-de-manuela"
  },
  {
   "name": "Lacoste",
   "level": 1,
   "unit": "A-108",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/lacoste-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/lacoste-multiplaza-panama",
+  "id": "multiplaza-lacoste"
  },
  {
   "name": "Laguna Bay",
   "level": 2,
   "unit": "B-160",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/laguna-bay-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/laguna-bay-multiplaza-panama",
+  "id": "multiplaza-laguna-bay"
  },
  {
   "name": "Leafsinc – Ecospot",
   "level": 1,
   "unit": "AE-04",
   "cat": "servicios",
-  "url": "https://multiplaza.com/panama/tiendas/leafsinc-ecospot-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/leafsinc-ecospot-multiplaza-panama",
+  "id": "multiplaza-leafsinc-ecospot"
  },
  {
   "name": "Lego Store",
   "level": 2,
   "unit": "B-115",
   "cat": "ninos",
-  "url": "https://multiplaza.com/panama/tiendas/lego-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/lego-multiplaza-panama",
+  "id": "multiplaza-lego-store"
  },
  {
   "name": "Leonisa",
   "level": 2,
   "unit": "B-159",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/leonisa-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/leonisa-multiplaza-panama",
+  "id": "multiplaza-leonisa"
  },
  {
   "name": "Levi's",
   "level": 2,
   "unit": "B-135",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/levis-store-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/levis-store-multiplaza-panama",
+  "id": "multiplaza-levi-s"
  },
  {
   "name": "Longchamp",
   "level": 1,
   "unit": "",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/longchamp-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/longchamp-multiplaza-panama",
+  "id": "multiplaza-longchamp"
  },
  {
   "name": "Louis Vuitton",
   "level": 1,
   "unit": "LUXURY AVENUE E-353",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/louis-vuitton-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/louis-vuitton-multiplaza-panama",
+  "id": "multiplaza-louis-vuitton"
  },
  {
   "name": "Lovisa",
   "level": 1,
   "unit": "A-159",
   "cat": "accesorios",
-  "url": "https://multiplaza.com/panama/tiendas/lovisa-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/lovisa-multiplaza-panama",
+  "id": "multiplaza-lovisa"
  },
  {
   "name": "Lush Fresh Handmade Cosmetics",
   "level": 1,
   "unit": "A-125",
   "cat": "belleza",
-  "url": "https://multiplaza.com/panama/tiendas/lush-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/lush-multiplaza-panama",
+  "id": "multiplaza-lush-fresh-handmade-cosmetics"
  },
  {
   "name": "Maaji",
   "level": 2,
   "unit": "B-153",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/maaji-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/maaji-multiplaza-panama",
+  "id": "multiplaza-maaji"
  },
  {
   "name": "MAC",
   "level": 1,
   "unit": "A-233",
   "cat": "belleza",
-  "url": "https://multiplaza.com/panama/tiendas/mac-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/mac-multiplaza-panama",
+  "id": "multiplaza-mac"
  },
  {
   "name": "Mac Store",
   "level": 1,
   "unit": "A-332",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/mac-store-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/mac-store-multiplaza-panama",
+  "id": "multiplaza-mac-store"
  },
  {
   "name": "Maissi",
   "level": 1,
   "unit": "A-146",
   "cat": "belleza",
-  "url": "https://multiplaza.com/panama/tiendas/maissi-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/maissi-multiplaza-panama",
+  "id": "multiplaza-maissi"
  },
  {
   "name": "Malva",
   "level": 1,
   "unit": "A-154",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/malva-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/malva-multiplaza-panama",
+  "id": "multiplaza-malva"
  },
  {
   "name": "Mario Hernández",
   "level": 1,
   "unit": "A-232",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/mario-hernandez-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/mario-hernandez-multiplaza-panama",
+  "id": "multiplaza-mario-hernandez"
  },
  {
   "name": "Massimo Dutti",
   "level": 1,
   "unit": "A-171",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/massimo-dutti-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/massimo-dutti-multiplaza-panama",
+  "id": "multiplaza-massimo-dutti"
  },
  {
   "name": "Melissa",
   "level": 2,
   "unit": "B-126",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/melissa-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/melissa-multiplaza-panama",
+  "id": "multiplaza-melissa"
  },
  {
   "name": "Michael Kors",
   "level": 1,
   "unit": "E-350",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/michael-kors-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/michael-kors-multiplaza-panama",
+  "id": "multiplaza-michael-kors"
  },
  {
   "name": "Milagros",
   "level": 1,
   "unit": "PLAZA DE LA LUNA. BATH & BODY KD-18.",
   "cat": "accesorios",
-  "url": "https://multiplaza.com/panama/tiendas/milagros-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/milagros-multiplaza-panama",
+  "id": "multiplaza-milagros"
  },
  {
   "name": "Miniso",
   "level": 1,
   "unit": "B-150 Y B-151",
   "cat": "accesorios",
-  "url": "https://multiplaza.com/panama/tiendas/miniso-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/miniso-multiplaza-panama",
+  "id": "multiplaza-miniso"
  },
  {
   "name": "Mango (MNG)",
   "level": 1,
   "unit": "A-178",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/mng-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/mng-multiplaza-panama",
+  "id": "multiplaza-mango-mng"
  },
  {
   "name": "Montblanc",
   "level": 1,
   "unit": "A-142",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/montblanc-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/montblanc-multiplaza-panama",
+  "id": "multiplaza-montblanc"
  },
  {
   "name": "Multimax",
   "level": 2,
   "unit": "B-291",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/multimax-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/multimax-multiplaza-panama",
+  "id": "multiplaza-multimax"
  },
  {
   "name": "Mumuso",
   "level": 2,
   "unit": "B-133",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/mumuso-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/mumuso-multiplaza-panama",
+  "id": "multiplaza-mumuso"
  },
  {
   "name": "Muy Mucho",
   "level": 2,
   "unit": "B-321-1",
   "cat": "hogar",
-  "url": "https://multiplaza.com/panama/tiendas/muy-mucho-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/muy-mucho-multiplaza-panama",
+  "id": "multiplaza-muy-mucho"
  },
  {
   "name": "MZ Wallace",
   "level": 1,
   "unit": "QUIOSCO KD-02",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/mz-wallace-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/mz-wallace-multiplaza-panama",
+  "id": "multiplaza-mz-wallace"
  },
  {
   "name": "Naturalizer",
   "level": 2,
   "unit": "B-309",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/naturalizer-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/naturalizer-multiplaza-panama",
+  "id": "multiplaza-naturalizer"
  },
  {
   "name": "Nautica",
   "level": 1,
   "unit": "A-187",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/nautica-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/nautica-multiplaza-panama",
+  "id": "multiplaza-nautica"
  },
  {
   "name": "Nespresso",
   "level": 1,
   "unit": "A-342",
   "cat": "hogar",
-  "url": "https://multiplaza.com/panama/tiendas/nespresso-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/nespresso-multiplaza-panama",
+  "id": "multiplaza-nespresso"
  },
  {
   "name": "New Balance",
   "level": 2,
   "unit": "B-332",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/new-balance-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/new-balance-multiplaza-panama",
+  "id": "multiplaza-new-balance"
  },
  {
   "name": "New Era",
   "level": 2,
   "unit": "B-318-1",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/new-era-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/new-era-multiplaza-panama",
+  "id": "multiplaza-new-era"
  },
  {
   "name": "Nike Shop",
   "level": 1,
   "unit": "A-263-1",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/nike-shop-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/nike-shop-multiplaza-panama",
+  "id": "multiplaza-nike-shop"
  },
  {
   "name": "Nike Women",
   "level": 1,
   "unit": "A-181",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/nike-women-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/nike-women-multiplaza-panama",
+  "id": "multiplaza-nike-women"
  },
  {
   "name": "Nine West",
   "level": 2,
   "unit": "B-137",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/nine-west-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/nine-west-multiplaza-panama",
+  "id": "multiplaza-nine-west"
  },
  {
   "name": "Note",
   "level": 1,
   "unit": "A-206",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/note-cosmetics-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/note-cosmetics-multiplaza-panama",
+  "id": "multiplaza-note"
  },
  {
   "name": "Nueve Musas",
   "level": 1,
   "unit": "KA-07",
   "cat": "accesorios",
-  "url": "https://multiplaza.com/panama/tiendas/nueve-musas-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/nueve-musas-multiplaza-panama",
+  "id": "multiplaza-nueve-musas"
  },
  {
   "name": "Ocio",
   "level": 2,
   "unit": "B-146",
   "cat": "ninos",
-  "url": "https://multiplaza.com/panama/tiendas/ocio-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/ocio-multiplaza-panama",
+  "id": "multiplaza-ocio"
  },
  {
   "name": "Ofiterapia",
   "level": 2,
   "unit": "K-60-1",
   "cat": "servicios",
-  "url": "https://multiplaza.com/panama/tiendas/ofiterapia-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/ofiterapia-multiplaza-panama",
+  "id": "multiplaza-ofiterapia"
  },
  {
   "name": "Old Navy",
   "level": 1,
   "unit": "A-101",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/old-navy-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/old-navy-multiplaza-panama",
+  "id": "multiplaza-old-navy"
  },
  {
   "name": "Omega",
   "level": 1,
   "unit": "A-137",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/omega-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/omega-multiplaza-panama",
+  "id": "multiplaza-omega"
  },
  {
   "name": "Onda de Mar",
   "level": 1,
   "unit": "A-157",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/ondademar-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/ondademar-multiplaza-panama",
+  "id": "multiplaza-onda-de-mar"
  },
  {
   "name": "Óptica López",
   "level": 1,
   "unit": "A-126",
   "cat": "accesorios",
-  "url": "https://multiplaza.com/panama/tiendas/optica-lopez-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/optica-lopez-multiplaza-panama",
+  "id": "multiplaza-optica-lopez"
  },
  {
   "name": "Óptica Optikal",
   "level": 1,
   "unit": "104",
   "cat": "salud",
-  "url": "https://multiplaza.com/panama/tiendas/optica-optikal-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/optica-optikal-multiplaza-panama",
+  "id": "multiplaza-optica-optikal"
  },
  {
   "name": "Optica Sosa y Arango",
   "level": 1,
   "unit": "A-211",
   "cat": "salud",
-  "url": "https://multiplaza.com/panama/tiendas/optica-sosa-y-arango-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/optica-sosa-y-arango-multiplaza-panama",
+  "id": "multiplaza-optica-sosa-y-arango"
  },
  {
   "name": "Original Penguin",
   "level": 1,
   "unit": "A-304",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/original-penguin-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/original-penguin-multiplaza-panama",
+  "id": "multiplaza-original-penguin"
  },
  {
   "name": "Oscar de la renta",
   "level": 2,
   "unit": "B-134",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/oscar-de-la-renta-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/oscar-de-la-renta-multiplaza-panama",
+  "id": "multiplaza-oscar-de-la-renta"
  },
  {
   "name": "Outdoor Adventure",
   "level": 2,
   "unit": "B-270",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/outdoor-adventure-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/outdoor-adventure-multiplaza-panama",
+  "id": "multiplaza-outdoor-adventure"
  },
  {
   "name": "Oysho",
   "level": 1,
   "unit": "A-180",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/oysho-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/oysho-multiplaza-panama",
+  "id": "multiplaza-oysho"
  },
  {
   "name": "Panafoto",
   "level": 1,
   "unit": "A-115",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/panafoto-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/panafoto-multiplaza-panama",
+  "id": "multiplaza-panafoto"
  },
  {
   "name": "Panatickets",
   "level": 2,
   "unit": "",
   "cat": "servicios",
-  "url": "https://multiplaza.com/panama/tiendas/panatickets-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/panatickets-multiplaza-panama",
+  "id": "multiplaza-panatickets"
  },
  {
   "name": "Pandora",
   "level": 1,
   "unit": "A-122",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/pandora-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/pandora-multiplaza-panama",
+  "id": "multiplaza-pandora"
  },
  {
   "name": "Parfois",
   "level": 1,
   "unit": "A-360",
   "cat": "accesorios",
-  "url": "https://multiplaza.com/panama/tiendas/parfois-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/parfois-multiplaza-panama",
+  "id": "multiplaza-parfois"
  },
  {
   "name": "Payless Shoesource",
   "level": 1,
   "unit": "A-117",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/payless-shoesource-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/payless-shoesource-multiplaza-panama",
+  "id": "multiplaza-payless-shoesource"
  },
  {
   "name": "Perry Ellis",
   "level": 1,
   "unit": "A-288 ETAPA 03",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/perry-ellis-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/perry-ellis-multiplaza-panama",
+  "id": "multiplaza-perry-ellis"
  },
  {
   "name": "Play N Trade",
   "level": 2,
   "unit": "",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/play-n-trade-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/play-n-trade-multiplaza-panama",
+  "id": "multiplaza-play-n-trade"
  },
  {
   "name": "Polo Ralph Lauren",
   "level": 1,
   "unit": "E-352",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/polo-ralph-lauren-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/polo-ralph-lauren-multiplaza-panama",
+  "id": "multiplaza-polo-ralph-lauren"
  },
  {
   "name": "Poppy's",
   "level": 2,
   "unit": "B-139",
   "cat": "ninos",
-  "url": "https://multiplaza.com/panama/tiendas/poppys-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/poppys-multiplaza-panama",
+  "id": "multiplaza-poppy-s"
  },
  {
   "name": "Psycho Bunny",
   "level": 1,
   "unit": "LUXURY AVENUE A-133",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/psycho-bunny-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/psycho-bunny-multiplaza-panama",
+  "id": "multiplaza-psycho-bunny"
  },
  {
   "name": "Pull & Bear",
   "level": 1,
   "unit": "A-274",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/pull-bear-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/pull-bear-multiplaza-panama",
+  "id": "multiplaza-pull-bear"
  },
  {
   "name": "Puma",
   "level": 2,
   "unit": "B-169",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/puma-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/puma-multiplaza-panama",
+  "id": "multiplaza-puma"
  },
  {
   "name": "Punt Roma",
   "level": 1,
   "unit": "A-295",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/punto-roma-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/punto-roma-multiplaza-panama",
+  "id": "multiplaza-punt-roma"
  },
  {
   "name": "Purificación García",
   "level": 1,
   "unit": "A-149",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/purificacion-garcia-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/purificacion-garcia-multiplaza-panama",
+  "id": "multiplaza-purificacion-garcia"
  },
  {
   "name": "Rako Monsters",
   "level": 2,
   "unit": "KD18",
   "cat": "ninos",
-  "url": "https://multiplaza.com/panama/tiendas/rako-monsters-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/rako-monsters-multiplaza-panama",
+  "id": "multiplaza-rako-monsters"
  },
  {
   "name": "RB Original (Ray-Ban)",
   "level": 1,
   "unit": "K-9",
   "cat": "accesorios",
-  "url": "https://multiplaza.com/panama/tiendas/ray-ban-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/ray-ban-multiplaza-panama",
+  "id": "multiplaza-rb-original-ray-ban"
  },
  {
   "name": "Red Plus",
   "level": 3,
   "unit": "KD-29",
   "cat": "servicios",
-  "url": "https://multiplaza.com/panama/tiendas/redplus-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/redplus-multiplaza-panama",
+  "id": "multiplaza-red-plus"
  },
  {
   "name": "Reebok",
   "level": 1,
   "unit": "A-289",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/reebok-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/reebok-multiplaza-panama",
+  "id": "multiplaza-reebok"
  },
  {
   "name": "Relojín",
   "level": 1,
   "unit": "194",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/relojin-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/relojin-multiplaza-panama",
+  "id": "multiplaza-relojin"
  },
  {
   "name": "Reprosa",
   "level": 1,
   "unit": "A-319",
   "cat": "regalos",
-  "url": "https://multiplaza.com/panama/tiendas/reprosa-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/reprosa-multiplaza-panama",
+  "id": "multiplaza-reprosa"
  },
  {
   "name": "Riba Smith",
   "level": 2,
   "unit": "B-114",
   "cat": "supermercado",
-  "url": "https://multiplaza.com/panama/tiendas/supermercado-riba-smith-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/supermercado-riba-smith-multiplaza-panama",
+  "id": "multiplaza-riba-smith"
  },
  {
   "name": "Rincon Habana",
   "level": 2,
   "unit": "B-148",
   "cat": "regalos",
-  "url": "https://multiplaza.com/panama/tiendas/rincon-habana-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/rincon-habana-multiplaza-panama",
+  "id": "multiplaza-rincon-habana"
  },
  {
   "name": "Running Balboa",
   "level": 2,
   "unit": "B-324",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/running-balboa-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/running-balboa-multiplaza-panama",
+  "id": "multiplaza-running-balboa"
  },
  {
   "name": "Saint Laurent",
   "level": 1,
   "unit": "A-248",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/saint-laurent-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/saint-laurent-multiplaza-panama",
+  "id": "multiplaza-saint-laurent"
  },
  {
   "name": "Salvador UOMO",
   "level": 1,
   "unit": "A-285",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/salvador-uomo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/salvador-uomo-multiplaza-panama",
+  "id": "multiplaza-salvador-uomo"
  },
  {
   "name": "Salvatore Ferragamo",
   "level": 1,
   "unit": "A-242",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/salvatore-ferragamo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/salvatore-ferragamo-multiplaza-panama",
+  "id": "multiplaza-salvatore-ferragamo"
  },
  {
   "name": "Sens",
   "level": 2,
   "unit": "B-294",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/sens-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/sens-multiplaza-panama",
+  "id": "multiplaza-sens"
  },
  {
   "name": "Sentio",
   "level": 1,
   "unit": "KD-07",
   "cat": "belleza",
-  "url": "https://multiplaza.com/panama/tiendas/sentio-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/sentio-multiplaza-panama",
+  "id": "multiplaza-sentio"
  },
  {
   "name": "Silver Collection",
   "level": 1,
   "unit": "KD-11",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/silver-collection-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/silver-collection-multiplaza-panama",
+  "id": "multiplaza-silver-collection"
  },
  {
   "name": "Skechers",
   "level": 2,
   "unit": "B-300",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/skechers-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/skechers-multiplaza-panama",
+  "id": "multiplaza-skechers"
  },
  {
   "name": "Smart Phone",
   "level": 1,
   "unit": "K-14",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/smartphone-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/smartphone-multiplaza-panama",
+  "id": "multiplaza-smart-phone"
  },
  {
   "name": "Snob Shop",
   "level": 1,
   "unit": "A-151",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/snob-shop-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/snob-shop-multiplaza-panama",
+  "id": "multiplaza-snob-shop"
  },
  {
   "name": "Sonicel",
   "level": 1,
   "unit": "K-A08",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/sonicel-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/sonicel-multiplaza-panama",
+  "id": "multiplaza-sonicel"
  },
  {
   "name": "Sony",
   "level": 2,
   "unit": "B-168",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/sony-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/sony-multiplaza-panama",
+  "id": "multiplaza-sony"
  },
  {
   "name": "Speedo",
   "level": 2,
   "unit": "B-125",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/speedo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/speedo-multiplaza-panama",
+  "id": "multiplaza-speedo"
  },
  {
   "name": "Sportline",
   "level": 1,
   "unit": "A-275",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/sportline-america-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/sportline-america-multiplaza-panama",
+  "id": "multiplaza-sportline"
  },
  {
   "name": "Sprayground",
   "level": 1,
   "unit": "A-290-2",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/sprayground-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/sprayground-multiplaza-panama",
+  "id": "multiplaza-sprayground"
  },
  {
   "name": "Springfield",
   "level": 2,
   "unit": "",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/springfield"
+  "url": "https://multiplaza.com/panama/tiendas/springfield",
+  "id": "multiplaza-springfield"
  },
  {
   "name": "Steve Madden",
   "level": 2,
   "unit": "B-162",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/steve-madden-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/steve-madden-multiplaza-panama",
+  "id": "multiplaza-steve-madden"
  },
  {
   "name": "Steven's",
   "level": 1,
   "unit": "A-285",
   "cat": "departamentos",
-  "url": "https://multiplaza.com/panama/tiendas/stevens-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/stevens-multiplaza-panama",
+  "id": "multiplaza-steven-s"
  },
  {
   "name": "Stradivarius",
   "level": 1,
   "unit": "A-102-1",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/stradivarius-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/stradivarius-multiplaza-panama",
+  "id": "multiplaza-stradivarius"
  },
  {
   "name": "Studio F",
   "level": 2,
   "unit": "B-154",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/studio-f-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/studio-f-multiplaza-panama",
+  "id": "multiplaza-studio-f"
  },
  {
   "name": "Sugar Things",
   "level": 2,
   "unit": "B-132",
   "cat": "regalos",
-  "url": "https://multiplaza.com/panama/tiendas/sugar-things-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/sugar-things-multiplaza-panama",
+  "id": "multiplaza-sugar-things"
  },
  {
   "name": "Summerpolitan",
   "level": 2,
   "unit": "B330",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/summerpolitan-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/summerpolitan-multiplaza-panama",
+  "id": "multiplaza-summerpolitan"
  },
  {
   "name": "Sunglass Hut",
   "level": 1,
   "unit": "A-354-1",
   "cat": "accesorios",
-  "url": "https://multiplaza.com/panama/tiendas/sunglass-hut-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/sunglass-hut-multiplaza-panama",
+  "id": "multiplaza-sunglass-hut"
  },
  {
   "name": "Suntime",
   "level": 1,
   "unit": "A-283-1",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/sun-time-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/sun-time-multiplaza-panama",
+  "id": "multiplaza-suntime"
  },
  {
   "name": "Super Deportes",
   "level": 1,
   "unit": "A-111",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/super-deportes-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/super-deportes-multiplaza-panama",
+  "id": "multiplaza-super-deportes"
  },
  {
   "name": "Swarovski",
   "level": 1,
   "unit": "A-153",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/swarovski-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/swarovski-multiplaza-panama",
+  "id": "multiplaza-swarovski"
  },
  {
   "name": "Swissbrand",
   "level": 2,
   "unit": "B-341",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/swissbrand-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/swissbrand-multiplaza-panama",
+  "id": "multiplaza-swissbrand"
  },
  {
   "name": "TAG Heuer",
   "level": 1,
   "unit": "A-143-1",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/tag-heuer-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tag-heuer-multiplaza-panama",
+  "id": "multiplaza-tag-heuer"
  },
  {
   "name": "Tennis",
   "level": 1,
   "unit": "B-104",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/tennis-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tennis-multiplaza-panama",
+  "id": "multiplaza-tennis"
  },
  {
   "name": "The Barbecue Store",
   "level": 2,
   "unit": "B-241",
   "cat": "hogar",
-  "url": "https://multiplaza.com/panama/tiendas/tbs-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tbs-multiplaza-panama",
+  "id": "multiplaza-the-barbecue-store"
  },
  {
   "name": "The Locker",
   "level": 2,
   "unit": "B-297",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/the-locker-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/the-locker-multiplaza-panama",
+  "id": "multiplaza-the-locker"
  },
  {
   "name": "The Vitamin Shoppe",
   "level": 2,
   "unit": "B-326-2",
   "cat": "salud",
-  "url": "https://multiplaza.com/panama/tiendas/the-vitamin-shoppe-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/the-vitamin-shoppe-multiplaza-panama",
+  "id": "multiplaza-the-vitamin-shoppe"
  },
  {
   "name": "Thermomix",
   "level": 2,
   "unit": "B-306",
   "cat": "hogar",
-  "url": "https://multiplaza.com/panama/tiendas/thermomix-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/thermomix-multiplaza-panama",
+  "id": "multiplaza-thermomix"
  },
  {
   "name": "Tiempo",
   "level": 1,
   "unit": "A-143-1",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/tiempo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tiempo-multiplaza-panama",
+  "id": "multiplaza-tiempo"
  },
  {
   "name": "Tiffany & Co.",
   "level": 1,
   "unit": "A-261-1",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/tiffany-co-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tiffany-co-multiplaza-panama",
+  "id": "multiplaza-tiffany-co"
  },
  {
   "name": "Tigo",
   "level": 3,
   "unit": "CSC-06",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/tigo-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tigo-multiplaza-panama",
+  "id": "multiplaza-tigo"
  },
  {
   "name": "Tod's",
   "level": 1,
   "unit": "A-246-1",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/tods-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tods-multiplaza-panama",
+  "id": "multiplaza-tod-s"
  },
  {
   "name": "Tommy Bahama",
   "level": 2,
   "unit": "B-166",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/tommy-bahama-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tommy-bahama-multiplaza-panama",
+  "id": "multiplaza-tommy-bahama"
  },
  {
   "name": "Tommy Hilfiger",
   "level": 1,
   "unit": "A-175",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/tommy-hilfiger-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tommy-hilfiger-multiplaza-panama",
+  "id": "multiplaza-tommy-hilfiger"
  },
  {
   "name": "Tommy Hilfiger Kids",
   "level": 1,
   "unit": "A-175",
   "cat": "ninos",
-  "url": "https://multiplaza.com/panama/tiendas/tommy-hilfiger-kids-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tommy-hilfiger-kids-multiplaza-panama",
+  "id": "multiplaza-tommy-hilfiger-kids"
  },
  {
   "name": "Tommy Jeans",
   "level": 1,
   "unit": "",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/tommy-jeans-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tommy-jeans-multiplaza-panama",
+  "id": "multiplaza-tommy-jeans"
  },
  {
   "name": "Tory Burch",
   "level": 1,
   "unit": "A-245-1",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/tory-burch-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tory-burch-multiplaza-panama",
+  "id": "multiplaza-tory-burch"
  },
  {
   "name": "Total Vision",
   "level": 2,
   "unit": "233",
   "cat": "salud",
-  "url": "https://multiplaza.com/panama/tiendas/optica-total-vision-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/optica-total-vision-multiplaza-panama",
+  "id": "multiplaza-total-vision"
  },
  {
   "name": "Totto",
   "level": 2,
   "unit": "B-112",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/totto-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/totto-multiplaza-panama",
+  "id": "multiplaza-totto"
  },
  {
   "name": "Tous",
   "level": 1,
   "unit": "A-150",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/tous-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tous-multiplaza-panama",
+  "id": "multiplaza-tous"
  },
  {
   "name": "Tulu",
   "level": 2,
   "unit": "B-149",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/tulu-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tulu-multiplaza-panama",
+  "id": "multiplaza-tulu"
  },
  {
   "name": "Tumi",
   "level": 1,
   "unit": "A- 278",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/tumi-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/tumi-multiplaza-panama",
+  "id": "multiplaza-tumi"
  },
  {
   "name": "Under Armour",
   "level": 2,
   "unit": "B-318-2",
   "cat": "deportes",
-  "url": "https://multiplaza.com/panama/tiendas/under-armour-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/under-armour-multiplaza-panama",
+  "id": "multiplaza-under-armour"
  },
  {
   "name": "Uno de 50",
   "level": 2,
   "unit": "B-235-1",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/uno-de-50-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/uno-de-50-multiplaza-panama",
+  "id": "multiplaza-uno-de-50"
  },
  {
   "name": "Valentino",
   "level": 1,
   "unit": "A-135-1",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/valentino-garavani-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/valentino-garavani-multiplaza-panama",
+  "id": "multiplaza-valentino"
  },
  {
   "name": "Vans",
   "level": 2,
   "unit": "B-167",
   "cat": "calzado",
-  "url": "https://multiplaza.com/panama/tiendas/vans-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/vans-multiplaza-panama",
+  "id": "multiplaza-vans"
  },
  {
   "name": "Vélez",
   "level": 2,
   "unit": "B-110 NIVEL 2",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/velez-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/velez-multiplaza-panama",
+  "id": "multiplaza-velez"
  },
  {
   "name": "Via Vai",
   "level": 2,
   "unit": "B-130",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/via-vai-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/via-vai-multiplaza-panama",
+  "id": "multiplaza-via-vai"
  },
  {
   "name": "Victoria's Secret",
   "level": 1,
   "unit": "A-324",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/victorias-secret-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/victorias-secret-multiplaza-panama",
+  "id": "multiplaza-victoria-s-secret"
  },
  {
   "name": "Vivara",
   "level": 1,
   "unit": "A-147 / A-148",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/vivara-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/vivara-multiplaza-panama",
+  "id": "multiplaza-vivara"
  },
  {
   "name": "Western Union",
   "level": 3,
   "unit": "KD-28",
   "cat": "bancos",
-  "url": "https://multiplaza.com/panama/tiendas/western-union-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/western-union-multiplaza-panama",
+  "id": "multiplaza-western-union"
  },
  {
   "name": "Women Secret",
   "level": 2,
   "unit": "A101-A102",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/women-secret-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/women-secret-multiplaza-panama",
+  "id": "multiplaza-women-secret"
  },
  {
   "name": "World Time",
   "level": 1,
   "unit": "A-204",
   "cat": "joyeria",
-  "url": "https://multiplaza.com/panama/tiendas/world-time-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/world-time-multiplaza-panama",
+  "id": "multiplaza-world-time"
  },
  {
   "name": "Xiaomi",
   "level": 2,
   "unit": "B-277",
   "cat": "tecnologia",
-  "url": "https://multiplaza.com/panama/tiendas/xiaomi-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/xiaomi-multiplaza-panama",
+  "id": "multiplaza-xiaomi"
  },
  {
   "name": "Zara",
   "level": 1,
   "unit": "A-189",
   "cat": "moda",
-  "url": "https://multiplaza.com/panama/tiendas/zara-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/zara-multiplaza-panama",
+  "id": "multiplaza-zara"
  },
  {
   "name": "Zara Home",
   "level": 1,
   "unit": "A-162",
   "cat": "hogar",
-  "url": "https://multiplaza.com/panama/tiendas/zara-home-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/zara-home-multiplaza-panama",
+  "id": "multiplaza-zara-home"
  },
  {
   "name": "Zeiss Vision Center",
   "level": 1,
   "unit": "A-141",
   "cat": "salud",
-  "url": "https://multiplaza.com/panama/tiendas/zeiss-vision-center-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/tiendas/zeiss-vision-center-multiplaza-panama",
+  "id": "multiplaza-zeiss-vision-center"
  },
  {
   "name": "Applebee's",
   "level": 3,
   "unit": "C-365",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/applebees-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/applebees-multiplaza-panama",
+  "id": "multiplaza-applebee-s"
  },
  {
   "name": "Athanasiou",
   "level": 2,
   "unit": "B-315-1",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/athanassiou-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/athanassiou-multiplaza-panama",
+  "id": "multiplaza-athanasiou"
  },
  {
   "name": "Athen's Pizza",
   "level": 3,
   "unit": "C-FC 08",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/athens-pizza-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/athens-pizza-multiplaza-panama",
+  "id": "multiplaza-athen-s-pizza"
  },
  {
   "name": "Ay Mi Negra",
   "level": 2,
   "unit": "KD-24",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/ay-mi-negra-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/ay-mi-negra-multiplaza-panama",
+  "id": "multiplaza-ay-mi-negra"
  },
  {
   "name": "Benihana",
   "level": 3,
   "unit": "C-356",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/benihana-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/benihana-multiplaza-panama",
+  "id": "multiplaza-benihana"
  },
  {
   "name": "Biotea House",
   "level": 1,
   "unit": "KD16",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/biotea-house-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/biotea-house-multiplaza-panama",
+  "id": "multiplaza-biotea-house"
  },
  {
   "name": "Blue Tap House",
   "level": 1,
   "unit": "A-128.",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/blue-tap-house"
+  "url": "https://multiplaza.com/panama/restaurantes/blue-tap-house",
+  "id": "multiplaza-blue-tap-house"
  },
  {
   "name": "Brava Pizza & Espuma",
   "level": 3,
   "unit": "C-331",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/brava-pizza-y-espuma-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/brava-pizza-y-espuma-multiplaza-panama",
+  "id": "multiplaza-brava-pizza-espuma"
  },
  {
   "name": "Bruttito",
   "level": 2,
   "unit": "B-237",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/bruttito-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/bruttito-multiplaza-panama",
+  "id": "multiplaza-bruttito"
  },
  {
   "name": "Burger King",
   "level": 3,
   "unit": "C-FC 13",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/burger-king-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/burger-king-multiplaza-panama",
+  "id": "multiplaza-burger-king"
  },
  {
   "name": "Café Unido",
   "level": 1,
   "unit": "K-A27",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/cafe-unido-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/cafe-unido-multiplaza-panama",
+  "id": "multiplaza-cafe-unido"
  },
  {
   "name": "Carls Jr.",
   "level": 3,
   "unit": "CFC-22",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/carls-jr-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/carls-jr-multiplaza-panama",
+  "id": "multiplaza-carls-jr"
  },
  {
   "name": "Churroland",
   "level": 3,
   "unit": "CFC-17",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/churroland-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/churroland-multiplaza-panama",
+  "id": "multiplaza-churroland"
  },
  {
   "name": "Cinnabon",
   "level": 3,
   "unit": "CFC-18",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/cinnabon-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/cinnabon-multiplaza-panama",
+  "id": "multiplaza-cinnabon"
  },
  {
   "name": "Crepes & Waffles",
   "level": 3,
   "unit": "C-FC 16",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/crepes-waffles-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/crepes-waffles-multiplaza-panama",
+  "id": "multiplaza-crepes-waffles"
  },
  {
   "name": "Dairy Queen",
   "level": 3,
   "unit": "CFC-24",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/dairy-queen-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/dairy-queen-multiplaza-panama",
+  "id": "multiplaza-dairy-queen"
  },
  {
   "name": "Dragon Chino",
   "level": 3,
   "unit": "C-FC 14",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/dragon-chino-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/dragon-chino-multiplaza-panama",
+  "id": "multiplaza-dragon-chino"
  },
  {
   "name": "Duran Coffee Store",
   "level": 1,
   "unit": "K-13",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/duran-coffee-store-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/duran-coffee-store-multiplaza-panama",
+  "id": "multiplaza-duran-coffee-store"
  },
  {
   "name": "Fitness Food",
   "level": 3,
   "unit": "CFC-23",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/fitness-food-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/fitness-food-multiplaza-panama",
+  "id": "multiplaza-fitness-food"
  },
  {
   "name": "Friday's",
   "level": 1,
   "unit": "A-127",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/tgi-fridays-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/tgi-fridays-multiplaza-panama",
+  "id": "multiplaza-friday-s"
  },
  {
   "name": "Gelarti / Cookie Jaar",
   "level": 3,
   "unit": "KD-26",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/the-cookie-jaar-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/the-cookie-jaar-multiplaza-panama",
+  "id": "multiplaza-gelarti-cookie-jaar"
  },
  {
   "name": "Haagen Dazs",
   "level": 1,
   "unit": "K-A02",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/haagen-dazs-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/haagen-dazs-multiplaza-panama",
+  "id": "multiplaza-haagen-dazs"
  },
  {
   "name": "Juan Valdez Café",
   "level": 1,
   "unit": "K-A05",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/juan-valdez-cafe-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/juan-valdez-cafe-multiplaza-panama",
+  "id": "multiplaza-juan-valdez-cafe"
  },
  {
   "name": "KFC",
   "level": 3,
   "unit": "C-FC 07",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/kfc-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/kfc-multiplaza-panama",
+  "id": "multiplaza-kfc"
  },
  {
   "name": "Kitchen",
   "level": 1,
   "unit": "K-A24",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/kitchen-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/kitchen-multiplaza-panama",
+  "id": "multiplaza-kitchen"
  },
  {
   "name": "Krispy Kreme",
   "level": 2,
   "unit": "KB-50",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/krispy-kreme-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/krispy-kreme-multiplaza-panama",
+  "id": "multiplaza-krispy-kreme"
  },
  {
   "name": "La Cocina Mediterránea",
   "level": 1,
   "unit": "A-241-1",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/la-cocina-mediterranea-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/la-cocina-mediterranea-multiplaza-panama",
+  "id": "multiplaza-la-cocina-mediterranea"
  },
  {
   "name": "La Parrilla de la Estancia",
   "level": 3,
   "unit": "",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/la-parrilla-de-la-estancia-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/la-parrilla-de-la-estancia-multiplaza-panama",
+  "id": "multiplaza-la-parrilla-de-la-estancia"
  },
  {
   "name": "Lucca Trattoria",
   "level": 2,
   "unit": "B-288",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/lucca-trattoria-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/lucca-trattoria-multiplaza-panama",
+  "id": "multiplaza-lucca-trattoria"
  },
  {
   "name": "Mai Café",
   "level": 1,
   "unit": "KA-34",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/mai-cafe-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/mai-cafe-multiplaza-panama",
+  "id": "multiplaza-mai-cafe"
  },
  {
   "name": "Maison Kayser",
   "level": 2,
   "unit": "B-193",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/maison-kayser-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/maison-kayser-multiplaza-panama",
+  "id": "multiplaza-maison-kayser"
  },
  {
   "name": "Marea Latin Food",
   "level": 3,
   "unit": "C-335",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/marea-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/marea-multiplaza-panama",
+  "id": "multiplaza-marea-latin-food"
  },
  {
   "name": "McDonald's",
   "level": 3,
   "unit": "C-FC 15",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/mc-donalds-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/mc-donalds-multiplaza-panama",
+  "id": "multiplaza-mcdonald-s"
  },
  {
   "name": "Mercaito",
   "level": 2,
   "unit": "B-320",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/mercaito-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/mercaito-multiplaza-panama",
+  "id": "multiplaza-mercaito"
  },
  {
   "name": "Nacion Sushi",
   "level": 3,
   "unit": "C-334",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/nacion-sushi-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/nacion-sushi-multiplaza-panama",
+  "id": "multiplaza-nacion-sushi"
  },
  {
   "name": "Olive Garden",
   "level": 2,
   "unit": "B-230-1",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/olive-garden-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/olive-garden-multiplaza-panama",
+  "id": "multiplaza-olive-garden"
  },
  {
   "name": "Papa Johns",
   "level": 3,
   "unit": "C-FC 06",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/papa-johs-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/papa-johs-multiplaza-panama",
+  "id": "multiplaza-papa-johns"
  },
  {
   "name": "Paul Bakery",
   "level": 1,
   "unit": "A-230-1",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/paul-bakery-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/paul-bakery-multiplaza-panama",
+  "id": "multiplaza-paul-bakery"
  },
  {
   "name": "PF Changs",
   "level": 3,
   "unit": "C-338-1",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/pf-changs-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/pf-changs-multiplaza-panama",
+  "id": "multiplaza-pf-changs"
  },
  {
   "name": "Poké",
   "level": 3,
   "unit": "CFC-21",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/poke-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/poke-multiplaza-panama",
+  "id": "multiplaza-poke"
  },
  {
   "name": "Popeyes",
   "level": 3,
   "unit": "CFC-19",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/popeyes-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/popeyes-multiplaza-panama",
+  "id": "multiplaza-popeyes"
  },
  {
   "name": "Rosselot",
   "level": 1,
   "unit": "KC-A82",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/rosselot-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/rosselot-multiplaza-panama",
+  "id": "multiplaza-rosselot"
  },
  {
   "name": "Sandwich Qbano",
   "level": 3,
   "unit": "C-FC 11",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/sandwich-qbano-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/sandwich-qbano-multiplaza-panama",
+  "id": "multiplaza-sandwich-qbano"
  },
  {
   "name": "Saquella",
   "level": 1,
   "unit": "A-238",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/saquella-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/saquella-multiplaza-panama",
+  "id": "multiplaza-saquella"
  },
  {
   "name": "Shawarmix",
   "level": 3,
   "unit": "CFC-21-1",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/shawarmix-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/shawarmix-multiplaza-panama",
+  "id": "multiplaza-shawarmix"
  },
  {
   "name": "Slabón",
   "level": 3,
   "unit": "C-336",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/slabon-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/slabon-multiplaza-panama",
+  "id": "multiplaza-slabon"
  },
  {
   "name": "Smoothies",
   "level": 3,
   "unit": "K-63",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/smoothies-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/smoothies-multiplaza-panama",
+  "id": "multiplaza-smoothies"
  },
  {
   "name": "Starbucks",
   "level": 1,
   "unit": "A-290-1",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/starbucks-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/starbucks-multiplaza-panama",
+  "id": "multiplaza-starbucks"
  },
  {
   "name": "Stefano's",
   "level": 1,
   "unit": "A-340-1",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/stefanos-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/stefanos-multiplaza-panama",
+  "id": "multiplaza-stefano-s"
  },
  {
   "name": "Sushi Express",
   "level": 3,
   "unit": "C-FC 09",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/sushi-express-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/sushi-express-multiplaza-panama",
+  "id": "multiplaza-sushi-express"
  },
  {
   "name": "Suvlas",
   "level": 3,
   "unit": "C-FC 01",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/suvlas-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/suvlas-multiplaza-panama",
+  "id": "multiplaza-suvlas"
  },
  {
   "name": "Taco Bell",
   "level": 3,
   "unit": "C-FC 05",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/taco-bell-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/taco-bell-multiplaza-panama",
+  "id": "multiplaza-taco-bell"
  },
  {
   "name": "Tacontento",
   "level": 3,
   "unit": "C-364",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/tacontento-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/tacontento-multiplaza-panama",
+  "id": "multiplaza-tacontento"
  },
  {
   "name": "The Coffee Bean & Tea Leaf",
   "level": 2,
   "unit": "K-B52",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/the-coffee-bean-tea-leaf-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/the-coffee-bean-tea-leaf-multiplaza-panama",
+  "id": "multiplaza-the-coffee-bean-tea-leaf"
  },
  {
   "name": "Tomato",
   "level": 1,
   "unit": "K-4",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/tomato-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/tomato-multiplaza-panama",
+  "id": "multiplaza-tomato"
  },
  {
   "name": "Tony Roma's",
   "level": 3,
   "unit": "( C-362) AL LADO DE CHUCK E CHEESE´S",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/tony-romas-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/tony-romas-multiplaza-panama",
+  "id": "multiplaza-tony-roma-s"
  },
  {
   "name": "Wendy's",
   "level": 3,
   "unit": "C-FC 10",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/wendys-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/wendys-multiplaza-panama",
+  "id": "multiplaza-wendy-s"
  },
  {
   "name": "Wings Bar & Grill",
   "level": 3,
   "unit": "C-367",
   "cat": "comida",
-  "url": "https://multiplaza.com/panama/restaurantes/wings-bar-grill-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/wings-bar-grill-multiplaza-panama",
+  "id": "multiplaza-wings-bar-grill"
  },
  {
   "name": "Xing Fu Tang",
   "level": 3,
   "unit": "TERCEL NIVEL K-C65",
   "cat": "cafe",
-  "url": "https://multiplaza.com/panama/restaurantes/xing-fu-tang-multiplaza-panama"
+  "url": "https://multiplaza.com/panama/restaurantes/xing-fu-tang-multiplaza-panama",
+  "id": "multiplaza-xing-fu-tang"
  }
 ]

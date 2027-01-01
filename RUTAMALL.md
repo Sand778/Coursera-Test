@@ -2,7 +2,7 @@
 
 App Android para no perderse en los malls de Panamá: buscas un local y te lleva paso a paso, con escaleras y elevadores. Además tiene reseñas, precios, promociones y un programa de puntos con facturas.
 
-Malls incluidos: **Albrook Mall** (442 locales), **Multiplaza** (312), **Metromall** (216), **Altaplaza** (126) y **Soho Mall** (28).
+Malls incluidos: **Albrook Mall** (657 locales), **Multiplaza** (312), **Metromall** (216), **Altaplaza** (141) y **Soho Mall** (28).
 
 ## Compilar
 
@@ -28,7 +28,7 @@ El APK sale firmado con una llave de desarrollo incluida en el repositorio. Sirv
 
 Cada lunes GitHub ejecuta `tools/actualizar.py`, que lee las páginas públicas de los malls, detecta locales nuevos y cerrados, rehace los mapas y los publica en `data/v1/`. La app revisa esa carpeta y descarga lo que cambió, sin instalar una versión nueva. Esto empieza a funcionar cuando el proyecto esté en la rama principal (`master`).
 
-Si una página cambia de formato o no responde, ese mall se queda como estaba. Soho no publica un directorio completo y se mantiene a mano en `tools/fuentes/directorio_soho.json`.
+Si una página cambia de formato, no responde o trae menos del 70 % de los locales, ese mall se queda como estaba. Cada local conserva siempre el mismo identificador, así que no se pierden favoritos ni reseñas. Soho no publica un directorio completo y se mantiene a mano en `tools/fuentes/directorio_soho.json`.
 
 ## Qué tan exactas son las posiciones
 
@@ -37,8 +37,12 @@ Cada local indica de dónde salió su posición, y la app lo muestra:
 | Nivel | Significado | Locales |
 |---|---|---|
 | GPS | Punto publicado en OpenStreetMap | 34 |
-| Por número o plano | Ubicado por su número de local o por el plano oficial | 254 |
-| Aproximada | Se conoce el piso y la zona, no el punto exacto | 836 |
+| Por número o plano | Ubicado por su número de local o por el plano oficial del mall | 682 |
+| Aproximada | Se conoce el piso y la zona, no el punto exacto | 638 |
+
+Por mall: en Albrook 507 de 657 locales salen del plano oficial. En Metromall, 209 de 216 tienen GPS o número. En Multiplaza, Altaplaza y Soho todas son aproximadas, porque esos malls no publican un plano con medidas.
+
+El plano de Albrook está transcrito en `tools/plano_albrook.py` (número de cada local, baños y cajeros). Cuando el mall publique uno nuevo, se edita ese archivo y se corre `tools/construir_datos.py`.
 
 Cualquier usuario puede corregir un local desde su ficha, y también se puede fijar a mano en `tools/fuentes/`. Con el servidor activo, una corrección se comparte cuando tres personas coinciden.
 

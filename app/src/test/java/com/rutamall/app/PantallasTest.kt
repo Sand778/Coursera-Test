@@ -5,6 +5,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.test.core.app.ApplicationProvider
@@ -13,6 +14,8 @@ import com.rutamall.app.datos.*
 import com.rutamall.app.rutas.Lugar
 import com.rutamall.app.ui.*
 import com.rutamall.app.ui.tema.TemaRutaMall
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -29,7 +32,8 @@ import java.time.LocalDate
 abstract class Pantallas {
     @get:Rule val r = createAndroidComposeRule<ComponentActivity>()
     protected val c = ApplicationProvider.getApplicationContext<android.app.Application>(); protected val db = BaseDatos.memoria(c); protected val z = Piezas(c, db); protected lateinit var e: Estado; protected lateinit var nav: NavHostController
-    @After fun cierra() { r.runOnUiThread { }; db.close() }
+    /** Primero se detienen las consultas de la pantalla y se espera a que terminen; después se cierra la base. */
+    @After fun cierra() { if (::e.isInitialized) runBlocking { e.viewModelScope.coroutineContext.job.cancelAndJoin() }; r.runOnUiThread { }; db.close() }
 
     protected fun abre(mall: String = "albrook", oscuro: Boolean = false, sesion: Boolean = true, demo: Boolean = false) {
         z.ajustes.cambia { Preferencias(mallId = mall, sesion = if (sesion) "u" else null, demo = demo) }

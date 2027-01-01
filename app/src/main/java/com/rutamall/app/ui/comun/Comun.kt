@@ -58,7 +58,7 @@ fun colorServicio(k: String): Color = when (k) { "wc" -> Color(0xFF2563EB); "atm
 fun animal(zona: String) = when (zona) { "Dino" -> "🦕"; "Cebra" -> "🦓"; "León" -> "🦁"; "Hipopótamo" -> "🦛"; "Rinoceronte" -> "🦏"; "Elefante" -> "🐘"; "Tigre" -> "🐯"; "Oso Panda" -> "🐼"; "Canguro" -> "🦘"; "Pingüino" -> "🐧"; "Delfín" -> "🐬"; "Koala" -> "🐨"; "Orca" -> "🐋"; else -> "" }
 
 /** Dónde queda, en una línea: "Segundo Nivel · Local B-134". */
-fun Local.donde(m: Mall?) = listOfNotNull(m?.nombrePiso(piso), zone.takeIf { it.isNotEmpty() }?.let { z -> if (animal(z).isEmpty()) z else "Pasillo $z ${animal(z)}" }, unit.takeIf { it.isNotEmpty() }?.let { "Local $it" }).joinToString(" · ")
+fun Local.donde(m: Mall?) = listOfNotNull(m?.nombrePiso(piso), zone.takeIf { it.isNotEmpty() }?.let { z -> if (animal(z).isEmpty()) z else "Pasillo $z ${animal(z)}" }, unit.takeIf { it.isNotEmpty() }?.let { if (it.startsWith("Kiosco")) it else "Local $it" }).joinToString(" · ")
 
 /** Motivo de líneas concéntricas que se asoma por la esquina de las cabeceras. */
 fun Modifier.mola(colores: List<Color> = listOf(Tono.Coral, Tono.Sol, Tono.Turquesa), grosor: Dp = 7.dp, alfa: Float = 1f, izquierda: Boolean = false, anillos: Int = 6) = drawBehind {

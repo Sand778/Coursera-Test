@@ -17,6 +17,7 @@ from shapely import affinity
 from shapely.prepared import prep
 sys.path.insert(0, str(Path(__file__).parent))
 import geometria as G
+import plano_albrook as PA
 
 RAIZ = Path(__file__).resolve().parent.parent
 FUENTES = RAIZ / 'tools' / 'fuentes'
@@ -134,7 +135,7 @@ def horario(lineas):
     dias = {'lunes': 0, 'l': 0, 'martes': 1, 'm': 1, 'miercoles': 2, 'jueves': 3, 'j': 3, 'viernes': 4, 'v': 4, 'sabado': 5, 'sabados': 5, 's': 5, 'domingo': 6, 'domingos': 6, 'd': 6}
     out, ok = [None] * 7, False
     for tr in re.split(r'\|', ' | '.join(lineas)):
-        t = norm(tr).replace('a.m.', 'am').replace('p.m.', 'pm').replace('m.d.', 'pm').replace(' md', 'pm').replace('12am', '11:59pm')
+        t = re.sub(r'\b([ap])\.? ?m\b\.?', r'\1m', norm(tr)).replace('m.d.', 'pm').replace(' md', 'pm').replace('12am', '11:59pm')
         horas = re.findall(r'(\d{1,2})(?::(\d{2}))?\s*(am|pm)', t)
         cab = re.match(r'^([a-z]+)(?:\s*(?:-|a|y)\s*([a-z]+))?', t)
         if not cab or cab[1] not in dias: continue
@@ -146,7 +147,7 @@ def horario(lineas):
             if rango[0] >= rango[1]: rango[0] -= 720   # erratas del tipo "11pm - 12am"
             if rango[0] < 0 or rango[0] >= rango[1]: continue
         else: continue
-        for d in (range(d0, d1 + 1) if d1 >= d0 else [d0, d1]): out[d] = rango
+        for d in (range(d0, d1 + 1) if d1 >= d0 else [*range(d0, 7), *range(0, d1 + 1)]): out[d] = rango
         ok = True
     return out if ok else None
 
@@ -350,8 +351,14 @@ def construir(mall):
     kx, ky = 111320 * math.cos(math.radians(lat0)), 110574
     XY = lambda la, lo: ((lo - lon0) * kx, (la - lat0) * ky)
     contorno = Polygon([XY(*p) for p in osm['outline']]).buffer(0)
-    dirs = json.loads((FUENTES / f'directorio_{mall}.json').read_text())
+    dirs = json.loads((FUENTES / f'directorio_{mall}.json').read_text()); propios = dirs[:]
     for e in EXTRA.get(mall, []): dirs.append(dict(e, unit='', url=info['web'], fuente='plano'))
+    if mall == 'albrook':      # número y posición de cada local según el plano oficial
+        con, solo = PA.cruza(dirs, G); nu = lambda l: 'Kiosco ' + l['unit'][1:] if l['kiosk'] else l['unit'] + (' (edificio exterior)' if l['unit'] in PA.AFUERA else '')
+        geo = dict(geo, pois=[p for p in geo['pois'] if p[0] not in PA.SERVICIOS] + PA.servicios(G))
+        cerca = lambda l: min((c for c in geo['corridors'][l['floor']] if c['zone']), key=lambda c: LineString(c['pts']).distance(Point(l['xy'])))['zone']
+        for i, (l, xy, seguro) in con.items(): dirs[i].update(unit=nu(l), level=l['floor'], kiosk=l['kiosk'], zone=l['zone'] or dirs[i].get('zone') or cerca(l), pos=xy, seguro=seguro)
+        for l in solo: dirs.append(dict(name=l['name'], level=l['floor'], zone=l['zone'] or cerca(l), kiosk=l['kiosk'], unit=nu(l), cat=PA.CATS[PA.limpio(l['name'])], url='', pos=l['xy'], seguro=l['seguro'], plano=True))
     gps = {}
     for n, la, lo, lv in osm.get('puntos', []): gps.setdefault(norm(n), []).append((XY(la, lo), int(lv) if lv and str(lv).isdigit() else None))
 
@@ -367,8 +374,11 @@ def construir(mall):
     alias = ALIAS.get(mall, {})
     for s in dirs:
         base = slug(s['name']); piso = s['level'] if s['level'] in pisos else 1
-        sid = f"{mall}-{base}" + (f"-{slug(s['unit'])[:14]}" if s.get('unit') and base in vistos else (f"-{slug(s.get('zone') or s.get('food') or str(piso))}" if base in vistos else ''))
-        while any(t['id'] == sid for t in tiendas): sid += 'b'
+        sid = s.get('id')        # una vez asignado no cambia: de él dependen favoritos, reseñas y facturas
+        if not sid:
+            sid = f"{mall}-{base}" + (f"-{slug(s['unit'])[:14]}" if s.get('unit') and (s.get('plano') or base in vistos) else (f"-{slug(s.get('zone') or s.get('food') or str(piso))}" if base in vistos else ''))
+            while any(t['id'] == sid for t in tiendas) or any(o.get('id') == sid for o in dirs): sid += 'b'
+            s['id'] = sid
         vistos[base] = 1
         cat = CAT_FIX.get(norm(s['name']), s['cat'])
         t = dict(id=sid, name=s['name'].strip(), floor=piso, unit=(s.get('unit') or '').strip(' .()'), cat=cat, zone=s.get('zone') or s.get('food') or '', kiosk=bool(s.get('kiosk')), conf=1, url=s.get('url') or '')
@@ -377,7 +387,12 @@ def construir(mall):
         if h and h != [list(x) if x else None for x in info['hours']]: t['hours'] = h
         anc = s.get('anchor') or alias.get(s['name'], s['name'])
         t['_anc'] = geo['anchors'].get(anc); t['_food'] = s.get('food')
-        k = clave_unidad(mall, t['unit'])
+        if s.get('pos'): t['_xy'] = s['pos']; t['conf'] = 2 if s['seguro'] else 1
+        if s.get('plano'): t['plano'] = True
+        k = clave_unidad(mall, t['unit']) if mall != 'albrook' else None
+        if not k and s.get('junto'):      # la ficha solo dice «al lado de…»: se toma el número del vecino, en el piso del local
+            ve = next((o for o in dirs if norm(o['name']).startswith(norm(s['junto'])) or norm(s['junto']).startswith(norm(o['name']))), None); k = ve and clave_unidad(mall, ve['unit'])
+            if k: k = (k[0] if k[2] else str(piso), k[1] + .5, False)
         if k:
             serie, num, kio = k
             if serie is None: serie = {1: 'A', 2: 'B', 3: 'C'}[piso]
@@ -391,6 +406,11 @@ def construir(mall):
 
     grafo_acc = []   # (tienda, piso, punto de acceso)
     foods = {f: [] for f in pisos}
+
+    leidos = json.loads((FUENTES / f'directorio_{mall}.json').read_text())
+    if any('id' not in o for o in leidos):      # guarda el identificador de los locales nuevos
+        for o, s in zip(leidos, propios): o['id'] = s['id']
+        (FUENTES / f'directorio_{mall}.json').write_text(json.dumps(leidos, ensure_ascii=False, indent=1))
 
     # 2. patios de comida
     for nom, (f, centro, hw, hd) in geo.get('foodcourts', {}).items():
@@ -471,23 +491,36 @@ def construir(mall):
             centro_z = unary_union([iv['c']['line'] for iv in lista]).centroid
             otros = sorted((iv for iv in ivs if iv not in lista and libres(iv) > 12), key=lambda iv: iv['c']['line'].interpolate((iv['a'] + iv['b']) / 2).distance(centro_z))
             while sum(max(0, libres(iv)) for iv in lista) < 6.0 * len(ls) and otros: lista.append(otros.pop(0))
-            tot = sum(max(0, libres(iv)) for iv in lista) or 1; acum = 0; j = 0; n = len(ls)
-            for iv in lista:
-                Lg = max(0, libres(iv)); hasta = round(n * (acum + Lg) / tot); m = hasta - j
-                for k in range(m): iv['st'].append(dict(s=ls[j], t=iv['a'] + (iv['b'] - iv['a']) * (k + .5) / m)); j += 1
-                acum += Lg
-            while j < n: lista[-1]['st'].append(dict(s=ls[j], t=lista[-1]['b'])); j += 1
+            # cada uno al hueco más grande que quede, para no correr a los que sí tienen posición conocida
+            for t in ls:
+                mejor = None
+                for iv in lista:
+                    if len(iv['st']) >= cap(iv) and any(len(o['st']) < cap(o) for o in lista): continue
+                    ps = sorted([iv['a']] * 1 + [q['t'] for q in iv['st']] + [iv['b']])
+                    for k, (u, v) in enumerate(zip(ps, ps[1:])):
+                        borde = (k == 0) + (k == len(ps) - 2); hueco = (v - u) * (1 + .5 * borde)      # en las puntas no hay que compartir ancho
+                        if mejor is None or hueco > mejor[0]: mejor = (hueco, iv, (u + v) / 2)
+                mejor[1]['st'].append(dict(s=t, t=mejor[2]))
         ivs.sort(key=lambda iv: -len(iv['st']) / (iv['b'] - iv['a']))
         for iv in ivs:
             if not iv['st']: continue
             util = _tramos(P, iv['c'], iv['sg'], iv['a'], iv['b'], 3)
             if util:   # recorta las esquinas que ya ocupó otro tramo
                 iv['a'], iv['b'] = max(util, key=lambda u: u[1] - u[0])
-            for t, a, b in reparte(iv):
-                pol = None; pf = fondo(P, iv['c'], iv['sg'], (a + b) / 2)
-                for prof in (pf, min(pf, 7)):
-                    pol = local_poly(P, iv, a, b, prof)
-                    if pol is not None: break
+            fila = reparte(iv); planos = []
+            for t, a, b in fila:
+                pf = fondo(P, iv['c'], iv['sg'], (a + b) / 2); planos.append(next((q for q in (local_poly(P, iv, a, b, prof) for prof in (pf, min(pf, 7))) if q is not None), None))
+            for i in range(1, len(planos)):      # en las curvas los vecinos se pisan: se parte el terreno común por la mitad
+                for j in range(max(0, i - 4), i):
+                    u, v = planos[j], planos[i]
+                    if u is None or v is None or u.intersection(v).area < .5: continue
+                    fu, fv = (Point(frente(P, iv, (fila[k][1] + fila[k][2]) / 2)) for k in (j, i)); d = math.dist(fu.coords[0], fv.coords[0])
+                    if d < .5: continue
+                    nx, ny = (fv.x - fu.x) / d, (fv.y - fu.y) / d; mx, my = (fu.x + fv.x) / 2, (fu.y + fv.y) / 2; R = 90
+                    lado = lambda sg: Polygon([(mx - ny * R, my + nx * R), (mx + ny * R, my - nx * R), (mx + ny * R + sg * nx * R, my - nx * R + sg * ny * R), (mx - ny * R + sg * nx * R, my + nx * R + sg * ny * R)])
+                    comun = u.intersection(v); u2, v2 = u.difference(comun.intersection(lado(1))), v.difference(comun.intersection(lado(-1)))
+                    if partes(u2) and partes(v2): planos[j], planos[i] = mayor(u2), mayor(v2)
+            for (t, a, b), pol in zip(fila, planos):
                 if pol is None:
                     x, y = frente(P, iv, (a + b) / 2); ux, uy = P.direccion(iv['c'], (a + b) / 2)
                     pol = affinity.translate(affinity.rotate(box(-1.6, -1.6, 1.6, 1.6), math.degrees(math.atan2(uy, ux))), x - uy * iv['sg'] * 2, y + ux * iv['sg'] * 2)
