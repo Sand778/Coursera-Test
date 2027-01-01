@@ -1,6 +1,8 @@
 package com.rutamall.app
 
 import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,10 +28,12 @@ import com.rutamall.nucleo.datos.normalizado
 import com.rutamall.nucleo.servidor.Servidor
 import com.rutamall.nucleo.ui.Principal
 import com.rutamall.nucleo.ui.tema.TemaRutaMall
+import java.io.File
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -53,6 +57,7 @@ abstract class Pantallas(private val conTodo: Boolean = true) {
     protected lateinit var nav: NavHostController
 
     private fun piezas(): Piezas {
+        calientaImagenes(c)
         val s = Servidor(c)
         val claves = Funcion.entries.joinToString { "\"${it.clave}\": true" }
         val todas = """{"esquema": 1, "version": 99, "funciones": {$claves}}"""
@@ -147,4 +152,16 @@ abstract class Pantallas(private val conTodo: Boolean = true) {
     private companion object {
         const val DIA = 86_400_000L
     }
+}
+
+/**
+ * Robolectric carga su parte nativa la primera vez que se abre una imagen. Si eso ocurre en otro hilo mientras la
+ * pantalla se dibuja, a veces se cae el proceso completo; aquí se hace antes y en el hilo principal.
+ */
+private fun calientaImagenes(c: Application) {
+    val f = File(c.cacheDir, "punto.jpg")
+    f.outputStream().use {
+        Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 80, it)
+    }
+    assertNotNull(BitmapFactory.decodeFile(f.path))
 }
