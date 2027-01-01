@@ -27,12 +27,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Categoria
 import com.rutamall.nucleo.datos.Mall
+import com.rutamall.nucleo.datos.nombre
 import com.rutamall.nucleo.pantallas.local.abrir
 import com.rutamall.nucleo.pantallas.ruta.icono
 import com.rutamall.nucleo.rutas.Rutas
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.FilaLocal
 import com.rutamall.nucleo.ui.comun.Vacio
 import com.rutamall.nucleo.ui.comun.icono
@@ -65,8 +68,8 @@ fun PantallaBuscar(z: Piezas, nav: NavHostController) {
             }
             item {
                 Text(
-                    if (x.lista.size == 1) "1 local en ${x.mall.short}"
-                    else "${x.lista.size} locales en ${x.mall.short}",
+                    if (x.lista.size == 1) txt(R.string.inicio_1_local_en, x.mall.short)
+                    else txt(R.string.inicio_locales_en, x.lista.size, x.mall.short),
                     Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -76,7 +79,7 @@ fun PantallaBuscar(z: Piezas, nav: NavHostController) {
                 FilaLocal(
                     l,
                     x.mall,
-                    extra = metros?.let { "A ${Rutas.redondea(it.coerceAtLeast(1))}" },
+                    extra = metros?.let { txt(R.string.comun_a_distancia, Rutas.redondea(it.coerceAtLeast(1))) },
                     resumen = res[l.id].takeIf { Funcion.RESENAS in funciones },
                     oferta = l.id in ofertas && Funcion.PROMOS in funciones,
                     alTocar = { nav.navigate("local/${l.id}") },
@@ -87,7 +90,7 @@ fun PantallaBuscar(z: Piezas, nav: NavHostController) {
                         shape = RoundedCornerShape(15.dp),
                         colors = IconButtonDefaults.filledIconButtonColors(Tono.Sol, Tono.Tinta),
                     ) {
-                        Icon(Icons.Rounded.Directions, "Cómo llegar a ${l.name}")
+                        Icon(Icons.Rounded.Directions, txt(R.string.inicio_como_llegar_a, l.name))
                     }
                 }
             }
@@ -103,18 +106,19 @@ private fun CampoBuscar(t: String, alEscribir: (String) -> Unit, foco: FocusRequ
             Modifier.statusBarsPadding().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(cerrar) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver") }
+            IconButton(cerrar) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, txt(R.string.comun_volver)) }
             val gris = Color(0xFF4A5878)
             TextField(
                 t,
                 alEscribir,
                 Modifier.weight(1f).focusRequester(foco).testTag("campo-buscar"),
-                placeholder = { Text("Tienda, producto o número") },
+                placeholder = { Text(txt(R.string.inicio_tienda_producto_o_numero)) },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 trailingIcon = {
-                    if (t.isNotEmpty()) IconButton({ alEscribir("") }) { Icon(Icons.Rounded.Cancel, "Borrar texto") }
+                    if (t.isNotEmpty())
+                        IconButton({ alEscribir("") }) { Icon(Icons.Rounded.Cancel, txt(R.string.inicio_borrar_texto)) }
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 colors =
@@ -151,9 +155,11 @@ private fun Filtros(mall: Mall?, cat: Categoria?, piso: Int?, quitar: () -> Unit
                 FilterChip(
                     true,
                     quitar,
-                    { Text(cat.titulo) },
+                    { Text(cat.nombre) },
                     leadingIcon = { Icon(cat.icono, null, Modifier.size(18.dp)) },
-                    trailingIcon = { Icon(Icons.Rounded.Close, "Quitar filtro", Modifier.size(16.dp)) },
+                    trailingIcon = {
+                        Icon(Icons.Rounded.Close, txt(R.string.inicio_quitar_filtro), Modifier.size(16.dp))
+                    },
                 )
             }
         items(pisos, key = { it.id }) { p ->
@@ -169,8 +175,8 @@ private fun SinResultados(z: Piezas, texto: String, mall: Mall) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Vacio(
             Icons.Rounded.SearchOff,
-            "No encontramos “$texto” en ${mall.short}",
-            "Prueba con otra palabra o busca en otro mall:",
+            txt(R.string.inicio_no_encontramos_en, texto, mall.short),
+            txt(R.string.inicio_prueba_con_otra_palabra_o),
         )
         FlowRow(
             Modifier.padding(horizontal = 20.dp),

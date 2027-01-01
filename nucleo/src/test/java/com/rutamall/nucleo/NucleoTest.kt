@@ -26,7 +26,7 @@ val REGLA_ACTUAL: ReglaPuntos =
         .puntos
         .copy(puntosPorDolar = 100, autoAprobar = true)
 
-class PuntosTest {
+class PuntosTest : ConTextos() {
     private val r = REGLA_ACTUAL
 
     @Test
@@ -71,7 +71,7 @@ class PuntosTest {
 }
 
 /** Las dos reglas que los dueños pueden escoger, sobre una compra de $100. */
-class ReglasTest {
+class ReglasTest : ConTextos() {
     private val sostenible =
         Configuracion.json.decodeFromString<Configuracion>(File("../data/v1/config.json").readText()).puntos
 
@@ -102,7 +102,7 @@ class ReglasTest {
     }
 }
 
-class LectorFacturaTest {
+class LectorFacturaTest : ConTextos() {
     @Test
     fun `numero partido por la camara`() {
         val n = { t: String -> LectorFactura.leer(t).numero }
@@ -167,7 +167,7 @@ class LectorFacturaTest {
     }
 }
 
-class MapasTest {
+class MapasTest : ConTextos() {
     @Test
     fun `contento encuentra Tacontento y perdona acentos y errores`() {
         val b = Buscador(mall("metromall").locales)
@@ -250,7 +250,7 @@ class MapasTest {
     }
 }
 
-class InstruccionesTest {
+class InstruccionesTest : ConTextos() {
     @Test
     fun `las indicaciones son pocas y sin tramos minusculos`() {
         for (id in TODOS) {

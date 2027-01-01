@@ -14,8 +14,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Precio
 import com.rutamall.nucleo.puntos.dolares
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Motivo
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.Ejemplo
@@ -41,7 +43,7 @@ internal fun LazyListScope.precios(
             Promedios(m, precios)
             if (m.agregaPrecio) FormularioPrecio({ m.agregaPrecio = false }) { p, c -> m.precio(mallId, p, c) }
             else
-                BotonBorde("Agregar un precio", Icons.Rounded.Add, Modifier.fillMaxWidth()) {
+                BotonBorde(txt(R.string.local_agregar_un_precio), Icons.Rounded.Add, Modifier.fillMaxWidth()) {
                     nav.conCuenta(z, Motivo.OPINAR) { m.agregaPrecio = true }
                 }
         }
@@ -54,7 +56,7 @@ internal fun LazyListScope.precios(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(p.producto, Modifier.weight(1f, false), style = MaterialTheme.typography.titleSmall)
-                    if (p.oficial) Insignia("DE LA TIENDA", Tono.Turquesa)
+                    if (p.oficial) Insignia(txt(R.string.local_de_la_tienda), Tono.Turquesa)
                     if (p.demo) Ejemplo()
                 }
                 Text(
@@ -66,7 +68,7 @@ internal fun LazyListScope.precios(
             Text(dolares(p.centavos), style = MaterialTheme.typography.titleMedium)
             if (p.usuarioId == yo)
                 IconButton({ m.hacer { z.opiniones.borrar(p) } }) {
-                    Icon(Icons.Rounded.DeleteOutline, "Borrar ${p.producto}", Modifier.size(20.dp))
+                    Icon(Icons.Rounded.DeleteOutline, txt(R.string.comun_borrar_algo, p.producto), Modifier.size(20.dp))
                 }
         }
     }
@@ -78,7 +80,7 @@ private fun Promedios(m: LocalModelo, precios: List<Precio>) {
     val g = gasto
     if (precios.isEmpty() && g == null) {
         Text(
-            "Todavía no hay precios de este local. Agrega uno y ayuda a saber cuánto cuesta.",
+            txt(R.string.local_todavia_no_hay_precios_de),
             style = MaterialTheme.typography.bodyLarge,
         )
         return
@@ -87,15 +89,16 @@ private fun Promedios(m: LocalModelo, precios: List<Precio>) {
         if (precios.isNotEmpty())
             Cifra(
                 dolares(precios.map { it.centavos }.average().toLong()),
-                if (precios.size == 1) "precio promedio · 1 producto"
-                else "precio promedio · ${precios.size} productos",
+                if (precios.size == 1) txt(R.string.local_precio_promedio_1_producto)
+                else txt(R.string.local_precio_promedio_productos, precios.size),
                 Tono.Turquesa,
                 Modifier.weight(1f),
             )
         if (g != null)
             Cifra(
                 dolares(g.promedio.toLong()),
-                if (g.cuantos == 1) "gasto por visita · 1 factura" else "gasto por visita · ${g.cuantos} facturas",
+                if (g.cuantos == 1) txt(R.string.local_gasto_por_visita_1_factura)
+                else txt(R.string.local_gasto_por_visita_facturas, g.cuantos),
                 Tono.Sol,
                 Modifier.weight(1f),
             )

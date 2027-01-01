@@ -1,5 +1,7 @@
 package com.rutamall.nucleo.datos
 
+import com.rutamall.nucleo.R
+import com.rutamall.nucleo.textos.txt
 import java.time.ZonedDateTime
 
 /** Estado de apertura según la hora de Panamá. */
@@ -14,25 +16,39 @@ fun apertura(horario: List<List<Int>?>, ahora: ZonedDateTime = ZonedDateTime.now
         val quedan = hoy[1] - min
         return Apertura(
             true,
-            if (quedan <= 60) "Abierto · cierra en $quedan min" else "Abierto · cierra ${hora(hoy[1])}",
+            if (quedan <= 60) txt(R.string.horario_abierto_cierra_en_min, quedan)
+            else txt(R.string.horario_abierto_cierra, hora(hoy[1])),
         )
     }
-    if (hoy != null && min < hoy[0]) return Apertura(false, "Cerrado · abre ${hora(hoy[0])}")
+    if (hoy != null && min < hoy[0]) return Apertura(false, txt(R.string.horario_cerrado_abre, hora(hoy[0])))
     for (i in 1..7) horario[(dia + i) % 7]?.let { h ->
-        val cuando = if (i == 1) "mañana" else DIAS[(dia + i) % 7].lowercase()
-        return Apertura(false, "Cerrado · abre $cuando ${hora(h[0])}")
+        val cuando = if (i == 1) txt(R.string.horario_manana) else enFrase(dias()[(dia + i) % 7])
+        return Apertura(false, txt(R.string.horario_cerrado_abre_otro_dia, cuando, hora(h[0])))
     }
-    return Apertura(false, "Cerrado")
+    return Apertura(false, txt(R.string.horario_cerrado))
 }
 
-val DIAS = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
+/** En español los días van en minúscula dentro de una frase; en inglés no. */
+private fun enFrase(dia: String) = if (txt(R.string.comun_idioma) == "es") dia.lowercase() else dia
+
+/** De lunes a domingo. */
+fun dias() =
+    listOf(
+        txt(R.string.horario_lunes),
+        txt(R.string.horario_martes),
+        txt(R.string.horario_miercoles),
+        txt(R.string.horario_jueves),
+        txt(R.string.horario_viernes),
+        txt(R.string.horario_sabado),
+        txt(R.string.horario_domingo),
+    )
 
 fun hora(min: Int): String {
     val h = min / 60
     val m = min % 60
     val h12 = if (h % 12 == 0) 12 else h % 12
-    return if (m == 0) "$h12 ${if (h < 12) "a. m." else "p. m."}"
-    else "$h12:%02d ${if (h < 12) "a. m." else "p. m."}".format(m)
+    val reloj = if (m == 0) "$h12" else "%d:%02d".format(h12, m)
+    return if (h < 12) "$reloj a. m." else "$reloj p. m."
 }
 
 /** Agrupa días consecutivos con el mismo horario: "Lunes a sábado 10 a. m. – 8 p. m." */
@@ -43,8 +59,8 @@ fun horarioTexto(h: List<List<Int>?>): List<Pair<String, String>> {
     while (i < 7) {
         var j = i
         while (j + 1 < 7 && h[j + 1] == h[i]) j++
-        val dias = if (i == j) DIAS[i] else "${DIAS[i]} a ${DIAS[j].lowercase()}"
-        out += dias to (h[i]?.let { "${hora(it[0])} – ${hora(it[1])}" } ?: "Cerrado")
+        val dias = if (i == j) dias()[i] else "${dias()[i]} a ${enFrase(dias()[j])}"
+        out += dias to (h[i]?.let { "${hora(it[0])} – ${hora(it[1])}" } ?: txt(R.string.horario_cerrado))
         i = j + 1
     }
     return out

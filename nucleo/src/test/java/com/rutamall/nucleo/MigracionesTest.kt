@@ -10,16 +10,13 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
  * E9: quien ya tenía la app conserva todo al actualizar. Crea cada base vieja con su esquema guardado y la abre hoy.
  */
-@RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class)
-class MigracionesTest {
+class MigracionesTest : ConTextos() {
     private val c = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val esquemas = File("schemas/com.rutamall.nucleo.datos.BaseDatos").listFiles()!!.sortedBy { version(it) }
 

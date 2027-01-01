@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.MallAbierto
 import com.rutamall.nucleo.datos.Promo
@@ -14,6 +15,7 @@ import com.rutamall.nucleo.rutas.Gps
 import com.rutamall.nucleo.rutas.Indicaciones
 import com.rutamall.nucleo.rutas.Lugar
 import com.rutamall.nucleo.rutas.Ruta
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Modelo
 import com.rutamall.nucleo.ui.ofertas
 import kotlinx.coroutines.Dispatchers
@@ -84,7 +86,7 @@ class RutaModelo(z: Piezas, private val id: String) : Modelo(z) {
 
     private fun destinoEn(a: MallAbierto): Lugar? =
         when {
-            id == AUTO -> z.malls.auto("Tu auto")
+            id == AUTO -> z.malls.auto(txt(R.string.ruta_tu_auto))
             id.startsWith(SERVICIO) -> a.mall.servicios.getOrNull(id.drop(SERVICIO.length).toIntOrNull() ?: -1)?.lugar()
             else -> a.mall.porId[id]?.let { Lugar.de(it) }
         }

@@ -35,9 +35,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.Resumen
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.tema.Tono
 import kotlin.math.min
 import kotlinx.coroutines.flow.take
@@ -83,7 +85,8 @@ fun Encabezado(
                 .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (atras != null) IconButton(atras) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver") }
+            if (atras != null)
+                IconButton(atras) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, txt(R.string.comun_volver)) }
             Text(
                 titulo,
                 Modifier.weight(1f).semantics { heading() },
@@ -118,7 +121,7 @@ fun Insignia(texto: String, fondo: Color, modifier: Modifier = Modifier, frente:
 @Composable
 fun Ejemplo() =
     Insignia(
-        "EJEMPLO",
+        txt(R.string.comun_ejemplo),
         MaterialTheme.colorScheme.surfaceContainerHighest,
         frente = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -134,7 +137,7 @@ fun Redondel(icono: ImageVector, color: Color, tam: Dp = 44.dp, modifier: Modifi
 
 @Composable
 fun Estrellas(n: Double, tam: Dp = 16.dp, modifier: Modifier = Modifier) =
-    Row(modifier.semantics { contentDescription = "%.1f de 5 estrellas".format(n) }) {
+    Row(modifier.semantics { contentDescription = txt(R.string.comun_de_5_estrellas, "%.1f".format(n)) }) {
         for (i in 1..5) Icon(
             when {
                 n >= i - .25 -> Icons.Rounded.Star
@@ -173,7 +176,7 @@ fun FilaLocal(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (oferta) Insignia("OFERTA", Tono.Coral, frente = Tono.Tinta)
+                if (oferta) Insignia(txt(R.string.comun_oferta), Tono.Coral, frente = Tono.Tinta)
             }
             Text(
                 l.donde(mall),

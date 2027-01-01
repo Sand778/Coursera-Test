@@ -2,6 +2,8 @@ package com.rutamall.nucleo.datos
 
 import android.content.Context
 import com.rutamall.nucleo.BuildConfig
+import com.rutamall.nucleo.R
+import com.rutamall.nucleo.textos.txt
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -79,17 +81,16 @@ class Mapas(
                 val nuevo: Manifiesto = json.decodeFromString(crudo.decodeToString())
                 val actual = _m.value
                 if (nuevo.schema != actual.schema)
-                    return@withContext Resultado.Fallo(
-                        "Hay mapas nuevos que necesitan una versión más reciente de la app."
-                    )
+                    return@withContext Resultado.Fallo(txt(R.string.mapas_hay_mapas_nuevos_que_necesitan))
                 val cambian = nuevo.malls.filter { n -> actual.malls.none { it.id == n.id && it.sha256 == n.sha256 } }
                 if (cambian.isEmpty() || nuevo.generated < actual.generated) return@withContext Resultado.AlDia
                 carpeta.mkdirs()
                 val listos = cambian.map { m ->
                     val b = pedir(base + m.file)
-                    if (sha(b) != m.sha256) throw IOException("El mapa de ${m.name} llegó incompleto.")
+                    if (sha(b) != m.sha256) throw MapaDanado(txt(R.string.mapas_el_mapa_de_llego_incompleto, m.name))
                     val d = json.decodeFromString<Mall>(b.decodeToString())
-                    if (d.locales.isEmpty() || d.id != m.id) throw IOException("El mapa de ${m.name} no es válido.")
+                    if (d.locales.isEmpty() || d.id != m.id)
+                        throw MapaDanado(txt(R.string.mapas_el_mapa_de_no_es, m.name))
                     m to b
                 }
                 candado.withLock {
@@ -102,13 +103,13 @@ class Mapas(
                 }
                 Resultado.Nuevos(cambian.map { it.name })
             } catch (e: java.io.FileNotFoundException) {
-                Resultado.Fallo("Todavía no hay mapas publicados en internet. Sigues con los que trae la app.")
+                Resultado.Fallo(txt(R.string.mapas_todavia_no_hay_mapas_publicados))
+            } catch (e: MapaDanado) {
+                Resultado.Fallo(e.message.orEmpty())
             } catch (e: IOException) {
-                Resultado.Fallo(
-                    e.message?.takeIf { it.startsWith("El mapa") } ?: "No hay conexión. Sigues con los mapas guardados."
-                )
+                Resultado.Fallo(txt(R.string.mapas_no_hay_conexion_sigues_con))
             } catch (e: kotlinx.serialization.SerializationException) {
-                Resultado.Fallo("Los datos publicados tienen un error. Sigues con los mapas guardados.")
+                Resultado.Fallo(txt(R.string.mapas_los_datos_publicados_tienen_un))
             }
         }
 
@@ -174,3 +175,5 @@ fun Mall.conCorrecciones(l: List<Correccion>): Mall {
 
 private fun cuadro(x: Double, y: Double, r: Double = 3.0) =
     listOf(x - r, y - r, x + r, y - r, x + r, y + r, x - r, y + r).map { it.toFloat() }
+
+private class MapaDanado(m: String) : IOException(m)

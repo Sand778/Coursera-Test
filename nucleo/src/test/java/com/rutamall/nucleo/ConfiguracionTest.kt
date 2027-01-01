@@ -11,13 +11,10 @@ import kotlinx.serialization.json.jsonObject
 import okhttp3.mockwebserver.*
 import org.junit.Assert.*
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class)
-class ConfiguracionTest {
+class ConfiguracionTest : ConTextos() {
     private val c = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val inicial = File("../data/v1/config.json").readText()
     private var publicado: String? = null

@@ -19,11 +19,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.ResumenMall
 import com.rutamall.nucleo.datos.apertura
 import com.rutamall.nucleo.pantallas.local.abrir
 import com.rutamall.nucleo.rutas.Gps
 import com.rutamall.nucleo.rutas.PERMISOS_GPS
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.Cabecera
 import com.rutamall.nucleo.ui.comun.FilaMenu
 import com.rutamall.nucleo.ui.comun.Redondel
@@ -42,35 +44,35 @@ fun PantallaBienvenida(z: Piezas) {
     var nota by remember { mutableStateOf<String?>(null) }
     var cerca by remember { mutableStateOf<String?>(null) }
     fun buscar() {
-        nota = "Buscando tu ubicación…"
+        nota = txt(R.string.inicio_buscando_tu_ubicacion)
         alcance.launch {
             val g = z.ubicacion.mejor(6_000)
             val m = g?.let { mallCercano(man.malls, it) }
             cerca = m?.id
             nota =
                 when {
-                    g == null -> "No encontramos tu ubicación. Elige el mall de la lista."
-                    m == null -> "No estás cerca de estos malls. Elige el que quieras ver."
-                    else -> "El más cercano es ${m.name}."
+                    g == null -> txt(R.string.inicio_no_encontramos_tu_ubicacion_elige)
+                    m == null -> txt(R.string.inicio_no_estas_cerca_de_estos)
+                    else -> txt(R.string.inicio_el_mas_cercano_es, m.name)
                 }
         }
     }
     val pedir =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            if (z.ubicacion.permisoGps()) buscar() else nota = "Sin permiso de ubicación. Elige el mall de la lista."
+            if (z.ubicacion.permisoGps()) buscar() else nota = txt(R.string.inicio_sin_permiso_de_ubicacion_elige)
         }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             Cabecera {
                 Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 96.dp, bottom = 28.dp)) {
-                    Text("RutaMall+", style = MaterialTheme.typography.titleLarge, color = Tono.Sol)
+                    Text(txt(R.string.inicio_rutamall), style = MaterialTheme.typography.titleLarge, color = Tono.Sol)
                     Text(
-                        "¿En qué mall estás?",
+                        txt(R.string.inicio_en_que_mall_estas),
                         Modifier.semantics { heading() },
                         style = MaterialTheme.typography.displayMedium,
                     )
                     Text(
-                        "Te llevamos a cualquier tienda por el camino más corto.",
+                        txt(R.string.inicio_te_llevamos_a_cualquier_tienda),
                         Modifier.padding(top = 8.dp).widthIn(max = 420.dp),
                         style = MaterialTheme.typography.bodyLarge,
                         color = Color(0xFFD5DEFA),
@@ -82,8 +84,8 @@ fun PantallaBienvenida(z: Piezas) {
             FilaMenu(
                 Icons.Rounded.MyLocation,
                 Tono.Cobalto,
-                "Usar mi ubicación",
-                nota ?: "Encuentra el mall más cercano",
+                txt(R.string.comun_usar_mi_ubicacion),
+                nota ?: txt(R.string.inicio_encuentra_el_mall_mas_cercano),
                 Modifier.padding(top = 10.dp),
                 fin = null,
             ) {
@@ -131,7 +133,7 @@ internal fun TarjetaMall(
                 Text(m.name, style = MaterialTheme.typography.titleLarge)
                 val a = apertura(m.hours)
                 Text(
-                    listOfNotNull("${m.stores} locales", a?.texto).joinToString(" · "),
+                    listOfNotNull(txt(R.string.inicio_locales, m.stores), a?.texto).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

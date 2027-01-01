@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Cupon
 import com.rutamall.nucleo.datos.Factura
 import com.rutamall.nucleo.datos.Movimiento
@@ -38,6 +39,7 @@ import com.rutamall.nucleo.puntos.ReglaPuntos
 import com.rutamall.nucleo.puntos.dolares
 import com.rutamall.nucleo.puntos.dolaresCortos
 import com.rutamall.nucleo.puntos.miles
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.Cabecera
 import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.Insignia
@@ -74,20 +76,20 @@ fun PantallaPuntos(z: Piezas, nav: NavHostController) {
         item { CabeceraPuntos(puntos, m.regla, { nav.popBackStack() }, { nav.navigate("factura") }) { canjea = true } }
         item { Reinicio(z.programa.hoy()) { ayuda = true } }
         if (cupones.isNotEmpty()) {
-            item { Seccion("Tus cupones") }
+            item { Seccion(txt(R.string.cuenta_tus_cupones)) }
             items(cupones, key = { it.id }) { c ->
                 TarjetaCupon(c) { m.usar(c) { nav.navigate("codigo/${it.id}") } }
             }
         }
         if (movimientos.isNotEmpty()) {
-            item { Seccion("Movimientos") }
+            item { Seccion(txt(R.string.cuenta_movimientos)) }
             items(movimientos.take(60), key = { it.id }) { FilaMovimiento(it) }
         } else
             item {
                 Vacio(
                     Icons.Rounded.ReceiptLong,
-                    "Gana puntos con tu primera factura",
-                    "Tómale una foto al recibo. " + ejemploCompra(m.regla),
+                    txt(R.string.cuenta_gana_puntos_con_tu_primera),
+                    txt(R.string.cuenta_tomale_una_foto_al_recibo) + ejemploCompra(m.regla),
                 )
             }
     }
@@ -111,13 +113,17 @@ private fun CabeceraPuntos(
     val resto = puntos % bloque
     Cabecera(Tono.Sol, listOf(Tono.Coral, Tono.Tinta, Tono.Turquesa)) {
         IconButton(volver, Modifier.padding(start = 4.dp, top = 6.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver")
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, txt(R.string.comun_volver))
         }
         Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp)) {
-            Text("Mis puntos", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            Text(
+                txt(R.string.cuenta_mis_puntos),
+                Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
             Text(miles(contando(puntos)), Modifier.testTag("saldo"), style = MaterialTheme.typography.displayLarge)
             Text(
-                "Valen ${dolares(Puntos.descuentoCentavos(puntos, regla))} de descuento",
+                txt(R.string.cuenta_valen_de_descuento, dolares(Puntos.descuentoCentavos(puntos, regla))),
                 style = MaterialTheme.typography.titleLarge,
             )
             LinearProgressIndicator(
@@ -128,7 +134,7 @@ private fun CabeceraPuntos(
                 drawStopIndicator = {},
             )
             Text(
-                "Te faltan ${miles(bloque - resto)} puntos para tu próximo dólar",
+                txt(R.string.cuenta_te_faltan_puntos_para_tu, miles(bloque - resto)),
                 Modifier.padding(top = 6.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -140,7 +146,7 @@ private fun CabeceraPuntos(
             ) {
                 Icon(Icons.Rounded.PhotoCamera, null, Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Registrar factura")
+                Text(txt(R.string.cuenta_registrar_factura))
             }
             if (puntos >= bloque)
                 Button(
@@ -151,7 +157,7 @@ private fun CabeceraPuntos(
                 ) {
                     Icon(Icons.Rounded.Redeem, null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Canjear puntos")
+                    Text(txt(R.string.cuenta_canjear_puntos))
                 }
         }
     }
@@ -165,13 +171,13 @@ private fun Reinicio(hoy: LocalDate, ayuda: () -> Unit) =
     ) {
         val dias = ChronoUnit.DAYS.between(hoy, LocalDate.of(hoy.year + 1, 1, 1))
         Text(
-            if (dias == 1L) "Se reinician mañana, 1 de enero. Lo que sobre se vuelve cupón."
-            else "Se reinician en $dias días, el 1 de enero. Lo que sobre se vuelve cupón.",
+            if (dias == 1L) txt(R.string.cuenta_se_reinician_manana_1_de)
+            else txt(R.string.cuenta_se_reinician_en_dias_el, dias),
             Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton(ayuda) { Text("Cómo funciona") }
+        TextButton(ayuda) { Text(txt(R.string.cuenta_como_funciona)) }
     }
 
 @Composable
@@ -190,11 +196,12 @@ private fun TarjetaCupon(c: Cupon, usar: () -> Unit) =
             Text("${c.porcentaje} %", style = MaterialTheme.typography.displaySmall)
             Column(Modifier.padding(start = 16.dp).weight(1f)) {
                 Text(
-                    c.topeCentavos?.let { "de descuento, hasta ${dolaresCortos(it)}" } ?: "de descuento",
+                    c.topeCentavos?.let { txt(R.string.cuenta_de_descuento_hasta, dolaresCortos(it)) }
+                        ?: txt(R.string.cuenta_de_descuento),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    "Por tus puntos de ${c.anio}. Vence el ${LocalDate.parse(c.vence).format(FECHA)}.",
+                    txt(R.string.cuenta_por_tus_puntos_de_vence, c.anio, LocalDate.parse(c.vence).format(FECHA)),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -209,10 +216,10 @@ private fun FilaMovimiento(m: Movimiento) =
         Column(Modifier.weight(1f)) {
             Text(
                 when (m.tipo) {
-                    "COMPRA" -> "Compra en ${m.detalle}"
-                    "DEVOLUCION" -> "Puntos devueltos"
-                    "CANJE" -> "Canje"
-                    "CIERRE" -> "Cierre de año"
+                    "COMPRA" -> txt(R.string.cuenta_compra_en, m.detalle)
+                    "DEVOLUCION" -> txt(R.string.cuenta_puntos_devueltos)
+                    "CANJE" -> txt(R.string.cuenta_canje)
+                    "CIERRE" -> txt(R.string.cuenta_cierre_de_ano)
                     else -> m.tipo
                 },
                 style = MaterialTheme.typography.titleSmall,
@@ -239,14 +246,14 @@ private fun DialogoCanje(puntos: Long, regla: ReglaPuntos, cerrar: () -> Unit, c
     val elegidos = (n / bloque).toLong().coerceAtLeast(1) * bloque
     AlertDialog(
         cerrar,
-        title = { Text("Canjear puntos") },
+        title = { Text(txt(R.string.cuenta_canjear_puntos)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     dolares(Puntos.descuentoCentavos(elegidos, regla)),
                     style = MaterialTheme.typography.displayMedium,
                 )
-                Text("${miles(elegidos)} puntos", style = MaterialTheme.typography.bodyLarge)
+                Text(txt(R.string.cuenta_puntos, miles(elegidos)), style = MaterialTheme.typography.bodyLarge)
                 if (max > bloque)
                     Slider(
                         n,
@@ -255,14 +262,13 @@ private fun DialogoCanje(puntos: Long, regla: ReglaPuntos, cerrar: () -> Unit, c
                         steps = ((max / bloque).toInt() - 2).coerceIn(0, 60),
                     )
                 Text(
-                    "Te damos un código para mostrar en caja en un local aliado. " +
-                        "Dura 24 horas; si no lo usas, recuperas los puntos.",
+                    txt(R.string.cuenta_te_damos_un_codigo_para),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
         },
-        confirmButton = { TextButton({ crear(elegidos) }) { Text("Crear código") } },
-        dismissButton = { TextButton(cerrar) { Text("Cancelar") } },
+        confirmButton = { TextButton({ crear(elegidos) }) { Text(txt(R.string.cuenta_crear_codigo)) } },
+        dismissButton = { TextButton(cerrar) { Text(txt(R.string.comun_cancelar)) } },
     )
 }
 
@@ -270,17 +276,17 @@ private fun DialogoCanje(puntos: Long, regla: ReglaPuntos, cerrar: () -> Unit, c
 private fun ComoFunciona(r: ReglaPuntos, cerrar: () -> Unit) {
     val reglas =
         listOfNotNull(
-            "Compra y registra la foto de tu factura. Tienes 30 días.",
-            if (r.soloAliados) "Suman las compras en locales aliados." else null,
+            txt(R.string.cuenta_compra_y_registra_la_foto),
+            if (r.soloAliados) txt(R.string.cuenta_suman_las_compras_en_locales) else null,
             ejemploCompra(r),
-            "${miles(r.puntosPorDolarDescuento.toLong())} puntos = $1 de descuento en los locales aliados.",
-            "El 1 de enero los puntos vuelven a cero.",
+            txt(R.string.cuenta_puntos_1_de_descuento_en, miles(r.puntosPorDolarDescuento.toLong())),
+            txt(R.string.cuenta_el_1_de_enero_los),
             ejemploCupon(r),
-            "Los cupones se usan hasta el 30 de abril.",
+            txt(R.string.cuenta_los_cupones_se_usan_hasta),
         )
     AlertDialog(
         cerrar,
-        title = { Text("Cómo funcionan los puntos") },
+        title = { Text(txt(R.string.cuenta_como_funcionan_los_puntos)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 reglas.forEachIndexed { i, t ->
@@ -291,7 +297,7 @@ private fun ComoFunciona(r: ReglaPuntos, cerrar: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(cerrar) { Text("Entendido") } },
+        confirmButton = { TextButton(cerrar) { Text(txt(R.string.comun_entendido)) } },
     )
 }
 
@@ -300,14 +306,14 @@ fun PantallaFacturas(z: Piezas, nav: NavHostController) {
     val m = modelo { CuentaModelo(z) }
     val l by m.facturas.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
-        Encabezado("Mis facturas", { nav.popBackStack() })
+        Encabezado(txt(R.string.cuenta_mis_facturas), { nav.popBackStack() })
         LazyColumn(contentPadding = PaddingValues(vertical = 12.dp)) {
             if (l.isEmpty())
                 item {
                     Vacio(
                         Icons.Rounded.ReceiptLong,
-                        "Todavía no registras facturas",
-                        "Hazlo desde Mis puntos o desde la ficha del local donde compraste.",
+                        txt(R.string.cuenta_todavia_no_registras_facturas),
+                        txt(R.string.cuenta_hazlo_desde_mis_puntos_o),
                     )
                 }
             items(l, key = { it.id }) { FilaFactura(it) }
@@ -335,8 +341,8 @@ private fun FilaFactura(f: Factura) =
             Text(f.comercio, style = MaterialTheme.typography.titleSmall)
             Text(
                 when (f.estado) {
-                    "REVISION" -> "$fecha · en revisión. ${f.motivo}"
-                    "RECHAZADA" -> "$fecha · rechazada. ${f.motivo}"
+                    "REVISION" -> txt(R.string.cuenta_en_revision, fecha, f.motivo)
+                    "RECHAZADA" -> txt(R.string.cuenta_rechazada, fecha, f.motivo)
                     else -> fecha
                 },
                 style = MaterialTheme.typography.bodySmall,
@@ -349,14 +355,19 @@ private fun FilaFactura(f: Factura) =
 private fun ejemploCompra(r: ReglaPuntos): String {
     val compra = 10_000L
     val p = Puntos.porCompra(compra, r)
-    return "Cada dólar suma ${r.puntosPorDolar} puntos. Una compra de ${dolaresCortos(compra)} " +
-        "te da ${miles(p)}, que valen ${dolaresCortos(Puntos.descuentoCentavos(p, r))}."
+    return txt(
+        R.string.cuenta_cada_dolar_suma_puntos_una,
+        r.puntosPorDolar,
+        dolaresCortos(compra),
+        miles(p),
+        dolaresCortos(Puntos.descuentoCentavos(p, r)),
+    )
 }
 
 private fun ejemploCupon(r: ReglaPuntos): String {
     val sobran = 5L * r.puntosPorDolarDescuento
     val c = Puntos.cupones(sobran, r).first()
-    return "Lo que no usaste se vuelve cupón: ${miles(sobran)} puntos dan uno de " +
+    return txt(R.string.cuenta_lo_que_no_usaste_se, miles(sobran)) +
         Programa.tituloCupon(c.porcentaje, c.topeCentavos) +
         "."
 }

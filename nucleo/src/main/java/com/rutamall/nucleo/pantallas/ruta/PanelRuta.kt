@@ -34,9 +34,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.pantallas.ofertas.TarjetaPromo
 import com.rutamall.nucleo.rutas.Giro
 import com.rutamall.nucleo.rutas.Ruta
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Dato
@@ -83,9 +85,10 @@ internal fun PanelRuta(
             }
             CuantoFalta(ruta, m)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (m.paso > 0) BotonBorde("Anterior", modifier = Modifier.weight(1f)) { m.irA(m.paso - 1) }
+                if (m.paso > 0)
+                    BotonBorde(txt(R.string.ruta_anterior), modifier = Modifier.weight(1f)) { m.irA(m.paso - 1) }
                 BotonSol(
-                    if (p.cambiaPiso) "Ya estoy en el piso" else "Siguiente",
+                    if (p.cambiaPiso) txt(R.string.ruta_ya_estoy_en_el_piso) else txt(R.string.ruta_siguiente),
                     modifier = Modifier.weight(1.4f).testTag("siguiente"),
                 ) {
                     m.irA(m.paso + 1)
@@ -93,7 +96,7 @@ internal fun PanelRuta(
             }
             Aproximada(e)
             TextButton({ abierto = !abierto }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("mas-ruta")) {
-                Text(if (abierto) "Ocultar pasos" else "Ver todos los pasos")
+                Text(if (abierto) txt(R.string.ruta_ocultar_pasos) else txt(R.string.ruta_ver_todos_los_pasos))
                 Icon(if (abierto) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess, null)
             }
             AnimatedVisibility(abierto) {
@@ -120,9 +123,9 @@ private fun CuantoFalta(ruta: Ruta, m: RutaModelo) {
         drawStopIndicator = {},
     )
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("$minutos min", style = MaterialTheme.typography.headlineSmall)
+        Text(txt(R.string.ruta_min, minutos), style = MaterialTheme.typography.headlineSmall)
         Text(
-            "$faltan m a pie · paso ${m.paso + 1} de ${ruta.pasos.size}",
+            txt(R.string.ruta_m_a_pie_paso_de, faltan, m.paso + 1, ruta.pasos.size),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -134,13 +137,13 @@ private fun Desde(e: RutaModelo.Lista, cambiar: () -> Unit) =
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
-                "Sales de",
+                txt(R.string.ruta_sales_de),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(e.origen?.nombre.orEmpty(), style = MaterialTheme.typography.titleMedium)
         }
-        TextButton(cambiar, Modifier.testTag("origen")) { Text("Cambiar") }
+        TextButton(cambiar, Modifier.testTag("origen")) { Text(txt(R.string.ruta_cambiar)) }
     }
 
 @Composable
@@ -151,12 +154,16 @@ private fun Opciones(z: Piezas) {
     FilterChip(
         prefs.accesible,
         { z.ajustes.cambia { it.copy(accesible = !it.accesible) } },
-        { Text("Evitar escaleras") },
+        { Text(txt(R.string.comun_evitar_escaleras)) },
         Modifier.heightIn(min = 48.dp),
         leadingIcon = { Icon(Icons.Rounded.Accessible, null, Modifier.size(18.dp)) },
     )
     if (z.ubicacion.cuentaPasos && !permiso && Build.VERSION.SDK_INT >= 29)
-        BotonBorde("Avanzar solo al caminar", Icons.AutoMirrored.Rounded.DirectionsWalk, Modifier.fillMaxWidth()) {
+        BotonBorde(
+            txt(R.string.ruta_avanzar_solo_al_caminar),
+            Icons.AutoMirrored.Rounded.DirectionsWalk,
+            Modifier.fillMaxWidth(),
+        ) {
             pedir.launch(Manifest.permission.ACTIVITY_RECOGNITION)
         }
 }
@@ -194,17 +201,17 @@ private fun TodosLosPasos(m: RutaModelo, e: RutaModelo.Lista) = Column {
 @Composable
 private fun Aproximada(e: RutaModelo.Lista) {
     if (e.mall.porId[e.destino.localId]?.conf == 1)
-        Dato("Ubicación aproximada en este piso. Busca el rótulo al llegar.", Icons.Rounded.Info)
+        Dato(txt(R.string.ruta_ubicacion_aproximada_en_este_piso), Icons.Rounded.Info)
 }
 
 @Composable
 private fun SinCamino(z: Piezas) {
     val prefs by z.ajustes.valor.collectAsStateWithLifecycle()
     if (prefs.accesible)
-        BotonSol("Permitir escaleras", modifier = Modifier.fillMaxWidth()) {
+        BotonSol(txt(R.string.ruta_permitir_escaleras), modifier = Modifier.fillMaxWidth()) {
             z.ajustes.cambia { it.copy(accesible = false) }
         }
-    else Text("Prueba saliendo desde otro lugar.", style = MaterialTheme.typography.bodyLarge)
+    else Text(txt(R.string.ruta_prueba_saliendo_desde_otro_lugar), style = MaterialTheme.typography.bodyLarge)
 }
 
 @Composable
@@ -217,11 +224,11 @@ private fun Llegada(m: RutaModelo, e: RutaModelo.Lista, nav: NavHostController) 
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (l != null)
-            BotonBorde("Ver local", modifier = Modifier.weight(1f)) {
+            BotonBorde(txt(R.string.comun_ver_local), modifier = Modifier.weight(1f)) {
                 m.terminar()
                 nav.navigate("local/${l.id}") { popUpTo("ruta/{id}") { inclusive = true } }
             }
-        BotonSol("Terminar", modifier = Modifier.weight(1.3f).testTag("terminar")) {
+        BotonSol(txt(R.string.comun_terminar), modifier = Modifier.weight(1.3f).testTag("terminar")) {
             m.terminar()
             nav.popBackStack()
         }

@@ -46,12 +46,14 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Factura
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.MallAbierto
 import com.rutamall.nucleo.pantallas.local.aCentavos
 import com.rutamall.nucleo.puntos.dolares
 import com.rutamall.nucleo.puntos.miles
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Encabezado
@@ -89,7 +91,7 @@ fun PantallaFactura(z: Piezas, nav: NavHostController, localId: String?) {
             camara.launch(destinoFoto(ctx))
         } catch (e: ActivityNotFoundException) {
             Log.i("Factura", "Sin cámara", e)
-            m.error = "No encontramos la cámara. Elige una foto de tu galería."
+            m.error = txt(R.string.cuenta_no_encontramos_la_camara_elige)
         }
     }
     val elegir: () -> Unit = {
@@ -103,7 +105,7 @@ fun PantallaFactura(z: Piezas, nav: NavHostController, localId: String?) {
         return
     }
     Column(Modifier.fillMaxSize().imePadding()) {
-        Encabezado("Registrar factura", { nav.popBackStack() })
+        Encabezado(txt(R.string.cuenta_registrar_factura), { nav.popBackStack() })
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -120,7 +122,7 @@ fun PantallaFactura(z: Piezas, nav: NavHostController, localId: String?) {
             }
         }
         BotonSol(
-            if (m.enviando) "Guardando…" else "Sumar mis puntos",
+            if (m.enviando) txt(R.string.cuenta_guardando) else txt(R.string.cuenta_sumar_mis_puntos),
             Icons.Rounded.Stars,
             Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
                 .navigationBarsPadding()
@@ -151,45 +153,50 @@ private fun TarjetaFoto(m: FacturaModelo, tomar: () -> Unit, galeria: () -> Unit
             Column {
                 Image(
                     f.bmp.asImageBitmap(),
-                    "Foto de tu factura",
+                    txt(R.string.cuenta_foto_de_tu_factura),
                     Modifier.fillMaxWidth().heightIn(max = 260.dp),
                     contentScale = ContentScale.Crop,
                 )
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         when {
-                            m.leyendo -> "Leyendo tu factura…"
-                            m.leido?.totalCentavos != null -> "Leímos el total. Revisa que esté bien."
-                            else -> "No pudimos leer el total. Escríbelo abajo."
+                            m.leyendo -> txt(R.string.cuenta_leyendo_tu_factura)
+                            m.leido?.totalCentavos != null -> txt(R.string.cuenta_leimos_el_total_revisa_que)
+                            else -> txt(R.string.cuenta_no_pudimos_leer_el_total)
                         },
                         Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     TextButton(tomar, colors = ButtonDefaults.textButtonColors(contentColor = Tono.Sol)) {
-                        Text("Repetir")
+                        Text(txt(R.string.cuenta_repetir))
                     }
                 }
             }
         else
             Column(Modifier.mola(grosor = 6.dp).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "Tómale una foto a tu factura",
+                    txt(R.string.cuenta_tomale_una_foto_a_tu),
                     Modifier.padding(end = 90.dp),
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Text(
-                    "Que se vean el total, la fecha y el número. Se lee dentro de tu teléfono.",
+                    txt(R.string.cuenta_que_se_vean_el_total),
                     Modifier.padding(end = 60.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color(0xFFD5DEFA),
                 )
-                BotonSol("Tomar foto", Icons.Rounded.PhotoCamera, Modifier.fillMaxWidth(), alTocar = tomar)
+                BotonSol(
+                    txt(R.string.cuenta_tomar_foto),
+                    Icons.Rounded.PhotoCamera,
+                    Modifier.fillMaxWidth(),
+                    alTocar = tomar,
+                )
                 TextButton(
                     galeria,
                     Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
                 ) {
-                    Text("Elegir de la galería")
+                    Text(txt(R.string.cuenta_elegir_de_la_galeria))
                 }
             }
     }
@@ -209,12 +216,14 @@ private fun Campos(m: FacturaModelo, a: MallAbierto, local: Local?) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         if (local != null)
-            FilaLocal(local, a.mall, alTocar = { elige = true }) { Icon(Icons.Rounded.Edit, "Cambiar local") }
+            FilaLocal(local, a.mall, alTocar = { elige = true }) {
+                Icon(Icons.Rounded.Edit, txt(R.string.cuenta_cambiar_local))
+            }
         else
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Storefront, null)
                 Text(
-                    "¿En qué local compraste?",
+                    txt(R.string.cuenta_en_que_local_compraste),
                     Modifier.padding(start = 12.dp).weight(1f),
                     style = MaterialTheme.typography.titleSmall,
                 )
@@ -225,11 +234,11 @@ private fun Campos(m: FacturaModelo, a: MallAbierto, local: Local?) {
         m.total,
         { m.total = it.take(10) },
         Modifier.fillMaxWidth().testTag("total"),
-        label = { Text("Total de la factura") },
+        label = { Text(txt(R.string.cuenta_total_de_la_factura)) },
         prefix = { Text("$") },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        supportingText = { aCentavos(m.total)?.let { Text("Ganas ${miles(m.puntos(it))} puntos") } },
+        supportingText = { aCentavos(m.total)?.let { Text(txt(R.string.cuenta_ganas_puntos, miles(m.puntos(it)))) } },
     )
     val otros = m.leido?.candidatos.orEmpty()
     if (otros.size > 1)
@@ -240,10 +249,14 @@ private fun Campos(m: FacturaModelo, a: MallAbierto, local: Local?) {
         m.numero,
         { m.numero = it.take(70) },
         Modifier.fillMaxWidth(),
-        label = { Text("Número de factura (opcional)") },
+        label = { Text(txt(R.string.cuenta_numero_de_factura_opcional)) },
         singleLine = true,
     )
-    BotonBorde("Fecha: ${m.fecha.format(FECHA_ANIO)}", Icons.Rounded.CalendarMonth, Modifier.fillMaxWidth()) {
+    BotonBorde(
+        txt(R.string.cuenta_fecha, m.fecha.format(FECHA_ANIO)),
+        Icons.Rounded.CalendarMonth,
+        Modifier.fillMaxWidth(),
+    ) {
         calendario = true
     }
     if (elige)
@@ -267,10 +280,10 @@ internal fun Calendario(fecha: LocalDate, cerrar: () -> Unit, elegir: (LocalDate
                 st.selectedDateMillis?.let { elegir(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                 cerrar()
             }) {
-                Text("Aceptar")
+                Text(txt(R.string.cuenta_aceptar))
             }
         },
-        dismissButton = { TextButton(cerrar) { Text("Cancelar") } },
+        dismissButton = { TextButton(cerrar) { Text(txt(R.string.comun_cancelar)) } },
     ) {
         DatePicker(st)
     }
@@ -281,12 +294,16 @@ fun ElegirLocal(a: MallAbierto, alElegir: (Local) -> Unit) {
     var t by remember { mutableStateOf("") }
     val l = remember(t, a) { a.buscador.buscar(t, limite = 60) }
     Column(Modifier.fillMaxHeight(.86f).imePadding()) {
-        Text("Elige el local", Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.headlineMedium)
+        Text(
+            txt(R.string.cuenta_elige_el_local),
+            Modifier.padding(horizontal = 20.dp),
+            style = MaterialTheme.typography.headlineMedium,
+        )
         OutlinedTextField(
             t,
             { t = it },
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).testTag("buscar-local"),
-            placeholder = { Text("Buscar en ${a.mall.short}") },
+            placeholder = { Text(txt(R.string.cuenta_buscar_en, a.mall.short)) },
             leadingIcon = { Icon(Icons.Rounded.Search, null) },
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
@@ -316,11 +333,14 @@ private fun Celebracion(f: Factura, cerrar: () -> Unit, verLocal: () -> Unit) {
                     "+${miles(contando(f.puntos))}",
                     style = MaterialTheme.typography.displayLarge.copy(fontSize = 68.sp, lineHeight = 70.sp),
                 )
-                Text("puntos por tu compra en ${f.comercio}", style = MaterialTheme.typography.headlineMedium)
-            } else {
-                Text("Tu factura está en revisión", style = MaterialTheme.typography.displaySmall)
                 Text(
-                    "${f.motivo} Si está todo bien, los ${miles(f.puntos)} puntos llegarán a tu saldo.",
+                    txt(R.string.cuenta_puntos_por_tu_compra_en, f.comercio),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+            } else {
+                Text(txt(R.string.cuenta_tu_factura_esta_en_revision), style = MaterialTheme.typography.displaySmall)
+                Text(
+                    txt(R.string.cuenta_si_esta_todo_bien_los, f.motivo, miles(f.puntos)),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -333,14 +353,14 @@ private fun Celebracion(f: Factura, cerrar: () -> Unit, verLocal: () -> Unit) {
                     if (ok) ButtonDefaults.buttonColors(Tono.Tinta, Color.White)
                     else ButtonDefaults.buttonColors(Tono.Sol, Tono.Tinta),
             ) {
-                Text("Listo")
+                Text(txt(R.string.cuenta_listo))
             }
             TextButton(
                 verLocal,
                 Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
             ) {
-                Text("Ver ${f.comercio}")
+                Text(txt(R.string.cuenta_ver, f.comercio))
             }
         }
     }

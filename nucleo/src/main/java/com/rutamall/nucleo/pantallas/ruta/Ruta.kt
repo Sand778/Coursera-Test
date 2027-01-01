@@ -21,7 +21,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Punto
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.Vacio
 import com.rutamall.nucleo.ui.mapa.BotonMapa
@@ -44,12 +46,12 @@ fun PantallaRuta(z: Piezas, nav: NavHostController, id: String) {
         RutaModelo.Cargando -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
         RutaModelo.SinDestino ->
             Column {
-                Encabezado("Cómo llegar", { nav.popBackStack() })
+                Encabezado(txt(R.string.comun_como_llegar), { nav.popBackStack() })
                 Vacio(
                     Icons.Rounded.SearchOff,
-                    "Ese lugar ya no está en el mapa",
-                    "Cambió en la última actualización. Búscalo de nuevo.",
-                    boton = "Buscar",
+                    txt(R.string.ruta_ese_lugar_ya_no_esta),
+                    txt(R.string.ruta_cambio_en_la_ultima_actualizacion),
+                    boton = txt(R.string.ruta_buscar),
                 ) {
                     nav.popBackStack()
                     nav.navigate("buscar")
@@ -139,7 +141,11 @@ private fun Guia(
                     libre = true
                 }
                 if (libre)
-                    BotonMapa(Icons.Rounded.MyLocation, "Volver a mi posición", Modifier.align(Alignment.BottomStart)) {
+                    BotonMapa(
+                        Icons.Rounded.MyLocation,
+                        txt(R.string.ruta_volver_a_mi_posicion),
+                        Modifier.align(Alignment.BottomStart),
+                    ) {
                         libre = false
                         piso = pisoYo
                     }

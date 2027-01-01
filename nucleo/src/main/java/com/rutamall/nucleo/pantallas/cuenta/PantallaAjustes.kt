@@ -19,9 +19,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Tema
 import com.rutamall.nucleo.pantallas.comercio.activo
 import com.rutamall.nucleo.puntos.miles
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.Elegir
 import com.rutamall.nucleo.ui.comun.Encabezado
@@ -40,31 +42,43 @@ fun PantallaAjustes(z: Piezas, nav: NavHostController) {
     val p by z.ajustes.valor.collectAsStateWithLifecycle()
     val u by m.usuario.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
-        Encabezado("Ajustes", { nav.popBackStack() })
+        Encabezado(txt(R.string.cuenta_ajustes), { nav.popBackStack() })
         LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
-            item { Seccion("Rutas") }
+            item { Seccion(txt(R.string.cuenta_rutas)) }
             item {
-                Interruptor("Indicaciones por voz", "Lee cada paso en voz alta", p.voz) { v ->
+                Interruptor(
+                    txt(R.string.cuenta_indicaciones_por_voz),
+                    txt(R.string.cuenta_lee_cada_paso_en_voz),
+                    p.voz,
+                ) { v ->
                     z.ajustes.cambia { it.copy(voz = v) }
                 }
             }
             item {
-                Interruptor("Evitar escaleras", "Usa solo elevadores: coches de bebé y silla de ruedas", p.accesible) {
-                    v ->
+                Interruptor(
+                    txt(R.string.comun_evitar_escaleras),
+                    txt(R.string.cuenta_usa_solo_elevadores_coches_de),
+                    p.accesible,
+                ) { v ->
                     z.ajustes.cambia { it.copy(accesible = v) }
                 }
             }
-            item { Seccion("Colores") }
+            item { Seccion(txt(R.string.cuenta_colores)) }
             item {
-                val temas = listOf(Tema.SISTEMA to "Automático", Tema.CLARO to "Claro", Tema.OSCURO to "Oscuro")
+                val temas =
+                    listOf(
+                        Tema.SISTEMA to txt(R.string.cuenta_automatico),
+                        Tema.CLARO to txt(R.string.cuenta_claro),
+                        Tema.OSCURO to txt(R.string.cuenta_oscuro),
+                    )
                 Elegir(temas, p.tema, Modifier.padding(horizontal = 20.dp)) { t ->
                     z.ajustes.cambia { it.copy(tema = t) }
                 }
             }
-            item { Seccion("Mapas") }
+            item { Seccion(txt(R.string.cuenta_mapas)) }
             item { MapasAlDia(z, m) }
             if (u != null) {
-                item { Seccion("Tu cuenta") }
+                item { Seccion(txt(R.string.cuenta_tu_cuenta)) }
                 item { Sesion(z, m) { nav.popBackStack() } }
             }
         }
@@ -79,23 +93,23 @@ private fun MapasAlDia(z: Piezas, m: CuentaModelo) {
     var fuentes by rememberSaveable { mutableStateOf(false) }
     val total = man.malls.sumOf { it.stores }
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Mapas del ${fechaLarga(man.generated)}", style = MaterialTheme.typography.titleMedium)
+        Text(txt(R.string.cuenta_mapas_del, fechaLarga(man.generated)), style = MaterialTheme.typography.titleMedium)
         Text(
-            nota ?: "${miles(total.toLong())} locales en ${man.malls.size} malls. Se revisan solos cada semana.",
+            nota ?: txt(R.string.cuenta_locales_en_malls_se_revisan, miles(total.toLong()), man.malls.size),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        BotonBorde("Actualizar mapas", Icons.Rounded.Refresh, Modifier.fillMaxWidth(), !busca) {
+        BotonBorde(txt(R.string.cuenta_actualizar_mapas), Icons.Rounded.Refresh, Modifier.fillMaxWidth(), !busca) {
             busca = true
-            nota = "Buscando…"
+            nota = txt(R.string.cuenta_buscando)
             m.actualizarMapas {
                 nota = it
                 busca = false
             }
         }
         TextButton({ fuentes = true }, Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(0.dp)) {
-            Text("De dónde salen los datos")
+            Text(txt(R.string.cuenta_de_donde_salen_los_datos))
         }
     }
     if (fuentes) DialogoFuentes { fuentes = false }
@@ -105,15 +119,15 @@ private fun MapasAlDia(z: Piezas, m: CuentaModelo) {
 private fun DialogoFuentes(cerrar: () -> Unit) =
     AlertDialog(
         cerrar,
-        title = { Text("De dónde salen los datos") },
+        title = { Text(txt(R.string.cuenta_de_donde_salen_los_datos)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Locales y horarios: directorios públicos de cada mall.")
-                Text("Forma de los edificios: © colaboradores de OpenStreetMap, licencia ODbL.")
-                Text("RutaMall+ es independiente: no pertenece a los malls ni a las marcas que aparecen aquí.")
+                Text(txt(R.string.cuenta_locales_y_horarios_directorios_pub))
+                Text(txt(R.string.cuenta_forma_de_los_edificios_colaborador))
+                Text(txt(R.string.cuenta_rutamall_es_independiente_no_perte))
             }
         },
-        confirmButton = { TextButton(cerrar) { Text("Entendido") } },
+        confirmButton = { TextButton(cerrar) { Text(txt(R.string.comun_entendido)) } },
     )
 
 @Composable
@@ -122,8 +136,8 @@ private fun Sesion(z: Piezas, m: CuentaModelo, alSalir: () -> Unit) {
     val rojo = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
     Column(Modifier.padding(horizontal = 8.dp)) {
         Text(
-            if (z.servidor.activo) "Tus datos se guardan en tu teléfono y en el servidor de RutaMall+."
-            else "Tus datos se guardan solo en este teléfono. Si desinstalas la app, se pierden.",
+            if (z.servidor.activo) txt(R.string.cuenta_tus_datos_se_guardan_en)
+            else txt(R.string.cuenta_tus_datos_se_guardan_solo),
             Modifier.padding(horizontal = 12.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -137,19 +151,19 @@ private fun Sesion(z: Piezas, m: CuentaModelo, alSalir: () -> Unit) {
         ) {
             Icon(Icons.AutoMirrored.Rounded.Logout, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
-            Text("Cerrar sesión")
+            Text(txt(R.string.cuenta_cerrar_sesion))
         }
         TextButton({ borra = true }, Modifier.heightIn(min = 48.dp), colors = rojo) {
             Icon(Icons.Rounded.DeleteForever, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
-            Text("Borrar mi cuenta")
+            Text(txt(R.string.cuenta_borrar_mi_cuenta))
         }
     }
     if (borra)
         AlertDialog(
             { borra = false },
-            title = { Text("¿Borrar tu cuenta?") },
-            text = { Text("Se borran tus puntos, cupones, facturas, reseñas y ofertas. No se puede deshacer.") },
+            title = { Text(txt(R.string.cuenta_borrar_tu_cuenta)) },
+            text = { Text(txt(R.string.cuenta_se_borran_tus_puntos_cupones)) },
             confirmButton = {
                 TextButton(
                     {
@@ -158,10 +172,10 @@ private fun Sesion(z: Piezas, m: CuentaModelo, alSalir: () -> Unit) {
                     },
                     colors = rojo,
                 ) {
-                    Text("Borrar")
+                    Text(txt(R.string.comun_borrar))
                 }
             },
-            dismissButton = { TextButton({ borra = false }) { Text("Conservar") } },
+            dismissButton = { TextButton({ borra = false }) { Text(txt(R.string.cuenta_conservar)) } },
         )
 }
 

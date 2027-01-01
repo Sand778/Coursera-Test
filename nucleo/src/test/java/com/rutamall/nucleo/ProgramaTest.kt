@@ -15,8 +15,6 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** Reloj que se puede adelantar: así se prueba el 1 de enero sin esperar. */
@@ -28,9 +26,8 @@ class RelojFalso(var t: LocalDateTime) : Clock() {
     override fun instant(): Instant = t.atZone(ZONA_PANAMA).toInstant()
 }
 
-@RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class)
-class ProgramaTest {
+class ProgramaTest : ConTextos() {
     private val c = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val db = BaseDatos.memoria(c)
     private val q = db.q()
@@ -164,9 +161,8 @@ class ProgramaTest {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class)
-class CuentasTest {
+class CuentasTest : ConTextos() {
     private val c = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val db = BaseDatos.memoria(c)
     private val aj = Ajustes(c)
@@ -210,9 +206,8 @@ class CuentasTest {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class)
-class ActualizarTest {
+class ActualizarTest : ConTextos() {
     private val c = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val red = HashMap<String, ByteArray>()
 

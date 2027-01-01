@@ -26,11 +26,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Canje
 import com.rutamall.nucleo.datos.Usuario
 import com.rutamall.nucleo.pantallas.local.abrir
 import com.rutamall.nucleo.puntos.miles
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Motivo
 import com.rutamall.nucleo.ui.comun.Avatar
 import com.rutamall.nucleo.ui.comun.BotonSol
@@ -60,7 +62,7 @@ fun PantallaCuenta(z: Piezas, nav: NavHostController) {
         item { CabeceraCuenta(z, u, { nav.conCuenta(z, Motivo.ENTRAR) {} }) { nombre = true } }
         u?.let { x -> if (nombre) item { FormularioNombre(m, x.usuario) { nombre = false } } }
         if (codigos.isNotEmpty() && Funcion.PROMOS in funciones) {
-            item { Seccion("Códigos listos para usar") }
+            item { Seccion(txt(R.string.cuenta_codigos_listos_para_usar)) }
             items(codigos, key = { it.id }) { c -> FilaCodigo(c) { nav.navigate("codigo/${c.id}") } }
         }
         item { Spacer(Modifier.height(14.dp)) }
@@ -69,8 +71,9 @@ fun PantallaCuenta(z: Piezas, nav: NavHostController) {
                 FilaMenu(
                     Icons.Rounded.Stars,
                     Tono.Sol,
-                    "Mis puntos",
-                    if (u == null) "Registra tus facturas y gana descuentos" else "Tienes ${miles(puntos)} puntos",
+                    txt(R.string.cuenta_mis_puntos),
+                    if (u == null) txt(R.string.cuenta_registra_tus_facturas_y_gana)
+                    else txt(R.string.cuenta_tienes_puntos, miles(puntos)),
                     Modifier.testTag("mis-puntos"),
                 ) {
                     nav.conCuenta(z, Motivo.FACTURA) { navigate("puntos") }
@@ -78,12 +81,22 @@ fun PantallaCuenta(z: Piezas, nav: NavHostController) {
             }
         if (u != null && (Funcion.PUNTOS in funciones || Funcion.CAMPANAS in funciones))
             item {
-                FilaMenu(Icons.Rounded.Receipt, Tono.Cobalto, "Mis facturas", "Las que ya registraste") {
+                FilaMenu(
+                    Icons.Rounded.Receipt,
+                    Tono.Cobalto,
+                    txt(R.string.cuenta_mis_facturas),
+                    txt(R.string.cuenta_las_que_ya_registraste),
+                ) {
                     nav.navigate("facturas")
                 }
             }
         item {
-            FilaMenu(Icons.Rounded.Favorite, Tono.Coral, "Favoritos", "Las tiendas que guardaste") {
+            FilaMenu(
+                Icons.Rounded.Favorite,
+                Tono.Coral,
+                txt(R.string.cuenta_favoritos),
+                txt(R.string.cuenta_las_tiendas_que_guardaste),
+            ) {
                 nav.navigate("favoritos")
             }
         }
@@ -92,8 +105,8 @@ fun PantallaCuenta(z: Piezas, nav: NavHostController) {
                 FilaMenu(
                     Icons.Rounded.Storefront,
                     Tono.Turquesa,
-                    "Tengo un local",
-                    if (comercios.isEmpty()) "Publica ofertas y muestra tus precios"
+                    txt(R.string.comun_tengo_un_local),
+                    if (comercios.isEmpty()) txt(R.string.cuenta_publica_ofertas_y_muestra_tus)
                     else comercios.joinToString { it.nombre },
                     Modifier.testTag("tengo-un-local"),
                 ) {
@@ -101,7 +114,12 @@ fun PantallaCuenta(z: Piezas, nav: NavHostController) {
                 }
             }
         item {
-            FilaMenu(Icons.Rounded.Settings, Tono.Tinta2, "Ajustes", "Voz, escaleras, colores y mapas") {
+            FilaMenu(
+                Icons.Rounded.Settings,
+                Tono.Tinta2,
+                txt(R.string.cuenta_ajustes),
+                txt(R.string.cuenta_voz_escaleras_colores_y_mapas),
+            ) {
                 nav.navigate("ajustes")
             }
         }
@@ -113,15 +131,19 @@ private fun CabeceraCuenta(z: Piezas, u: Usuario?, entrar: () -> Unit, cambiarNo
     Cabecera {
         if (u == null)
             Column(Modifier.padding(20.dp).padding(end = 60.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Mi cuenta", Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall)
+                Text(
+                    txt(R.string.comun_mi_cuenta),
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.displaySmall,
+                )
                 if (z.compartido) {
                     Text(
-                        "No la necesitas para buscar ni para llegar. Sirve para opinar y usar ofertas.",
+                        txt(R.string.cuenta_no_la_necesitas_para_buscar),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFFD5DEFA),
                     )
                     BotonSol(
-                        "Entrar o crear cuenta",
+                        txt(R.string.cuenta_entrar_o_crear_cuenta),
                         modifier = Modifier.padding(top = 6.dp).testTag("entrar"),
                         alTocar = entrar,
                     )
@@ -142,7 +164,7 @@ private fun CabeceraCuenta(z: Piezas, u: Usuario?, entrar: () -> Unit, cambiarNo
                         contentPadding = PaddingValues(0.dp),
                         colors = ButtonDefaults.textButtonColors(contentColor = Tono.Sol),
                     ) {
-                        Text("Cambiar nombre")
+                        Text(txt(R.string.cuenta_cambiar_nombre))
                     }
                 }
             }
@@ -154,8 +176,8 @@ private fun FormularioNombre(m: CuentaModelo, actual: String, cerrar: () -> Unit
     var n by rememberSaveable { mutableStateOf(actual) }
     var error by remember { mutableStateOf<String?>(null) }
     Formulario(
-        "Nombre de usuario",
-        "Guardar",
+        txt(R.string.cuenta_nombre_de_usuario),
+        txt(R.string.comun_guardar),
         n.isNotBlank(),
         cerrar,
         { m.cambiarNombre(n, { error = it }, cerrar) },
@@ -208,16 +230,16 @@ fun PantallaFavoritos(z: Piezas, nav: NavHostController) {
     val todos = lista ?: return
     val aqui = todos.mapNotNull { mall.porId[it.localId] }
     Column(Modifier.fillMaxSize()) {
-        Encabezado("Favoritos", { nav.popBackStack() })
+        Encabezado(txt(R.string.cuenta_favoritos), { nav.popBackStack() })
         LazyColumn(contentPadding = PaddingValues(vertical = 12.dp)) {
             items(aqui, key = { it.id }) { FilaLocal(it, mall, alTocar = { nav.navigate("local/${it.id}") }) }
             if (todos.isEmpty())
                 item {
                     Vacio(
                         Icons.Rounded.FavoriteBorder,
-                        "Guarda tus tiendas",
-                        "Toca el corazón en la ficha de un local para encontrarlo aquí.",
-                        boton = "Buscar una tienda",
+                        txt(R.string.cuenta_guarda_tus_tiendas),
+                        txt(R.string.cuenta_toca_el_corazon_en_la),
+                        boton = txt(R.string.cuenta_buscar_una_tienda),
                     ) {
                         nav.navigate("buscar")
                     }
@@ -226,8 +248,10 @@ fun PantallaFavoritos(z: Piezas, nav: NavHostController) {
                 FilaMenu(
                     Icons.Rounded.Store,
                     colorHex(o.color),
-                    "Ver los de ${o.short}",
-                    todos.count { it.mallId == o.id }.let { if (it == 1) "1 tienda" else "$it tiendas" },
+                    txt(R.string.cuenta_ver_los_de, o.short),
+                    todos
+                        .count { it.mallId == o.id }
+                        .let { if (it == 1) txt(R.string.cuenta_1_tienda) else txt(R.string.cuenta_tiendas, it) },
                 ) {
                     z.malls.abrir(o.id)
                 }

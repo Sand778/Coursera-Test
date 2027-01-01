@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.cuenta.ErrorCuenta
 import com.rutamall.nucleo.datos.Comercio
 import com.rutamall.nucleo.datos.Factura
@@ -16,6 +17,7 @@ import com.rutamall.nucleo.datos.nuevoId
 import com.rutamall.nucleo.pantallas.local.aCentavos
 import com.rutamall.nucleo.pantallas.local.opiniones
 import com.rutamall.nucleo.pantallas.local.precios
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Modelo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +36,7 @@ class ComerciosModelo(z: Piezas) : Modelo(z) {
 
     fun solicitar(l: Local, mallId: String, contacto: String) = hacer {
         val u = z.cuentas.yo()
-        if (lista.value.any { it.localId == l.id }) throw ErrorCuenta("Ya administras ${l.name}.")
+        if (lista.value.any { it.localId == l.id }) throw ErrorCuenta(txt(R.string.comercio_ya_administras, l.name))
         val estado = if (z.servidor.activo) "PENDIENTE" else "PRUEBA"
         q.guarda(Comercio(nuevoId(), u.id, l.id, mallId, l.name, contacto.trim(), estado, z.reloj.millis()))
         z.alcance.launch { z.sincronizador.enviar() }
@@ -83,7 +85,7 @@ class ComercioModelo(z: Piezas, id: String) : Modelo(z) {
 
     fun publicar(p: Promo) = hacer {
         q.guarda(p)
-        avisa("Oferta publicada.")
+        avisa(txt(R.string.comercio_oferta_publicada))
         enviar()
     }
 

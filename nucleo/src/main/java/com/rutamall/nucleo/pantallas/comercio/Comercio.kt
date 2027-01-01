@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Comercio
 import com.rutamall.nucleo.datos.Factura
@@ -39,6 +40,7 @@ import com.rutamall.nucleo.pantallas.local.FormularioPrecio
 import com.rutamall.nucleo.pantallas.local.opiniones
 import com.rutamall.nucleo.pantallas.local.precios
 import com.rutamall.nucleo.puntos.dolares
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.Insignia
@@ -60,7 +62,7 @@ import kotlinx.coroutines.flow.take
 fun PantallaComercio(z: Piezas, nav: NavHostController, id: String) {
     val m = modelo { ComercioModelo(z, id) }
     val comercio by m.comercio.collectAsStateWithLifecycle()
-    val c = comercio ?: return Encabezado("Tu local", { nav.popBackStack() })
+    val c = comercio ?: return Encabezado(txt(R.string.comercio_tu_local), { nav.popBackStack() })
     val salir: () -> Unit = { nav.popBackStack() }
     Column(Modifier.fillMaxSize().imePadding()) {
         Encabezado(c.nombre, salir) {
@@ -71,10 +73,11 @@ fun PantallaComercio(z: Piezas, nav: NavHostController, id: String) {
         else
             Vacio(
                 Icons.Rounded.HourglassTop,
-                if (c.estado == "PENDIENTE") "Estamos revisando tu solicitud" else "Solicitud no aprobada",
-                if (c.estado == "PENDIENTE") "Te contactaremos en ${c.contacto}."
-                else "Escríbenos para revisarla de nuevo.",
-                boton = "Retirar solicitud",
+                if (c.estado == "PENDIENTE") txt(R.string.comercio_estamos_revisando_tu_solicitud)
+                else txt(R.string.comercio_solicitud_no_aprobada),
+                if (c.estado == "PENDIENTE") txt(R.string.comercio_te_contactaremos_en, c.contacto)
+                else txt(R.string.comercio_escribenos_para_revisarla_de_nuevo),
+                boton = txt(R.string.comercio_retirar_solicitud),
             ) {
                 m.dejar(c, salir)
             }
@@ -95,11 +98,15 @@ private fun Panel(z: Piezas, m: ComercioModelo, c: Comercio, dejar: () -> Unit) 
         if (Funcion.PROMOS in funciones || Funcion.PUNTOS in funciones)
             item { ValidarCodigo(m, local != null) { local?.let { m.validar(it, c.mallId) } } }
         if (porRevisar.isNotEmpty()) {
-            item { Seccion("Facturas por revisar") }
+            item { Seccion(txt(R.string.comercio_facturas_por_revisar)) }
             items(porRevisar, key = { it.id }) { f -> FacturaDudosa(f, { ver = f }) { m.revisar(f, it) } }
         }
         if (Funcion.PROMOS in funciones) {
-            item { Seccion("Ofertas", accion = if (nueva) null else "Crear") { nueva = true } }
+            item {
+                Seccion(txt(R.string.comun_ofertas), accion = if (nueva) null else txt(R.string.comercio_crear)) {
+                    nueva = true
+                }
+            }
             if (nueva)
                 item {
                     FormularioPromo(c, c.usuarioId, { nueva = false }) {
@@ -110,7 +117,7 @@ private fun Panel(z: Piezas, m: ComercioModelo, c: Comercio, dejar: () -> Unit) 
             else if (ofertas.isEmpty())
                 item {
                     Text(
-                        "Todavía no publicas ofertas.",
+                        txt(R.string.comercio_todavia_no_publicas_ofertas),
                         Modifier.padding(horizontal = 20.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -118,7 +125,14 @@ private fun Panel(z: Piezas, m: ComercioModelo, c: Comercio, dejar: () -> Unit) 
             items(ofertas, key = { it.id }) { p -> FilaOferta(p, z.reloj.millis()) { m.terminar(p) } }
         }
         if (Funcion.PRECIOS in funciones) {
-            item { Seccion("Lista de precios", accion = if (precio) null else "Agregar") { precio = true } }
+            item {
+                Seccion(
+                    txt(R.string.comercio_lista_de_precios),
+                    accion = if (precio) null else txt(R.string.comun_agregar),
+                ) {
+                    precio = true
+                }
+            }
             if (precio)
                 item {
                     FormularioPrecio({ precio = false }, Modifier.padding(horizontal = 20.dp)) { p, k ->
@@ -134,7 +148,7 @@ private fun Panel(z: Piezas, m: ComercioModelo, c: Comercio, dejar: () -> Unit) 
                 Modifier.padding(12.dp).heightIn(min = 48.dp),
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
-                Text("Dejar de administrar este local")
+                Text(txt(R.string.comercio_dejar_de_administrar_este_local))
             }
         }
     }
@@ -147,8 +161,8 @@ private fun ValidarCodigo(m: ComercioModelo, listo: Boolean, validar: () -> Unit
     val leer = rememberLectorQr { r ->
         when (r) {
             is LecturaQr.Leido -> m.escribe(r.texto)
-            LecturaQr.SinCodigo -> m.error = "No vimos un código en la foto. Acércate más o escríbelo."
-            LecturaQr.SinCamara -> m.error = "No encontramos la cámara. Escribe el código."
+            LecturaQr.SinCodigo -> m.error = txt(R.string.comercio_no_vimos_un_codigo_en)
+            LecturaQr.SinCamara -> m.error = txt(R.string.comercio_no_encontramos_la_camara_escribe)
         }
     }
     val colores = coloresSobreTinta()
@@ -159,7 +173,11 @@ private fun ValidarCodigo(m: ComercioModelo, listo: Boolean, validar: () -> Unit
         contentColor = Color.White,
     ) {
         Column(Modifier.mola(grosor = 5.dp).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Validar código", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            Text(
+                txt(R.string.comercio_validar_codigo),
+                Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineSmall,
+            )
             OutlinedTextField(
                 m.codigo,
                 m::escribe,
@@ -168,13 +186,15 @@ private fun ValidarCodigo(m: ComercioModelo, listo: Boolean, validar: () -> Unit
                 singleLine = true,
                 colors = colores,
                 shape = RoundedCornerShape(14.dp),
-                trailingIcon = { IconButton(leer) { Icon(Icons.Rounded.QrCodeScanner, "Leer código QR") } },
+                trailingIcon = {
+                    IconButton(leer) { Icon(Icons.Rounded.QrCodeScanner, txt(R.string.comercio_leer_codigo_qr)) }
+                },
             )
             OutlinedTextField(
                 m.compra,
                 { m.compra = it.take(9) },
                 Modifier.fillMaxWidth(),
-                placeholder = { Text("Total de la compra (opcional)") },
+                placeholder = { Text(txt(R.string.comercio_total_de_la_compra_opcional)) },
                 prefix = { Text("$") },
                 singleLine = true,
                 colors = colores,
@@ -182,7 +202,7 @@ private fun ValidarCodigo(m: ComercioModelo, listo: Boolean, validar: () -> Unit
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
             BotonSol(
-                "Aplicar descuento",
+                txt(R.string.comercio_aplicar_descuento),
                 Icons.Rounded.Check,
                 Modifier.fillMaxWidth().testTag("validar"),
                 m.codigo.length >= 8 && listo,
@@ -238,12 +258,12 @@ private fun FilaOferta(p: Promo, ahora: Long, terminar: () -> Unit) {
             Text(p.titulo, style = MaterialTheme.typography.titleSmall)
             val hasta = Instant.ofEpochMilli(p.hasta).atZone(ZONA_PANAMA).toLocalDate().toString()
             Text(
-                if (viva) "Hasta el ${fechaLarga(hasta)}" else "Terminada",
+                if (viva) txt(R.string.comercio_hasta_el, fechaLarga(hasta)) else txt(R.string.comercio_terminada),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (viva) TextButton(terminar) { Text("Terminar") }
+        if (viva) TextButton(terminar) { Text(txt(R.string.comun_terminar)) }
     }
 }
 
@@ -252,7 +272,7 @@ private fun FilaPrecio(p: Precio, borrar: () -> Unit) =
     Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(p.producto, Modifier.weight(1f))
         Text(dolares(p.centavos), style = MaterialTheme.typography.titleSmall)
-        IconButton(borrar) { Icon(Icons.Rounded.DeleteOutline, "Borrar ${p.producto}") }
+        IconButton(borrar) { Icon(Icons.Rounded.DeleteOutline, txt(R.string.comun_borrar_algo, p.producto)) }
     }
 
 @Composable
@@ -268,13 +288,13 @@ private fun FacturaDudosa(f: Factura, ver: () -> Unit, decidir: (Boolean) -> Uni
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row {
-            TextButton(ver) { Text("Ver foto") }
-            TextButton({ decidir(true) }) { Text("Aprobar") }
+            TextButton(ver) { Text(txt(R.string.comercio_ver_foto)) }
+            TextButton({ decidir(true) }) { Text(txt(R.string.comercio_aprobar)) }
             TextButton(
                 { decidir(false) },
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
-                Text("Rechazar")
+                Text(txt(R.string.comercio_rechazar))
             }
         }
     }
@@ -284,12 +304,13 @@ private fun DialogoFactura(m: ComercioModelo, f: Factura, cerrar: () -> Unit) {
     val img by produceState<ImageBitmap?>(null, f.id) { value = m.foto(f) }
     AlertDialog(
         cerrar,
-        { TextButton(cerrar) { Text("Cerrar") } },
+        { TextButton(cerrar) { Text(txt(R.string.comun_cerrar)) } },
         title = { Text(dolares(f.centavos)) },
         text = {
             val i = img
-            if (i != null) Image(i, "Foto de la factura", Modifier.fillMaxWidth().heightIn(max = 480.dp))
-            else Text("Cargando la foto…")
+            if (i != null)
+                Image(i, txt(R.string.comercio_foto_de_la_factura), Modifier.fillMaxWidth().heightIn(max = 480.dp))
+            else Text(txt(R.string.comercio_cargando_la_foto))
         },
     )
 }

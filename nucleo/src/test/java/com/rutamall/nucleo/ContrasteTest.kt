@@ -35,8 +35,11 @@ class ContrasteTest {
 
     @Test
     fun `los colores de marca llevan un texto que se lee`() {
-        for (c in listOf(Tono.Sol, Tono.Turquesa, Tono.Coral, Tono.Cobalto, Tono.Tinta, Color(0xFF8FA6FF)))
-            texto("marca", c, c.encima())
+        for (c in listOf(Tono.Sol, Tono.Turquesa, Tono.Coral, Tono.Cobalto, Tono.Tinta, Color(0xFF8FA6FF))) texto(
+            "marca",
+            c,
+            c.encima(),
+        )
         texto("celeste sobre tinta", Color(0xFFD5DEFA), Tono.Tinta)
         texto("sol sobre tinta", Tono.Sol, Tono.Tinta)
     }

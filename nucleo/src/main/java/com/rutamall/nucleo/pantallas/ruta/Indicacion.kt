@@ -31,7 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.rutas.Giro
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.Redondel
 import com.rutamall.nucleo.ui.tema.Tono
 import kotlin.math.roundToInt
@@ -66,9 +68,9 @@ internal fun Indicacion(z: Piezas, m: RutaModelo, e: RutaModelo.Lista, volver: (
     ) {
         Column(Modifier.statusBarsPadding().padding(bottom = 16.dp)) {
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Salir de la ruta") }
+                IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, txt(R.string.ruta_salir_de_la_ruta)) }
                 Text(
-                    "A ${e.destino.nombre}",
+                    txt(R.string.comun_a_distancia, e.destino.nombre),
                     Modifier.weight(1f).semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
@@ -77,14 +79,15 @@ internal fun Indicacion(z: Piezas, m: RutaModelo, e: RutaModelo.Lista, volver: (
                 IconButton({ z.ajustes.cambia { it.copy(voz = !it.voz) } }) {
                     Icon(
                         if (prefs.voz) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
-                        if (prefs.voz) "Silenciar voz" else "Activar voz",
+                        if (prefs.voz) txt(R.string.ruta_silenciar_voz) else txt(R.string.ruta_activar_voz),
                     )
                 }
             }
             val t = e.textos
             if (p == null || t == null)
                 Text(
-                    if (prefs.accesible) "No hay un camino sin escaleras." else "No encontramos un camino.",
+                    if (prefs.accesible) txt(R.string.ruta_no_hay_un_camino_sin)
+                    else txt(R.string.ruta_no_encontramos_un_camino),
                     Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.titleLarge,
                 )

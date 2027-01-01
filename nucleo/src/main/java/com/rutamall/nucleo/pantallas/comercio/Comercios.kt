@@ -16,10 +16,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Comercio
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.pantallas.cuenta.ElegirLocal
 import com.rutamall.nucleo.pantallas.local.abrir
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.Formulario
@@ -40,14 +42,14 @@ fun PantallaComercios(z: Piezas, nav: NavHostController) {
     var elige by rememberSaveable { mutableStateOf(false) }
     var nuevo by remember { mutableStateOf<Local?>(null) }
     Column(Modifier.fillMaxSize()) {
-        Encabezado("Tengo un local", { nav.popBackStack() })
+        Encabezado(txt(R.string.comun_tengo_un_local), { nav.popBackStack() })
         LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
             if (l.isEmpty())
                 item {
                     Vacio(
                         Icons.Rounded.Storefront,
-                        "Suma tu local a RutaMall+",
-                        "Publica ofertas, muestra tus precios y valida los descuentos de tus clientes en caja.",
+                        txt(R.string.comercio_suma_tu_local_a_rutamall),
+                        txt(R.string.comercio_publica_ofertas_muestra_tus_precio),
                     )
                 }
             items(l, key = { it.id }) { c ->
@@ -66,7 +68,7 @@ fun PantallaComercios(z: Piezas, nav: NavHostController) {
             if (nuevo == null)
                 item {
                     BotonSol(
-                        "Agregar un local de ${a.mall.short}",
+                        txt(R.string.comercio_agregar_un_local_de, a.mall.short),
                         Icons.Rounded.Add,
                         Modifier.padding(20.dp).fillMaxWidth().testTag("agregar-comercio"),
                     ) {
@@ -75,8 +77,8 @@ fun PantallaComercios(z: Piezas, nav: NavHostController) {
                 }
             item {
                 Text(
-                    if (z.servidor.activo) "Revisamos cada solicitud antes de activarla."
-                    else "Modo local: lo que publiques se ve solo en este teléfono.",
+                    if (z.servidor.activo) txt(R.string.comercio_revisamos_cada_solicitud_antes_de)
+                    else txt(R.string.comercio_modo_local_lo_que_publiques),
                     Modifier.padding(horizontal = 20.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -114,19 +116,19 @@ private fun TarjetaComercio(c: Comercio, mall: String, abrir: () -> Unit) =
 private fun FormularioSolicitud(l: Local, cerrar: () -> Unit, enviar: (String) -> Unit) {
     var contacto by rememberSaveable { mutableStateOf("") }
     Formulario(
-        "Administrar ${l.name}",
-        "Solicitar",
+        txt(R.string.comercio_administrar, l.name),
+        txt(R.string.comercio_solicitar),
         contacto.trim().length >= 5,
         cerrar,
         { enviar(contacto) },
         Modifier.padding(20.dp),
     ) {
-        Text("Deja un teléfono o correo del local para comprobar que lo representas.")
+        Text(txt(R.string.comercio_deja_un_telefono_o_correo))
         OutlinedTextField(
             contacto,
             { contacto = it.take(80) },
             Modifier.fillMaxWidth().testTag("contacto"),
-            label = { Text("Contacto del local") },
+            label = { Text(txt(R.string.comercio_contacto_del_local)) },
             singleLine = true,
         )
     }
@@ -135,8 +137,8 @@ private fun FormularioSolicitud(l: Local, cerrar: () -> Unit, enviar: (String) -
 @Composable
 internal fun EstadoComercio(s: String) =
     when (s) {
-        "APROBADO" -> Insignia("ACTIVO", Tono.Turquesa)
-        "PENDIENTE" -> Insignia("EN REVISIÓN", Tono.Sol)
-        "PRUEBA" -> Insignia("PRUEBA", Tono.Sol)
-        else -> Insignia("NO APROBADO", Tono.Coral)
+        "APROBADO" -> Insignia(txt(R.string.comercio_activo), Tono.Turquesa)
+        "PENDIENTE" -> Insignia(txt(R.string.comercio_en_revision), Tono.Sol)
+        "PRUEBA" -> Insignia(txt(R.string.comercio_prueba), Tono.Sol)
+        else -> Insignia(txt(R.string.comercio_no_aprobado), Tono.Coral)
     }

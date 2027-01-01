@@ -30,14 +30,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.Promo
 import com.rutamall.nucleo.datos.apertura
+import com.rutamall.nucleo.datos.nombre
 import com.rutamall.nucleo.pantallas.ofertas.TarjetaPromo
 import com.rutamall.nucleo.pantallas.ruta.icono
 import com.rutamall.nucleo.puntos.dolares
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Motivo
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.BotonSol
@@ -57,10 +60,18 @@ import com.rutamall.nucleo.ui.tema.Tono
 import java.time.ZonedDateTime
 import kotlin.math.min
 
-private enum class Hoja(val titulo: String) {
-    INFORMACION("Información"),
-    PRECIOS("Precios"),
-    OPINIONES("Opiniones"),
+private enum class Hoja {
+    INFORMACION,
+    PRECIOS,
+    OPINIONES;
+
+    val titulo
+        get() =
+            when (this) {
+                INFORMACION -> txt(R.string.local_informacion)
+                PRECIOS -> txt(R.string.local_precios)
+                OPINIONES -> txt(R.string.local_opiniones)
+            }
 }
 
 @Composable
@@ -71,11 +82,11 @@ fun PantallaLocal(z: Piezas, nav: NavHostController, id: String) {
     val l = mall.porId[id]
     if (l == null)
         Column {
-            Encabezado("Local", { nav.popBackStack() })
+            Encabezado(txt(R.string.local_local), { nav.popBackStack() })
             Vacio(
                 Icons.Rounded.SearchOff,
-                "Este local ya no aparece",
-                "Cambió en la última actualización del directorio.",
+                txt(R.string.local_este_local_ya_no_aparece),
+                txt(R.string.local_cambio_en_la_ultima_actualizacion),
             )
         }
     else Ficha(z, m, l, mall, nav)
@@ -105,14 +116,19 @@ private fun Ficha(z: Piezas, m: LocalModelo, l: Local, mall: Mall, nav: NavHostC
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 BotonSol(
-                    camino?.let { "Cómo llegar · ${it.minutos} min · ${it.metros} m" } ?: "Cómo llegar",
+                    camino?.let { txt(R.string.local_como_llegar_min_m, it.minutos, it.metros) }
+                        ?: txt(R.string.comun_como_llegar),
                     Icons.Rounded.Directions,
                     Modifier.fillMaxWidth().testTag("como-llegar"),
                 ) {
                     nav.navigate("ruta/${l.id}")
                 }
                 if (Funcion.PUNTOS in funciones)
-                    BotonBorde("Registrar compra", Icons.Rounded.PhotoCamera, Modifier.fillMaxWidth()) {
+                    BotonBorde(
+                        txt(R.string.local_registrar_compra),
+                        Icons.Rounded.PhotoCamera,
+                        Modifier.fillMaxWidth(),
+                    ) {
                         nav.conCuenta(z, Motivo.FACTURA) { navigate("factura/${l.id}") }
                     }
             }
@@ -155,12 +171,14 @@ private fun CabeceraLocal(z: Piezas, m: LocalModelo, l: Local, mall: Mall, nav: 
     val c = l.categoria
     Cabecera(c.fuerte, listOf(Color.White), .28f) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
-            IconButton({ nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver") }
+            IconButton({ nav.popBackStack() }) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, txt(R.string.comun_volver))
+            }
             Spacer(Modifier.weight(1f))
             IconButton({ m.marcar(l, mall.id) }, Modifier.testTag("favorito")) {
                 Icon(
                     if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    if (fav) "Quitar de favoritos" else "Guardar en favoritos",
+                    if (fav) txt(R.string.local_quitar_de_favoritos) else txt(R.string.local_guardar_en_favoritos),
                 )
             }
             MenuLocal(z, l, mall, nav)
@@ -171,11 +189,11 @@ private fun CabeceraLocal(z: Piezas, m: LocalModelo, l: Local, mall: Mall, nav: 
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Icon(c.icono, null, Modifier.size(19.dp))
-                Text(c.titulo, style = MaterialTheme.typography.labelLarge)
+                Text(c.nombre, style = MaterialTheme.typography.labelLarge)
             }
             Text(l.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall)
             Text(l.donde(mall), style = MaterialTheme.typography.bodyLarge)
-            if (l.conf == 1) Text("Ubicación aproximada en este piso", style = MaterialTheme.typography.bodyMedium)
+            if (l.conf == 1) Text(txt(R.string.local_ubicacion_aproximada), style = MaterialTheme.typography.bodyMedium)
             apertura(l.hours ?: mall.hours, ZonedDateTime.now(z.reloj))?.let {
                 Insignia(
                     it.texto,
@@ -193,18 +211,18 @@ private fun MenuLocal(z: Piezas, l: Local, mall: Mall, nav: NavHostController) {
     val ctx = LocalContext.current
     var abierto by remember { mutableStateOf(false) }
     Box {
-        IconButton({ abierto = true }) { Icon(Icons.Rounded.MoreVert, "Más opciones") }
+        IconButton({ abierto = true }) { Icon(Icons.Rounded.MoreVert, txt(R.string.local_mas_opciones)) }
         DropdownMenu(abierto, { abierto = false }) {
             DropdownMenuItem(
-                { Text("Compartir") },
+                { Text(txt(R.string.local_compartir)) },
                 {
                     abierto = false
-                    if (!compartir(ctx, l, mall)) z.puente.avisa("No hay una app para compartir.")
+                    if (!compartir(ctx, l, mall)) z.puente.avisa(txt(R.string.local_no_hay_app_para_compartir))
                 },
                 leadingIcon = { Icon(Icons.Rounded.Share, null) },
             )
             DropdownMenuItem(
-                { Text("¿Está mal ubicado?") },
+                { Text(txt(R.string.local_esta_mal_ubicado)) },
                 {
                     abierto = false
                     nav.navigate("corregir/${l.id}")
@@ -216,9 +234,7 @@ private fun MenuLocal(z: Piezas, l: Local, mall: Mall, nav: NavHostController) {
 }
 
 private fun compartir(ctx: Context, l: Local, mall: Mall): Boolean {
-    val t =
-        "${l.name} en ${mall.name}: ${l.donde(mall)}\n" +
-            "https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}"
+    val t = txt(R.string.local_mensaje_compartir, l.name, mall.name, l.donde(mall), l.lat, l.lon)
     val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t)
     return ctx.abrir(Intent.createChooser(i, null))
 }
@@ -234,9 +250,10 @@ private fun OfertaVigente(p: Promo, l: Local, usar: () -> Unit) =
             Text(p.detalle, Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodyMedium)
         if (p.minimo > 0)
             Text(
-                "Compra mínima: ${dolares(p.minimo)}",
+                txt(R.string.local_compra_minima, dolares(p.minimo)),
                 Modifier.padding(horizontal = 4.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )
-        if (!p.demo) BotonBorde("Usar esta oferta", modifier = Modifier.fillMaxWidth(), alTocar = usar)
+        if (!p.demo)
+            BotonBorde(txt(R.string.local_usar_esta_oferta), modifier = Modifier.fillMaxWidth(), alTocar = usar)
     }

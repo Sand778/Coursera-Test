@@ -1,6 +1,8 @@
 package com.rutamall.nucleo.puntos
 
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.normalizado
+import com.rutamall.nucleo.textos.txt
 import java.security.MessageDigest
 import java.time.LocalDate
 
@@ -167,20 +169,21 @@ object LectorFactura {
         regla: ReglaPuntos,
     ): Revision =
         when {
-            centavos <= 0 -> Revision.Rechazada("Escribe el total de la compra.")
-            fecha > hoy -> Revision.Rechazada("La fecha de la factura todavía no llega.")
-            fecha < hoy.minusDays(30) -> Revision.Rechazada("Solo aceptamos facturas de los últimos 30 días.")
-            fecha.year < hoy.year -> Revision.Rechazada("Esta compra es del año pasado y esos puntos ya cerraron.")
+            centavos <= 0 -> Revision.Rechazada(txt(R.string.puntos_escribe_el_total))
+            fecha > hoy -> Revision.Rechazada(txt(R.string.puntos_la_fecha_de_la_factura))
+            fecha < hoy.minusDays(30) -> Revision.Rechazada(txt(R.string.puntos_solo_aceptamos_facturas_de_los))
+            fecha.year < hoy.year -> Revision.Rechazada(txt(R.string.puntos_esta_compra_es_del_ano))
             comprasHoy >= regla.facturasPorDia ->
-                Revision.Rechazada("Ya registraste $comprasHoy facturas hoy. Vuelve mañana.")
-            leido == null || leido.candidatos.isEmpty() -> Revision.EnRevision("No pudimos leer el total en la foto.")
-            centavos !in leido.candidatos -> Revision.EnRevision("El total que escribiste no aparece en la foto.")
+                Revision.Rechazada(txt(R.string.puntos_ya_registraste_facturas_hoy_vuelve, comprasHoy))
+            leido == null || leido.candidatos.isEmpty() ->
+                Revision.EnRevision(txt(R.string.puntos_no_pudimos_leer_el_total))
+            centavos !in leido.candidatos -> Revision.EnRevision(txt(R.string.puntos_el_total_que_escribiste_no))
             leido.fecha != null && leido.fecha != fecha ->
-                Revision.EnRevision("La fecha no coincide con la de la foto.")
-            !regla.autoAprobar -> Revision.EnRevision("El local la confirma antes de sumar.")
+                Revision.EnRevision(txt(R.string.puntos_la_fecha_no_coincide_con))
+            !regla.autoAprobar -> Revision.EnRevision(txt(R.string.puntos_el_local_la_confirma_antes))
             centavos > regla.revisarDesdeCentavos ->
                 Revision.EnRevision(
-                    "Las compras de más de ${dolaresCortos(regla.revisarDesdeCentavos)} se revisan a mano."
+                    txt(R.string.puntos_las_compras_de_mas_de, dolaresCortos(regla.revisarDesdeCentavos))
                 )
             else -> Revision.Aprobada
         }

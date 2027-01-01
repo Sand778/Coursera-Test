@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.codigoQr
 import com.rutamall.nucleo.ui.comun.mola
 import com.rutamall.nucleo.ui.tema.Tono
@@ -38,7 +40,9 @@ fun PantallaCodigo(z: Piezas, nav: NavHostController, id: String) {
     val k = c
     Column(Modifier.fillMaxSize().background(Tono.Tinta).navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth().height(170.dp).mola().statusBarsPadding()) {
-            IconButton({ nav.popBackStack() }) { Icon(Icons.Rounded.Close, "Cerrar", tint = Color.White) }
+            IconButton({ nav.popBackStack() }) {
+                Icon(Icons.Rounded.Close, txt(R.string.comun_cerrar), tint = Color.White)
+            }
         }
         if (k != null)
             Column(
@@ -59,12 +63,13 @@ fun PantallaCodigo(z: Piezas, nav: NavHostController, id: String) {
                         Box(contentAlignment = Alignment.Center) {
                             Image(
                                 remember(k.codigo) { codigoQr(k.codigo) },
-                                "Código QR ${k.codigo}",
+                                txt(R.string.cuenta_codigo_qr, k.codigo),
                                 Modifier.size(230.dp).alpha(if (vale) 1f else .12f),
                             )
                             if (!vale)
                                 Text(
-                                    if (k.estado == "USADO") "Usado" else "Vencido",
+                                    if (k.estado == "USADO") txt(R.string.cuenta_usado)
+                                    else txt(R.string.cuenta_vencido),
                                     color = Tono.CoralOscuro,
                                     style = MaterialTheme.typography.displaySmall,
                                 )
@@ -78,14 +83,14 @@ fun PantallaCodigo(z: Piezas, nav: NavHostController, id: String) {
                     }
                 }
                 val resta =
-                    if (queda >= 3600) "${queda / 3600} h ${queda % 3600 / 60} min"
+                    if (queda >= 3600) txt(R.string.cuenta_h_min, queda / 3600, queda % 3600 / 60)
                     else "%d:%02d".format(queda / 60, queda % 60)
                 Text(
                     when {
-                        vale -> "Muéstralo en caja antes de pagar. Vence en $resta."
-                        k.usadoEn.isNotEmpty() -> "Se usó en ${k.usadoEn}."
-                        k.tipo == "PUNTOS" -> "Los puntos sin usar vuelven a tu saldo."
-                        else -> "Puedes crear otro mientras siga vigente."
+                        vale -> txt(R.string.cuenta_muestralo_en_caja_antes_de, resta)
+                        k.usadoEn.isNotEmpty() -> txt(R.string.cuenta_se_uso_en, k.usadoEn)
+                        k.tipo == "PUNTOS" -> txt(R.string.cuenta_los_puntos_sin_usar_vuelven)
+                        else -> txt(R.string.cuenta_puedes_crear_otro_mientras_siga)
                     },
                     color = Color(0xFFD5DEFA),
                     style = MaterialTheme.typography.bodyLarge,

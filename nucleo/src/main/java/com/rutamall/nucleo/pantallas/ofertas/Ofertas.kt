@@ -12,10 +12,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Promo
 import com.rutamall.nucleo.datos.ZONA_PANAMA
 import com.rutamall.nucleo.pantallas.local.abrir
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Modelo
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.Encabezado
@@ -44,7 +46,7 @@ fun PantallaOfertas(z: Piezas, nav: NavHostController) {
     val mall = ab?.mall ?: return
     val l = todas?.filter { it.mallId == mall.id && it.localId in mall.porId } ?: return
     Column(Modifier.fillMaxSize()) {
-        Encabezado("Ofertas en ${mall.short}")
+        Encabezado(txt(R.string.ofertas_ofertas_en, mall.short))
         LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(l, key = { it.id }) { p ->
                 val s = mall.porId.getValue(p.localId)
@@ -54,12 +56,14 @@ fun PantallaOfertas(z: Piezas, nav: NavHostController) {
                 val otros = man.malls.filter { o -> o.id != mall.id && todas.orEmpty().any { it.mallId == o.id } }
                 item {
                     Text(
-                        "Hoy no hay ofertas vigentes en ${mall.short}.",
+                        txt(R.string.ofertas_hoy_no_hay_ofertas_vigentes, mall.short),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
                 items(otros, key = { it.id }) { o ->
-                    BotonBorde("Ver ofertas en ${o.short}", modifier = Modifier.fillMaxWidth()) { z.malls.abrir(o.id) }
+                    BotonBorde(txt(R.string.ofertas_ver_ofertas_en, o.short), modifier = Modifier.fillMaxWidth()) {
+                        z.malls.abrir(o.id)
+                    }
                 }
             }
         }
@@ -75,8 +79,8 @@ fun TarjetaPromo(p: Promo, l: Local, donde: String?, modifier: Modifier = Modifi
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (p.soloApp) Insignia("SOLO EN LA APP", Tono.Tinta)
-                if (p.demo) Insignia("EJEMPLO", Color.White, frente = Tono.Tinta)
+                if (p.soloApp) Insignia(txt(R.string.ofertas_solo_en_la_app), Tono.Tinta)
+                if (p.demo) Insignia(txt(R.string.comun_ejemplo), Color.White, frente = Tono.Tinta)
             }
             Text(p.resumen(), style = MaterialTheme.typography.displaySmall)
             Text(
@@ -101,8 +105,8 @@ fun TarjetaPromo(p: Promo, l: Local, donde: String?, modifier: Modifier = Modifi
 internal fun termina(hasta: Long, hoy: LocalDate = LocalDate.now(ZONA_PANAMA)): String {
     val dias = ChronoUnit.DAYS.between(hoy, Instant.ofEpochMilli(hasta).atZone(ZONA_PANAMA).toLocalDate())
     return when {
-        dias <= 0L -> "Termina hoy"
-        dias == 1L -> "Termina mañana"
-        else -> "Quedan $dias días"
+        dias <= 0L -> txt(R.string.ofertas_termina_hoy)
+        dias == 1L -> txt(R.string.ofertas_termina_manana)
+        else -> txt(R.string.ofertas_quedan_dias, dias)
     }
 }

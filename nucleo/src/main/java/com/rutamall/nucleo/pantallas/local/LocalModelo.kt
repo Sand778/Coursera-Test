@@ -4,12 +4,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Canje
 import com.rutamall.nucleo.datos.Comentario
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Promo
 import com.rutamall.nucleo.rutas.Lugar
 import com.rutamall.nucleo.rutas.Ruta
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Modelo
 import com.rutamall.nucleo.ui.ofertas
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +60,7 @@ class LocalModelo(z: Piezas, val id: String) : Modelo(z) {
     fun opinar(l: Local, mallId: String, estrellas: Int, texto: String) = hacer {
         val primera = z.opiniones.opinar(l, mallId, estrellas, texto)
         opina = false
-        avisa(if (primera) "Gracias por tu reseña." else "Actualizamos tu reseña.")
+        avisa(if (primera) txt(R.string.local_gracias_por_tu_resena) else txt(R.string.local_actualizamos_tu_resena))
     }
 
     fun comentar(l: Local, mallId: String) = hacer {
@@ -70,7 +72,7 @@ class LocalModelo(z: Piezas, val id: String) : Modelo(z) {
     fun precio(mallId: String, producto: String, centavos: Long) = hacer {
         z.opiniones.precio(id, mallId, producto, centavos)
         agregaPrecio = false
-        avisa("Precio agregado.")
+        avisa(txt(R.string.local_precio_agregado))
     }
 
     fun usar(p: Promo, alCrear: (Canje) -> Unit) = hacer { alCrear(z.programa.usarPromo(z.cuentas.yo().id, p)) }

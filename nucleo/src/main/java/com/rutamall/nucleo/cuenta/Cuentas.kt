@@ -2,12 +2,14 @@ package com.rutamall.nucleo.cuenta
 
 import android.net.Uri
 import androidx.room.withTransaction
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Ajustes
 import com.rutamall.nucleo.datos.BaseDatos
 import com.rutamall.nucleo.datos.Usuario
 import com.rutamall.nucleo.datos.nuevoId
 import com.rutamall.nucleo.servidor.Servidor
 import com.rutamall.nucleo.servidor.SesionRemota
+import com.rutamall.nucleo.textos.txt
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -49,21 +51,21 @@ object Clave {
 
     fun problemaUsuario(u: String) =
         when {
-            u.length < 3 -> "Usa al menos 3 letras."
-            u.length > 20 -> "Usa 20 letras como máximo."
-            !u.matches(Regex("[\\p{L}\\p{N}_.]+")) -> "Solo letras, números, punto y guion bajo."
+            u.length < 3 -> txt(R.string.cuenta_usa_al_menos_3_letras)
+            u.length > 20 -> txt(R.string.cuenta_usa_20_letras_como_maximo)
+            !u.matches(Regex("[\\p{L}\\p{N}_.]+")) -> txt(R.string.cuenta_solo_letras_numeros_punto_y)
             else -> null
         }
 
     fun problemaCorreo(c: String) =
         if (c.matches(Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}"))) null
-        else "Escribe un correo válido, por ejemplo ana@correo.com."
+        else txt(R.string.cuenta_escribe_un_correo_valido_por)
 
     fun problemaClave(c: String) =
         when {
-            c.length < 8 -> "Usa al menos 8 caracteres."
-            c.none { it.isDigit() } -> "Agrega al menos un número."
-            c.none { it.isLetter() } -> "Agrega al menos una letra."
+            c.length < 8 -> txt(R.string.cuenta_usa_al_menos_8_caracteres)
+            c.none { it.isDigit() } -> txt(R.string.cuenta_agrega_al_menos_un_numero)
+            c.none { it.isLetter() } -> txt(R.string.cuenta_agrega_al_menos_una_letra)
             else -> null
         }
 }
@@ -84,7 +86,7 @@ class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private v
         get() = id ?: INVITADO
 
     suspend fun yo(): Usuario =
-        id?.let { db.q().usuarioYa(it) } ?: throw ErrorCuenta("Entra a tu cuenta para continuar.")
+        id?.let { db.q().usuarioYa(it) } ?: throw ErrorCuenta(txt(R.string.cuenta_entra_a_tu_cuenta_para))
 
     /** Abre la sesión y le pasa los favoritos que guardó como invitado. */
     private suspend fun empezar(id: String) {
@@ -108,9 +110,8 @@ class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private v
             abrir(servidor.registrar(c, clave, u))
             return
         }
-        if (db.q().usuarioPor(c) != null)
-            throw ErrorCuenta("Ese correo ya tiene cuenta en este teléfono. Entra con tu contraseña.")
-        if (db.q().usuarioPor(u) != null) throw ErrorCuenta("Ese nombre de usuario ya está tomado.")
+        if (db.q().usuarioPor(c) != null) throw ErrorCuenta(txt(R.string.cuenta_correo_ya_en_este_telefono))
+        if (db.q().usuarioPor(u) != null) throw ErrorCuenta(txt(R.string.cuenta_ese_nombre_de_usuario_ya))
         val nuevo =
             withContext(Dispatchers.Default) {
                 val s = Clave.sal()
@@ -137,7 +138,7 @@ class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private v
             return
         }
         val ok = local != null && withContext(Dispatchers.Default) { Clave.coincide(clave, local.sal, local.hash) }
-        if (!ok) throw ErrorCuenta("Usuario o contraseña incorrectos.")
+        if (!ok) throw ErrorCuenta(txt(R.string.cuenta_usuario_o_contrasena_incorrectos))
         empezar(local!!.id)
     }
 
@@ -178,7 +179,7 @@ class Cuentas(private val db: BaseDatos, private val ajustes: Ajustes, private v
         val n = nuevo.trim()
         Clave.problemaUsuario(n)?.let { throw ErrorCuenta(it) }
         if (db.q().usuarioPor(n)?.let { it.id != u.id } == true)
-            throw ErrorCuenta("Ese nombre de usuario ya está tomado.")
+            throw ErrorCuenta(txt(R.string.cuenta_ese_nombre_de_usuario_ya))
         if (servidor.conSesion) servidor.llamar("cambiar_usuario", buildJsonObject { put("p_usuario", n) })
         db.q().guarda(u.copy(usuario = n))
     }

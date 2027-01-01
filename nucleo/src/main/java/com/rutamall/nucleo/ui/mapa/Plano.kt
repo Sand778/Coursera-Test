@@ -25,6 +25,7 @@ import androidx.core.content.res.ResourcesCompat
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.*
 import com.rutamall.nucleo.rutas.Ruta
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.*
 import com.rutamall.nucleo.ui.tema.LocalColoresMapa
 import com.rutamall.nucleo.ui.tema.Tono
@@ -95,7 +96,7 @@ fun Plano(
         modifier
             .fillMaxSize()
             .semantics {
-                contentDescription = "Plano de ${mall.name}, ${p.name}. Usa la búsqueda para encontrar un local."
+                contentDescription = txt(R.string.comun_plano_de_usa_la_busqueda, mall.name, p.name)
             }
             .onSizeChanged { camara.tam = Size(it.width.toFloat(), it.height.toFloat()) }
             .pointerInput(mall, piso) {

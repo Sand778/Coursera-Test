@@ -21,6 +21,7 @@ import androidx.compose.ui.text.*
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.*
 import com.rutamall.nucleo.pantallas.comercio.*
 import com.rutamall.nucleo.pantallas.cuenta.*
@@ -30,6 +31,7 @@ import com.rutamall.nucleo.pantallas.mapa.*
 import com.rutamall.nucleo.pantallas.ofertas.*
 import com.rutamall.nucleo.puntos.*
 import com.rutamall.nucleo.rutas.*
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.*
 import com.rutamall.nucleo.ui.comun.*
 import com.rutamall.nucleo.ui.mapa.*
@@ -47,8 +49,9 @@ fun rememberVoz(activa: Boolean): (String) -> Unit {
                 TextToSpeech(ctx.applicationContext) { s ->
                     if (s == TextToSpeech.SUCCESS) {
                         val idioma =
-                            listOf(Locale("es", "PA"), Locale("es", "MX"), Locale("es", "US"), Locale("es"))
-                                .firstOrNull { l -> (t?.isLanguageAvailable(l) ?: -1) >= 0 }
+                            txt(R.string.ruta_voz_idiomas).split(",").map(Locale::forLanguageTag).firstOrNull { l ->
+                                (t?.isLanguageAvailable(l) ?: -1) >= 0
+                            }
                         if (idioma != null) {
                             t?.language = idioma
                             tts = t
@@ -67,7 +70,7 @@ fun rememberVoz(activa: Boolean): (String) -> Unit {
     return { s ->
         if (on)
             tts?.speak(
-                s.replace(" m por", " metros por").replace(Regex("(\\d+) m\\b"), "$1 metros"),
+                s.replace(Regex("(\\d+) m\\b"), "$1 " + txt(R.string.ruta_voz_metros)),
                 TextToSpeech.QUEUE_FLUSH,
                 null,
                 "paso",

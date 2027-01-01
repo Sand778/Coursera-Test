@@ -1,12 +1,14 @@
 package com.rutamall.nucleo.pantallas.cuenta
 
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Canje
 import com.rutamall.nucleo.datos.Cupon
 import com.rutamall.nucleo.datos.Mapas
 import com.rutamall.nucleo.datos.Movimiento
 import com.rutamall.nucleo.datos.cadaMinuto
 import com.rutamall.nucleo.puntos.Puntos
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Modelo
 import java.io.File
 import java.time.LocalDate
@@ -67,8 +69,8 @@ class CuentaModelo(z: Piezas) : Modelo(z) {
         z.ajustes.cambia { it.copy(ultimaRevision = z.reloj.millis()) }
         listo(
             when (val r = z.mapas.actualizar()) {
-                is Mapas.Resultado.Nuevos -> "Actualizamos ${r.malls.joinToString()}."
-                Mapas.Resultado.AlDia -> "Ya tienes los mapas más recientes."
+                is Mapas.Resultado.Nuevos -> txt(R.string.cuenta_actualizamos, r.malls.joinToString())
+                Mapas.Resultado.AlDia -> txt(R.string.cuenta_ya_tienes_los_mapas_mas)
                 is Mapas.Resultado.Fallo -> r.motivo
             }
         )

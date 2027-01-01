@@ -29,6 +29,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Preferencias
 import com.rutamall.nucleo.pantallas.comercio.PantallaComercio
@@ -54,6 +55,7 @@ import com.rutamall.nucleo.pantallas.ruta.PantallaRuta
 import com.rutamall.nucleo.pantallas.ruta.icono
 import com.rutamall.nucleo.servidor.ErrorServidor
 import com.rutamall.nucleo.textos.Textos
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.icono
 import com.rutamall.nucleo.ui.tema.Tono
 
@@ -92,10 +94,10 @@ fun Principal(
         }
     }
     val pestanas = buildList {
-        add(Pestana("inicio", "Inicio", Icons.Rounded.Home))
-        add(Pestana("mapa", "Mapa", Icons.Rounded.Map))
-        if (Funcion.PROMOS in funciones) add(Pestana("ofertas", "Ofertas", Icons.Rounded.LocalOffer))
-        add(Pestana("cuenta", "Mi cuenta", Icons.Rounded.Person))
+        add(Pestana("inicio", txt(R.string.comun_inicio), Icons.Rounded.Home))
+        add(Pestana("mapa", txt(R.string.comun_mapa), Icons.Rounded.Map))
+        if (Funcion.PROMOS in funciones) add(Pestana("ofertas", txt(R.string.comun_ofertas), Icons.Rounded.LocalOffer))
+        add(Pestana("cuenta", txt(R.string.comun_mi_cuenta), Icons.Rounded.Person))
     }
     val actual = nav.currentBackStackEntryAsState().value?.destination?.route
     Scaffold(

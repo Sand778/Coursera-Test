@@ -14,7 +14,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Comentario
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.Avatar
 import com.rutamall.nucleo.ui.comun.Ejemplo
 import com.rutamall.nucleo.ui.comun.Formulario
@@ -40,8 +42,8 @@ fun FormularioPrecio(cerrar: () -> Unit, modifier: Modifier = Modifier, listo: (
     var c by rememberSaveable { mutableStateOf("") }
     val v = aCentavos(c)
     Formulario(
-        "Agregar un precio",
-        "Agregar",
+        txt(R.string.local_agregar_un_precio),
+        txt(R.string.comun_agregar),
         p.isNotBlank() && v != null,
         cerrar,
         { if (v != null) listo(p, v) },
@@ -51,15 +53,15 @@ fun FormularioPrecio(cerrar: () -> Unit, modifier: Modifier = Modifier, listo: (
             p,
             { p = it.take(60) },
             Modifier.fillMaxWidth().testTag("precio-producto"),
-            label = { Text("Producto") },
-            placeholder = { Text("Combo de tacos") },
+            label = { Text(txt(R.string.local_producto)) },
+            placeholder = { Text(txt(R.string.local_combo_de_tacos)) },
             singleLine = true,
         )
         OutlinedTextField(
             c,
             { c = it.take(9) },
             Modifier.fillMaxWidth().testTag("precio-valor"),
-            label = { Text("Precio") },
+            label = { Text(txt(R.string.local_precio)) },
             prefix = { Text("$") },
             singleLine = true,
             isError = c.isNotEmpty() && v == null,
@@ -98,7 +100,9 @@ internal fun FilaComentario(k: Comentario, yo: String?, responder: (() -> Unit)?
                 if (k.demo) Ejemplo()
             }
             Text(k.texto, style = MaterialTheme.typography.bodyMedium)
-            if (responder != null) TextButton(responder, contentPadding = PaddingValues(0.dp)) { Text("Responder") }
+            if (responder != null)
+                TextButton(responder, contentPadding = PaddingValues(0.dp)) { Text(txt(R.string.local_responder)) }
         }
-        if (k.usuarioId == yo) IconButton(borrar) { Icon(Icons.Rounded.DeleteOutline, "Borrar", Modifier.size(20.dp)) }
+        if (k.usuarioId == yo)
+            IconButton(borrar) { Icon(Icons.Rounded.DeleteOutline, txt(R.string.comun_borrar), Modifier.size(20.dp)) }
     }

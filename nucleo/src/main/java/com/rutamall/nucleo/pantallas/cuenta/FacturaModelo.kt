@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Factura
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Mall
@@ -15,6 +16,7 @@ import com.rutamall.nucleo.datos.normalizado
 import com.rutamall.nucleo.pantallas.local.aCentavos
 import com.rutamall.nucleo.puntos.LectorFactura
 import com.rutamall.nucleo.puntos.Puntos
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Modelo
 import java.io.IOException
 import java.util.Locale
@@ -65,7 +67,7 @@ class FacturaModelo(z: Piezas, localId: String?) : Modelo(z) {
             if (localId == null) localId = d.comercio?.let { parecido(a, it) }?.id
         } catch (e: IOException) {
             Log.i("Factura", "No se pudo leer la foto", e)
-            error = "No pudimos abrir esa foto. Intenta con otra."
+            error = txt(R.string.cuenta_no_pudimos_abrir_esa_foto)
         } finally {
             leyendo = false
         }

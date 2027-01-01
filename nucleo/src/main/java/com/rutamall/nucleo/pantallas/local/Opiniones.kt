@@ -23,10 +23,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Comentario
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.Resena
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Motivo
 import com.rutamall.nucleo.ui.comun.Avatar
 import com.rutamall.nucleo.ui.comun.BotonBorde
@@ -58,13 +60,13 @@ internal fun LazyListScope.opiniones(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (resenas.isEmpty())
-                Text("Sé la primera persona en opinar sobre ${l.name}.", style = MaterialTheme.typography.bodyLarge)
+                Text(txt(R.string.local_se_la_primera_persona_en, l.name), style = MaterialTheme.typography.bodyLarge)
             else ResumenResenas(resenas)
             val mia = resenas.firstOrNull { it.usuarioId == yo }
             if (m.opina) FormularioResena(l, mia, { m.opina = false }) { n, t -> m.opinar(l, mall.id, n, t) }
             else
                 BotonBorde(
-                    if (mia != null) "Editar mi reseña" else "Escribir una reseña",
+                    if (mia != null) txt(R.string.local_editar_mi_resena) else txt(R.string.local_escribir_una_resena),
                     Icons.Rounded.StarBorder,
                     Modifier.fillMaxWidth(),
                 ) {
@@ -75,7 +77,7 @@ internal fun LazyListScope.opiniones(
     items(resenas, key = { it.id }) { r ->
         FilaResena(r, r.usuarioId == yo) { m.hacer { z.opiniones.borrar(r) } }
     }
-    item { Seccion("Preguntas") }
+    item { Seccion(txt(R.string.local_preguntas)) }
     item {
         Preguntar(m) { nav.conCuenta(z, Motivo.OPINAR) { m.comentar(l, mall.id) } }
     }
@@ -101,7 +103,10 @@ private fun ResumenResenas(l: List<Resena>) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("%.1f".format(prom), style = MaterialTheme.typography.displayMedium)
             Estrellas(prom)
-            Text(if (l.size == 1) "1 reseña" else "${l.size} reseñas", style = MaterialTheme.typography.bodySmall)
+            Text(
+                if (l.size == 1) txt(R.string.local_1_resena) else txt(R.string.local_resenas, l.size),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
         Column(Modifier.weight(1f).clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(5.dp)) {
             for (n in 5 downTo 1) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -144,7 +149,10 @@ private fun FilaResena(r: Resena, mia: Boolean, borrar: () -> Unit) =
             if (r.texto.isNotEmpty())
                 Text(r.texto, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
         }
-        if (mia) IconButton(borrar) { Icon(Icons.Rounded.DeleteOutline, "Borrar mi reseña", Modifier.size(20.dp)) }
+        if (mia)
+            IconButton(borrar) {
+                Icon(Icons.Rounded.DeleteOutline, txt(R.string.local_borrar_mi_resena), Modifier.size(20.dp))
+            }
     }
 
 @Composable
@@ -152,19 +160,28 @@ private fun Preguntar(m: LocalModelo, enviar: () -> Unit) =
     Column(Modifier.padding(horizontal = 20.dp)) {
         m.respondeA?.let {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Respondes a ${it.nombre}", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-                TextButton({ m.respondeA = null }) { Text("Cancelar") }
+                Text(
+                    txt(R.string.local_respondes_a, it.nombre),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                TextButton({ m.respondeA = null }) { Text(txt(R.string.comun_cancelar)) }
             }
         }
         OutlinedTextField(
             m.pregunta,
             { m.pregunta = it.take(400) },
             Modifier.fillMaxWidth().testTag("pregunta"),
-            placeholder = { Text(if (m.respondeA == null) "Pregunta algo sobre este local" else "Tu respuesta") },
+            placeholder = {
+                Text(
+                    if (m.respondeA == null) txt(R.string.local_pregunta_algo_sobre_este_local)
+                    else txt(R.string.local_tu_respuesta)
+                )
+            },
             shape = RoundedCornerShape(16.dp),
             trailingIcon = {
                 IconButton(enviar, enabled = m.pregunta.isNotBlank()) {
-                    Icon(Icons.AutoMirrored.Rounded.Send, "Enviar")
+                    Icon(Icons.AutoMirrored.Rounded.Send, txt(R.string.local_enviar))
                 }
             },
         )
@@ -174,12 +191,18 @@ private fun Preguntar(m: LocalModelo, enviar: () -> Unit) =
 private fun FormularioResena(l: Local, mia: Resena?, cerrar: () -> Unit, publicar: (Int, String) -> Unit) {
     var n by rememberSaveable { mutableIntStateOf(mia?.estrellas ?: 0) }
     var t by rememberSaveable { mutableStateOf(mia?.texto.orEmpty()) }
-    Formulario("Tu reseña de ${l.name}", "Publicar", n > 0, cerrar, { publicar(n, t) }) {
+    Formulario(
+        txt(R.string.local_tu_resena_de, l.name),
+        txt(R.string.comun_publicar),
+        n > 0,
+        cerrar,
+        { publicar(n, t) },
+    ) {
         Row {
             for (i in 1..5) IconButton({ n = i }, Modifier.weight(1f).height(48.dp).testTag("estrella-$i")) {
                 Icon(
                     if (i <= n) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                    if (i == 1) "1 estrella" else "$i estrellas",
+                    if (i == 1) txt(R.string.local_1_estrella) else txt(R.string.local_estrellas, i),
                     Modifier.size(34.dp),
                     tint = ESTRELLA,
                 )
@@ -189,7 +212,7 @@ private fun FormularioResena(l: Local, mia: Resena?, cerrar: () -> Unit, publica
             t,
             { t = it.take(600) },
             Modifier.fillMaxWidth().testTag("resena-texto"),
-            label = { Text("Cuenta tu experiencia (opcional)") },
+            label = { Text(txt(R.string.local_cuenta_tu_experiencia_opcional)) },
             minLines = 3,
         )
     }

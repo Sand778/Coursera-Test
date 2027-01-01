@@ -13,17 +13,14 @@ import okhttp3.mockwebserver.*
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
  * La app contra un servidor falso. Las llamadas se comparan con las funciones de servidor/esquema.sql para que no se
  * desalineen.
  */
-@RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class)
-class ServidorTest {
+class ServidorTest : ConTextos() {
     private class Pedido(val metodo: String, val ruta: String, val cuerpo: String, val token: String)
 
     private val pedidos = java.util.Collections.synchronizedList(ArrayList<Pedido>())

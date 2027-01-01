@@ -16,14 +16,11 @@ import okhttp3.mockwebserver.*
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** Una prueba por cada error de la sección 2 del encargo que vive en la app. E9 está en `MigracionesTest`. */
-@RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class)
-class ErroresTest {
+class ErroresTest : ConTextos() {
     private val c = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val db = BaseDatos.memoria(c)
     private val q = db.q()

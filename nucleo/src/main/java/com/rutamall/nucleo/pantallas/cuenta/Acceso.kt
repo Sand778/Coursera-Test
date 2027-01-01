@@ -39,8 +39,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.pantallas.comercio.activo
 import com.rutamall.nucleo.pantallas.local.abrir
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Modelo
 import com.rutamall.nucleo.ui.Motivo
 import com.rutamall.nucleo.ui.comun.BotonBorde
@@ -74,7 +76,7 @@ class AccesoModelo(z: Piezas) : Modelo(z) {
     fun recuperar(correo: String) =
         hacer({ error = it }) {
             z.cuentas.recuperar(correo)
-            avisa("Te enviamos un correo para cambiar la contraseña.")
+            avisa(txt(R.string.cuenta_te_enviamos_un_correo_para))
         }
 }
 
@@ -98,10 +100,14 @@ fun PantallaAcceso(z: Piezas, nav: NavHostController, motivo: Motivo) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding()) {
         Cabecera {
             IconButton(volver, Modifier.padding(start = 4.dp, top = 6.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, txt(R.string.comun_volver))
             }
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 30.dp, bottom = 24.dp)) {
-                Text("Tu cuenta", Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall)
+                Text(
+                    txt(R.string.cuenta_tu_cuenta),
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.displaySmall,
+                )
                 Text(
                     paraQue(motivo),
                     Modifier.padding(top = 8.dp).widthIn(max = 420.dp),
@@ -116,11 +122,11 @@ fun PantallaAcceso(z: Piezas, nav: NavHostController, motivo: Motivo) {
 
 private fun paraQue(m: Motivo) =
     when (m) {
-        Motivo.OPINAR -> "Crea tu cuenta para opinar: así los demás saben quién escribe."
-        Motivo.CODIGO -> "Crea tu cuenta para usar la oferta: el código queda a tu nombre."
-        Motivo.FACTURA -> "Crea tu cuenta para registrar facturas: ahí se suman tus puntos."
-        Motivo.LOCAL -> "Crea tu cuenta para administrar tu local."
-        Motivo.ENTRAR -> "Sirve para opinar, usar ofertas y conservar tus favoritos."
+        Motivo.OPINAR -> txt(R.string.cuenta_crea_tu_cuenta_para_opinar)
+        Motivo.CODIGO -> txt(R.string.cuenta_crea_tu_cuenta_para_usar)
+        Motivo.FACTURA -> txt(R.string.cuenta_crea_tu_cuenta_para_registrar)
+        Motivo.LOCAL -> txt(R.string.cuenta_crea_tu_cuenta_para_administrar)
+        Motivo.ENTRAR -> txt(R.string.cuenta_sirve_para_opinar_usar_ofertas)
     }
 
 @Composable
@@ -139,7 +145,7 @@ private fun Formulario(z: Piezas, m: AccesoModelo) {
         Modifier.padding(24.dp).navigationBarsPadding().widthIn(max = 520.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Elegir(listOf(true to "Crear cuenta", false to "Ya tengo"), nueva) {
+        Elegir(listOf(true to txt(R.string.cuenta_crear_cuenta), false to txt(R.string.cuenta_ya_tengo)), nueva) {
             nueva = it
             m.error = null
         }
@@ -148,7 +154,7 @@ private fun Formulario(z: Piezas, m: AccesoModelo) {
                 usuario,
                 { usuario = it.take(20) },
                 Modifier.fillMaxWidth().testTag("usuario"),
-                label = { Text("Nombre de usuario") },
+                label = { Text(txt(R.string.cuenta_nombre_de_usuario)) },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Rounded.Person, null) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -157,7 +163,7 @@ private fun Formulario(z: Piezas, m: AccesoModelo) {
             correo,
             { correo = it },
             Modifier.fillMaxWidth().testTag("correo").semantics { contentType = ContentType.EmailAddress },
-            label = { Text(if (nueva) "Correo" else "Correo o usuario") },
+            label = { Text(if (nueva) txt(R.string.cuenta_correo) else txt(R.string.cuenta_correo_o_usuario)) },
             singleLine = true,
             leadingIcon = { Icon(Icons.Rounded.Mail, null) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
@@ -172,19 +178,20 @@ private fun Formulario(z: Piezas, m: AccesoModelo) {
             )
         }
         BotonSol(
-            if (m.ocupado) "Un momento…" else if (nueva) "Crear mi cuenta" else "Entrar",
+            if (m.ocupado) txt(R.string.cuenta_un_momento)
+            else if (nueva) txt(R.string.cuenta_crear_mi_cuenta) else txt(R.string.cuenta_entrar),
             modifier = Modifier.fillMaxWidth().testTag("enviar"),
             activo = !m.ocupado,
             alTocar = enviar,
         )
         if (!nueva && z.servidor.activo)
             TextButton({ m.recuperar(correo) }, Modifier.align(Alignment.CenterHorizontally)) {
-                Text("Olvidé mi contraseña")
+                Text(txt(R.string.cuenta_olvide_mi_contrasena))
             }
         if (z.cuentas.socialDisponible) Social(z, m)
         else
             Text(
-                "Tu cuenta se guarda solo en este teléfono.",
+                txt(R.string.cuenta_tu_cuenta_se_guarda_solo),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -200,15 +207,15 @@ private fun CampoClave(clave: String, alEscribir: (String) -> Unit, nueva: Boole
         Modifier.fillMaxWidth().testTag("clave").semantics {
             contentType = if (nueva) ContentType.NewPassword else ContentType.Password
         },
-        label = { Text("Contraseña") },
-        supportingText = if (nueva) ({ Text("8 caracteres o más, con letras y números") }) else null,
+        label = { Text(txt(R.string.cuenta_contrasena)) },
+        supportingText = if (nueva) ({ Text(txt(R.string.cuenta_8_caracteres_o_mas_con)) }) else null,
         singleLine = true,
         leadingIcon = { Icon(Icons.Rounded.Lock, null) },
         trailingIcon = {
             IconButton({ ver = !ver }) {
                 Icon(
                     if (ver) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                    if (ver) "Ocultar contraseña" else "Ver contraseña",
+                    if (ver) txt(R.string.cuenta_ocultar_contrasena) else txt(R.string.cuenta_ver_contrasena),
                 )
             }
         },
@@ -226,11 +233,11 @@ private fun Social(z: Piezas, m: AccesoModelo) {
             CustomTabsIntent.Builder().build().launchUrl(ctx, z.cuentas.paginaSocial(p))
         } catch (e: ActivityNotFoundException) {
             Log.i("Acceso", "Sin navegador", e)
-            m.error = "No encontramos un navegador para entrar con $nombre."
+            m.error = txt(R.string.cuenta_no_encontramos_un_navegador_para, nombre)
         }
     }
     Text(
-        "O entra con",
+        txt(R.string.cuenta_o_entra_con),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

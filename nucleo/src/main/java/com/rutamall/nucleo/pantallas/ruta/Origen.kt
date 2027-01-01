@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.MallAbierto
@@ -31,6 +32,7 @@ import com.rutamall.nucleo.datos.lugar
 import com.rutamall.nucleo.rutas.Aqui
 import com.rutamall.nucleo.rutas.Lugar
 import com.rutamall.nucleo.rutas.PERMISOS_GPS
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.comun.FilaLocal
 import com.rutamall.nucleo.ui.comun.FilaMenu
@@ -51,16 +53,16 @@ fun ElegirOrigen(z: Piezas, a: MallAbierto, destino: String, volver: () -> Unit,
     val l = remember(t, a) { if (t.isBlank()) emptyList() else a.buscador.buscar(t, limite = 25) }
     BackHandler(onBack = volver)
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
-        Encabezado("A $destino", volver)
+        Encabezado(txt(R.string.comun_a_distancia, destino), volver)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 20.dp, bottom = 32.dp)) {
             item {
                 Text(
-                    "¿Dónde estás?",
+                    txt(R.string.ruta_donde_estas),
                     Modifier.padding(horizontal = 20.dp).semantics { heading() },
                     style = MaterialTheme.typography.displaySmall,
                 )
                 Text(
-                    "Escribe una tienda que tengas al frente.",
+                    txt(R.string.ruta_escribe_una_tienda_que_tengas),
                     Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -69,7 +71,7 @@ fun ElegirOrigen(z: Piezas, a: MallAbierto, destino: String, volver: () -> Unit,
                     t,
                     { t = it },
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).testTag("frente-a"),
-                    placeholder = { Text("Estoy frente a…") },
+                    placeholder = { Text(txt(R.string.ruta_estoy_frente_a)) },
                     leadingIcon = { Icon(Icons.Rounded.Storefront, null) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
@@ -80,7 +82,7 @@ fun ElegirOrigen(z: Piezas, a: MallAbierto, destino: String, volver: () -> Unit,
                 if (l.isEmpty())
                     item {
                         Text(
-                            "No encontramos “$t”. Prueba con otra tienda cercana.",
+                            txt(R.string.ruta_no_encontramos_prueba_con_otra, t),
                             Modifier.padding(20.dp),
                             style = MaterialTheme.typography.bodyLarge,
                         )
@@ -89,7 +91,7 @@ fun ElegirOrigen(z: Piezas, a: MallAbierto, destino: String, volver: () -> Unit,
             }
             item { PorGps(z, a, alElegir) }
             if (Funcion.QR_UBICACION in funciones) item { PorQr(z, m, alElegir) }
-            z.malls.auto("Tu auto")?.let { c ->
+            z.malls.auto(txt(R.string.ruta_tu_auto))?.let { c ->
                 item {
                     FilaMenu(
                         Icons.Rounded.DirectionsCar,
@@ -101,7 +103,7 @@ fun ElegirOrigen(z: Piezas, a: MallAbierto, destino: String, volver: () -> Unit,
                     }
                 }
             }
-            item { Seccion("En una entrada") }
+            item { Seccion(txt(R.string.ruta_en_una_entrada)) }
             items(m.servicios.filter { it.kind == "exit" }) { s ->
                 FilaMenu(Icons.Rounded.MeetingRoom, colorServicio("exit"), s.name, m.nombrePiso(s.piso)) {
                     alElegir(s.lugar())
@@ -119,33 +121,32 @@ private fun PorGps(z: Piezas, a: MallAbierto, alElegir: (Lugar) -> Unit) {
     var nota by remember { mutableStateOf<String?>(null) }
     fun buscar() {
         if (!z.ubicacion.gpsEncendido()) {
-            nota = "Enciende la ubicación del teléfono o escribe una tienda que tengas al frente."
+            nota = txt(R.string.ruta_enciende_la_ubicacion_del_telefono)
             return
         }
-        nota = "Buscando señal…"
+        nota = txt(R.string.ruta_buscando_senal)
         alcance.launch {
             val g = z.ubicacion.mejor(8_000)
             val f = m.pisos.first { it.id >= 1 }.id
             val p = g?.let { m.aMetros(it.lat, it.lon) }
             val d = p?.let { a.rutas.distancia(it, f) } ?: 0.0
             when {
-                g == null || p == null -> nota = "No llega señal aquí adentro. Escribe una tienda que tengas al frente."
-                d > 150 -> nota = "Estás a ${lejos(d)} de ${m.short}. Para planear, elige una entrada."
-                g.error > 35 -> nota = "La señal es débil. Mejor escribe una tienda que tengas al frente."
-                else -> alElegir(Lugar("Tu ubicación", listOf(a.rutas.nodoCercano(p, f)), p, f))
+                g == null || p == null -> nota = txt(R.string.ruta_no_llega_senal_aqui_adentro)
+                d > 150 -> nota = txt(R.string.ruta_estas_a_de_para_planear, lejos(d), m.short)
+                g.error > 35 -> nota = txt(R.string.ruta_la_senal_es_debil_mejor)
+                else -> alElegir(Lugar(txt(R.string.ruta_tu_ubicacion), listOf(a.rutas.nodoCercano(p, f)), p, f))
             }
         }
     }
     val pedir =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            if (z.ubicacion.permisoGps()) buscar()
-            else nota = "Sin permiso de ubicación. Escribe una tienda que tengas al frente."
+            if (z.ubicacion.permisoGps()) buscar() else nota = txt(R.string.ruta_sin_permiso_de_ubicacion_escribe)
         }
     FilaMenu(
         Icons.Rounded.MyLocation,
         Tono.Cobalto,
-        "Usar mi ubicación",
-        nota ?: "Funciona mejor cerca de las entradas",
+        txt(R.string.comun_usar_mi_ubicacion),
+        nota ?: txt(R.string.ruta_funciona_mejor_cerca_de_las),
         fin = null,
     ) {
         if (z.ubicacion.permisoGps()) buscar() else pedir.launch(PERMISOS_GPS)
@@ -160,15 +161,15 @@ private fun PorQr(z: Piezas, m: Mall, alElegir: (Lugar) -> Unit) {
     val leer = rememberLectorQr { r ->
         nota =
             when (r) {
-                LecturaQr.SinCamara -> "No encontramos la cámara. Escribe una tienda que tengas al frente."
-                LecturaQr.SinCodigo -> "No vimos un código en la foto. Acércate más y prueba otra vez."
+                LecturaQr.SinCamara -> txt(R.string.ruta_no_encontramos_la_camara_escribe)
+                LecturaQr.SinCodigo -> txt(R.string.ruta_no_vimos_un_codigo_en)
                 is LecturaQr.Leido -> {
                     val aqui = Aqui.de(r.texto)
                     val s = aqui?.let { q -> m.servicios.firstOrNull { it.id == q.punto } }
                     when {
-                        aqui == null -> "Ese código no es de RutaMall+. Busca el letrero «Usted está aquí»."
-                        aqui.mall != m.id -> "Ese código es de otro mall."
-                        s == null -> "No conocemos ese punto. Escribe una tienda que tengas al frente."
+                        aqui == null -> txt(R.string.ruta_ese_codigo_no_es_de)
+                        aqui.mall != m.id -> txt(R.string.ruta_ese_codigo_es_de_otro)
+                        s == null -> txt(R.string.ruta_no_conocemos_ese_punto_escribe)
                         else -> {
                             alElegir(s.lugar())
                             null
@@ -180,8 +181,8 @@ private fun PorQr(z: Piezas, m: Mall, alElegir: (Lugar) -> Unit) {
     FilaMenu(
         Icons.Rounded.QrCodeScanner,
         Tono.Coral,
-        "Escanear un código QR",
-        nota ?: "Busca el letrero «Usted está aquí»",
+        txt(R.string.ruta_escanear_un_codigo_qr),
+        nota ?: txt(R.string.ruta_busca_el_letrero_usted_esta),
         fin = null,
         alTocar = leer,
     )

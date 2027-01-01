@@ -41,15 +41,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Categoria
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.MallAbierto
 import com.rutamall.nucleo.datos.Punto
+import com.rutamall.nucleo.datos.nombre
 import com.rutamall.nucleo.pantallas.ruta.icono
 import com.rutamall.nucleo.rutas.Gps
 import com.rutamall.nucleo.rutas.PERMISOS_GPS
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.CajaBuscar
@@ -73,13 +76,13 @@ import kotlin.math.max
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-private val FILTROS =
+private fun filtros() =
     listOf(
-        "wc" to "Baños",
-        "atm" to "Cajeros",
-        "elevator" to "Elevadores",
-        "escalator" to "Escaleras",
-        "exit" to "Entradas",
+        "wc" to txt(R.string.comun_banos),
+        "atm" to txt(R.string.comun_cajeros),
+        "elevator" to txt(R.string.comun_elevadores),
+        "escalator" to txt(R.string.mapa_escaleras),
+        "exit" to txt(R.string.mapa_entradas),
     )
 
 @Composable
@@ -123,7 +126,7 @@ private fun Mapa(z: Piezas, m: MapaModelo, a: MallAbierto, nav: NavHostControlle
         if (a.rutas.distancia(Punto(aqui.x, aqui.y), piso) < 180) cam.vuelaA(aqui.x, aqui.y, maxOf(cam.zoom, 4.0))
         else {
             yo.siguiendo = false
-            z.puente.avisa("Estás fuera de ${mall.name}.")
+            z.puente.avisa(txt(R.string.mapa_estas_fuera_de, mall.name))
         }
     }
     Box(Modifier.fillMaxSize()) {
@@ -154,14 +157,14 @@ private fun Mapa(z: Piezas, m: MapaModelo, a: MallAbierto, nav: NavHostControlle
             SelectorPiso(mall, piso) { m.verPiso(mall, it) }
             BotonMapa(
                 if (yo.siguiendo) Icons.Rounded.MyLocation else Icons.Rounded.LocationSearching,
-                "Mostrar mi ubicación",
+                txt(R.string.mapa_mostrar_mi_ubicacion),
                 f = yo::pedir,
             )
-            BotonMapa(Icons.Rounded.ZoomOutMap, "Ver todo el piso") {
+            BotonMapa(Icons.Rounded.ZoomOutMap, txt(R.string.mapa_ver_todo_el_piso)) {
                 yo.siguiendo = false
                 alcance.launch { cam.vuelaA(esquinas(mall.piso(piso)), 24f) }
             }
-            BotonMapa(Icons.Rounded.DirectionsCar, "Mi auto") { nav.navigate("auto") }
+            BotonMapa(Icons.Rounded.DirectionsCar, txt(R.string.comun_mi_auto)) { nav.navigate("auto") }
         }
         AnimatedVisibility(
             m.elegido != null || m.servicio != null,
@@ -195,7 +198,7 @@ private fun BarraMapa(m: MapaModelo, mall: Mall, buscar: () -> Unit) {
             .statusBarsPadding()
     ) {
         CajaBuscar(
-            "Busca en ${mall.name}",
+            txt(R.string.mapa_busca_en, mall.name),
             MaterialTheme.colorScheme.surface,
             MaterialTheme.colorScheme.onSurface,
             Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp),
@@ -205,11 +208,11 @@ private fun BarraMapa(m: MapaModelo, mall: Mall, buscar: () -> Unit) {
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(FILTROS.filter { k -> mall.servicios.any { it.kind == k.first } }) { (k, t) ->
+            items(filtros().filter { k -> mall.servicios.any { it.kind == k.first } }) { (k, t) ->
                 ChipMapa(t, iconoServicio(k), m.servicio == k) { m.verServicio(mall, k.takeIf { m.servicio != it }) }
             }
             items(Categoria.entries.filter { c -> mall.locales.any { it.categoria == c } }) { c ->
-                ChipMapa(c.titulo, c.icono, m.categoria == c) {
+                ChipMapa(c.nombre, c.icono, m.categoria == c) {
                     m.verCategoria(mall, c.takeIf { m.categoria != it })
                 }
             }
@@ -230,18 +233,20 @@ private fun FichaCorta(m: MapaModelo, l: Local, mall: Mall, oferta: Boolean, nav
             oferta = oferta,
             alTocar = { nav.navigate("local/${l.id}") },
         ) {
-            IconButton({ m.elegir(null) }) { Icon(Icons.Rounded.Close, "Cerrar") }
+            IconButton({ m.elegir(null) }) { Icon(Icons.Rounded.Close, txt(R.string.comun_cerrar)) }
         }
         if (l.conf == 1)
             Text(
-                "Ubicación aproximada en este piso.",
+                txt(R.string.mapa_ubicacion_aproximada_en_este_piso),
                 Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BotonSol("Cómo llegar", Icons.Rounded.Directions, Modifier.weight(1f)) { nav.navigate("ruta/${l.id}") }
-            BotonBorde("Ver local", modifier = Modifier.weight(1f)) { nav.navigate("local/${l.id}") }
+            BotonSol(txt(R.string.comun_como_llegar), Icons.Rounded.Directions, Modifier.weight(1f)) {
+                nav.navigate("ruta/${l.id}")
+            }
+            BotonBorde(txt(R.string.comun_ver_local), modifier = Modifier.weight(1f)) { nav.navigate("local/${l.id}") }
         }
     }
 }
@@ -282,7 +287,7 @@ internal class MiPosicion(private val z: Piezas, private val lanzarPermiso: () -
 
     fun pedir() {
         if (!permiso) lanzarPermiso()
-        else if (!z.ubicacion.gpsEncendido()) z.puente.avisa("Enciende la ubicación del teléfono.")
+        else if (!z.ubicacion.gpsEncendido()) z.puente.avisa(txt(R.string.mapa_enciende_la_ubicacion_del_telefono))
         siguiendo = true
     }
 }
@@ -294,7 +299,7 @@ private fun rememberMiPosicion(z: Piezas): MiPosicion {
     val pedir =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             p.permiso = z.ubicacion.permisoGps()
-            if (!p.permiso) z.puente.avisa("Sin permiso de ubicación. Elige a mano dónde estás.")
+            if (!p.permiso) z.puente.avisa(txt(R.string.mapa_sin_permiso_de_ubicacion_elige))
         }
     lanza.value = { pedir.launch(PERMISOS_GPS) }
     val ciclo = LocalLifecycleOwner.current.lifecycle

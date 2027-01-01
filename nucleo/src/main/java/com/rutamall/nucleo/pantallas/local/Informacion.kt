@@ -18,9 +18,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.horarioTexto
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.PedidoMapa
 import com.rutamall.nucleo.ui.comun.Dato
 import com.rutamall.nucleo.ui.comun.FilaMenu
@@ -32,20 +34,20 @@ import com.rutamall.nucleo.ui.tema.Tono
 internal fun Informacion(z: Piezas, l: Local, mall: Mall, nav: NavHostController) {
     val ctx = LocalContext.current
     fun abrir(accion: String, uri: String) {
-        if (!ctx.abrir(Intent(accion, uri.toUri()))) z.puente.avisa("No hay una app para abrir esto.")
+        if (!ctx.abrir(Intent(accion, uri.toUri()))) z.puente.avisa(txt(R.string.local_no_hay_app_para_abrir))
     }
     Column(Modifier.padding(top = 14.dp)) {
         Horario(l, mall)
-        FilaMenu(Icons.Rounded.Map, Tono.Cobalto, "Ver en el mapa", mall.nombrePiso(l.piso)) {
+        FilaMenu(Icons.Rounded.Map, Tono.Cobalto, txt(R.string.local_ver_en_el_mapa), mall.nombrePiso(l.piso)) {
             z.puente.mapa = PedidoMapa(localId = l.id)
             nav.pestana("mapa")
         }
         if (l.phone.isNotEmpty())
-            FilaMenu(Icons.Rounded.Call, Tono.TurquesaOscuro, "Llamar", l.phone) {
+            FilaMenu(Icons.Rounded.Call, Tono.TurquesaOscuro, txt(R.string.local_llamar), l.phone) {
                 abrir(Intent.ACTION_DIAL, "tel:${l.phone.filter { it.isDigit() || it == '+' }}")
             }
         if (l.url.isNotEmpty())
-            FilaMenu(Icons.Rounded.Language, Tono.Coral, "Página web", l.url.toUri().host) {
+            FilaMenu(Icons.Rounded.Language, Tono.Coral, txt(R.string.local_pagina_web), l.url.toUri().host) {
                 abrir(Intent.ACTION_VIEW, l.url)
             }
     }
@@ -60,7 +62,10 @@ private fun Horario(l: Local, mall: Mall) {
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Dato(if (l.hours == null) "Horario general del mall" else "Horario", Icons.Rounded.Schedule)
+            Dato(
+                if (l.hours == null) txt(R.string.local_horario_general_del_mall) else txt(R.string.local_horario),
+                Icons.Rounded.Schedule,
+            )
             horarioTexto(h).forEach { (d, t) ->
                 Row(Modifier.padding(start = 26.dp)) {
                     Text(d, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

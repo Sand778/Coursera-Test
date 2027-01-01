@@ -14,8 +14,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.MallAbierto
 import com.rutamall.nucleo.rutas.Rutas
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.FilaMenu
 import com.rutamall.nucleo.ui.comun.colorServicio
 import com.rutamall.nucleo.ui.comun.iconoServicio
@@ -43,17 +45,17 @@ internal fun ListaServicios(z: Piezas, a: MallAbierto, k: String, cerrar: () -> 
         Row(Modifier.padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 when (k) {
-                    "wc" -> "Baños"
-                    "atm" -> "Cajeros automáticos"
-                    "elevator" -> "Elevadores"
-                    "escalator" -> "Escaleras eléctricas"
-                    "exit" -> "Entradas y salidas"
-                    else -> "Servicios"
+                    "wc" -> txt(R.string.comun_banos)
+                    "atm" -> txt(R.string.mapa_cajeros_automaticos)
+                    "elevator" -> txt(R.string.comun_elevadores)
+                    "escalator" -> txt(R.string.mapa_escaleras_electricas)
+                    "exit" -> txt(R.string.mapa_entradas_y_salidas)
+                    else -> txt(R.string.comun_servicios)
                 },
                 Modifier.weight(1f).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
-            IconButton(cerrar) { Icon(Icons.Rounded.Close, "Cerrar") }
+            IconButton(cerrar) { Icon(Icons.Rounded.Close, txt(R.string.comun_cerrar)) }
         }
         LazyColumn(Modifier.heightIn(max = 210.dp)) {
             items(l) { (i, s) ->
@@ -64,11 +66,17 @@ internal fun ListaServicios(z: Piezas, a: MallAbierto, k: String, cerrar: () -> 
                     s.name,
                     listOfNotNull(
                             m.nombrePiso(s.piso),
-                            lejos?.let { "A ${Rutas.redondea(it.toInt().coerceAtLeast(1))}" },
-                            if (s.conf == 1) "Ubicación aproximada" else null,
+                            lejos?.let { txt(R.string.comun_a_distancia, Rutas.redondea(it.toInt().coerceAtLeast(1))) },
+                            if (s.conf == 1) txt(R.string.mapa_ubicacion_aproximada) else null,
                         )
                         .joinToString(" · "),
-                    fin = { Icon(Icons.Rounded.Directions, "Cómo llegar", tint = MaterialTheme.colorScheme.primary) },
+                    fin = {
+                        Icon(
+                            Icons.Rounded.Directions,
+                            txt(R.string.comun_como_llegar),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    },
                 ) {
                     ir(i)
                 }

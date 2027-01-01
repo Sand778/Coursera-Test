@@ -20,7 +20,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.pantallas.comercio.activo
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.tema.Tono
 import kotlin.math.min
 
@@ -165,7 +167,7 @@ fun Formulario(
             Text(titulo, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             campos()
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(cerrar, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Cancelar") }
+                TextButton(cerrar, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(txt(R.string.comun_cancelar)) }
                 BotonSol(boton, modifier = Modifier.weight(1.4f), activo = activo, alTocar = enviar)
             }
         }

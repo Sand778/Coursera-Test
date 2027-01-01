@@ -1,8 +1,10 @@
 package com.rutamall.nucleo.puntos
 
 import androidx.room.withTransaction
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.*
 import com.rutamall.nucleo.servidor.Servidor
+import com.rutamall.nucleo.textos.txt
 import java.security.SecureRandom
 import java.time.Clock
 import java.time.Instant
@@ -52,7 +54,7 @@ class Programa(
                             c.puntos,
                             fecha(c.creado).toString(),
                             "DEVOLUCION",
-                            "Código ${c.codigo} sin usar",
+                            txt(R.string.puntos_codigo_sin_usar, c.codigo),
                             c.id,
                         )
                     )
@@ -72,7 +74,7 @@ class Programa(
                             -k.sobrante,
                             LocalDateTime.of(k.anio, 12, 31, 23, 59, 59).toString(),
                             "CIERRE",
-                            "Cierre ${k.anio}: puntos convertidos en cupones",
+                            txt(R.string.puntos_cierre_puntos_convertidos_en_cupon, k.anio),
                         )
                     )
                 q.guarda(CierreAnual(u, k.anio, k.sobrante))
@@ -95,9 +97,9 @@ class Programa(
     ): Factura {
         val r = regla
         if (!servidor.conSesion && r.soloAliados && q.aliados(local.id) == 0)
-            throw ErrorPuntos("${local.name} todavía no participa en el programa de puntos. Busca una tienda aliada.")
+            throw ErrorPuntos(txt(R.string.puntos_todavia_no_participa_en_el, local.name))
         val h = LectorFactura.huella(local.id, centavos, fecha, numero)
-        if (q.existeHuella(h) > 0) throw ErrorPuntos("Esta factura ya fue registrada.")
+        if (q.existeHuella(h) > 0) throw ErrorPuntos(txt(R.string.puntos_esta_factura_ya_fue_registrada))
         val desde = hoy().atStartOfDay(ZONA_PANAMA).toInstant().toEpochMilli()
         val rev =
             LectorFactura.revisar(centavos, fecha, leido, hoy(), q.facturasDesde(u, desde), r).let {
@@ -106,7 +108,7 @@ class Programa(
                         (numero?.length ?: 0) < 20 &&
                         q.parecidas(local.id, centavos, fecha.toString()) > 0
                 )
-                    LectorFactura.Revision.EnRevision("Ya hay otra factura del mismo local, día y monto.")
+                    LectorFactura.Revision.EnRevision(txt(R.string.puntos_ya_hay_otra_factura_del))
                 else it
             }
         if (rev is LectorFactura.Revision.Rechazada) throw ErrorPuntos(rev.motivo)
@@ -167,7 +169,7 @@ class Programa(
 
     private suspend fun sumar(f: Factura) {
         q.guarda(Movimiento(nuevoId(), f.usuarioId, f.puntos, ahora().toString(), "COMPRA", f.comercio, f.id))
-        val compra = "Compra de ${dolares(f.centavos)}"
+        val compra = txt(R.string.puntos_compra_de, dolares(f.centavos))
         anotar(f.localId, f.mallId, "APORTE", regla.aporte(f.centavos), compra, f.id)
         anotar(f.localId, f.mallId, "COMISION", regla.comision(f.centavos), compra, f.id)
     }
@@ -196,7 +198,7 @@ class Programa(
             q.guarda(
                 x.copy(
                     estado = if (aprobar) "APROBADA" else "RECHAZADA",
-                    motivo = if (aprobar) "" else "El comercio no la reconoció.",
+                    motivo = if (aprobar) "" else txt(R.string.puntos_el_comercio_no_la_reconocio),
                 )
             )
             if (aprobar) sumar(x)
@@ -207,23 +209,36 @@ class Programa(
         val r = regla
         val bloque = r.puntosPorDolarDescuento
         if (puntos < bloque || puntos % bloque != 0L)
-            throw ErrorPuntos("Los puntos se canjean de ${miles(bloque.toLong())} en ${miles(bloque.toLong())}.")
+            throw ErrorPuntos(
+                txt(R.string.puntos_los_puntos_se_canjean_de, miles(bloque.toLong()), miles(bloque.toLong()))
+            )
         ponerAlDia(u)
         if (servidor.conSesion) return remoto(u, "PUNTOS", puntos, null, null, "")
         return db.withTransaction {
-            if (q.saldo(u, hoy().year.toString()) < puntos) throw ErrorPuntos("No tienes suficientes puntos.")
+            if (q.saldo(u, hoy().year.toString()) < puntos)
+                throw ErrorPuntos(txt(R.string.puntos_no_tienes_suficientes_puntos))
             val finAnio = LocalDateTime.of(hoy().year, 12, 31, 23, 59, 0).atZone(ZONA_PANAMA).toInstant().toEpochMilli()
             val c =
                 nuevo(
                         u,
                         "PUNTOS",
                         Puntos.descuentoCentavos(puntos, r),
-                        "${dolares(Puntos.descuentoCentavos(puntos, r))} de descuento",
+                        txt(R.string.puntos_de_descuento, dolares(Puntos.descuentoCentavos(puntos, r))),
                         minOf(ms() + Puntos.CODIGO_HORAS * 3_600_000, finAnio).coerceAtLeast(ms() + 60_000),
                     )
                     .copy(puntos = puntos)
             q.guarda(c)
-            q.guarda(Movimiento(nuevoId(), u, -puntos, ahora().toString(), "CANJE", "Código ${c.codigo}", c.id))
+            q.guarda(
+                Movimiento(
+                    nuevoId(),
+                    u,
+                    -puntos,
+                    ahora().toString(),
+                    "CANJE",
+                    txt(R.string.puntos_codigo, c.codigo),
+                    c.id,
+                )
+            )
             c
         }
     }
@@ -235,9 +250,9 @@ class Programa(
                 return it
             }
         if (servidor.conSesion) return remoto(u, "CUPON", 0, id, null, "")
-        val c = q.cupon(id) ?: throw ErrorPuntos("Ese cupón ya no existe.")
-        if (c.usado != null) throw ErrorPuntos("Ese cupón ya se usó.")
-        if (LocalDate.parse(c.vence) < hoy()) throw ErrorPuntos("Ese cupón venció el 30 de abril.")
+        val c = q.cupon(id) ?: throw ErrorPuntos(txt(R.string.puntos_ese_cupon_ya_no_existe))
+        if (c.usado != null) throw ErrorPuntos(txt(R.string.puntos_ese_cupon_ya_se_uso))
+        if (LocalDate.parse(c.vence) < hoy()) throw ErrorPuntos(txt(R.string.puntos_ese_cupon_vencio_el_30))
         return nuevo(
                 u,
                 "CUPON",
@@ -251,14 +266,15 @@ class Programa(
     }
 
     suspend fun usarPromo(u: String, p: Promo): Canje {
-        if (p.demo) throw ErrorPuntos("Es una promoción de ejemplo: no se puede usar en una tienda.")
+        if (p.demo) throw ErrorPuntos(txt(R.string.puntos_es_una_promocion_de_ejemplo))
         q.canjeActivo(u, p.id)
             ?.takeIf { it.vence > ms() }
             ?.let {
                 return it
             }
         if (servidor.conSesion) return remoto(u, "PROMO", 0, p.id, p.localId, p.titulo)
-        if (!p.activa || p.desde > ms() || p.hasta < ms()) throw ErrorPuntos("Esta promoción ya terminó.")
+        if (!p.activa || p.desde > ms() || p.hasta < ms())
+            throw ErrorPuntos(txt(R.string.puntos_esta_promocion_ya_termino))
         return nuevo(u, "PROMO", p.valor, p.titulo, minOf(ms() + 2 * 3_600_000, p.hasta), ref = p.id, local = p.localId)
             .also { q.guarda(it) }
     }
@@ -291,7 +307,7 @@ class Programa(
                 },
             )
         refrescar(u)
-        return q.canjePor(r.jsonPrimitive.content) ?: throw ErrorPuntos("No se pudo crear el código.")
+        return q.canjePor(r.jsonPrimitive.content) ?: throw ErrorPuntos(txt(R.string.puntos_no_se_pudo_crear_el))
     }
 
     data class Validado(val canje: Canje, val mensaje: String)
@@ -299,7 +315,7 @@ class Programa(
     /** Lo usa el comercio en caja: marca el código como usado y dice qué descuento aplicar. */
     suspend fun validar(codigo: String, local: Local, mallId: String, compraCentavos: Long): Validado {
         val limpio = codigo.uppercase().filter { it.isLetterOrDigit() }.removePrefix("RM")
-        if (limpio.length != 8) throw ErrorPuntos("El código tiene 8 letras y números.")
+        if (limpio.length != 8) throw ErrorPuntos(txt(R.string.puntos_el_codigo_tiene_8_letras))
         val cod = "RM-${limpio.take(4)}-${limpio.drop(4)}"
         if (servidor.conSesion) {
             val r =
@@ -329,25 +345,33 @@ class Programa(
             return Validado(c, explica(c, compraCentavos))
         }
         return db.withTransaction {
-            val c = q.canjePor(cod) ?: throw ErrorPuntos("Ese código no existe.")
+            val c = q.canjePor(cod) ?: throw ErrorPuntos(txt(R.string.puntos_ese_codigo_no_existe))
             when {
-                c.estado == "USADO" -> throw ErrorPuntos("Ese código ya se usó.")
-                c.estado == "VENCIDO" || c.vence < ms() -> throw ErrorPuntos("Ese código venció.")
-                c.localId != null && c.localId != local.id -> throw ErrorPuntos("Ese código es de otra tienda.")
+                c.estado == "USADO" -> throw ErrorPuntos(txt(R.string.puntos_ese_codigo_ya_se_uso))
+                c.estado == "VENCIDO" || c.vence < ms() -> throw ErrorPuntos(txt(R.string.puntos_ese_codigo_vencio))
+                c.localId != null && c.localId != local.id ->
+                    throw ErrorPuntos(txt(R.string.puntos_ese_codigo_es_de_otra))
             }
             if (c.tipo == "CUPON" && compraCentavos <= 0)
-                throw ErrorPuntos("Escribe el total de la compra para calcular el descuento del cupón.")
+                throw ErrorPuntos(txt(R.string.puntos_escribe_el_total_del_cupon))
             if (c.tipo == "PROMO")
                 c.ref
                     ?.let { q.promo(it) }
                     ?.let { p ->
                         if (compraCentavos < p.minimo)
-                            throw ErrorPuntos("Esta promoción pide una compra mínima de ${dolares(p.minimo)}.")
+                            throw ErrorPuntos(txt(R.string.puntos_esta_promocion_pide_una_compra, dolares(p.minimo)))
                     }
             val usado = c.copy(estado = "USADO", usadoEn = local.name)
             q.guarda(usado)
             if (c.tipo != "PROMO")
-                anotar(local.id, mallId, "RECONOCIDO", -descuento(c, compraCentavos), "Código ${c.codigo}", c.id)
+                anotar(
+                    local.id,
+                    mallId,
+                    "RECONOCIDO",
+                    -descuento(c, compraCentavos),
+                    txt(R.string.puntos_codigo, c.codigo),
+                    c.id,
+                )
             if (c.tipo == "CUPON")
                 c.ref?.let { q.cupon(it) }?.let { q.guarda(it.copy(usado = ms(), donde = local.name)) }
             Validado(usado, explica(c, compraCentavos))
@@ -363,13 +387,13 @@ class Programa(
 
     private fun explica(c: Canje, compra: Long): String {
         val d = descuento(c, compra)
-        val cobra = if (compra > 0) " Cobra ${dolares(compra - d)}." else ""
+        val cobra = if (compra > 0) txt(R.string.puntos_cobra, dolares(compra - d)) else ""
         return when (c.tipo) {
-            "PUNTOS" -> "Descuenta ${dolares(d)}.$cobra"
+            "PUNTOS" -> txt(R.string.puntos_descuenta, dolares(d), cobra)
             "CUPON" ->
-                if (d == c.topeCentavos) "Descuenta ${dolares(d)}, el máximo de este cupón de ${c.valor} %.$cobra"
-                else "Descuenta ${c.valor} % (${dolares(d)}).$cobra"
-            else -> "Aplica la promoción: ${c.titulo}."
+                if (d == c.topeCentavos) txt(R.string.puntos_descuenta_el_maximo, dolares(d), c.valor, cobra)
+                else txt(R.string.puntos_descuenta_porcentaje, c.valor, dolares(d), cobra)
+            else -> txt(R.string.puntos_aplica_la_promocion, c.titulo)
         }
     }
 
@@ -506,7 +530,8 @@ class Programa(
     companion object {
         /** El tope va en el título para que lo vean el cliente y el cajero. */
         fun tituloCupon(porcentaje: Int, tope: Long?) =
-            "$porcentaje % de descuento" + if (tope == null) "" else ", hasta ${dolaresCortos(tope)}"
+            txt(R.string.puntos_porcentaje_de_descuento, porcentaje) +
+                if (tope == null) "" else txt(R.string.puntos_hasta, dolaresCortos(tope))
 
         private const val LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789" // sin 0/O, 1/I/L
 

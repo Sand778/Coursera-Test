@@ -15,8 +15,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Punto
 import com.rutamall.nucleo.pantallas.local.opiniones
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Encabezado
 import com.rutamall.nucleo.ui.mapa.Camara
@@ -48,7 +50,7 @@ fun PantallaCorregir(z: Piezas, nav: NavHostController, id: String) {
         }
     }
     Column(Modifier.fillMaxSize()) {
-        Encabezado("¿Dónde está ${l.name}?", { nav.popBackStack() })
+        Encabezado(txt(R.string.mapa_donde_esta, l.name), { nav.popBackStack() })
         Box(Modifier.weight(1f)) {
             Plano(
                 a.mall,
@@ -65,8 +67,8 @@ fun PantallaCorregir(z: Piezas, nav: NavHostController, id: String) {
                 shadowElevation = 5.dp,
             ) {
                 Text(
-                    if (p == null) "Toca en el plano dónde está de verdad."
-                    else "¿Es aquí? Toca otra vez para moverlo.",
+                    if (p == null) txt(R.string.mapa_toca_en_el_plano_donde)
+                    else txt(R.string.mapa_es_aqui_toca_otra_vez),
                     Modifier.padding(14.dp),
                     style = MaterialTheme.typography.titleSmall,
                 )
@@ -77,13 +79,13 @@ fun PantallaCorregir(z: Piezas, nav: NavHostController, id: String) {
             }
             p?.let { q ->
                 BotonSol(
-                    "Guardar posición",
+                    txt(R.string.mapa_guardar_posicion),
                     Icons.Rounded.Check,
                     Modifier.align(Alignment.BottomCenter).padding(16.dp).navigationBarsPadding().fillMaxWidth(),
                 ) {
                     z.alcance.launch {
                         z.opiniones.corregir(l, a.mall.id, piso, q)
-                        z.puente.avisa("Gracias. Movimos ${l.name} en tu mapa.")
+                        z.puente.avisa(txt(R.string.mapa_gracias_movimos_en_tu_mapa, l.name))
                     }
                     nav.popBackStack()
                 }

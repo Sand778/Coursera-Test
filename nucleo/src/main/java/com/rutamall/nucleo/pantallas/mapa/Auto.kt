@@ -22,12 +22,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.nucleo.Piezas
+import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Estacionado
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.Punto
 import com.rutamall.nucleo.datos.Servicio
 import com.rutamall.nucleo.datos.hora
 import com.rutamall.nucleo.pantallas.local.abrir
+import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.BotonBorde
 import com.rutamall.nucleo.ui.comun.BotonSol
 import com.rutamall.nucleo.ui.comun.Encabezado
@@ -46,7 +48,7 @@ fun PantallaAuto(z: Piezas, nav: NavHostController) {
     val e = prefs.estacionado
     val cerrar: () -> Unit = { nav.popBackStack() }
     Column(Modifier.fillMaxSize().imePadding()) {
-        Encabezado("Mi auto", cerrar)
+        Encabezado(txt(R.string.comun_mi_auto), cerrar)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -69,7 +71,7 @@ fun PantallaAuto(z: Piezas, nav: NavHostController) {
             else
                 GuardarAuto(m, e?.nota.orEmpty()) { s, nota ->
                     z.malls.estacionar(Punto(s.x, s.y), s.piso, nota)
-                    z.puente.avisa("Guardamos dónde dejaste el auto.")
+                    z.puente.avisa(txt(R.string.mapa_guardamos_donde_dejaste_el_auto))
                     cerrar()
                 }
         }
@@ -91,24 +93,24 @@ private fun AutoGuardado(
             .filter { aqui && it.kind == "exit" && it.piso == e.piso }
             .minByOrNull { Punto(it.x, it.y).distancia(Punto(e.x, e.y)) }
     Text(
-        if (aqui) puerta?.name ?: m.nombrePiso(e.piso) else "Está en $nombreMall.",
+        if (aqui) puerta?.name ?: m.nombrePiso(e.piso) else txt(R.string.mapa_esta_en, nombreMall),
         Modifier.semantics { heading() },
         style = MaterialTheme.typography.headlineMedium,
     )
     if (e.nota.isNotEmpty()) Text(e.nota, style = MaterialTheme.typography.titleLarge)
     Text(
-        "Lo guardaste ${hace(e.hora).lowercase()}.",
+        txt(R.string.mapa_lo_guardaste, hace(e.hora)),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     BotonSol(
-        if (aqui) "Llévame al auto" else "Abrir $nombreMall",
+        if (aqui) txt(R.string.mapa_llevame_al_auto) else txt(R.string.mapa_abrir, nombreMall),
         Icons.Rounded.DirectionsCar,
         Modifier.fillMaxWidth(),
         alTocar = ir,
     )
-    BotonBorde("Lo moví", modifier = Modifier.fillMaxWidth(), alTocar = cambiar)
-    TextButton(olvidar, Modifier.heightIn(min = 48.dp)) { Text("Olvidar dónde está") }
+    BotonBorde(txt(R.string.mapa_lo_movi), modifier = Modifier.fillMaxWidth(), alTocar = cambiar)
+    TextButton(olvidar, Modifier.heightIn(min = 48.dp)) { Text(txt(R.string.mapa_olvidar_donde_esta)) }
 }
 
 @Composable
@@ -116,8 +118,12 @@ private fun GuardarAuto(m: Mall, antes: String, guardar: (Servicio, String) -> U
     val puertas = remember(m) { m.servicios.filter { it.kind == "exit" } }
     var i by rememberSaveable { mutableIntStateOf(0) }
     var nota by rememberSaveable { mutableStateOf(antes) }
-    Text("¿Dónde dejaste el auto?", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-    Text("Elige la entrada más cercana a tu puesto.", style = MaterialTheme.typography.bodyMedium)
+    Text(
+        txt(R.string.mapa_donde_dejaste_el_auto),
+        Modifier.semantics { heading() },
+        style = MaterialTheme.typography.headlineMedium,
+    )
+    Text(txt(R.string.mapa_elige_la_entrada_mas_cercana), style = MaterialTheme.typography.bodyMedium)
     Column(Modifier.selectableGroup()) {
         puertas.forEachIndexed { k, s ->
             Row(
@@ -134,11 +140,16 @@ private fun GuardarAuto(m: Mall, antes: String, guardar: (Servicio, String) -> U
         nota,
         { nota = it.take(60) },
         Modifier.fillMaxWidth(),
-        label = { Text("Nota (opcional)") },
-        placeholder = { Text("Nivel 2, columna C14") },
+        label = { Text(txt(R.string.mapa_nota_opcional)) },
+        placeholder = { Text(txt(R.string.mapa_nivel_2_columna_c14)) },
         singleLine = true,
     )
-    BotonSol("Guardar", Icons.Rounded.Check, Modifier.fillMaxWidth().testTag("guardar-auto"), puertas.isNotEmpty()) {
+    BotonSol(
+        txt(R.string.comun_guardar),
+        Icons.Rounded.Check,
+        Modifier.fillMaxWidth().testTag("guardar-auto"),
+        puertas.isNotEmpty(),
+    ) {
         puertas.getOrNull(i)?.let { guardar(it, nota) }
     }
 }

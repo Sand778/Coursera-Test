@@ -5,6 +5,8 @@ import android.net.Uri
 import android.util.Base64
 import androidx.core.content.edit
 import com.rutamall.nucleo.BuildConfig
+import com.rutamall.nucleo.R
+import com.rutamall.nucleo.textos.txt
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -56,8 +58,7 @@ class Servidor(
                 },
                 sesion = false,
             )
-        return guardaSesion(r.jsonObject)
-            ?: throw ErrorServidor("Te enviamos un correo de confirmación. Ábrelo y luego entra con tu contraseña.")
+        return guardaSesion(r.jsonObject) ?: throw ErrorServidor(txt(R.string.servidor_te_enviamos_un_correo_de))
     }
 
     suspend fun entrar(correo: String, contrasena: String): SesionRemota =
@@ -71,7 +72,7 @@ class Servidor(
                     sesion = false,
                 )
                 .jsonObject
-        ) ?: throw ErrorServidor("No se pudo abrir la sesión.")
+        ) ?: throw ErrorServidor(txt(R.string.servidor_no_se_pudo_abrir_la))
 
     suspend fun recuperar(correo: String) {
         post("/auth/v1/recover", buildJsonObject { put("email", correo) }, sesion = false)
@@ -101,8 +102,9 @@ class Servidor(
 
     suspend fun completarSocial(u: Uri): SesionRemota {
         u.getQueryParameter("error_description")?.let { throw ErrorServidor(it) }
-        val codigo = u.getQueryParameter("code") ?: throw ErrorServidor("El inicio de sesión se canceló.")
-        val v = p.getString("verificador", null) ?: throw ErrorServidor("Vuelve a intentar el inicio de sesión.")
+        val codigo = u.getQueryParameter("code") ?: throw ErrorServidor(txt(R.string.servidor_el_inicio_de_sesion_se))
+        val v =
+            p.getString("verificador", null) ?: throw ErrorServidor(txt(R.string.servidor_vuelve_a_intentar_el_inicio))
         p.edit { remove("verificador") }
         return guardaSesion(
             post(
@@ -114,7 +116,7 @@ class Servidor(
                     sesion = false,
                 )
                 .jsonObject
-        ) ?: throw ErrorServidor("No se pudo abrir la sesión.")
+        ) ?: throw ErrorServidor(txt(R.string.servidor_no_se_pudo_abrir_la))
     }
 
     fun salir() = p.edit { clear() }
@@ -147,7 +149,8 @@ class Servidor(
     }
 
     private suspend fun acceso(): String {
-        val r = p.getString("refresco", null) ?: throw ErrorServidor("Tu sesión terminó. Vuelve a entrar.", 401)
+        val r =
+            p.getString("refresco", null) ?: throw ErrorServidor(txt(R.string.servidor_tu_sesion_termino_vuelve_a), 401)
         if (System.currentTimeMillis() > p.getLong("vence", 0) - 60_000)
             guardaSesion(
                 post(
@@ -235,14 +238,14 @@ class Servidor(
         extra: Map<String, String> = emptyMap(),
         tipo: String = "application/json",
     ): ByteArray {
-        if (!activo) throw ErrorServidor("Esta versión no tiene servidor conectado.")
+        if (!activo) throw ErrorServidor(txt(R.string.servidor_esta_version_no_tiene_servidor))
         val token = if (sesion) acceso() else clave
         return withContext(Dispatchers.IO) {
             val c =
                 try {
                     URL(url + ruta).openConnection() as HttpURLConnection
                 } catch (e: IOException) {
-                    throw ErrorServidor("No hay conexión a internet.")
+                    throw ErrorServidor(txt(R.string.servidor_no_hay_conexion_a_internet))
                 }
             try {
                 c.requestMethod = metodo
@@ -263,7 +266,7 @@ class Servidor(
             } catch (e: ErrorServidor) {
                 throw e
             } catch (e: IOException) {
-                throw ErrorServidor("No hay conexión a internet.")
+                throw ErrorServidor(txt(R.string.servidor_no_hay_conexion_a_internet))
             } finally {
                 c.disconnect()
             }
@@ -277,15 +280,15 @@ class Servidor(
                 .firstNotNullOfOrNull { (o?.get(it) as? JsonPrimitive)?.contentOrNull }
                 .orEmpty()
         return when {
-            m.contains("already registered", true) -> "Ese correo ya tiene cuenta. Entra con tu contraseña."
-            m.contains("Invalid login", true) -> "Correo o contraseña incorrectos."
-            m.contains("not confirmed", true) -> "Confirma tu correo antes de entrar."
-            m.contains("not enabled", true) -> "Ese inicio de sesión todavía no está activado en el servidor."
-            cod == 429 -> "Demasiados intentos. Espera un minuto."
-            cod == 401 -> "Tu sesión terminó. Vuelve a entrar."
+            m.contains("already registered", true) -> txt(R.string.servidor_ese_correo_ya_tiene_cuenta)
+            m.contains("Invalid login", true) -> txt(R.string.servidor_correo_o_contrasena_incorrectos)
+            m.contains("not confirmed", true) -> txt(R.string.servidor_confirma_tu_correo_antes_de)
+            m.contains("not enabled", true) -> txt(R.string.servidor_ese_inicio_de_sesion_todavia)
+            cod == 429 -> txt(R.string.servidor_demasiados_intentos_espera_un_minu)
+            cod == 401 -> txt(R.string.servidor_tu_sesion_termino_vuelve_a)
             o?.get("code")?.jsonPrimitive?.contentOrNull == "P0001" -> m
-            cod >= 500 -> "El servidor no responde. Intenta más tarde."
-            else -> "El servidor rechazó la operación."
+            cod >= 500 -> txt(R.string.servidor_el_servidor_no_responde_intenta)
+            else -> txt(R.string.servidor_el_servidor_rechazo_la_operacion)
         }
     }
 

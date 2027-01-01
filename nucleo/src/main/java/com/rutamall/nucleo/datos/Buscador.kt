@@ -19,6 +19,7 @@ class Buscador(locales: List<Local>) {
             n.split(" "),
             listOf(
                     l.categoria.titulo.normalizado(),
+                    l.categoria.nombre.normalizado(),
                     l.categoria.sinonimos,
                     l.zone.normalizado(),
                     l.unit.normalizado(),
