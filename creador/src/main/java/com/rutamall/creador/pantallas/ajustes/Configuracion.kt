@@ -105,6 +105,8 @@ fun PantallaConfiguracion(t: Taller, nav: NavHostController) {
         item { Reglas(c.puntos, reglas) { p -> m.cambia { it.copy(puntos = p) } } }
         item { Seccion("Cobros") }
         item { Precios(c, m::cambia) }
+        item { Seccion("Límites") }
+        item { Limites(c.limites) { l -> m.cambia { it.copy(limites = l) } } }
         item { Seccion("Orden del inicio") }
         item { OrdenInicio(c.inicio) { l -> m.cambia { it.copy(inicio = l) } } }
         item { Seccion("Textos y dirección web") }

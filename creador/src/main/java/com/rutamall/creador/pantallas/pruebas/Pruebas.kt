@@ -12,11 +12,13 @@ import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,6 +32,7 @@ import com.rutamall.creador.laboratorio.Papel
 import com.rutamall.creador.pantallas.Hoja
 import com.rutamall.creador.pantallas.ModeloTaller
 import com.rutamall.creador.pantallas.Nota
+import com.rutamall.creador.pantallas.comercial.titulo
 import com.rutamall.creador.pantallas.modeloDe
 import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.ui.comun.FilaMenu
@@ -73,6 +76,29 @@ fun PantallaPruebas(t: Taller, nav: NavHostController) {
     val config by m.config.collectAsStateWithLifecycle()
     val forzadas by m.forzadas.collectAsStateWithLifecycle()
     val prefs by m.ejemplos.collectAsStateWithLifecycle()
+    var confirma by rememberSaveable { mutableStateOf(false) }
+    if (confirma)
+        AlertDialog(
+            { confirma = false },
+            {
+                TextButton({
+                    confirma = false
+                    m.limpia()
+                }) {
+                    Text("Borrar")
+                }
+            },
+            dismissButton = { TextButton({ confirma = false }) { Text("Cancelar") } },
+            title = { Text("¿Borrar todo lo que probaste?") },
+            text = {
+                Text(
+                    if (t.modoLocal)
+                        "También se borran los planes, anuncios, avisos y campañas que preparaste en Comercial. " +
+                            "Los cobros y los cambios del mapa se quedan."
+                    else "Solo se borra lo de este teléfono."
+                )
+            },
+        )
     Hoja("Pruebas") {
         item { Nota("Nada de lo que hagas aquí llega al público.") }
         item { Seccion("Ver como") }
@@ -123,8 +149,9 @@ fun PantallaPruebas(t: Taller, nav: NavHostController) {
         item { Seccion("Datos de ejemplo") }
         item {
             Interruptor(
-                "Reseñas, precios y ofertas de ejemplo",
-                if (m.trabajando) "Trabajando…" else "Salen marcadas EJEMPLO, solo en estas pruebas.",
+                "Una muestra de todo",
+                if (m.trabajando) "Trabajando…"
+                else "Reseñas, ofertas, anuncios, empleos y visitas. Salen marcados EJEMPLO, solo aquí.",
                 prefs.demo,
                 m::ejemplos,
             )
@@ -136,7 +163,7 @@ fun PantallaPruebas(t: Taller, nav: NavHostController) {
             Interruptor(titulo, detalle + aparte, config.funciones[f.clave] == true) { m.enciende(f, it) }
         }
         item {
-            TextButton(m::limpia, Modifier.fillMaxWidth().padding(16.dp)) { Text("Borrar todo lo que probé") }
+            TextButton({ confirma = true }, Modifier.fillMaxWidth().padding(16.dp)) { Text("Borrar todo lo que probé") }
         }
     }
 }

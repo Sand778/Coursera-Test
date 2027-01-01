@@ -32,10 +32,13 @@ val SECCIONES_INICIO =
     mapOf(
         "buscador" to "Buscador",
         "atajos" to "Atajos: baños, cajeros, elevadores y auto",
+        "avisos" to "Avisos del mall",
+        "anuncio" to "Anuncio de la semana",
         "ofertas" to "Ofertas",
         "categorias" to "Categorías",
         "favoritos" to "Favoritos",
         "recientes" to "Vistos hace poco",
+        "mall" to "Más en el mall: empleos, campañas y locales disponibles",
     )
 
 data class Diferencia(val que: String, val antes: String, val despues: String)
@@ -71,10 +74,14 @@ fun diferencias(a: Configuracion, b: Configuracion): List<Diferencia> = buildLis
     mira("Parte del mall", pct(a.parteMallPct), pct(b.parteMallPct))
     for (id in (a.planes + b.planes).map { it.id }.distinct()) {
         fun di(c: Configuracion) =
-            c.planes.firstOrNull { it.id == id }?.let { "${it.nombre}, ${dolares(it.centavosMes)} al mes" }
-                ?: "No existe"
+            c.planes
+                .firstOrNull { it.id == id }
+                ?.let {
+                    "${it.nombre}, ${dolares(it.centavosMes)} al mes, ${ofertas(it.promosMes)}"
+                } ?: "No existe"
         mira("Plan ${(b.planes + a.planes).first { it.id == id }.nombre}", di(a), di(b))
     }
+    LIMITES.forEach { (n, lee) -> mira(n, lee(a.limites), lee(b.limites)) }
     mira("Dirección web", a.urlBase.ifEmpty { "Sin dominio" }, b.urlBase.ifEmpty { "Sin dominio" })
     fun orden(c: Configuracion) = c.inicio.joinToString(", ") { SECCIONES_INICIO[it]?.substringBefore(":") ?: it }
     mira("Orden del inicio", orden(a), orden(b))
@@ -85,5 +92,25 @@ fun diferencias(a: Configuracion, b: Configuracion): List<Diferencia> = buildLis
     )
     mira("Versión mínima de la app", a.versionMinimaApp, b.versionMinimaApp)
 }
+
+private fun ofertas(n: Int?) =
+    when (n) {
+        null -> "ofertas sin límite"
+        1 -> "1 oferta al mes"
+        else -> "$n ofertas al mes"
+    }
+
+private val LIMITES =
+    listOf<Pair<String, (Configuracion.Limites) -> Int>>(
+        "Avisos por local al mes" to { it.avisosLocalMes },
+        "Avisos por persona a la semana" to { it.avisosPersonaSemana },
+        "Avisos desde las" to { it.avisosHoraDesde },
+        "Avisos hasta las" to { it.avisosHoraHasta },
+        "Desvío de la parada sugerida, en metros" to { it.paradaDesvioMetros },
+        "Días del paquete de apertura" to { it.aperturaDias },
+        "Días de un empleo" to { it.empleoDias },
+        "Mínimo para mostrar una cifra" to { it.minimoReporte },
+        "Fotos por local" to { it.fotosPorLocal },
+    )
 
 fun pct(v: Number) = "%s %%".format(v.toString().removeSuffix(".0").replace('.', ','))

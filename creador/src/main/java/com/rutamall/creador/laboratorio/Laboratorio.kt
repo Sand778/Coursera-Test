@@ -3,12 +3,15 @@ package com.rutamall.creador.laboratorio
 import android.content.Context
 import com.rutamall.creador.config.Ediciones
 import com.rutamall.creador.datos.Ejemplos
+import com.rutamall.creador.datos.EjemplosPiezas
 import com.rutamall.creador.datos.Repaso
+import com.rutamall.creador.pantallas.malls.estado
 import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.config.Configuracion
 import com.rutamall.nucleo.datos.Ajustes
 import com.rutamall.nucleo.datos.BaseDatos
 import com.rutamall.nucleo.datos.Comercio
+import com.rutamall.nucleo.datos.Imagenes
 import com.rutamall.nucleo.datos.Mapas
 import com.rutamall.nucleo.datos.Movimiento
 import com.rutamall.nucleo.datos.Preferencias
@@ -18,9 +21,11 @@ import com.rutamall.nucleo.datos.descargar
 import com.rutamall.nucleo.servidor.Servidor
 import java.io.IOException
 import java.time.Clock
+import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 
 /** Con los ojos de quién se mira la app pública. */
 enum class Papel(val nombre: String, val detalle: String) {
@@ -104,11 +109,24 @@ class Laboratorio(
     }
 
     suspend fun cargaEjemplos(malls: List<String>) {
-        malls.forEach { Ejemplos.cargar(q, piezas.mapas.mall(it), reloj.millis()) }
+        val hoy = LocalDate.ofInstant(reloj.instant(), ZONA_PANAMA)
+        malls.forEach {
+            val m = piezas.mapas.mall(it)
+            Ejemplos.cargar(q, m, reloj.millis())
+            EjemplosPiezas.cargar(piezas.db.p(), piezas.fichas.imagenes, m, hoy)
+        }
         piezas.ajustes.cambia { it.copy(demo = true) }
     }
 
-    suspend fun borraEjemplos() = piezas.quitarEjemplos()
+    suspend fun borraEjemplos() {
+        val p = piezas.db.p()
+        val rutas =
+            p.fotosDeEjemplo().map { Imagenes.deFoto(it) } +
+                p.todosLosEspacios().first().filter { it.demo && it.imagen }.map { Imagenes.deAnuncio(it.id) }
+        rutas.forEach { piezas.fichas.imagenes.borrar(it) }
+        piezas.quitarEjemplos()
+        p.vaciaEventos() // los totales no dicen de dónde salieron: se van los de ejemplo y los de las pruebas
+    }
 
     /** Empieza de cero: borra lo que se hizo probando. */
     suspend fun limpia() {
@@ -129,6 +147,9 @@ class Laboratorio(
             }
         }
         borraEjemplos()
+        q.suscripciones().forEach { piezas.db.p().borraSuscripcion(it.localId) }
+        piezas.db.p().vaciaTodo()
+        piezas.db.p().vaciaTodoElFondo()
         reloj.poner(null)
         ubicacion.punto.value = null
         sinInternet.value = false

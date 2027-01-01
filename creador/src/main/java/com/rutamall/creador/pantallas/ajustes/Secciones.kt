@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.rutamall.creador.config.Ediciones
 import com.rutamall.creador.config.pct
 import com.rutamall.creador.pantallas.CampoNumero
+import com.rutamall.creador.pantallas.comercial.titulo
 import com.rutamall.creador.pantallas.decimal
 import com.rutamall.creador.pantallas.entero
 import com.rutamall.nucleo.config.Configuracion
@@ -100,9 +101,40 @@ internal fun Precios(c: Configuracion, cambia: ((Configuracion) -> Configuracion
             Dinero("Plan ${p.nombre}, al mes", p.centavosMes) { v ->
                 cambia { k -> k.copy(planes = k.planes.map { if (it.id == p.id) it.copy(centavosMes = v) else it }) }
             }
+            CampoNumero(
+                "Plan ${p.nombre}, ofertas al mes",
+                p.promosMes ?: 0,
+                ::entero,
+                ayuda = "0 es sin límite.",
+            ) { v ->
+                cambia { k ->
+                    val n = v.takeIf { it > 0 }
+                    k.copy(planes = k.planes.map { if (it.id == p.id) it.copy(promosMes = n) else it })
+                }
+            }
         }
         Dinero("Por cada código usado", c.codigoUsadoCentavos) { v -> cambia { it.copy(codigoUsadoCentavos = v) } }
         CampoNumero("Parte del mall", c.parteMallPct, ::decimal, ::corto, despues = "%") { v ->
             cambia { it.copy(parteMallPct = v) }
         }
+    }
+
+/** Topes para no cansar a nadie y para que ninguna cifra señale a una persona. */
+@Composable
+internal fun Limites(l: Configuracion.Limites, cambia: (Configuracion.Limites) -> Unit) =
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        @Composable
+        fun n(titulo: String, v: Int, ayuda: String? = null, pon: (Int) -> Configuracion.Limites) =
+            CampoNumero(titulo, v, ::entero, ayuda = ayuda) { cambia(pon(it)) }
+        n("Avisos por local al mes", l.avisosLocalMes) { l.copy(avisosLocalMes = it) }
+        n("Avisos por persona a la semana", l.avisosPersonaSemana) { l.copy(avisosPersonaSemana = it) }
+        n("Avisos desde las", l.avisosHoraDesde, "Hora del día, de 0 a 23.") { l.copy(avisosHoraDesde = it) }
+        n("Avisos hasta las", l.avisosHoraHasta, "Hora del día, de 1 a 24.") { l.copy(avisosHoraHasta = it) }
+        n("Desvío de la parada sugerida", l.paradaDesvioMetros, "En metros.") { l.copy(paradaDesvioMetros = it) }
+        n("Días del paquete de apertura", l.aperturaDias) { l.copy(aperturaDias = it) }
+        n("Días de un empleo", l.empleoDias) { l.copy(empleoDias = it) }
+        n("Mínimo para mostrar una cifra", l.minimoReporte, "Los reportes no dicen cifras más pequeñas.") {
+            l.copy(minimoReporte = it)
+        }
+        n("Fotos por local", l.fotosPorLocal) { l.copy(fotosPorLocal = it) }
     }
