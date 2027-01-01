@@ -26,12 +26,24 @@ val <T> Load<T>.valueOrNull: T? get() = (this as? Load.Ready)?.value
 
 data class Portfolio(val account: Account, val positions: List<Position>)
 
+/** Suma de varias cuentas, para mostrar un solo total. */
+fun List<Account>.combined(): Account? = if (isEmpty()) null else Account(
+    equity = sumOf { it.equity },
+    lastEquity = sumOf { it.lastEquity },
+    cashToInvest = sumOf { it.cashToInvest },
+    pendingDeposits = sumOf { it.pendingDeposits },
+    blocked = false,
+)
+
 data class UiState(
+    /** La cuenta de bolsa. */
     val portfolio: Load<Portfolio> = Load.Loading,
+    val crypto: Load<Portfolio> = Load.Loading,
     val refreshing: Boolean = false,
     val range: HistoryRange = HistoryRange.ANIO,
     val chart: Load<List<ValuePoint>> = Load.Loading,
     val orders: Load<List<Order>> = Load.Loading,
+    val cryptoOrders: Load<List<Order>> = Load.Loading,
     val quotes: Map<String, Quote> = emptyMap(),
     val reviewing: Boolean = false,
     val reviewError: String? = null,
@@ -41,6 +53,7 @@ data class UiState(
     val batch: BatchUi? = null,
     val connect: ConnectUi = ConnectUi(),
     val connected: Set<Mode> = setOf(Mode.EJEMPLO),
+    val hasKraken: Boolean = false,
     val hasClaudeKey: Boolean = false,
     val message: String? = null,
 )

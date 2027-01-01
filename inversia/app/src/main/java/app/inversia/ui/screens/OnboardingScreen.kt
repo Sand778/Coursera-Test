@@ -91,7 +91,7 @@ private fun Welcome() {
     Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
         Point(Icons.Outlined.Insights, "Ideas con números claros", "Cuánto invertir, por qué, y cuánto podrías ganar o perder en 3 meses, 1 año y 5 años.")
         Point(Icons.Outlined.TouchApp, "Nada se compra solo", "Cada compra o venta espera a que toques aprobar.")
-        Point(Icons.Outlined.AccountBalance, "Tu dinero está a tu nombre", "Las acciones quedan en tu propia cuenta de Alpaca, un bróker de EE. UU. La app nunca guarda tu dinero.")
+        Point(Icons.Outlined.AccountBalance, "Tu dinero está a tu nombre", "Las acciones quedan en tu cuenta de Alpaca y las criptomonedas en la de Kraken. La app nunca guarda tu dinero ni puede sacarlo.")
         Point(Icons.Outlined.WarningAmber, "Puedes perder dinero", "Nadie sabe qué hará la bolsa en 3 meses. Invierte solo lo que no vayas a necesitar en varios años.")
     }
     Spacer(Modifier.height(24.dp))

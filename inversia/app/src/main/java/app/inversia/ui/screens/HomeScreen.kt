@@ -35,6 +35,8 @@ import app.inversia.ui.Format
 import app.inversia.ui.Load
 import app.inversia.ui.Portfolio
 import app.inversia.ui.UiState
+import app.inversia.ui.combined
+import app.inversia.ui.valueOrNull
 import app.inversia.ui.components.Delta
 import app.inversia.ui.components.Segments
 import app.inversia.ui.components.ListPanel
@@ -61,6 +63,8 @@ fun HomeScreen(
     onExplore: () -> Unit,
     onAsset: (String) -> Unit,
     onSettings: () -> Unit,
+    onConnect: () -> Unit,
+    onCrypto: () -> Unit,
 ) {
     PullToRefreshBox(isRefreshing = ui.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
@@ -68,14 +72,25 @@ fun HomeScreen(
                 Text("Tu dinero en total", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 IconButton(onSettings) { Icon(Icons.Outlined.Settings, contentDescription = "Ajustes") }
             }
-            when (val p = ui.portfolio) {
-                Load.Loading -> Loading("Cargando tu cartera…")
-                is Load.Failed -> {
-                    Notice(p.message, isError = !p.needsKeys)
-                    Spacer(Modifier.height(12.dp))
-                    if (p.needsKeys) PrimaryButton("Ir a Ajustes", onSettings) else SecondaryButton("Reintentar", onRefresh)
+            val stocks = ui.portfolio
+            val coins = ui.crypto.valueOrNull?.account
+            if (stocks == Load.Loading) {
+                Loading("Cargando tu cartera…")
+            } else {
+                Total(listOfNotNull(stocks.valueOrNull?.account, coins))
+                val split = coins != null && coins.equity.signum() > 0
+                if (split) Split(stocks.valueOrNull?.account, coins, onCrypto)
+                (ui.crypto as? Load.Failed)?.takeIf { !it.needsKeys }?.let { Notice("Falta sumar tus criptomonedas. ${it.message}", Modifier.padding(top = 12.dp)) }
+                when (stocks) {
+                    is Load.Failed -> {
+                        Spacer(Modifier.height(16.dp))
+                        Notice(stocks.message, isError = !stocks.needsKeys)
+                        Spacer(Modifier.height(12.dp))
+                        if (stocks.needsKeys) PrimaryButton("Conectar Alpaca", onConnect) else SecondaryButton("Reintentar", onRefresh)
+                    }
+                    is Load.Ready -> Content(stocks.value, split, ui, settings, pendingIdeas, onRange, onDeposit, onIdeas, onExplore, onAsset)
+                    Load.Loading -> Unit
                 }
-                is Load.Ready -> Content(p.value, ui, settings, pendingIdeas, onRange, onDeposit, onIdeas, onExplore, onAsset)
             }
             Spacer(Modifier.height(32.dp))
         }
@@ -83,8 +98,28 @@ fun HomeScreen(
 }
 
 @Composable
+private fun Total(accounts: List<Account>) {
+    val all = accounts.combined() ?: return
+    Text(Format.usd(all.equity), style = MaterialTheme.typography.displayMedium)
+    DayChange(all)
+}
+
+@Composable
+private fun Split(stocks: Account?, coins: Account, onCrypto: () -> Unit) {
+    Spacer(Modifier.height(14.dp))
+    ListPanel {
+        if (stocks != null) {
+            ListRow("Bolsa", "Acciones, fondos y efectivo", value = Format.usd(stocks.equity))
+            RowDivider()
+        }
+        ListRow("Criptomonedas", "Monedas y efectivo", value = Format.usd(coins.equity), onClick = onCrypto)
+    }
+}
+
+@Composable
 private fun Content(
     portfolio: Portfolio,
+    split: Boolean,
     ui: UiState,
     settings: Settings,
     pendingIdeas: Int,
@@ -95,14 +130,12 @@ private fun Content(
     onAsset: (String) -> Unit,
 ) {
     val account = portfolio.account
-    Text(Format.usd(account.equity), style = MaterialTheme.typography.displayMedium)
-    DayChange(account)
     if (account.blocked) {
         Spacer(Modifier.height(12.dp))
         Notice("Alpaca tiene tu cuenta bloqueada para operar. Entra a su página para ver qué falta.", isError = true)
     }
     if (account.equity.signum() > 0) {
-        Spacer(Modifier.height(20.dp))
+        if (split) SectionTitle("Tu dinero en la bolsa") else Spacer(Modifier.height(20.dp))
         when (val c = ui.chart) {
             Load.Loading -> Loading("Cargando la gráfica…")
             is Load.Failed -> Notice(c.message)
@@ -116,7 +149,7 @@ private fun Content(
     Panel {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Listo para invertir", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (split) "Listo para invertir en la bolsa" else "Listo para invertir", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(Format.usd(account.cashToInvest), style = MaterialTheme.typography.headlineMedium)
             }
             SecondaryButton(if (settings.mode == Mode.PRACTICA) "Sobre depósitos" else "Depositar", onDeposit)
@@ -133,7 +166,7 @@ private fun Content(
         PrimaryButton(label, onIdeas, Modifier.fillMaxWidth())
     }
 
-    SectionTitle("Lo que tienes")
+    SectionTitle(if (split) "Lo que tienes en la bolsa" else "Lo que tienes")
     if (portfolio.positions.isEmpty()) {
         Notice("Todavía no tienes inversiones. Explora los temas o pide ideas para empezar.") {
             SecondaryButton("Explorar temas", onExplore)
@@ -142,14 +175,7 @@ private fun Content(
         ListPanel {
             portfolio.positions.forEachIndexed { i, p ->
                 if (i > 0) RowDivider()
-                ListRow(
-                    title = Catalog.instrument(p.symbol)?.name ?: p.symbol,
-                    subtitle = "${p.symbol} · ${Format.shares(p.qty)}",
-                    value = Format.usd(p.marketValue),
-                    delta = "${Format.usdSigned(p.gain)} (${Format.pctSigned(p.gainPct)})",
-                    deltaUp = p.gain.signum().takeIf { it != 0 }?.let { it > 0 },
-                    onClick = { onAsset(p.symbol) },
-                )
+                HoldingRow(p) { onAsset(p.symbol) }
             }
         }
         SectionTitle("Tu plan: ${settings.profile.label.lowercase()}")
@@ -162,7 +188,7 @@ internal fun endingNow(points: List<ValuePoint>, equity: Double, now: Long = Sys
     points.dropLastWhile { it.epochSeconds / 86_400 >= now / 86_400 } + ValuePoint(now, equity)
 
 @Composable
-private fun DayChange(account: Account) {
+internal fun DayChange(account: Account) {
     val sign = account.dayChange.signum()
     Delta(
         "${Format.usdSigned(account.dayChange)} (${Format.pctSigned(account.dayChangePct)}) hoy",

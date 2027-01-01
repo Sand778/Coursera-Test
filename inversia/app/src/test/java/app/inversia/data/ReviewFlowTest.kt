@@ -4,12 +4,15 @@ import app.inversia.ai.AiAdvisor
 import app.inversia.ai.AiException
 import app.inversia.ai.AiIdea
 import app.inversia.ai.AiPlan
+import app.inversia.testStore
 import app.inversia.core.Draft
 import app.inversia.core.HistoryRange
+import app.inversia.core.Mode
 import app.inversia.core.OrderRequest
 import app.inversia.core.PastFacts
 import app.inversia.core.PlanContext
 import app.inversia.core.ProposalStatus
+import app.inversia.core.RiskProfile
 import app.inversia.core.Side
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -30,9 +33,9 @@ class ReviewFlowTest {
     private lateinit var reviewer: Reviewer
 
     @Before fun setUp() {
-        broker = DemoBroker(JsonStore(tmp.root.resolve("demo.json"), DemoState.serializer(), DemoState())) { day }
-        book = JsonStore(tmp.root.resolve("p.json"), ProposalBook.serializer(), ProposalBook())
-        reviewer = Reviewer(book, PriceHistory(JsonStore(tmp.root.resolve("h.json"), kotlinx.serialization.serializer(), emptyMap())))
+        broker = DemoBroker(testStore(tmp.root.resolve("demo.json"), DemoState.serializer(), DemoState())) { day }
+        book = testStore(tmp.root.resolve("p.json"), ProposalBook.serializer(), ProposalBook())
+        reviewer = Reviewer(book, PriceHistory(testStore(tmp.root.resolve("h.json"), kotlinx.serialization.serializer(), emptyMap())))
     }
 
     private class FakeAi(val answer: suspend (PlanContext) -> AiPlan) : AiAdvisor {
@@ -76,6 +79,34 @@ class ReviewFlowTest {
         val ids = book.value.items.map { it.id }
         assertTrue(first.first().id in ids)
         assertTrue(first.drop(1).none { it.id in ids })
+    }
+
+    private fun coins() = InventedMarket { day }.let { m ->
+        SimulatedCryptoBroker(Mode.EJEMPLO, testStore(tmp.root.resolve("c.json"), DemoState.serializer(), DemoState()), m, { day }) {
+            DemoState(listOf(DemoTrade("d", "d", day.toEpochDay(), cash = "500.00")))
+        }
+    }
+
+    @Test fun `bolsa y cripto comparten un solo presupuesto`() = runTest {
+        val r = reviewer.review(broker, Settings(budgetUsd = 200, profile = RiskProfile.ATREVIDO), null, coins())
+        assertEquals(listOf("BTC/USD"), r.proposals.filter { it.symbol.endsWith("/USD") }.map { it.symbol })
+        assertTrue(r.proposals.any { !it.symbol.endsWith("/USD") })
+        assertTrue(r.proposals.filter { it.side == Side.COMPRAR }.sumOf { it.amount } <= BigDecimal(200))
+        assertEquals(3, r.proposals.first { it.symbol == "BTC/USD" }.estimates.size)
+    }
+
+    @Test fun `sin cuenta de bolsa o con cripto apagada tambien revisa`() = runTest {
+        val only = reviewer.review(null, Settings(budgetUsd = 400, profile = RiskProfile.ATREVIDO), null, coins())
+        assertEquals(listOf("BTC/USD"), only.proposals.map { it.symbol })
+        val off = reviewer.review(broker, Settings(cryptoIdeas = false, profile = RiskProfile.ATREVIDO), null, coins())
+        assertTrue(off.proposals.none { it.symbol.endsWith("/USD") })
+    }
+
+    @Test fun `si Kraken falla, la bolsa se revisa igual`() = runTest {
+        val down = object : CryptoBroker by coins() {
+            override suspend fun account() = throw BrokerException(BrokerException.Kind.SIN_CONEXION, "caída")
+        }
+        assertTrue(reviewer.review(broker, Settings(), null, down).proposals.isNotEmpty())
     }
 
     @Test fun `comprar y vender todo en el ejemplo`() = runTest {
@@ -127,9 +158,9 @@ class ReviewFlowTest {
 
     @Test fun `lo guardado sobrevive a cerrar la app y un archivo danado no la rompe`() {
         val f = tmp.root.resolve("s.json")
-        JsonStore(f, Settings.serializer(), Settings()).update { it.copy(budgetUsd = 77) }
-        assertEquals(77, JsonStore(f, Settings.serializer(), Settings()).value.budgetUsd)
+        testStore(f, Settings.serializer(), Settings()).update { it.copy(budgetUsd = 77) }
+        assertEquals(77, testStore(f, Settings.serializer(), Settings()).value.budgetUsd)
         f.writeText("{no es json")
-        assertEquals(Settings(), JsonStore(f, Settings.serializer(), Settings()).value)
+        assertEquals(Settings(), testStore(f, Settings.serializer(), Settings()).value)
     }
 }

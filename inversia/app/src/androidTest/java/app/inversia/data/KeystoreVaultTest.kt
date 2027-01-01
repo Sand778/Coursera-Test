@@ -41,4 +41,11 @@ class KeystoreVaultTest {
         prefs.edit().putString(Secret.ALPACA_LIVE_SECRET.name, stored).commit()
         assertNull(vault.get(Secret.ALPACA_LIVE_SECRET))
     }
+
+    @Test
+    fun losArchivosSeAbrenTrasReiniciarYBorrarLasClaves() {
+        val sealed = VaultSealer(vault).seal("a.json", "hola".toByteArray())
+        vault.clear()
+        assertEquals("hola", String(VaultSealer(KeystoreVault(context)).open("a.json", sealed)))
+    }
 }

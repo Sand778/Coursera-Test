@@ -5,17 +5,21 @@ import androidx.lifecycle.viewModelScope
 import app.inversia.Graph
 import app.inversia.ai.AiException
 import app.inversia.core.AssetClass
+import app.inversia.core.AssetInfo
 import app.inversia.core.Catalog
+import app.inversia.core.Crypto
 import app.inversia.core.Estimator
 import app.inversia.core.HistoryRange
+import app.inversia.core.Market
 import app.inversia.core.Mode
+import app.inversia.core.Order
 import app.inversia.core.OrderState
 import app.inversia.core.Proposal
 import app.inversia.core.ProposalStatus
 import app.inversia.core.Side
 import app.inversia.data.AlpacaKeys
-import app.inversia.data.Broker
 import app.inversia.data.BrokerException
+import app.inversia.data.KrakenKeys
 import app.inversia.data.ProposalBook
 import app.inversia.data.Settings
 import app.inversia.data.Trader
@@ -53,7 +57,7 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
                 // Otro modo es otra cuenta: no puede quedar en pantalla nada de la anterior.
                 listOf(loading, chartJob, reviewJob, searchJob, detailJob, orderJob).forEach { it?.cancel() }
                 _ui.update { old ->
-                    UiState(range = old.range, connected = old.connected, hasClaudeKey = old.hasClaudeKey, connect = old.connect, message = old.message)
+                    UiState(range = old.range, connected = old.connected, hasKraken = old.hasKraken, hasClaudeKey = old.hasClaudeKey, connect = old.connect, message = old.message)
                 }
                 refreshConnections()
                 refresh()
@@ -63,8 +67,9 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
 
     private suspend fun refreshConnections() {
         val connected = Mode.entries.filter { graph.isConnected(it) }.toSet()
+        val kraken = graph.hasKraken()
         val claude = graph.hasClaudeKey()
-        _ui.update { it.copy(connected = connected, hasClaudeKey = claude) }
+        _ui.update { it.copy(connected = connected, hasKraken = kraken, hasClaudeKey = claude) }
     }
 
     // --- Cartera ---------------------------------------------------------------------------
@@ -72,27 +77,12 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
     fun refresh() {
         loading?.cancel()
         loading = viewModelScope.launch {
-            _ui.update { it.copy(refreshing = it.portfolio is Load.Ready) }
+            _ui.update { it.copy(refreshing = it.portfolio is Load.Ready || it.crypto is Load.Ready) }
             try {
-                val broker = graph.broker()
+                // Cada cuenta por su lado: si Kraken falla, la bolsa se ve igual, y al revés.
                 coroutineScope {
-                    val account = async { broker.account() }
-                    val positions = async { broker.positions() }
-                    val orders = async { broker.orders() }
-                    val portfolio = Portfolio(account.await(), positions.await())
-                    _ui.update { it.copy(portfolio = Load.Ready(portfolio), orders = Load.Ready(orders.await())) }
-                }
-                val symbols = (Catalog.symbols + _ui.value.portfolio.valueOrNull?.positions.orEmpty().map { it.symbol }).distinct()
-                val quotes = broker.quotes(symbols)
-                _ui.update { it.copy(quotes = quotes) }
-            } catch (e: BrokerException) {
-                val failed = Load.Failed(e.userMessage, e.kind == BrokerException.Kind.SIN_CLAVES || e.kind == BrokerException.Kind.CLAVES)
-                _ui.update {
-                    if (it.portfolio is Load.Ready) {
-                        it.copy(message = e.userMessage)
-                    } else {
-                        it.copy(portfolio = failed, orders = failed)
-                    }
+                    launch { loadStocks() }
+                    launch { loadCrypto() }
                 }
             } finally {
                 _ui.update { it.copy(refreshing = false) }
@@ -100,6 +90,54 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
         }
         loadChart()
     }
+
+    private suspend fun loadStocks() {
+        try {
+            val broker = graph.broker()
+            coroutineScope {
+                val account = async { broker.account() }
+                val positions = async { broker.positions() }
+                val orders = async { broker.orders() }
+                val portfolio = Portfolio(account.await(), positions.await())
+                _ui.update { it.copy(portfolio = Load.Ready(portfolio), orders = Load.Ready(orders.await())) }
+            }
+            val symbols = (Catalog.symbols + _ui.value.portfolio.valueOrNull?.positions.orEmpty().map { it.symbol }).distinct()
+            val quotes = broker.quotes(symbols)
+            _ui.update { it.copy(quotes = it.quotes + quotes) }
+        } catch (e: BrokerException) {
+            val failed = e.asFailed()
+            _ui.update {
+                if (it.portfolio is Load.Ready && !failed.needsKeys) it.copy(message = e.userMessage) else it.copy(portfolio = failed, orders = failed)
+            }
+        }
+    }
+
+    private suspend fun loadCrypto() = coroutineScope {
+        launch {
+            try {
+                val quotes = graph.coinPrices().quotes(Crypto.symbols)
+                _ui.update { it.copy(quotes = it.quotes + quotes) }
+            } catch (_: BrokerException) {
+                // Sin precios la lista se ve igual; el motivo lo muestra la cuenta, abajo.
+            }
+        }
+        try {
+            val broker = graph.crypto()
+            // Una tras otra: Kraken cuenta las consultas privadas y las atiende de una en una.
+            val portfolio = Portfolio(broker.account(), broker.positions())
+            _ui.update { it.copy(crypto = Load.Ready(portfolio)) }
+            val orders = broker.orders()
+            _ui.update { it.copy(cryptoOrders = Load.Ready(orders)) }
+        } catch (e: BrokerException) {
+            val failed = e.asFailed()
+            _ui.update {
+                if (it.crypto is Load.Ready && !failed.needsKeys) it.copy(message = e.userMessage) else it.copy(crypto = failed, cryptoOrders = failed)
+            }
+        }
+    }
+
+    private fun BrokerException.asFailed() =
+        Load.Failed(userMessage, kind == BrokerException.Kind.SIN_CLAVES || kind == BrokerException.Kind.CLAVES)
 
     fun selectRange(range: HistoryRange) {
         _ui.update { it.copy(range = range, chart = Load.Loading) }
@@ -119,10 +157,10 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
         }
     }
 
-    fun cancelOrder(id: String) {
+    fun cancelOrder(order: Order) {
         viewModelScope.launch {
             try {
-                graph.broker().cancel(id)
+                graph.brokerFor(order.symbol).cancel(order.id)
                 _ui.update { it.copy(message = "Pediste cancelar la orden.") }
             } catch (e: BrokerException) {
                 _ui.update { it.copy(message = e.userMessage) }
@@ -138,7 +176,7 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
         reviewJob = viewModelScope.launch {
             _ui.update { it.copy(reviewing = true, reviewError = null) }
             try {
-                graph.reviewer.review(graph.broker(), settings.value, graph.ai())
+                graph.review()
             } catch (e: BrokerException) {
                 _ui.update { it.copy(reviewError = e.userMessage) }
             } finally {
@@ -155,10 +193,12 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
         searchJob?.cancel()
         _ui.update { it.copy(explore = ExploreUi(query = text, searching = text.isNotBlank())) }
         if (text.isBlank()) return
+        val coins = Crypto.search(text).map { AssetInfo(it.symbol, it.name, tradable = true, fractionable = true) }
+        _ui.update { it.copy(explore = it.explore.copy(results = coins)) }
         searchJob = viewModelScope.launch {
             delay(350)
             try {
-                val found = graph.broker().search(text)
+                val found = coins + graph.broker().search(text)
                 _ui.update { it.copy(explore = it.explore.copy(results = found, searching = false)) }
             } catch (e: BrokerException) {
                 _ui.update { it.copy(explore = it.explore.copy(error = e.userMessage, searching = false)) }
@@ -210,7 +250,7 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
             fun change(f: (DetailUi) -> DetailUi) =
                 _ui.update { s -> if (s.detail?.symbol == symbol) s.copy(detail = f(s.detail)) else s }
             try {
-                val broker = graph.broker()
+                val broker = graph.pricesFor(symbol)
                 if (known == null) broker.asset(symbol)?.let { a -> change { it.copy(name = a.name) } }
                 broker.quotes(listOf(symbol))[symbol]?.let { q -> change { it.copy(quote = q) } }
                 val series = graph.history.weekly(broker, listOf(symbol))[symbol].orEmpty()
@@ -252,7 +292,7 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
     }
 
     private fun limitFor(state: UiState, symbol: String, side: Side): BigDecimal? {
-        val p = state.portfolio.valueOrNull ?: return null
+        val p = (if (Market.of(symbol) == Market.CRIPTO) state.crypto else state.portfolio).valueOrNull ?: return null
         return if (side == Side.COMPRAR) p.account.cashToInvest else p.positions.firstOrNull { it.symbol == symbol }?.marketValue
     }
 
@@ -266,7 +306,7 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
         val order = _ui.value.order ?: return
         val amount = order.amount ?: return
         runOrder {
-            val prepared = Trader.prepare(graph.broker(), order.symbol, order.side, amount, order.clientOrderId)
+            val prepared = Trader.prepare(graph.brokerFor(order.symbol), order.symbol, order.side, amount, order.clientOrderId)
             changeOrder { it.copy(prepared = prepared) }
         }
     }
@@ -276,12 +316,15 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
         val order = _ui.value.order ?: return
         val prepared = order.prepared ?: return
         runOrder {
-            val sent = Trader.send(graph.broker(prepared.mode), prepared)
+            val sent = graph.send(prepared)
             order.proposalId?.let { close(it, sent.state) }
             changeOrder { it.copy(done = sent, uncertain = false) }
             refreshAfterTrade()
         }
     }
+
+    /** El resumen diario de lo ya gastado, para la pantalla de seguridad. */
+    val spentToday: BigDecimal get() = graph.guard.spentToday
 
     private fun runOrder(block: suspend () -> Unit) {
         if (_ui.value.order?.busy == true) return
@@ -314,18 +357,13 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
         orderJob?.cancel()
         _ui.update { it.copy(batch = BatchUi(items.map { p -> BatchLine(p) })) }
         orderJob = viewModelScope.launch {
-            val lines = try {
-                val broker = graph.broker()
-                coroutineScope { items.map { p -> async { prepareLine(broker, p) } }.awaitAll() }
-            } catch (e: BrokerException) {
-                items.map { BatchLine(it, error = e.userMessage) }
-            }
+            val lines = coroutineScope { items.map { p -> async { prepareLine(p) } }.awaitAll() }
             _ui.update { it.copy(batch = BatchUi(lines, busy = false)) }
         }
     }
 
-    private suspend fun prepareLine(broker: Broker, p: Proposal): BatchLine = try {
-        BatchLine(p, prepared = Trader.prepare(broker, p.symbol, p.side, p.amount, "inv-${p.id}"))
+    private suspend fun prepareLine(p: Proposal): BatchLine = try {
+        BatchLine(p, prepared = Trader.prepare(graph.brokerFor(p.symbol), p.symbol, p.side, p.amount, "inv-${p.id}"))
     } catch (e: BrokerException) {
         BatchLine(p, error = e.userMessage)
     }
@@ -338,7 +376,7 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
             batch.lines.forEachIndexed { i, line ->
                 val prepared = line.prepared ?: return@forEachIndexed
                 val next = try {
-                    val sent = Trader.send(graph.broker(prepared.mode), prepared)
+                    val sent = graph.send(prepared)
                     close(line.proposal.id, sent.state)
                     line.copy(done = sent)
                 } catch (e: BrokerException) {
@@ -371,9 +409,9 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
 
     // --- Cuenta y ajustes ------------------------------------------------------------------
 
-    fun demoDeposit(amount: BigDecimal) {
-        graph.demo.deposit(amount)
-        _ui.update { it.copy(message = "Depósito de ejemplo: ${Format.usd(amount)}.") }
+    fun simulatedDeposit(market: Market, amount: BigDecimal) {
+        graph.simulatedDeposit(market, settings.value.mode, amount)
+        _ui.update { it.copy(message = "Agregaste ${Format.usd(amount)} virtuales.") }
         refresh()
     }
 
@@ -382,10 +420,19 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
     }
 
     fun connectAlpaca(mode: Mode, id: String, secret: String) = connect {
+        if (mode == Mode.REAL) graph.checkPhone()
         val keys = AlpacaKeys(id.trim(), secret.trim())
         graph.tryBroker(mode, keys).account()
         graph.saveKeys(mode, keys)
         graph.settings.update { it.copy(mode = mode) }
+    }
+
+    fun connectKraken(key: String, secret: String) = connect {
+        graph.checkPhone()
+        val keys = KrakenKeys(key.trim(), secret.trim())
+        graph.tryKraken(keys).checkKey()
+        graph.saveKraken(keys)
+        graph.settings.update { it.copy(mode = Mode.REAL) }
     }
 
     fun connectClaude(key: String) = connect {
@@ -401,6 +448,7 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
             val result = try {
                 block()
                 refreshConnections()
+                refresh()
                 ConnectUi(saved = true)
             } catch (e: BrokerException) {
                 ConnectUi(error = e.userMessage)
@@ -413,11 +461,18 @@ class MainViewModel(private val graph: Graph) : ViewModel() {
 
     fun resetConnect() = _ui.update { it.copy(connect = ConnectUi()) }
 
-    fun disconnectAlpaca(mode: Mode) {
+    fun disconnectAlpaca(mode: Mode) = disconnect { graph.forgetKeys(mode) }
+    fun disconnectKraken() = disconnect { graph.forgetKraken() }
+
+    private fun disconnect(forget: suspend () -> Unit) {
         viewModelScope.launch {
-            graph.forgetKeys(mode)
-            if (settings.value.mode == mode) graph.settings.update { it.copy(mode = Mode.EJEMPLO) }
+            forget()
+            val nothingReal = !graph.isConnected(Mode.REAL) && !graph.hasKraken()
+            if (settings.value.mode == Mode.REAL && nothingReal) graph.settings.update { it.copy(mode = Mode.EJEMPLO) }
+            // Que no quede en pantalla la cuenta que se acaba de olvidar.
+            _ui.update { it.copy(portfolio = Load.Loading, crypto = Load.Loading, orders = Load.Loading, cryptoOrders = Load.Loading) }
             refreshConnections()
+            refresh()
         }
     }
 

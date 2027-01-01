@@ -14,31 +14,24 @@ import app.inversia.core.Side
 import app.inversia.core.ValuePoint
 import app.inversia.data.BrokerException.Kind
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import okhttp3.Response
 import java.io.IOException
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
-import java.util.concurrent.TimeUnit
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 data class AlpacaKeys(val id: String, val secret: String)
 
@@ -49,9 +42,10 @@ data class AlpacaKeys(val id: String, val secret: String)
 class AlpacaBroker(
     override val mode: Mode,
     private val keys: AlpacaKeys,
-    private val client: OkHttpClient = defaultClient,
+    private val client: OkHttpClient = Web.client,
     private val tradingUrl: HttpUrl = (if (mode == Mode.REAL) LIVE_URL else PAPER_URL).toHttpUrl(),
     private val dataUrl: HttpUrl = DATA_URL.toHttpUrl(),
+    private val retryPauses: List<Long> = Web.RETRY_PAUSES,
 ) : Broker {
 
     init {
@@ -252,7 +246,7 @@ class AlpacaBroker(
             .header("APCA-API-SECRET-KEY", keys.secret)
             .build()
         val (code, body) = try {
-            client.newCall(signed).await()
+            Web.send(client, signed, repeatable = signed.method == "GET", retryPauses)
         } catch (e: IOException) {
             throw BrokerException(Kind.SIN_CONEXION, "No pude conectar con Alpaca. Revisa tu internet.", e)
         }
@@ -290,14 +284,6 @@ class AlpacaBroker(
         private val JSON = "application/json".toMediaType()
         private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
-        val defaultClient: OkHttpClient by lazy {
-            OkHttpClient.Builder()
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(30, TimeUnit.SECONDS)
-                .callTimeout(60, TimeUnit.SECONDS)
-                .build()
-        }
-
         internal fun rankSearch(all: List<AssetInfo>, query: String): List<AssetInfo> {
             val q = query.uppercase()
             return all.mapNotNull { a ->
@@ -317,23 +303,7 @@ class AlpacaBroker(
     }
 }
 
-private suspend fun Call.await(): Pair<Int, String> = suspendCancellableCoroutine { cont ->
-    cont.invokeOnCancellation { cancel() }
-    enqueue(object : Callback {
-        override fun onFailure(call: Call, e: IOException) = cont.resumeWithException(e)
-        override fun onResponse(call: Call, response: Response) {
-            val result = try {
-                response.use { it.code to it.body!!.string() }
-            } catch (e: IOException) {
-                cont.resumeWithException(e)
-                return
-            }
-            cont.resume(result)
-        }
-    })
-}
-
-private fun String?.decimal(): BigDecimal = this?.toBigDecimalOrNull() ?: BigDecimal.ZERO
+internal fun String?.decimal(): BigDecimal = this?.toBigDecimalOrNull() ?: BigDecimal.ZERO
 
 @Serializable
 private data class ErrorDto(val message: String = "")

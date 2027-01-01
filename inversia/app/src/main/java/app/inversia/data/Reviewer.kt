@@ -2,8 +2,12 @@ package app.inversia.data
 
 import app.inversia.ai.AiAdvisor
 import app.inversia.ai.AiException
+import app.inversia.core.Account
 import app.inversia.core.AssetClass
 import app.inversia.core.Catalog
+import app.inversia.core.Crypto
+import app.inversia.core.CryptoContext
+import app.inversia.core.CryptoPlanner
 import app.inversia.core.Draft
 import app.inversia.core.Estimator
 import app.inversia.core.Mode
@@ -11,6 +15,7 @@ import app.inversia.core.PlanContext
 import app.inversia.core.Planner
 import app.inversia.core.Proposal
 import app.inversia.core.ProposalStatus
+import app.inversia.core.Side
 import app.inversia.core.ThemeId
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -30,8 +35,48 @@ class Reviewer(
 ) {
     private val mutex = Mutex()
 
-    suspend fun review(broker: Broker, settings: Settings, ai: AiAdvisor?): ReviewResult = mutex.withLock {
+    /**
+     * Revisa la bolsa ([broker]) y las criptomonedas ([crypto]). Cualquiera puede faltar: quien solo
+     * conectó Kraken también recibe ideas.
+     */
+    suspend fun review(broker: Broker?, settings: Settings, ai: AiAdvisor?, crypto: CryptoBroker? = null): ReviewResult = mutex.withLock {
+        val account = broker?.account()
+        val coins = if (crypto != null && settings.cryptoIdeas) reviewCrypto(crypto, settings, account?.equity ?: BigDecimal.ZERO) else emptyList()
+        val coinBuys = coins.filter { it.side == Side.COMPRAR }.sumOf { it.amount }
+        // El presupuesto de la revisión es uno solo: lo que va a cripto se descuenta de la bolsa.
+        val stocks = if (broker != null) reviewStocks(broker, account!!, settings, ai, BigDecimal(settings.budgetUsd) - coinBuys) else null
+        val items = stocks?.proposals.orEmpty() + coins
+        val note = when {
+            stocks == null -> if (coins.isEmpty()) "Tus criptomonedas están dentro de tu plan. Hoy no hace falta hacer nada." else "Así queda tu parte de cripto dentro del tope de tu plan."
+            stocks.proposals.isEmpty() && coins.isNotEmpty() -> "En la bolsa no hace falta hacer nada hoy. Hay una idea para tus criptomonedas."
+            else -> stocks.note
+        }
+        val mode = broker?.mode ?: crypto?.mode ?: settings.mode
+        proposals.update { book ->
+            // Una revisión nueva reemplaza lo pendiente: las anteriores usaban saldos y precios viejos.
+            val closed = book.items.filter { it.status != ProposalStatus.PENDIENTE || it.mode != mode }
+            ProposalBook((items + closed).take(MAX_KEPT), note)
+        }
+        ReviewResult(items, note)
+    }
+
+    /** Si Kraken falla, la revisión de la bolsa sigue adelante. */
+    private suspend fun reviewCrypto(broker: CryptoBroker, settings: Settings, stocks: BigDecimal): List<Proposal> = try {
         val account = broker.account()
+        val positions = broker.positions()
+        val symbols = (listOf("BTC/USD", "ETH/USD") + positions.map { it.symbol }).distinct()
+        val ctx = CryptoContext(
+            positions, account.cashToInvest, wealth = stocks + account.equity, BigDecimal(settings.budgetUsd), settings.profile,
+            tradable = tradable(broker, symbols),
+        )
+        val drafts = CryptoPlanner.plan(ctx)
+        val closes = history.weekly(broker, drafts.map { it.symbol }).mapValues { (_, p) -> p.map { it.value } }
+        drafts.map { toProposal(it, broker.mode, closes[it.symbol].orEmpty(), fromAi = false) }
+    } catch (_: BrokerException) {
+        emptyList()
+    }
+
+    private suspend fun reviewStocks(broker: Broker, account: Account, settings: Settings, ai: AiAdvisor?, budget: BigDecimal): ReviewResult {
         val positions = broker.positions()
         val universe = (
             Catalog.themes.filter { it.id == ThemeId.CORE || it.id == ThemeId.BONDS || it.id in settings.themes }
@@ -41,7 +86,7 @@ class Reviewer(
         val ctx = PlanContext(
             positions = positions,
             cash = account.cashToInvest,
-            budget = BigDecimal(settings.budgetUsd),
+            budget = budget,
             profile = settings.profile,
             themes = settings.themes,
             tradable = tradable,
@@ -76,30 +121,23 @@ class Reviewer(
                 else -> "Así se acerca tu cartera a tu plan de largo plazo."
             }
         }
-        val items = approved.map { d ->
-            val series = closes[d.symbol].orEmpty()
-            Proposal(
-                id = UUID.randomUUID().toString(),
-                mode = broker.mode,
-                symbol = d.symbol,
-                name = Catalog.instrument(d.symbol)?.name ?: d.symbol,
-                side = d.side,
-                amountUsd = d.amount.toPlainString(),
-                reason = d.reason,
-                risks = d.risks,
-                fromAi = fromAi,
-                createdAtMillis = now(),
-                estimates = Estimator.estimates(series, AssetClass.of(d.symbol)).orEmpty(),
-                past = facts[d.symbol],
-            )
-        }
-        proposals.update { book ->
-            // Una revisión nueva reemplaza lo pendiente: las anteriores usaban saldos y precios viejos.
-            val closed = book.items.filter { it.status != ProposalStatus.PENDIENTE || it.mode != broker.mode }
-            ProposalBook((items + closed).take(MAX_KEPT), note)
-        }
-        ReviewResult(items, note)
+        return ReviewResult(approved.map { toProposal(it, broker.mode, closes[it.symbol].orEmpty(), fromAi) }, note)
     }
+
+    private fun toProposal(d: Draft, mode: Mode, closes: List<Double>, fromAi: Boolean) = Proposal(
+        id = UUID.randomUUID().toString(),
+        mode = mode,
+        symbol = d.symbol,
+        name = Catalog.instrument(d.symbol)?.name ?: Crypto.code(d.symbol),
+        side = d.side,
+        amountUsd = d.amount.toPlainString(),
+        reason = d.reason,
+        risks = d.risks,
+        fromAi = fromAi,
+        createdAtMillis = now(),
+        estimates = Estimator.estimates(closes, AssetClass.of(d.symbol)).orEmpty(),
+        past = Estimator.pastFacts(closes),
+    )
 
     fun setStatus(id: String, status: ProposalStatus) {
         proposals.update { b -> b.copy(items = b.items.map { if (it.id == id) it.copy(status = status) else it }) }

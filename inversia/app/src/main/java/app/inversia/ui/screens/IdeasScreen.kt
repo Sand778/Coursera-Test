@@ -38,7 +38,7 @@ import app.inversia.core.ProposalStatus
 import app.inversia.core.Side
 import app.inversia.ui.Format
 import app.inversia.ui.UiState
-import app.inversia.ui.components.Segments
+import app.inversia.ui.components.LinkButton
 import app.inversia.ui.components.ListPanel
 import app.inversia.ui.components.ListRow
 import app.inversia.ui.components.Loading
@@ -49,6 +49,7 @@ import app.inversia.ui.components.PrimaryButton
 import app.inversia.ui.components.RowDivider
 import app.inversia.ui.components.SecondaryButton
 import app.inversia.ui.components.SectionTitle
+import app.inversia.ui.components.Segments
 
 private const val STALE_MILLIS = 3 * 24 * 60 * 60 * 1000L
 
@@ -105,7 +106,7 @@ fun IdeasScreen(
         if (!usesAi && !ui.reviewing) {
             Spacer(Modifier.height(16.dp))
             Notice("Ahora mismo las ideas salen de reglas fijas: reparten tu dinero según tu perfil. Con tu clave de Claude, la IA también lee noticias y elige entre más opciones.") {
-                TextButton(onConnectAi) { Text("Conectar la IA") }
+                LinkButton("Conectar la IA", onConnectAi)
             }
         }
 
@@ -157,7 +158,7 @@ fun ProposalCard(p: Proposal, onApprove: () -> Unit, onDiscard: () -> Unit, onAs
             PrimaryButton(if (buying) "Aprobar" else "Aprobar venta", onApprove, Modifier.weight(1f))
             SecondaryButton("Ahora no", onDiscard, Modifier.weight(1f))
         }
-        TextButton(onAsset, Modifier.align(Alignment.CenterHorizontally)) { Text("Ver ${p.symbol} en detalle") }
+        TextButton(onAsset, Modifier.align(Alignment.CenterHorizontally)) { Text("Ver ${Format.symbol(p.symbol)} en detalle") }
     }
 }
 
@@ -186,9 +187,12 @@ fun EstimatePanel(symbol: String, amount: Double, estimates: List<Estimate>, pas
     Spacer(Modifier.height(16.dp))
     OutcomeRange(amount, estimate)
     Spacer(Modifier.height(10.dp))
-    val growth = Format.pct(AssetClass.of(symbol).growth)
+    val assumes = when (val kind = AssetClass.of(symbol)) {
+        AssetClass.CRIPTO -> "Supone que es igual de probable que suba o que baje, porque una moneda no produce ganancias propias, y usa "
+        else -> "Supone un crecimiento promedio de ${Format.pct(kind.growth)} al año y usa "
+    }
     Text(
-        "Es una estimación, no una promesa: 2 de cada 10 veces quedaría fuera de ese rango. Supone un crecimiento promedio de $growth al año y usa " +
+        "Es una estimación, no una promesa: 2 de cada 10 veces quedaría fuera de ese rango. " + assumes +
             "cuánto se ha movido su precio${if (invented) " (aquí, precios inventados)" else ""}.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

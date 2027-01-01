@@ -1,6 +1,6 @@
 package app.inversia.core
 
-enum class Kind { FONDO, EMPRESA }
+enum class Kind { FONDO, EMPRESA, CRIPTO }
 
 data class Instrument(
     val symbol: String,
@@ -10,7 +10,7 @@ data class Instrument(
 )
 
 /** [CORE] y [BONDS] son la base del plan; los demás son apuestas temáticas con tope. */
-enum class ThemeId { CORE, BONDS, MAGNETS, CHIPS, POWER, ROBOTS, NUCLEAR, COPPER, GOLD }
+enum class ThemeId { CORE, BONDS, MAGNETS, CHIPS, POWER, ROBOTS, NUCLEAR, COPPER, GOLD, CRYPTO }
 
 data class Theme(
     val id: ThemeId,
@@ -28,6 +28,7 @@ private fun fund(symbol: String, name: String, what: String) = Instrument(symbol
 private fun company(symbol: String, name: String, what: String) = Instrument(symbol, name, Kind.EMPRESA, what)
 
 object Catalog {
+    /** Solo lo que se compra en la bolsa; las criptomonedas están en [Crypto]. */
     val themes: List<Theme> = listOf(
         Theme(
             ThemeId.CORE, "S&P 500 y mercado amplio", "Cientos de empresas en una sola compra",
@@ -129,7 +130,7 @@ object Catalog {
         themes.flatMap { t -> t.instruments.map { it.symbol to (t to it) } }.toMap()
 
     val symbols: List<String> = bySymbol.keys.toList()
-    fun theme(id: ThemeId): Theme = themes.first { it.id == id }
-    fun themeOf(symbol: String): Theme? = bySymbol[symbol]?.first
-    fun instrument(symbol: String): Instrument? = bySymbol[symbol]?.second
+    fun theme(id: ThemeId): Theme = if (id == ThemeId.CRYPTO) Crypto.theme else themes.first { it.id == id }
+    fun themeOf(symbol: String): Theme? = if (Market.of(symbol) == Market.CRIPTO) Crypto.theme else bySymbol[symbol]?.first
+    fun instrument(symbol: String): Instrument? = bySymbol[symbol]?.second ?: Crypto.instrument(symbol)
 }

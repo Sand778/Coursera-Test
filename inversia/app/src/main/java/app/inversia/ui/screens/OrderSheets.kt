@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.inversia.core.Market
 import app.inversia.core.Mode
 import app.inversia.core.Order
 import app.inversia.core.OrderState
@@ -64,7 +65,7 @@ fun OrderSheet(
             when {
                 order.done != null -> OrderDone(order.done, order.name, onClose)
                 order.prepared != null -> ConfirmOrder(order, onEdit, onConfirm, onClose)
-                order.busy -> Loading("Consultando el precio de ${order.symbol}…")
+                order.busy -> Loading("Consultando el precio de ${Format.symbol(order.symbol)}…")
                 else -> ChooseAmount(order, onAmount, onPrepare)
             }
         }
@@ -81,7 +82,7 @@ private fun ChooseAmount(order: OrderUi, onAmount: (String) -> Unit, onPrepare: 
     SheetTitle("${if (buying) "Comprar" else "Vender"} ${order.name}")
     order.limit?.let {
         Text(
-            if (buying) "Tienes ${Format.usd(it)} listos para invertir" else "Tienes ${Format.usd(it)} en ${order.symbol}",
+            if (buying) "Tienes ${Format.usd(it)} listos para invertir" else "Tienes ${Format.usd(it)} en ${Format.symbol(order.symbol)}",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -117,22 +118,32 @@ private fun ConfirmOrder(order: OrderUi, onEdit: () -> Unit, onConfirm: () -> Un
     val verb = if (buying) "Comprar" else "Vender"
     SheetTitle(if (buying) "Confirma tu compra" else "Confirma tu venta")
     Spacer(Modifier.height(12.dp))
-    ListRow(p.name, order.symbol, value = Format.usd(p.approxAmount))
+    val code = Format.symbol(order.symbol)
+    val coin = p.market == Market.CRIPTO
+    ListRow(p.name, if (coin && buying) "$code · comisión incluida" else code, value = Format.usd(p.approxAmount))
     RowDivider()
-    ListRow("Cantidad", "Aproximada, al precio de ahora", value = Format.shares(p.approxShares))
+    ListRow("Cantidad", "Aproximada, al precio de ahora", value = Format.units(order.symbol, p.approxShares))
     RowDivider()
-    ListRow("Precio por acción", "Puede moverse un poco antes de ejecutarse", value = Format.usd(p.price))
+    ListRow(if (coin) "Precio de 1 $code" else "Precio por acción", "Puede moverse un poco antes de ejecutarse", value = Format.price(p.price.toDouble()))
+    p.fee?.let {
+        RowDivider()
+        ListRow("Comisión", if (buying) "De Kraken, ya sumada al total" else "De Kraken, se resta de lo que recibes", value = Format.usd(it))
+    }
     Spacer(Modifier.height(14.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         p.note?.let { Notice(it) }
-        if (p.closesPosition) Notice("Vas a vender todo lo que tienes de ${order.symbol}.")
-        if (!p.marketOpen) Notice("La bolsa está cerrada. La orden queda en espera y se ejecuta al abrir, al precio de ese momento, que puede ser distinto.")
+        if (p.closesPosition) Notice("Vas a vender todo lo que tienes de $code.")
+        if (coin) Notice("Si el precio se mueve más de 1 % antes de ejecutarse, no se ${if (buying) "compra" else "vende"} nada.")
+        if (!p.marketOpen) {
+            val opens = p.nextOpen?.let(Format::isoMoment)?.let { " el $it" }.orEmpty()
+            Notice("La bolsa está cerrada. La orden queda en espera y se ejecuta al abrir$opens, al precio de ese momento, que puede ser distinto.")
+        }
         if (p.mode == Mode.REAL && buying) Notice("Usas dinero real. Puede bajar de valor y no hay garantía de recuperarlo.")
         order.error?.let { Notice(it, isError = true) }
     }
     Spacer(Modifier.height(20.dp))
     PrimaryButton(
-        if (order.uncertain) "Reintentar la misma orden" else "$verb ${Format.usd(p.approxAmount)} de ${order.symbol}",
+        if (order.uncertain) "Reintentar la misma orden" else "$verb ${Format.usd(p.approxAmount)} de $code",
         onConfirm, Modifier.fillMaxWidth(), busy = order.busy,
     )
     Spacer(Modifier.height(8.dp))
@@ -148,6 +159,7 @@ private fun OrderDone(done: Order, name: String, onClose: () -> Unit) {
     val buying = done.side == Side.COMPRAR
     val failed = done.state == OrderState.RECHAZADA || done.state == OrderState.CANCELADA
     val filled = done.state == OrderState.COMPLETADA
+    val moved = done.state == OrderState.CANCELADA && Market.of(done.symbol) == Market.CRIPTO
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(
             if (failed) Icons.Outlined.ErrorOutline else if (filled) Icons.Outlined.CheckCircle else Icons.Outlined.Schedule,
@@ -156,6 +168,7 @@ private fun OrderDone(done: Order, name: String, onClose: () -> Unit) {
         )
         Spacer(Modifier.height(12.dp))
         val title = when {
+            failed && moved -> "El precio se movió demasiado"
             failed -> "El bróker no aceptó la orden"
             filled && buying -> "Ya lo compraste"
             filled -> "Ya lo vendiste"
@@ -232,6 +245,6 @@ private fun lineStatus(line: BatchLine, busy: Boolean, finished: Boolean): Strin
         state != null -> "Enviada, esperando que se ejecute"
         line.error != null -> line.error
         busy && !finished -> "Enviando…"
-        else -> line.prepared?.let { "${line.proposal.symbol} · ${Format.shares(it.approxShares)}" } ?: line.proposal.symbol
+        else -> line.prepared?.let { "${Format.symbol(line.proposal.symbol)} · ${Format.units(line.proposal.symbol, it.approxShares)}" } ?: Format.symbol(line.proposal.symbol)
     }
 }

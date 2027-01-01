@@ -1,5 +1,7 @@
 package app.inversia.ui
 
+import android.os.Build
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CurrencyBitcoin
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Search
@@ -30,10 +33,13 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,24 +50,32 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.inversia.BuildConfig
+import app.inversia.PhoneStatus
 import app.inversia.core.Catalog
+import app.inversia.core.Crypto
+import app.inversia.core.Market
 import app.inversia.core.Mode
 import app.inversia.core.ProposalStatus
 import app.inversia.core.Side
 import app.inversia.core.ThemeId
 import app.inversia.data.ReviewEvery
 import app.inversia.ui.components.ModeStrip
+import app.inversia.ui.screens.AccountsScreen
 import app.inversia.ui.screens.ActivityScreen
 import app.inversia.ui.screens.AssetScreen
 import app.inversia.ui.screens.BatchSheet
 import app.inversia.ui.screens.ConnectAlpacaScreen
 import app.inversia.ui.screens.ConnectClaudeScreen
+import app.inversia.ui.screens.ConnectKrakenScreen
+import app.inversia.ui.screens.CryptoScreen
 import app.inversia.ui.screens.DepositScreen
 import app.inversia.ui.screens.ExploreScreen
 import app.inversia.ui.screens.HomeScreen
 import app.inversia.ui.screens.IdeasScreen
 import app.inversia.ui.screens.OnboardingScreen
 import app.inversia.ui.screens.OrderSheet
+import app.inversia.ui.screens.PanamaScreen
+import app.inversia.ui.screens.SecurityScreen
 import app.inversia.ui.screens.SettingsScreen
 import app.inversia.ui.screens.ThemeScreen
 
@@ -75,8 +89,10 @@ interface Device {
     /** Pide huella, cara o PIN y solo entonces ejecuta [onSuccess]. */
     fun confirmIdentity(reason: String, onSuccess: () -> Unit)
 
-    /** Bloquea capturas de pantalla mientras hay claves a la vista. */
+    /** Bloquea capturas mientras hay claves a la vista, aunque la persona las permita en el resto de la app. */
     fun hideFromScreenshots(hide: Boolean)
+    fun clearClipboard()
+    fun security(): PhoneStatus
 }
 
 private object Routes {
@@ -84,11 +100,18 @@ private object Routes {
     const val EXPLORE = "explorar"
     const val IDEAS = "ideas"
     const val ACTIVITY = "actividad"
-    const val DEPOSIT = "depositar"
+    const val CRYPTO = "cripto"
+    const val ACCOUNTS = "cuentas"
+    const val SECURITY = "seguridad"
+    const val PANAMA = "panama"
+    const val KRAKEN = "kraken"
     const val SETTINGS = "ajustes"
     const val CLAUDE = "ia"
     fun theme(id: ThemeId) = "tema/${id.name}"
-    fun asset(symbol: String) = "activo/$symbol"
+    fun deposit(market: Market) = "depositar/${market.name}"
+
+    /** «BTC/USD» no cabe en una ruta: las monedas van por su código. */
+    fun asset(symbol: String) = if (Market.of(symbol) == Market.CRIPTO) "moneda/${Crypto.code(symbol)}" else "activo/$symbol"
     fun alpaca(mode: Mode) = "alpaca/${mode.name}"
 }
 
@@ -97,6 +120,7 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 private val tabs = listOf(
     Tab(Routes.HOME, "Inicio", Icons.Outlined.Home),
     Tab(Routes.EXPLORE, "Explorar", Icons.Outlined.Search),
+    Tab(Routes.CRYPTO, "Cripto", Icons.Outlined.CurrencyBitcoin),
     Tab(Routes.IDEAS, "Ideas", Icons.Outlined.Lightbulb),
     Tab(Routes.ACTIVITY, "Actividad", Icons.Outlined.SwapVert),
 )
@@ -138,7 +162,8 @@ private fun Main(vm: MainViewModel, device: Device, openIdeas: Boolean, onIdeasO
     val snackbar = remember { SnackbarHostState() }
 
     LifecycleResumeEffect(Unit) {
-        vm.refresh()
+        // Volver de la huella o el PIN no cambia nada: la orden ya refresca al terminar.
+        if (ui.order == null && ui.batch == null) vm.refresh()
         onPauseOrDispose { }
     }
     LaunchedEffect(openIdeas) {
@@ -153,12 +178,34 @@ private fun Main(vm: MainViewModel, device: Device, openIdeas: Boolean, onIdeasO
             vm.messageShown()
         }
     }
-    val hiding = route == "alpaca/{mode}" || route == Routes.CLAUDE
+    val hiding = route == "alpaca/{mode}" || route == Routes.CLAUDE || route == Routes.KRAKEN
     LaunchedEffect(hiding) { device.hideFromScreenshots(hiding) }
 
+    val hasRealAccount = Mode.REAL in ui.connected || ui.hasKraken
     fun openMode(mode: Mode) {
-        val canUse = mode in ui.connected && (mode != Mode.REAL || device.hasLock)
-        if (canUse) vm.change { it.copy(mode = mode) } else nav.navigate(Routes.alpaca(mode))
+        if (mode != Mode.REAL || (hasRealAccount && device.hasLock)) vm.change { it.copy(mode = mode) } else nav.navigate(Routes.ACCOUNTS)
+    }
+
+    /** Aflojar una protección exige ser el dueño del teléfono; reforzarla, no. */
+    fun owner(reason: String, action: () -> Unit) = if (device.hasLock) device.confirmIdentity(reason, action) else action()
+
+    val asset: @Composable (String) -> Unit = { symbol ->
+        LaunchedEffect(symbol, settings.mode) { vm.openDetail(symbol) }
+        val coin = Market.of(symbol) == Market.CRIPTO
+        val detail = ui.detail?.takeIf { it.symbol == symbol } ?: DetailUi(symbol, Catalog.instrument(symbol)?.name ?: symbol)
+        val held = (if (coin) ui.crypto else ui.portfolio).valueOrNull?.positions?.firstOrNull { it.symbol == symbol }
+        // Ver precios no necesita cuenta; comprar sí, así que el botón lleva a conectarla.
+        val connect = when {
+            coin && settings.mode == Mode.REAL && !ui.hasKraken -> Routes.KRAKEN
+            !coin && settings.mode !in ui.connected -> Routes.alpaca(settings.mode)
+            else -> null
+        }
+        AssetScreen(
+            detail, held, settings.mode == Mode.EJEMPLO,
+            onBack = { nav.popBackStack() },
+            onBuy = { if (connect != null) nav.navigate(connect) else vm.openOrder(symbol, detail.name, Side.COMPRAR) },
+            onSell = { vm.openOrder(symbol, detail.name, Side.VENDER) },
+        )
     }
 
     Scaffold(
@@ -185,19 +232,30 @@ private fun Main(vm: MainViewModel, device: Device, openIdeas: Boolean, onIdeasO
             composable(Routes.HOME) {
                 HomeScreen(
                     ui, settings, pending, vm::refresh, vm::selectRange,
-                    onDeposit = { nav.navigate(Routes.DEPOSIT) },
+                    onDeposit = { nav.navigate(Routes.deposit(Market.BOLSA)) },
                     onIdeas = { nav.openTab(Routes.IDEAS) },
                     onExplore = { nav.openTab(Routes.EXPLORE) },
                     onAsset = openAsset,
                     onSettings = { nav.navigate(Routes.SETTINGS) },
+                    onConnect = { nav.navigate(Routes.alpaca(settings.mode)) },
+                    onCrypto = { nav.openTab(Routes.CRYPTO) },
                 )
             }
             composable(Routes.EXPLORE) {
                 ExploreScreen(
                     ui.explore, usesAi, vm::search, vm::askConcept,
                     onConnectAi = { nav.navigate(if (ui.hasClaudeKey) Routes.SETTINGS else Routes.CLAUDE) },
-                    onTheme = { nav.navigate(Routes.theme(it)) },
+                    onTheme = { if (it == ThemeId.CRYPTO) nav.openTab(Routes.CRYPTO) else nav.navigate(Routes.theme(it)) },
                     onAsset = openAsset,
+                )
+            }
+            composable(Routes.CRYPTO) {
+                CryptoScreen(
+                    ui, settings.mode, vm::refresh,
+                    onDeposit = { nav.navigate(Routes.deposit(Market.CRIPTO)) },
+                    onConnect = { nav.navigate(Routes.KRAKEN) },
+                    onCoin = openAsset,
+                    onOpenLink = device::openLink,
                 )
             }
             composable(Routes.IDEAS) {
@@ -215,31 +273,60 @@ private fun Main(vm: MainViewModel, device: Device, openIdeas: Boolean, onIdeasO
                 val theme = Catalog.theme(ThemeId.valueOf(e.arguments!!.getString("id")!!))
                 ThemeScreen(theme, ui.quotes, { nav.popBackStack() }, openAsset)
             }
-            composable("activo/{symbol}") { e ->
-                val symbol = e.arguments!!.getString("symbol")!!
-                LaunchedEffect(symbol, settings.mode) { vm.openDetail(symbol) }
-                val detail = ui.detail?.takeIf { it.symbol == symbol } ?: DetailUi(symbol, Catalog.instrument(symbol)?.name ?: symbol)
-                AssetScreen(
-                    detail, ui.portfolio.valueOrNull?.positions?.firstOrNull { it.symbol == symbol }, settings.mode == Mode.EJEMPLO,
-                    onBack = { nav.popBackStack() },
-                    onBuy = { vm.openOrder(symbol, detail.name, Side.COMPRAR) },
-                    onSell = { vm.openOrder(symbol, detail.name, Side.VENDER) },
+            composable("activo/{symbol}") { e -> asset(e.arguments!!.getString("symbol")!!) }
+            composable("moneda/{code}") { e -> asset(Crypto.symbol(e.arguments!!.getString("code")!!)) }
+            composable("depositar/{market}") { e ->
+                val market = Market.valueOf(e.arguments!!.getString("market")!!)
+                DepositScreen(
+                    settings.mode, market, { nav.popBackStack() },
+                    onSimulated = { vm.simulatedDeposit(market, it); nav.popBackStack() },
+                    onOpenLink = device::openLink,
+                    onConnectReal = { nav.navigate(Routes.ACCOUNTS) },
+                    onGuide = { nav.navigate(Routes.PANAMA) },
                 )
             }
-            composable(Routes.DEPOSIT) {
-                DepositScreen(
-                    settings.mode, { nav.popBackStack() },
-                    onDemoDeposit = { vm.demoDeposit(it); nav.popBackStack() },
+            composable(Routes.ACCOUNTS) {
+                AccountsScreen(
+                    ui.connected, ui.hasKraken, { nav.popBackStack() },
+                    onConnectAlpaca = { nav.navigate(Routes.alpaca(it)) },
+                    onForgetAlpaca = vm::disconnectAlpaca,
+                    onConnectKraken = { nav.navigate(Routes.KRAKEN) },
+                    onForgetKraken = vm::disconnectKraken,
+                )
+            }
+            composable(Routes.PANAMA) { PanamaScreen({ nav.popBackStack() }, device::openLink) }
+            composable(Routes.SECURITY) {
+                // Al volver de los ajustes del teléfono, la lista debe reflejar lo que se corrigió.
+                var phone by remember { mutableStateOf(device.security()) }
+                LifecycleResumeEffect(Unit) {
+                    phone = device.security()
+                    onPauseOrDispose { }
+                }
+                SecurityScreen(
+                    settings, phone, vm.spentToday, { nav.popBackStack() },
+                    onAppLock = { on ->
+                        if (on) vm.change { it.copy(appLock = true) }
+                        else owner("Dejar de pedir huella al abrir") { vm.change { it.copy(appLock = false) } }
+                    },
+                    onHideScreen = { on ->
+                        if (on) vm.change { it.copy(hideScreen = true) }
+                        else owner("Permitir capturas de pantalla") { vm.change { it.copy(hideScreen = false) } }
+                    },
+                    onDailyLimit = { limit ->
+                        if (limit <= settings.dailyLimitUsd) vm.change { it.copy(dailyLimitUsd = limit) }
+                        else owner("Subir tu tope diario a $$limit") { vm.change { it.copy(dailyLimitUsd = limit) } }
+                    },
                     onOpenLink = device::openLink,
-                    onConnectReal = { nav.navigate(Routes.SETTINGS) },
                 )
             }
             composable(Routes.SETTINGS) {
                 SettingsScreen(
-                    settings, ui.connected, ui.hasClaudeKey, device.notificationsAllowed, BuildConfig.VERSION_NAME,
+                    settings, ui.connected, ui.hasKraken, ui.hasClaudeKey, device.notificationsAllowed, BuildConfig.VERSION_NAME,
                     onBack = { nav.popBackStack() },
                     onMode = ::openMode,
-                    onDisconnect = vm::disconnectAlpaca,
+                    onAccounts = { nav.navigate(Routes.ACCOUNTS) },
+                    onSecurity = { nav.navigate(Routes.SECURITY) },
+                    onPanama = { nav.navigate(Routes.PANAMA) },
                     onConnectClaude = { nav.navigate(Routes.CLAUDE) },
                     onDisconnectClaude = vm::disconnectClaude,
                     onChange = vm::change,
@@ -252,13 +339,17 @@ private fun Main(vm: MainViewModel, device: Device, openIdeas: Boolean, onIdeasO
             }
             composable("alpaca/{mode}") { e ->
                 val mode = Mode.valueOf(e.arguments!!.getString("mode")!!)
-                LeaveWhenSaved(ui.connect, vm::resetConnect) { nav.openTab(Routes.HOME) }
+                LeaveWhenSaved(ui.connect, vm::resetConnect) { device.clearClipboard(); nav.openTab(Routes.HOME) }
                 ConnectAlpacaScreen(mode, ui.connect, device.hasLock, { nav.popBackStack() }, device::openLink) { id, secret ->
                     vm.connectAlpaca(mode, id, secret)
                 }
             }
+            composable(Routes.KRAKEN) {
+                LeaveWhenSaved(ui.connect, vm::resetConnect) { device.clearClipboard(); nav.openTab(Routes.CRYPTO) }
+                ConnectKrakenScreen(ui.connect, device.hasLock, { nav.popBackStack() }, device::openLink, vm::connectKraken)
+            }
             composable(Routes.CLAUDE) {
-                LeaveWhenSaved(ui.connect, vm::resetConnect) { nav.popBackStack() }
+                LeaveWhenSaved(ui.connect, vm::resetConnect) { device.clearClipboard(); nav.popBackStack() }
                 ConnectClaudeScreen(ui.connect, { nav.popBackStack() }, device::openLink, vm::connectClaude)
             }
         }
@@ -276,7 +367,7 @@ private fun Main(vm: MainViewModel, device: Device, openIdeas: Boolean, onIdeasO
                 order, settings.mode, vm::setAmount, vm::prepareOrder, vm::editAmount,
                 onConfirm = {
                     val verb = if (order.side == Side.COMPRAR) "Comprar" else "Vender"
-                    guarded("$verb ${order.prepared?.approxAmount?.let(Format::usd).orEmpty()} de ${order.symbol}", vm::sendOrder)
+                    guarded("$verb ${order.prepared?.approxAmount?.let(Format::usd).orEmpty()} de ${Format.symbol(order.symbol)}", vm::sendOrder)
                 },
                 onClose = vm::closeOrder,
             )
@@ -296,7 +387,20 @@ private fun Main(vm: MainViewModel, device: Device, openIdeas: Boolean, onIdeasO
 private fun Sheet(locked: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
     val isLocked by rememberUpdatedState(locked)
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { !isLocked })
-    ModalBottomSheet(onClose, sheetState = state, containerColor = MaterialTheme.colorScheme.surface) { content() }
+    ModalBottomSheet(onClose, sheetState = state, containerColor = MaterialTheme.colorScheme.surface) {
+        ProtectSheet()
+        content()
+    }
+}
+
+/** La hoja es una ventana aparte: las protecciones de la actividad contra apps encima no le llegan solas. */
+@Composable
+private fun ProtectSheet() {
+    val view = LocalView.current
+    LaunchedEffect(view) {
+        view.rootView.filterTouchesWhenObscured = true
+        if (Build.VERSION.SDK_INT >= 34) view.rootView.setAccessibilityDataSensitive(View.ACCESSIBILITY_DATA_SENSITIVE_YES)
+    }
 }
 
 @Composable

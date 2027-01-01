@@ -11,9 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import app.inversia.core.AssetClass
+import app.inversia.PhoneStatus
 import app.inversia.core.Catalog
+import app.inversia.core.Crypto
 import app.inversia.core.Estimator
 import app.inversia.core.HistoryRange
+import app.inversia.core.Market
 import app.inversia.core.Mode
 import app.inversia.core.Proposal
 import app.inversia.core.Side
@@ -22,27 +25,35 @@ import app.inversia.ai.AiAsset
 import app.inversia.ai.AiIdea
 import app.inversia.data.DemoBroker
 import app.inversia.data.DemoState
-import app.inversia.data.JsonStore
+import app.inversia.data.InventedMarket
+import app.inversia.data.SimulatedCryptoBroker
 import app.inversia.data.PriceHistory
 import app.inversia.data.ProposalBook
 import app.inversia.data.Reviewer
 import app.inversia.data.Settings
 import app.inversia.data.Trader
 import app.inversia.ui.components.ModeStrip
+import app.inversia.ui.screens.AccountsScreen
 import app.inversia.ui.screens.ActivityScreen
 import app.inversia.ui.screens.AssetScreen
 import app.inversia.ui.screens.BatchSheet
 import app.inversia.ui.screens.ConnectAlpacaScreen
 import app.inversia.ui.screens.ConnectClaudeScreen
+import app.inversia.ui.screens.ConnectKrakenScreen
+import app.inversia.ui.screens.CryptoScreen
 import app.inversia.ui.screens.DepositScreen
 import app.inversia.ui.screens.ExploreScreen
 import app.inversia.ui.screens.HomeScreen
 import app.inversia.ui.screens.IdeasScreen
+import app.inversia.ui.screens.LockScreen
 import app.inversia.ui.screens.OnboardingScreen
 import app.inversia.ui.screens.OrderSheet
+import app.inversia.ui.screens.PanamaScreen
+import app.inversia.ui.screens.SecurityScreen
 import app.inversia.ui.screens.SettingsScreen
 import app.inversia.ui.screens.ThemeScreen
 import app.inversia.ui.theme.InversiaTheme
+import app.inversia.testStore
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -64,7 +75,9 @@ class ScreenshotTest {
 
     private val dir = File(System.getProperty("java.io.tmpdir"), "inversia-${System.nanoTime()}")
     private val today = LocalDate.of(2027, 1, 4)
-    private val demo = DemoBroker(JsonStore(File(dir, "demo.json"), DemoState.serializer(), DemoState())) { today }
+    private val demo = DemoBroker(testStore(File(dir, "demo.json"), DemoState.serializer(), DemoState())) { today }
+    private val invented = InventedMarket { today }
+    private val coins = SimulatedCryptoBroker(Mode.EJEMPLO, testStore(File(dir, "c.json"), DemoState.serializer(), DemoState()), invented, { today }, invented::sample)
     private val settings = Settings(onboarded = true)
     private val now = today.toEpochDay() * 86_400_000L
 
@@ -73,13 +86,15 @@ class ScreenshotTest {
             portfolio = Load.Ready(Portfolio(demo.account(), demo.positions())),
             chart = Load.Ready(demo.history(HistoryRange.ANIO)),
             orders = Load.Ready(demo.orders()),
-            quotes = demo.quotes(Catalog.symbols),
+            quotes = demo.quotes(Catalog.symbols) + coins.quotes(Crypto.symbols),
+            crypto = Load.Ready(Portfolio(coins.account(), coins.positions())),
+            cryptoOrders = Load.Ready(coins.orders()),
         )
     }
 
     private fun makeIdeas(fromAi: Boolean = false): Pair<List<Proposal>, String> = runBlocking {
-        val store = JsonStore(File(dir, "p.json"), ProposalBook.serializer(), ProposalBook())
-        val history = PriceHistory(JsonStore(File(dir, "h.json"), kotlinx.serialization.serializer(), emptyMap()))
+        val store = testStore(File(dir, "p.json"), ProposalBook.serializer(), ProposalBook())
+        val history = PriceHistory(testStore(File(dir, "h.json"), kotlinx.serialization.serializer(), emptyMap()))
         val r = Reviewer(store, history, { now }).review(demo, settings.copy(budgetUsd = 200), null)
         r.proposals.map { it.copy(fromAi = fromAi) } to r.note
     }
@@ -99,7 +114,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Home(ui: UiState, pending: Int = 3) = HomeScreen(ui, settings, pending, {}, {}, {}, {}, {}, {}, {})
+    private fun Home(ui: UiState, pending: Int = 3) = HomeScreen(ui, settings, pending, {}, {}, {}, {}, {}, {}, {}, {}, {})
 
     @Composable
     private fun Ideas(ui: UiState, items: List<Proposal>, note: String?, ai: Boolean = false) =
@@ -114,7 +129,10 @@ class ScreenshotTest {
 
     @Test
     fun inicioSinClaves() = shot("inicio-sin-claves", mode = Mode.PRACTICA) {
-        Home(UiState(portfolio = Load.Failed("Falta conectar tu cuenta de Alpaca. Puedes hacerlo en Ajustes.", needsKeys = true)), 0)
+        Home(UiState(
+            portfolio = Load.Failed("Para practicar en la bolsa, conecta una cuenta de práctica de Alpaca. Es gratis.", needsKeys = true),
+            crypto = runBlocking { Load.Ready(Portfolio(coins.account(), coins.positions())) },
+        ), 0)
     }
 
     @Test @Config(qualifiers = "w393dp-h3600dp-xhdpi")
@@ -167,7 +185,7 @@ class ScreenshotTest {
 
     @Test @Config(qualifiers = "w393dp-h800dp-xhdpi")
     fun ordenReal() {
-        val p = runBlocking { Trader.prepare(demo, "VOO", Side.COMPRAR, BigDecimal("60"), "x") }.copy(mode = Mode.REAL, marketOpen = false)
+        val p = runBlocking { Trader.prepare(demo, "VOO", Side.COMPRAR, BigDecimal("60"), "x") }.copy(mode = Mode.REAL, marketOpen = false, nextOpen = "2027-01-05T09:30:00-05:00")
         shot("orden-real", mode = null) { OrderSheet(order().copy(prepared = p), Mode.REAL, {}, {}, {}, {}, {}) }
     }
 
@@ -183,12 +201,73 @@ class ScreenshotTest {
         shot("lote", mode = null) { BatchSheet(BatchUi(lines, busy = false), Mode.EJEMPLO, {}, {}) }
     }
 
-    @Test fun depositoReal() = shot("deposito-real", mode = Mode.REAL) { DepositScreen(Mode.REAL, {}, {}, {}, {}) }
-    @Test fun depositoEjemplo() = shot("deposito-ejemplo") { DepositScreen(Mode.EJEMPLO, {}, {}, {}, {}) }
+    @Test fun depositoReal() = shot("deposito-real", mode = Mode.REAL) { DepositScreen(Mode.REAL, Market.BOLSA, {}, {}, {}, {}, {}) }
+    @Test fun depositoEjemplo() = shot("deposito-ejemplo") { DepositScreen(Mode.EJEMPLO, Market.BOLSA, {}, {}, {}, {}, {}) }
+    @Test fun depositoCripto() = shot("deposito-cripto", mode = Mode.REAL) { DepositScreen(Mode.REAL, Market.CRIPTO, {}, {}, {}, {}, {}) }
+
+    @Composable
+    private fun Coins(ui: UiState, mode: Mode = Mode.EJEMPLO) = CryptoScreen(ui, mode, {}, {}, {}, {}, {})
+
+    @Test @Config(qualifiers = "w393dp-h2200dp-xhdpi")
+    fun cripto() { val s = state(); shot("cripto") { Coins(s) } }
+
+    @Test @Config(qualifiers = "w320dp-h3200dp-xhdpi", fontScale = 1.4f)
+    fun criptoLetraGrande() { val s = state(); shot("cripto-letra-grande", dark = true) { Coins(s) } }
+
+    @Test @Config(qualifiers = "w393dp-h2200dp-xhdpi")
+    fun criptoSinCuenta() {
+        val s = state().copy(crypto = Load.Failed("Para comprar criptomonedas de verdad, conecta tu cuenta de Kraken.", needsKeys = true))
+        shot("cripto-sin-cuenta", mode = Mode.REAL) { Coins(s, Mode.REAL) }
+    }
+
+    @Test @Config(qualifiers = "w393dp-h2000dp-xhdpi")
+    fun moneda() {
+        val s = state()
+        val series = runBlocking { coins.weeklyCloses(listOf("BTC/USD")) }.getValue("BTC/USD")
+        val closes = series.map { it.value }
+        val d = DetailUi(
+            "BTC/USD", "Bitcoin", Crypto.instrument("BTC/USD")!!.what, s.quotes["BTC/USD"], Load.Ready(series),
+            Estimator.estimates(closes, AssetClass.of("BTC/USD"))!!, Estimator.pastFacts(closes),
+        )
+        shot("moneda") { AssetScreen(d, s.crypto.valueOrNull!!.positions.first(), true, {}, {}, {}) }
+    }
+
+    @Test @Config(qualifiers = "w393dp-h900dp-xhdpi")
+    fun ordenCripto() {
+        val p = runBlocking { Trader.prepare(coins, "BTC/USD", Side.COMPRAR, BigDecimal("60"), "x") }.copy(mode = Mode.REAL)
+        val o = OrderUi("BTC/USD", "Bitcoin", Side.COMPRAR, "x", "60", BigDecimal("165"), prepared = p)
+        shot("orden-cripto", mode = null) { OrderSheet(o, Mode.REAL, {}, {}, {}, {}, {}) }
+    }
+
+    @Test @Config(qualifiers = "w393dp-h900dp-xhdpi")
+    fun cuentas() = shot("cuentas") { AccountsScreen(setOf(Mode.EJEMPLO, Mode.REAL), false, {}, {}, {}, {}, {}) }
+
+    @Test fun conectarKraken() = shot("conectar-kraken") {
+        ConnectKrakenScreen(ConnectUi(error = "Por seguridad no acepto esa clave: puede sacar dinero de tu cuenta. Crea otra en Kraken sin marcar «Withdraw Funds» y borra esta."), true, {}, {}, { _, _ -> })
+    }
+
+    private val phone = PhoneStatus(hasLock = true, genuine = true, rooted = false, beingInspected = false, usbDebugging = false, patchDate = LocalDate.of(2026, 11, 5), hardwareKeys = true)
+
+    @Composable
+    private fun Security(status: PhoneStatus) = SecurityScreen(settings, status, BigDecimal("120"), {}, {}, {}, {}, {}, today)
+
+    @Test @Config(qualifiers = "w393dp-h2300dp-xhdpi")
+    fun seguridad() = shot("seguridad", mode = Mode.REAL) { Security(phone) }
+
+    @Test @Config(qualifiers = "w393dp-h2400dp-xhdpi")
+    fun seguridadAvisos() = shot("seguridad-avisos", dark = true) {
+        Security(phone.copy(hasLock = false, rooted = true, usbDebugging = true, patchDate = LocalDate.of(2025, 3, 1), hardwareKeys = false))
+    }
+
+    @Test @Config(qualifiers = "w393dp-h3000dp-xhdpi")
+    fun panama() = shot("panama") { PanamaScreen({}, {}) }
+
+    @Test @Config(qualifiers = "w393dp-h852dp-xhdpi")
+    fun bloqueada() = shot("bloqueada", mode = null) { LockScreen {} }
 
     @Test @Config(qualifiers = "w393dp-h2500dp-xhdpi")
     fun ajustes() = shot("ajustes") {
-        SettingsScreen(settings, setOf(Mode.EJEMPLO, Mode.PRACTICA), false, true, "1.0.0", {}, {}, {}, {}, {}, {}, {}, {})
+        SettingsScreen(settings, setOf(Mode.EJEMPLO, Mode.REAL), true, false, true, "1.1.0", {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
     }
 
     @Test fun conectarReal() = shot("conectar-real") { ConnectAlpacaScreen(Mode.REAL, ConnectUi(), true, {}, {}, { _, _ -> }) }

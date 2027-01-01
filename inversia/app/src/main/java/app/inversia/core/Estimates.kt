@@ -17,12 +17,16 @@ enum class Horizon(val label: String, val years: Double) {
 enum class AssetClass(val growth: Double, val minVolatility: Double) {
     ACCIONES(0.06, 0.12),
     BONOS(0.04, 0.01),
-    ORO(0.03, 0.10);
+    ORO(0.03, 0.10),
+
+    /** Sin crecimiento supuesto: una moneda no gana dinero propio, así que no hay base para prometerlo. */
+    CRIPTO(0.0, 0.45);
 
     companion object {
         fun of(symbol: String): AssetClass = when (Catalog.themeOf(symbol)?.id) {
             ThemeId.BONDS -> BONOS
             ThemeId.GOLD -> ORO
+            ThemeId.CRYPTO -> CRIPTO
             else -> ACCIONES
         }
     }
@@ -72,7 +76,8 @@ object Estimator {
     fun estimates(weeklyCloses: List<Double>, assetClass: AssetClass): List<Estimate>? {
         val sigma = max(volatility(weeklyCloses) ?: return null, assetClass.minVolatility)
         // La mediana de un precio volátil crece menos que su promedio; de ahí el -σ²/2.
-        val drift = ln(1 + assetClass.growth) - sigma * sigma / 2
+        // En cripto el centro es «quedar igual»: la misma probabilidad de ganar que de perder.
+        val drift = if (assetClass == AssetClass.CRIPTO) 0.0 else ln(1 + assetClass.growth) - sigma * sigma / 2
         return Horizon.entries.map { h ->
             val center = drift * h.years
             val spread = sigma * sqrt(h.years)

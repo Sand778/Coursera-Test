@@ -23,10 +23,20 @@ data class Settings(
     val budgetUsd: Int = 100,
     val reviewEvery: ReviewEvery = ReviewEvery.MES,
     val aiEnabled: Boolean = true,
+    val cryptoIdeas: Boolean = true,
+    /** Pedir huella, cara o PIN al abrir; solo actúa si el teléfono tiene bloqueo de pantalla. */
+    val appLock: Boolean = true,
+    /** Ocultar la app en capturas de pantalla, grabaciones y la vista de apps recientes. */
+    val hideScreen: Boolean = true,
+    /** Máximo que se puede comprar con dinero real en un día, sumando bolsa y cripto. */
+    val dailyLimitUsd: Int = 500,
 ) {
     /** Cada cuánto debe revisar sola la app; nunca antes de terminar la bienvenida. */
     val scheduledReview: ReviewEvery get() = if (onboarded) reviewEvery else ReviewEvery.NUNCA
 }
+
+/** Topes diarios que se ofrecen en Seguridad. */
+val DAILY_LIMITS = listOf(100, 500, 2_000, 10_000)
 
 @Serializable
 data class ProposalBook(val items: List<Proposal> = emptyList(), val lastNote: String? = null)

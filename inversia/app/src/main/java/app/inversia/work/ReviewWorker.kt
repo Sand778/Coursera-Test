@@ -23,7 +23,7 @@ class ReviewWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val settings = graph.settings.value
         if (settings.scheduledReview == ReviewEvery.NUNCA) return Result.success()
         return try {
-            val result = graph.reviewer.review(graph.broker(settings.mode), settings, graph.ai())
+            val result = graph.review()
             if (result.proposals.isNotEmpty()) Notifications.newIdeas(applicationContext, result.proposals.size)
             Result.success()
         } catch (e: BrokerException) {

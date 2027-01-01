@@ -26,10 +26,14 @@ data class Position(
     val marketValue: BigDecimal,
     val costBasis: BigDecimal,
     val price: BigDecimal,
+    /** Lo que se puede vender ya; en cripto una parte puede estar apartada en Kraken. */
+    val available: BigDecimal = qty,
 ) {
-    val gain: BigDecimal get() = marketValue - costBasis
+    /** Cero significa que no sabemos cuánto costó, por ejemplo monedas compradas con tarjeta en Kraken. */
+    val costKnown: Boolean get() = costBasis.signum() > 0
+    val gain: BigDecimal get() = if (costKnown) marketValue - costBasis else BigDecimal.ZERO
     val gainPct: Double
-        get() = if (costBasis.signum() > 0) gain.toDouble() / costBasis.toDouble() else 0.0
+        get() = if (costKnown) gain.toDouble() / costBasis.toDouble() else 0.0
 }
 
 data class Quote(val price: Double, val previousClose: Double) {
@@ -62,6 +66,8 @@ data class OrderRequest(
     val notional: BigDecimal? = null,
     /** Cantidad de acciones; se usa para vender la posición completa. */
     val qty: BigDecimal? = null,
+    /** Peor precio aceptable. Si el mercado se aleja más que esto, no se compra ni se vende. */
+    val limitPrice: BigDecimal? = null,
 ) {
     init {
         require((notional == null) != (qty == null)) { "La orden lleva dólares o cantidad, no ambos" }

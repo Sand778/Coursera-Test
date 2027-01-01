@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.inversia.core.Catalog
+import app.inversia.core.Crypto
 import app.inversia.core.Kind
 import app.inversia.core.Position
 import app.inversia.core.Quote
@@ -80,7 +81,8 @@ fun ExploreScreen(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         )
         val query = explore.query.trim()
-        val themes = if (query.isEmpty()) Catalog.themes else Catalog.themes.filter { it.matches(query) }
+        val all = Catalog.themes + Crypto.theme
+        val themes = if (query.isEmpty()) all else all.filter { it.matches(query) }
 
         if (query.isNotEmpty()) SearchResults(explore, query, hasAi, onAsk, onConnectAi, onAsset)
         if (themes.isNotEmpty()) {
@@ -133,11 +135,11 @@ private fun SearchResults(explore: ExploreUi, query: String, hasAi: Boolean, onA
     }
 
     if (explore.results.isNotEmpty()) {
-        SectionTitle("Empresas y fondos")
+        SectionTitle("Para comprar")
         ListPanel {
             explore.results.take(12).forEachIndexed { i, a ->
                 if (i > 0) RowDivider()
-                ListRow(a.name, a.symbol, onClick = { onAsset(a.symbol) })
+                ListRow(a.name, Format.symbol(a.symbol), onClick = { onAsset(a.symbol) })
             }
         }
     }
@@ -205,11 +207,11 @@ fun AssetScreen(
 ) {
     var range by rememberSaveable { mutableStateOf(PriceRange.CINCO) }
     Column(Modifier.fillMaxSize()) {
-        BackHeader(detail.symbol, onBack)
+        BackHeader(Format.symbol(detail.symbol), onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Text(detail.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             detail.quote?.let { q ->
-                Text(Format.usd(q.price), style = MaterialTheme.typography.displayMedium)
+                Text(Format.price(q.price), style = MaterialTheme.typography.displayMedium)
                 Delta("${Format.pctSigned(q.changePct)} hoy", q.changePct.takeIf { it != 0.0 }?.let { it > 0 })
             }
             detail.what?.let { Text(it, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge) }
@@ -227,9 +229,10 @@ fun AssetScreen(
                 SectionTitle("Lo que tienes")
                 ListPanel {
                     ListRow(
-                        Format.shares(held.qty), "Pagaste ${Format.usd(held.costBasis)}",
+                        Format.units(held.symbol, held.qty),
+                        if (held.costKnown) "Pagaste ${Format.usd(held.costBasis)}" else "Kraken no informa cuánto pagaste",
                         value = Format.usd(held.marketValue),
-                        delta = "${Format.usdSigned(held.gain)} (${Format.pctSigned(held.gainPct)})",
+                        delta = if (held.costKnown) "${Format.usdSigned(held.gain)} (${Format.pctSigned(held.gainPct)})" else null,
                         deltaUp = held.gain.signum().takeIf { it != 0 }?.let { it > 0 },
                     )
                 }

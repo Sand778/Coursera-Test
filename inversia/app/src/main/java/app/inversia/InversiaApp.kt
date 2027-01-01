@@ -13,8 +13,12 @@ import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 
 class InversiaApp : Application() {
-    val graph by lazy { Graph(filesDir, cacheDir, KeystoreVault(this)) }
+    private val vault by lazy { KeystoreVault(this) }
+    private val hardwareKeys by lazy { vault.inSecureHardware() }
+    val graph by lazy { Graph(filesDir, cacheDir, vault, danger = { phone().danger }) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    fun phone(): PhoneStatus = Phone.status(this, hardwareKeys)
 
     override fun onCreate() {
         super.onCreate()

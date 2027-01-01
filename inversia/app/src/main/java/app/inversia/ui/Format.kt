@@ -1,5 +1,7 @@
 package app.inversia.ui
 
+import app.inversia.core.Crypto
+import app.inversia.core.Market
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
@@ -48,6 +50,17 @@ object Format {
             else -> text
         }
     }
+
+    /** Precio de una unidad: las monedas de centavos necesitan más decimales. */
+    fun price(value: Double): String =
+        if (value > 0 && value < 1) "$" + String.format(Locale.US, "%.4f", value) else usd(value)
+
+    /** Cómo se lee un activo: «BTC/USD» se muestra como «BTC». */
+    fun symbol(symbol: String): String = Crypto.code(symbol)
+
+    fun units(symbol: String, qty: BigDecimal): String =
+        if (Market.of(symbol) == Market.BOLSA) shares(qty)
+        else qty.setScale(8, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString() + " " + Crypto.code(symbol)
 
     fun shares(value: BigDecimal): String =
         value.setScale(4, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString().let {

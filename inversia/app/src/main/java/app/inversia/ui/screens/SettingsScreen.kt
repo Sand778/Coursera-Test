@@ -39,11 +39,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.inversia.core.Catalog
+import app.inversia.core.CryptoPlanner
 import app.inversia.core.Mode
 import app.inversia.core.RiskProfile
 import app.inversia.core.ThemeId
 import app.inversia.data.ReviewEvery
 import app.inversia.data.Settings
+import app.inversia.ui.components.LinkButton
+import app.inversia.ui.components.ListPanel
+import app.inversia.ui.components.ListRow
 import app.inversia.ui.components.Notice
 import app.inversia.ui.components.Panel
 import app.inversia.ui.components.RowDivider
@@ -54,12 +58,15 @@ import app.inversia.ui.components.SectionTitle
 fun SettingsScreen(
     settings: Settings,
     connected: Set<Mode>,
+    hasKraken: Boolean,
     hasClaudeKey: Boolean,
     notificationsAllowed: Boolean,
     version: String,
     onBack: () -> Unit,
     onMode: (Mode) -> Unit,
-    onDisconnect: (Mode) -> Unit,
+    onAccounts: () -> Unit,
+    onSecurity: () -> Unit,
+    onPanama: () -> Unit,
     onConnectClaude: () -> Unit,
     onDisconnectClaude: () -> Unit,
     onChange: ((Settings) -> Settings) -> Unit,
@@ -74,20 +81,22 @@ fun SettingsScreen(
             Panel {
                 Column(Modifier.selectableGroup()) {
                     ModeOption(Mode.EJEMPLO, settings.mode, "Ejemplo", "Precios y dinero inventados, para conocer la app", onMode)
-                    ModeOption(
-                        Mode.PRACTICA, settings.mode, "Práctica",
-                        if (Mode.PRACTICA in connected) "Conectado a tu cuenta de práctica de Alpaca" else "Precios reales con dinero virtual. Necesita cuenta de Alpaca",
-                        onMode,
-                    )
+                    ModeOption(Mode.PRACTICA, settings.mode, "Práctica", "Precios reales con dinero virtual", onMode)
+                    val real = listOfNotNull("Alpaca".takeIf { Mode.REAL in connected }, "Kraken".takeIf { hasKraken })
                     ModeOption(
                         Mode.REAL, settings.mode, "Dinero real",
-                        if (Mode.REAL in connected) "Conectado a tu cuenta de Alpaca" else "Compra y vende de verdad en la bolsa. Necesita cuenta de Alpaca",
+                        if (real.isEmpty()) "Compra y vende de verdad. Necesita una cuenta de Alpaca o de Kraken" else "Conectado a ${real.joinToString(" y ")}",
                         onMode,
                     )
                 }
-                listOf(Mode.PRACTICA to "práctica", Mode.REAL to "dinero real").filter { it.first in connected }.forEach { (m, label) ->
-                    TextButton({ onDisconnect(m) }) { Text("Olvidar las claves de $label") }
-                }
+            }
+            Spacer(Modifier.height(12.dp))
+            ListPanel {
+                ListRow("Cuentas", "Conectar u olvidar Alpaca y Kraken", onClick = onAccounts)
+                RowDivider()
+                ListRow("Seguridad", "Bloqueo, tope por día y cortafuegos", onClick = onSecurity)
+                RowDivider()
+                ListRow("Invertir desde Panamá", "Registro, depósitos, impuestos y horarios", onClick = onPanama)
             }
 
             SectionTitle("Tu plan")
@@ -99,6 +108,14 @@ fun SettingsScreen(
                 ThemePicker(settings.themes) { t -> onChange { it.copy(themes = t) } }
                 Spacer(Modifier.height(14.dp))
                 BudgetField(settings.budgetUsd) { b -> onChange { it.copy(budgetUsd = b) } }
+                Toggle(
+                    "Incluir criptomonedas",
+                    when (val cap = (CryptoPlanner.cap(settings.profile) * 100).toInt()) {
+                        0 -> "Con tu perfil no se proponen compras, solo vender si tienes demasiado"
+                        else -> "Solo Bitcoin y Ethereum, hasta $cap % de todo tu dinero"
+                    },
+                    settings.cryptoIdeas,
+                ) { on -> onChange { it.copy(cryptoIdeas = on) } }
             }
 
             SectionTitle("Revisión automática")
@@ -125,7 +142,7 @@ fun SettingsScreen(
                         Text("Usar Claude en las revisiones", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                         Switch(settings.aiEnabled, null)
                     }
-                    TextButton(onDisconnectClaude) { Text("Olvidar la clave de Claude") }
+                    LinkButton("Olvidar la clave de Claude", onDisconnectClaude)
                 } else {
                     Text("Sin la IA, las ideas salen de reglas fijas según tu perfil.", style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(10.dp))
@@ -135,7 +152,7 @@ fun SettingsScreen(
 
             SectionTitle("Datos")
             Panel {
-                Text("Borra claves, ideas y preferencias de este teléfono. Tu cuenta y tus acciones en Alpaca no cambian.", style = MaterialTheme.typography.bodyMedium)
+                Text("Borra claves, ideas y preferencias de este teléfono. Lo que tienes en Alpaca y en Kraken no cambia.", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(10.dp))
                 SecondaryButton("Borrar todo de este teléfono", { confirmWipe = true })
             }
@@ -151,7 +168,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { confirmWipe = false },
             title = { Text("¿Borrar todo de este teléfono?") },
-            text = { Text("Tendrás que volver a pegar tus claves. Lo que tienes en Alpaca sigue igual.") },
+            text = { Text("Tendrás que volver a pegar tus claves. Lo que tienes en Alpaca y en Kraken sigue igual.") },
             confirmButton = { TextButton({ confirmWipe = false; onWipe() }) { Text("Borrar") } },
             dismissButton = { TextButton({ confirmWipe = false }) { Text("Cancelar") } },
         )

@@ -1,46 +1,20 @@
 package app.inversia.data
 
 import app.inversia.core.Account
-import app.inversia.core.AssetClass
 import app.inversia.core.AssetInfo
 import app.inversia.core.Catalog
 import app.inversia.core.HistoryRange
-import app.inversia.core.Kind
 import app.inversia.core.MarketClock
 import app.inversia.core.Mode
 import app.inversia.core.Order
 import app.inversia.core.OrderRequest
-import app.inversia.core.OrderState
 import app.inversia.core.Position
 import app.inversia.core.Quote
 import app.inversia.core.Side
-import app.inversia.core.ThemeId
 import app.inversia.core.ValuePoint
-import kotlinx.serialization.Serializable
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
-import java.time.ZoneOffset
-import java.util.Random
-import kotlin.math.exp
-import kotlin.math.ln
-import kotlin.math.sqrt
-
-@Serializable
-data class DemoTrade(
-    val id: String,
-    val clientOrderId: String,
-    val epochDay: Long,
-    /** null cuando es un depósito. */
-    val symbol: String? = null,
-    /** Positiva al comprar, negativa al vender. */
-    val qty: String = "0",
-    /** Positivo cuando entra efectivo, negativo cuando sale. */
-    val cash: String,
-)
-
-@Serializable
-data class DemoState(val trades: List<DemoTrade> = emptyList())
 
 /**
  * Bolsa de mentira para conocer la app sin abrir ninguna cuenta. Los precios son INVENTADOS
@@ -48,10 +22,11 @@ data class DemoState(val trades: List<DemoTrade> = emptyList())
  */
 class DemoBroker(
     private val store: JsonStore<DemoState>,
-    private val today: () -> LocalDate = { LocalDate.now(ZoneOffset.UTC) },
+    private val today: () -> LocalDate = LocalDate::now,
 ) : Broker {
     override val mode = Mode.EJEMPLO
-    private val series = mutableMapOf<String, DoubleArray>()
+    private val invented = InventedPrices()
+    private fun priceOn(symbol: String, epochDay: Long) = invented.on(symbol, epochDay)
 
     init {
         if (store.value.trades.isEmpty()) store.update { seed() }
@@ -104,21 +79,9 @@ class DemoBroker(
 
     override suspend fun positions(): List<Position> {
         val now = today().toEpochDay()
-        return store.value.trades.filter { it.symbol != null }.groupBy { it.symbol!! }.mapNotNull { (symbol, trades) ->
-            var qty = BigDecimal.ZERO
-            var cost = BigDecimal.ZERO
-            for (t in trades) {
-                val q = BigDecimal(t.qty)
-                if (q.signum() > 0) {
-                    cost -= BigDecimal(t.cash)
-                } else if (qty.signum() > 0) {
-                    cost += cost.multiply(q).divide(qty, 9, RoundingMode.HALF_UP)
-                }
-                qty += q
-            }
-            if (qty.signum() <= 0) return@mapNotNull null
+        return store.value.trades.lots().map { (symbol, lot) ->
             val price = BigDecimal.valueOf(priceOn(symbol, now))
-            Position(symbol, qty, (qty * price).setScale(2, RoundingMode.HALF_UP), cost.setScale(2, RoundingMode.HALF_UP), price)
+            Position(symbol, lot.qty, (lot.qty * price).setScale(2, RoundingMode.HALF_UP), lot.cost.setScale(2, RoundingMode.HALF_UP), price)
         }.sortedByDescending { it.marketValue }
     }
 
@@ -180,57 +143,4 @@ class DemoBroker(
         store.value.trades.filter { it.symbol != null }.sortedByDescending { it.epochDay }.map { it.toOrder() }
 
     override suspend fun cancel(orderId: String) = Unit
-
-    private fun DemoTrade.toOrder(): Order {
-        val q = BigDecimal(qty)
-        val value = BigDecimal(cash).abs()
-        return Order(
-            id = id,
-            clientOrderId = clientOrderId,
-            symbol = symbol.orEmpty(),
-            side = if (q.signum() >= 0) Side.COMPRAR else Side.VENDER,
-            state = OrderState.COMPLETADA,
-            notional = value,
-            qty = null,
-            filledQty = q.abs(),
-            filledPrice = if (q.signum() == 0) null else value.divide(q.abs(), 4, RoundingMode.HALF_UP),
-            submittedAt = LocalDate.ofEpochDay(epochDay).atStartOfDay(ZoneOffset.UTC).toInstant().toString(),
-        )
-    }
-
-    /** Precio inventado de un día: siempre el mismo para el mismo símbolo y fecha. */
-    private fun priceOn(symbol: String, epochDay: Long): Double {
-        val prices = series.getOrPut(symbol) {
-            val random = Random(symbol.hashCode() * 7_919L)
-            val (growth, volatility) = flavor(symbol)
-            val daily = volatility / sqrt(365.0)
-            val drift = (ln(1 + growth) - volatility * volatility / 2) / 365
-            var price = 40.0 + random.nextInt(200)
-            DoubleArray(DAYS) {
-                price *= exp(drift + daily * random.nextGaussian())
-                price
-            }
-        }
-        val value = prices[(epochDay - FIRST_DAY).coerceIn(0, DAYS - 1L).toInt()]
-        return Math.round(value * 100) / 100.0
-    }
-
-    private fun flavor(symbol: String): Pair<Double, Double> {
-        val assetClass = AssetClass.of(symbol)
-        val volatility = when (Catalog.themeOf(symbol)?.id) {
-            ThemeId.CORE -> 0.16
-            ThemeId.BONDS -> if (symbol == "SGOV") 0.005 else 0.05
-            ThemeId.POWER -> 0.18
-            ThemeId.GOLD -> 0.15
-            else -> 0.32
-        }
-        val extra = if (Catalog.instrument(symbol)?.kind == Kind.EMPRESA) 1.4 else 1.0
-        return assetClass.growth + 0.03 to volatility * extra
-    }
-
-    private companion object {
-        /** 1 de enero de 2014: alcanza para 10 años de historia y 30 años hacia adelante. */
-        val FIRST_DAY: Long = LocalDate.of(2014, 1, 1).toEpochDay()
-        const val DAYS = 365 * 45
-    }
 }

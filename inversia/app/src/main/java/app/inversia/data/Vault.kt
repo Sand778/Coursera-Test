@@ -6,18 +6,27 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 import androidx.core.content.edit
 import java.security.GeneralSecurityException
+import java.security.ProviderException
 import java.security.KeyStore
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-enum class Secret { ALPACA_PAPER_ID, ALPACA_PAPER_SECRET, ALPACA_LIVE_ID, ALPACA_LIVE_SECRET, CLAUDE_KEY }
+enum class Secret {
+    ALPACA_PAPER_ID, ALPACA_PAPER_SECRET, ALPACA_LIVE_ID, ALPACA_LIVE_SECRET, CLAUDE_KEY, KRAKEN_KEY, KRAKEN_SECRET,
+
+    /** Llave que cifra los archivos de la app; la protege a su vez la llave del teléfono. */
+    FILES_KEY,
+}
 
 interface SecretStore {
     fun get(secret: Secret): String?
     fun put(secret: Secret, value: String)
     fun remove(secret: Secret)
+
+    /** Borra las claves de la persona; conserva [Secret.FILES_KEY]. */
     fun clear()
 }
 
@@ -30,17 +39,29 @@ class KeystoreVault(context: Context) : SecretStore {
 
     override fun get(secret: Secret): String? {
         val stored = prefs.getString(secret.name, null) ?: return null
-        return try {
-            val bytes = Base64.decode(stored, Base64.NO_WRAP)
-            val cipher = Cipher.getInstance(TRANSFORM)
-            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, bytes, 0, IV_BYTES))
-            cipher.updateAAD(secret.name.toByteArray())
-            String(cipher.doFinal(bytes, IV_BYTES, bytes.size - IV_BYTES))
-        } catch (_: GeneralSecurityException) {
-            // La llave del teléfono ya no existe (por ejemplo, datos restaurados): hay que pegarla de nuevo.
-            remove(secret)
-            null
+        repeat(2) {
+            try {
+                return open(secret, stored)
+            } catch (_: AEADBadTagException) {
+                // Se cifró con otra llave (por ejemplo, datos restaurados) o alguien la movió: no sirve.
+                remove(secret)
+                return null
+            } catch (_: GeneralSecurityException) {
+                // El llavero de Android a veces falla por estar ocupado: se intenta otra vez, sin borrar nada.
+                Thread.sleep(50)
+            } catch (_: ProviderException) {
+                Thread.sleep(50)
+            }
         }
+        return null
+    }
+
+    private fun open(secret: Secret, stored: String): String {
+        val bytes = Base64.decode(stored, Base64.NO_WRAP)
+        val cipher = Cipher.getInstance(TRANSFORM)
+        cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, bytes, 0, IV_BYTES))
+        cipher.updateAAD(secret.name.toByteArray())
+        return String(cipher.doFinal(bytes, IV_BYTES, bytes.size - IV_BYTES))
     }
 
     override fun put(secret: Secret, value: String) {
@@ -48,12 +69,23 @@ class KeystoreVault(context: Context) : SecretStore {
         cipher.init(Cipher.ENCRYPT_MODE, key())
         cipher.updateAAD(secret.name.toByteArray())
         val sealed = cipher.iv + cipher.doFinal(value.toByteArray())
-        prefs.edit { putString(secret.name, Base64.encodeToString(sealed, Base64.NO_WRAP)) }
+        // Se escribe ya: sin la llave de los archivos, lo que se guarde después sería ilegible.
+        prefs.edit(commit = true) { putString(secret.name, Base64.encodeToString(sealed, Base64.NO_WRAP)) }
     }
 
     override fun remove(secret: Secret) = prefs.edit { remove(secret.name) }
 
-    override fun clear() = prefs.edit { clear() }
+    /** Conserva la llave de los archivos: sin ella quedarían ilegibles las preferencias recién guardadas. */
+    override fun clear() = prefs.edit { (Secret.entries - Secret.FILES_KEY).forEach { remove(it.name) } }
+
+    /** true si la llave vive en el chip seguro del teléfono y no solo en su software. */
+    @Suppress("DEPRECATION")
+    fun inSecureHardware(): Boolean = try {
+        val factory = javax.crypto.SecretKeyFactory.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER)
+        (factory.getKeySpec(key(), android.security.keystore.KeyInfo::class.java) as android.security.keystore.KeyInfo).isInsideSecureHardware
+    } catch (_: GeneralSecurityException) {
+        false
+    }
 
     @Synchronized
     private fun key(): SecretKey {

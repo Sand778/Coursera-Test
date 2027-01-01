@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cortafuegos a nivel de sistema. La lista es la misma que data/Firewall.kt; una prueba las compara. -->
+<network-security-config>
+    <!-- Cualquier otra dirección: sin autoridades en las que confiar, Android corta la conexión. -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors />
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">api.alpaca.markets</domain>
+        <domain includeSubdomains="false">paper-api.alpaca.markets</domain>
+        <domain includeSubdomains="false">data.alpaca.markets</domain>
+        <domain includeSubdomains="false">api.kraken.com</domain>
+        <domain includeSubdomains="false">api.anthropic.com</domain>
+        <!-- Solo certificados del sistema: los instalados por la persona o por otra app no sirven para espiar. -->
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+        <!-- Desde Android 16: el certificado debe estar en los registros públicos. -->
+        <certificateTransparency enabled="true" />
+    </domain-config>
+</network-security-config>
