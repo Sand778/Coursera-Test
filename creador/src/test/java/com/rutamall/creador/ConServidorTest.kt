@@ -2,12 +2,17 @@ package com.rutamall.creador
 
 import androidx.compose.foundation.layout.size
 import com.rutamall.creador.acceso.Acceso
+import com.rutamall.creador.oficina.ReporteMall
 import com.rutamall.creador.oficina.Rol
+import com.rutamall.creador.pantallas.comercial.titulo
 import com.rutamall.nucleo.config.Configuracion
+import com.rutamall.nucleo.datos.Espacio
+import com.rutamall.nucleo.datos.TipoEspacio
 import com.rutamall.nucleo.servidor.ErrorServidor
 import com.rutamall.nucleo.servidor.Servidor
 import java.io.File
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -152,6 +157,48 @@ class ConServidorTest : Maqueta() {
         falso.niega("config_publicar", "Esta cuenta no tiene acceso.")
         assertThrows(ErrorServidor::class.java) { runBlocking { s.ediciones.publica("publico", k.publico, "Probar") } }
         assertEquals(1, s.ediciones.copias.first().publico.version)
+    }
+
+    @Test
+    fun un_anuncio_sube_su_imagen_antes_de_publicarse() = runBlocking {
+        entra("DUENO")
+        val e =
+            Espacio(
+                id,
+                "soho",
+                TipoEspacio.INICIO,
+                titulo = "Feria",
+                imagen = true,
+                desde = "2026-10-12",
+                hasta = "2026-10-18",
+            )
+        s.escaparate.guarda(e, byteArrayOf(1, 2))
+        val rutas = falso.pedidos.map { it.ruta }
+        val foto = rutas.indexOfFirst { it.endsWith("/anuncios/$id.jpg") }
+        assertTrue("$rutas", foto >= 0 && foto < rutas.indexOf("admin_espacio"))
+        assertTrue("\"mall_id\":\"soho\"" in falso.pidieron("admin_espacio").single())
+
+        // si el servidor dice que está ocupado, el mensaje llega tal cual y no queda copia en el teléfono
+        val otro = e.copy(id = uid)
+        falso.niega("admin_espacio", "Ese espacio ya está ocupado en esas fechas.")
+        val no = assertThrows(ErrorServidor::class.java) { runBlocking { s.escaparate.guarda(otro, byteArrayOf(1)) } }
+        assertEquals("Ese espacio ya está ocupado en esas fechas.", no.message)
+        assertFalse(s.imagenes.archivo("anuncios/$uid.jpg").exists())
+        s.escaparate.borra(e)
+        assertEquals("""{"p_tipo":"espacio","p_id":"$id"}""", falso.pidieron("admin_borrador_borrar").single())
+    }
+
+    @Test
+    fun los_totales_del_servidor_llegan_al_reporte() = runBlocking {
+        entra("DUENO")
+        val l = s.mapas.mall("soho").locales.first()
+        falso.responde(
+            "admin_eventos",
+            """[{"mes":"2026-10","mall_id":"soho","tipo":"BUSCO","local_id":"${l.id}","clave":"","cuantos":31}]""",
+        )
+        val r = s.escaparate.eventos(LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-31"))
+        assertEquals("""{"p_desde":"2026-10-01","p_hasta":"2026-10-31"}""", falso.pidieron("admin_eventos").single())
+        assertEquals(listOf(l.name to 31L), ReporteMall(r, s.mapas.mall("soho"), 10).buscados.filas)
     }
 
     @Test

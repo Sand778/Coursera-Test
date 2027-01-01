@@ -1,6 +1,5 @@
 package com.rutamall.creador
 
-import androidx.compose.ui.test.onAllNodesWithText
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -9,6 +8,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.core.graphics.createBitmap

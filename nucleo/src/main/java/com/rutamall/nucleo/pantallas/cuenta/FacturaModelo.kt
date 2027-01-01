@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewModelScope
 import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.config.Funcion
@@ -14,6 +15,7 @@ import com.rutamall.nucleo.datos.Factura
 import com.rutamall.nucleo.datos.Local
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.MallAbierto
+import com.rutamall.nucleo.datos.Publica
 import com.rutamall.nucleo.datos.normalizado
 import com.rutamall.nucleo.pantallas.local.aCentavos
 import com.rutamall.nucleo.puntos.LectorFactura
@@ -23,6 +25,9 @@ import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.Modelo
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.withContext
 
@@ -54,6 +59,11 @@ class FacturaModelo(z: Piezas, localId: String?) : Modelo(z) {
     var error by mutableStateOf<String?>(null)
 
     fun local(m: Mall): Local? = m.porId[localId]
+
+    val campanas =
+        z.vitrina
+            .map { v -> v.campanas.filter { it.estado == Publica.PUBLICADO } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val conPuntos
         get() = z.tiene(Funcion.PUNTOS)

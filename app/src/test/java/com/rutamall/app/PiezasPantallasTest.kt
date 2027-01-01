@@ -34,6 +34,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -138,6 +139,20 @@ class PiezasPantallasTest : Pantallas() {
         ir("ajustes")
         espera { hay("Privacidad") }
         foto("31b_ajustes")
+    }
+
+    @Test
+    fun `antes de registrar una compra dice que datos recibira el mall`() {
+        abre("metromall")
+        val l = local("Tacontento")
+        campana(l)
+        ir("factura/${l.id}")
+        espera { hay("recibirá tu usuario, tu correo") }
+        foto("30g_factura_con_campana")
+        r.runOnUiThread { nav.popBackStack() }
+        ir("factura/${z.malls.abierto.value!!.mall.locales.first { it.id != l.id }.id}")
+        espera { hay("Registrar factura") }
+        assertFalse(hay("recibirá tu usuario"))
     }
 
     @Test

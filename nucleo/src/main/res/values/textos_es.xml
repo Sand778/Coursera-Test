@@ -3,7 +3,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="avisos_canal">Locales favoritos</string>
     <string name="campana_boleto_por">1 boleto por cada %1$s de compra</string>
-    <string name="campana_no_sortea">Aquí solo contamos tus boletos. El sorteo lo hace %1$s.</string>
+    <string name="campana_no_sortea">Aquí solo contamos tus boletos. El sorteo lo hace %1$s, que recibirá tu usuario, tu correo y las compras que registres.</string>
     <string name="campana_participan">Participan: %1$s</string>
     <string name="campana_participan_todos">Participan todos los locales de %1$s</string>
     <string name="campana_permiso">Autorización de la Junta de Control de Juegos: %1$s</string>
@@ -248,6 +248,7 @@
     <string name="cuenta_ya_tienes_los_mapas_mas">Ya tienes los mapas más recientes.</string>
     <string name="factura_1_boleto">Sumaste 1 boleto</string>
     <string name="factura_boletos">Sumaste %1$s boletos</string>
+    <string name="factura_campana">Participa en «%1$s». %2$s recibirá tu usuario, tu correo y los datos de esta compra para su sorteo.</string>
     <string name="factura_en_revision">%1$s Te avisamos en Mis facturas.</string>
     <string name="factura_registrada">Registramos tu compra en %1$s</string>
     <string name="ficha_agregar_foto">Subir una foto</string>

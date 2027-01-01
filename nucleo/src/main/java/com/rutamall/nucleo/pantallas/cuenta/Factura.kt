@@ -117,6 +117,7 @@ fun PantallaFactura(z: Piezas, nav: NavHostController, localId: String?) {
         ) {
             TarjetaFoto(m, tomar, elegir)
             Campos(m, a, local)
+            if (local != null) Participa(m, a, local)
             m.error?.let {
                 Text(
                     it,
@@ -202,6 +203,15 @@ private fun TarjetaFoto(m: FacturaModelo, tomar: () -> Unit, galeria: () -> Unit
             }
     }
     if (m.leyendo) LinearProgressIndicator(Modifier.fillMaxWidth())
+}
+
+/** Antes de registrar: si la compra entra en una campaña, sus datos llegan al mall que la organiza. */
+@Composable
+private fun Participa(m: FacturaModelo, a: MallAbierto, local: Local) {
+    val campanas by m.campanas.collectAsStateWithLifecycle()
+    val dia = m.fecha.toString()
+    val c = campanas.firstOrNull { it.participa(local.id) && dia in it.desde..it.hasta } ?: return
+    Text(txt(R.string.factura_campana, c.nombre, a.mall.name), style = MaterialTheme.typography.bodyMedium)
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
