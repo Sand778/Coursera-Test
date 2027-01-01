@@ -1,7 +1,7 @@
 // Lo que se ve en cada pantalla. Cada función devuelve { nombre, titulo, contenido, mapa }.
 // `mapa` es lo que se le pide al plano: [estado, puntos que deben verse, acercamiento máximo].
 import { chapa, fuerte, h, icono, oscuro } from "./dom.js";
-import { Frases, distancia } from "./frases.js";
+import { Frases } from "./frases.js";
 import { apertura, semana } from "./horario.js";
 import { CATEGORIAS, SERVICIOS } from "./mall.js";
 import { qrcode } from "../terceros/qrcode.mjs";
@@ -285,7 +285,7 @@ export function ruta({ app, mall, rutas, q, origen, destino }) {
     contenido: [arriba, h("div", { class: "cuerpo" },
       h("div", { class: "resumen" },
         h("p", {}, h("strong", {}, `${r.minutos} min`),
-          h("small", {}, `${distancia(r.metros)} a pie${cambios ? ` · ${plural(cambios, "cambio", "cambios")} de piso` : ""}`)),
+          h("small", {}, `${r.metros} m a pie${cambios ? ` · ${plural(cambios, "cambio", "cambios")} de piso` : ""}`)),
         escaleras),
       mall.porId.get(destino.localId)?.conf === 1 &&
         h("p", { class: "nota" }, icono("info"), "Ubicación aproximada en este piso. Busca el rótulo al llegar."),
