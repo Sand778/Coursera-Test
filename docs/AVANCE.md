@@ -12,7 +12,7 @@ Para continuar: lee primero [`INSTRUCCIONES.md`](INSTRUCCIONES.md) y después es
 | 5 · App del Creador | Lista |
 | 6 · Las piezas | Lista |
 | 7 · Web y QR | Lista |
-| 8 · Cierre | Pendiente |
+| 8 · Cierre | Lista |
 
 ## Fase 0 · Punto de partida
 
@@ -100,3 +100,50 @@ Pruebas: 62 de la app y 55 comprobaciones del servidor.
 - Al probarlos apareció una falla que también tenía el código de los cupones: los anillos de la marca confundían al lector. Se corrigió en los dos y el lector de la app ahora hace varios intentos.
 - La app abre `rutamall://aqui`, fija el punto de partida y pregunta a dónde ir. También se puede escanear desde el inicio.
 
+## Fase 8 · Cierre
+
+### Rendimiento, antes y después
+
+Medido en un emulador con Android 11, sin aceleración y con la tarjeta gráfica simulada. Sirve para comparar versiones, no para saber cuánto tarda un teléfono. «Antes» es el plano como venía de la 1.1.0. Milisegundos por cuadro, mediana.
+
+| Qué | Antes | Después |
+|---|---|---|
+| Mover el plano de Albrook completo: grabar el dibujo | 113 | 26 |
+| Mover el plano de Albrook de cerca: grabar el dibujo | 114 | 45 |
+| Mover el plano completo: cuadro entero | 431 | 363 |
+| Mover el plano de cerca: cuadro entero | 272 | 240 |
+| Ruta en pantalla sin tocar nada: grabar el dibujo | 117 | 3 |
+| Ruta en pantalla sin tocar nada: cuadro entero | 262 | 169 |
+| Arranque en frío (7 veces) | 3.829 en la 1.1.0 | 3.787 |
+| APK público para ARM, en bytes | 21.964.002 | 22.256.040 |
+
+- El plano mejora porque se dibuja por capas: moverlo ya no repinta los 657 locales, y la línea que se mueve sobre la ruta no repinta nada más. Las capturas son iguales, salvo el suavizado de los bordes.
+- **El arranque no mejoró.** El APK creció un 1,3 % con todo lo nuevo.
+- Memoria en uso: 49 MB la app pública y 47 MB el Creador.
+
+### Lo que se encontró en el repaso
+
+- **Cierre en Android 13 o anterior:** una función de fechas que no existe ahí cerraba «Tengo un local», la medición y la sincronización. Lo detectó lint, que ya corre en el CI y queda sin errores en los tres módulos.
+- Los botones del teléfono tapaban los avisos y el final de algunas páginas.
+- El plano se podía arrastrar hasta perder de vista el edificio.
+- El número de la factura no se leía si la palabra «factura» estaba en otro renglón.
+- Con letra grande, los anillos del encabezado llegaban al título.
+
+### Repaso en el emulador, con los APK de versión
+
+- Una ruta desde un letrero en cada uno de los cinco malls.
+- El PDF de letreros de Soho: se abrió, se leyeron sus 8 códigos y uno fijó el punto de partida en la app.
+- El PDF y la hoja de cálculo del estado de cuenta.
+- Una factura de prueba leída desde una foto.
+- Paso de la 1.1.0 a la 2.0.0 sin perder la cuenta.
+- Español e inglés, claro y oscuro, y letra al 200 %.
+
+Pruebas: 199 de las apps, 23 de la web y 260 comprobaciones del servidor, además de las de datos, actualización y firma.
+
+### Lo que no se ha probado
+
+- Un teléfono físico: GPS y pasos dentro de un mall, cámara, huella, notificaciones y TalkBack.
+- Un letrero impreso en papel y una factura real.
+- Un iPhone: la web se probó en Chromium.
+- Un proyecto real de Supabase y el acceso con Google o Facebook. El servidor se probó en PostgreSQL.
+- Los flujos de GitHub: corren cuando haya pull request o el proyecto llegue a `master`.

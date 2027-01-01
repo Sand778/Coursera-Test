@@ -58,3 +58,6 @@ Una línea por decisión. Lo que no está en el encargo y se resolvió con la op
 - **El inicio de la app dice dónde estás** durante dos horas, después de escanear, de elegir un origen o de llegar.
 - **Los códigos no llevan los anillos de la marca al lado.** El lector los confundía con las esquinas del QR y 40 de 110 letreros no se leían; con franjas rectas se leen.
 - **Los letreros usan el mapa publicado,** no los cambios del teléfono: un punto que el público no tiene daría error.
+- **La app pública pasa a la versión 2.0.0** porque cambia casi todo lo que se ve. El Creador empieza en 1.0.0.
+- **El plano se dibuja por capas** y el grosor de las líneas se ajusta por pasos al acercar: la diferencia no se nota y evita repintar.
+- **El plano no se deja arrastrar fuera del edificio.**
