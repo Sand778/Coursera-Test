@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -34,6 +35,7 @@ import com.rutamall.creador.pantallas.Par
 import com.rutamall.creador.pantallas.Tarjeta
 import com.rutamall.creador.pantallas.modeloDe
 import com.rutamall.creador.pantallas.pruebas.color
+import com.rutamall.nucleo.datos.CodigosMes
 import com.rutamall.nucleo.pantallas.cuenta.fechaLarga
 import com.rutamall.nucleo.pantallas.local.aCentavos
 import com.rutamall.nucleo.puntos.dolares
@@ -44,10 +46,16 @@ import com.rutamall.nucleo.ui.comun.Interruptor
 import com.rutamall.nucleo.ui.comun.Seccion
 import com.rutamall.nucleo.ui.comun.Vacio
 import java.time.LocalDate
+import java.time.YearMonth
 import java.util.UUID
+import kotlinx.coroutines.flow.first
 
 class CobrosModelo(t: Taller) : ModeloTaller(t) {
     var cobros by mutableStateOf<List<Cobro>?>(null)
+        private set
+
+    /** Códigos validados en caja que todavía no se han pasado a un cobro. */
+    var codigos by mutableStateOf<List<PorCobrar>>(emptyList())
         private set
 
     var error by mutableStateOf<String?>(null)
@@ -64,6 +72,7 @@ class CobrosModelo(t: Taller) : ModeloTaller(t) {
     fun carga() {
         hacer({ error = it }) {
             cobros = t.oficina.cobros()
+            codigos = porCobrar(t.escaparate.codigos(), cobros.orEmpty())
             error = null
         }
     }
@@ -74,12 +83,45 @@ class CobrosModelo(t: Taller) : ModeloTaller(t) {
         listo()
     }
 
+    private suspend fun porCobrar(l: List<CodigosMes>, ya: List<Cobro>): List<PorCobrar> {
+        val hechos = ya.map { it.id }.toSet()
+        return l.filter { it.centavos > 0 && idDeCodigos(it) !in hechos }
+            .map { PorCobrar(it, t.repaso.mall(it.mallId).first().mall.porId[it.localId]?.name ?: it.localId) }
+    }
+
+    /** Pasa los códigos de un mes ya terminado a un cobro. Repetirlo no lo duplica. */
+    fun cobra(p: PorCobrar) = hacer {
+        val k = p.codigos
+        val mes = YearMonth.parse(k.mes)
+        t.oficina.guarda(
+            Cobro(
+                idDeCodigos(k),
+                k.mallId,
+                k.localId,
+                p.nombre.take(80),
+                "${k.cuantos} ${if (k.cuantos == 1) "código usado" else "códigos usados"} en " +
+                    "${nombreMes(mes).lowercase()}",
+                k.centavos,
+                hoy().plusDays(15).toString(),
+            )
+        )
+        cobros = t.oficina.cobros()
+        codigos = codigos - p
+    }
+
     fun borra(c: Cobro, listo: () -> Unit) = hacer {
         t.oficina.borraCobro(c.id)
         cobros = t.oficina.cobros()
         listo()
     }
 }
+
+/** Lo que debe un local por los códigos que usó en un mes. */
+data class PorCobrar(val codigos: CodigosMes, val nombre: String)
+
+/** Siempre el mismo para el mismo local y mes: así no se cobra dos veces. */
+internal fun idDeCodigos(k: CodigosMes) =
+    UUID.nameUUIDFromBytes("codigos ${k.localId} ${k.mes}".toByteArray()).toString()
 
 @Composable
 fun PantallaCobros(t: Taller, nav: NavHostController) {
@@ -99,6 +141,8 @@ fun PantallaCobros(t: Taller, nav: NavHostController) {
         }
         if (l != null && l.isEmpty() && edita == null)
             item { Nota("No hay cobros anotados. Toca «Anotar uno» para empezar.") }
+        if (m.codigos.isNotEmpty()) item { Seccion("Códigos usados por cobrar") }
+        items(m.codigos, { idDeCodigos(it.codigos) }) { p -> TarjetaCodigos(m, p, hoy) }
         val (deudas, pagados) = l.orEmpty().partition { it.cobrado == null }
         val (vencidos, porCobrar) = deudas.partition { it.vence < hoy }
         listOf("Vencidos" to vencidos, "Por cobrar" to porCobrar, "Cobrados" to pagados.asReversed()).forEach { (n, g)
@@ -116,6 +160,17 @@ fun PantallaCobros(t: Taller, nav: NavHostController) {
 }
 
 private const val NUEVO = "nuevo"
+
+@Composable
+private fun TarjetaCodigos(m: CobrosModelo, p: PorCobrar, hoy: String) = Tarjeta {
+    val k = p.codigos
+    Par(p.nombre, dolares(k.centavos), true)
+    val veces = if (k.cuantos == 1) "1 código" else "${k.cuantos} códigos"
+    Text("$veces en ${nombreMes(YearMonth.parse(k.mes)).lowercase()}")
+    // el mes de hoy todavía puede sumar más
+    if (k.mes < hoy.take(7)) BotonBorde("Pasarlo a un cobro", modifier = Modifier.fillMaxWidth()) { m.cobra(p) }
+    else Text("Se cobra cuando termine el mes.", style = MaterialTheme.typography.bodySmall)
+}
 
 @Composable
 private fun TarjetaCobro(c: Cobro, mall: String, edita: () -> Unit, pago: () -> Unit) = Tarjeta {

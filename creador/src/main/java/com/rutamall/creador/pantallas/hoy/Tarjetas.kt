@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.rutamall.creador.oficina.Pendiente
 import com.rutamall.creador.pantallas.Tarjeta
-import com.rutamall.nucleo.datos.Mall
+import com.rutamall.creador.pantallas.mallDe
 import com.rutamall.nucleo.pantallas.cuenta.fechaLarga
 import com.rutamall.nucleo.puntos.dolares
 import com.rutamall.nucleo.ui.comun.BotonBorde
@@ -44,7 +44,7 @@ import kotlinx.coroutines.withContext
 
 /** Sí o no, y a veces algo que mirar antes de decidir. */
 @Composable
-private fun Decision(
+internal fun Decision(
     m: HoyModelo,
     p: Pendiente,
     si: String = "Aprobar",
@@ -58,9 +58,6 @@ private fun Decision(
         BotonSol(si, modifier = Modifier.weight(1f), activo = libre) { m.decide(p, true) }
     }
 }
-
-@Composable
-private fun HoyModelo.mallDe(id: String): Mall? = produceState<Mall?>(null, id) { value = t.mapas.mall(id) }.value
 
 @Composable
 internal fun TarjetaSolicitud(m: HoyModelo, p: Pendiente.Solicitud, nav: NavHostController) {

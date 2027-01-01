@@ -9,15 +9,20 @@ import com.rutamall.creador.datos.Salida
 import com.rutamall.creador.datos.TallerBD
 import com.rutamall.creador.laboratorio.Laboratorio
 import com.rutamall.creador.oficina.Envio
+import com.rutamall.creador.oficina.Escaparate
+import com.rutamall.creador.oficina.EscaparateLocal
+import com.rutamall.creador.oficina.EscaparateServidor
 import com.rutamall.creador.oficina.Oficina
 import com.rutamall.creador.oficina.OficinaLocal
 import com.rutamall.creador.oficina.OficinaServidor
 import com.rutamall.nucleo.config.Configuraciones
 import com.rutamall.nucleo.datos.BaseDatos
+import com.rutamall.nucleo.datos.Imagenes
 import com.rutamall.nucleo.datos.Mapas
 import com.rutamall.nucleo.datos.ZONA_PANAMA
 import com.rutamall.nucleo.datos.descargar
 import com.rutamall.nucleo.servidor.Servidor
+import com.rutamall.nucleo.ui.comun.abrir
 import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,9 +52,13 @@ class Taller(
     val ediciones = Ediciones(bd, servidor, reloj, publicada) { sesion.correo.ifEmpty { "Este teléfono" } }
     val salida = Salida(c, bd, repaso, ediciones, reloj, pedir)
     val lab = Laboratorio(c, pruebas, reloj, ediciones, publicada.actual, repaso, alcance)
-    val oficina: Oficina =
-        if (modoLocal) OficinaLocal(lab.piezas, bd, repaso, reloj)
-        else OficinaServidor(servidor, repaso, reloj) { sesion.rol }
+    private val local = OficinaLocal(lab.piezas, bd, repaso, reloj)
+    val oficina: Oficina = if (modoLocal) local else OficinaServidor(servidor, repaso, reloj) { sesion.rol }
+
+    /** Fotos de locales y anuncios: las de las pruebas, o las del servidor. */
+    val imagenes = if (modoLocal) lab.piezas.fichas.imagenes else Imagenes(c, servidor)
+    val escaparate: Escaparate =
+        if (modoLocal) EscaparateLocal(lab.piezas, local::anota) else EscaparateServidor(servidor, imagenes)
 
     val envio = Envio(bd, servidor)
 

@@ -46,7 +46,7 @@ fun EligeMall(malls: List<ResumenMall>, actual: String, elige: (String) -> Unit)
 @Composable
 fun EligeLocal(titulo: String, mall: Mall, actual: Local?, modifier: Modifier = Modifier, elige: (Local) -> Unit) {
     var abre by remember { mutableStateOf(false) }
-    BotonBorde(actual?.let { "$titulo: ${it.name}" } ?: titulo, Icons.Rounded.Storefront, modifier.fillMaxWidth()) {
+    BotonBorde("$titulo: ${actual?.name ?: "escoge uno"}", Icons.Rounded.Storefront, modifier.fillMaxWidth()) {
         abre = true
     }
     if (abre)

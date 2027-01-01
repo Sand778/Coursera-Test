@@ -57,9 +57,21 @@ import com.rutamall.creador.pantallas.ajustes.PantallaEquipo
 import com.rutamall.creador.pantallas.ajustes.PantallaExportar
 import com.rutamall.creador.pantallas.ajustes.PantallaHistorial
 import com.rutamall.creador.pantallas.ajustes.PantallaPublicar
+import com.rutamall.creador.pantallas.comercial.DelCalendario
+import com.rutamall.creador.pantallas.comercial.PantallaAliados
+import com.rutamall.creador.pantallas.comercial.PantallaApertura
+import com.rutamall.creador.pantallas.comercial.PantallaCampana
+import com.rutamall.creador.pantallas.comercial.PantallaCampanas
 import com.rutamall.creador.pantallas.comercial.PantallaCobros
 import com.rutamall.creador.pantallas.comercial.PantallaComercial
+import com.rutamall.creador.pantallas.comercial.PantallaEspacio
+import com.rutamall.creador.pantallas.comercial.PantallaEspacios
 import com.rutamall.creador.pantallas.comercial.PantallaEstadoCuenta
+import com.rutamall.creador.pantallas.comercial.PantallaEstudio
+import com.rutamall.creador.pantallas.comercial.PantallaPublicacion
+import com.rutamall.creador.pantallas.comercial.PantallaPublicaciones
+import com.rutamall.creador.pantallas.comercial.PantallaReporteMall
+import com.rutamall.creador.pantallas.comercial.titulo
 import com.rutamall.creador.pantallas.hoy.PantallaHoy
 import com.rutamall.creador.pantallas.malls.AlAbrir
 import com.rutamall.creador.pantallas.malls.PantallaEditor
@@ -75,10 +87,13 @@ import com.rutamall.creador.pantallas.pruebas.PantallaPruebas
 import com.rutamall.creador.pantallas.pruebas.PantallaSimular
 import com.rutamall.creador.pantallas.pruebas.PantallaVerComo
 import com.rutamall.creador.pantallas.pruebas.color
+import com.rutamall.nucleo.datos.TipoEspacio
+import com.rutamall.nucleo.datos.TipoPublicacion
 import com.rutamall.nucleo.pantallas.ruta.icono
 import com.rutamall.nucleo.ui.comun.LocalReloj
 import com.rutamall.nucleo.ui.pestana
 import com.rutamall.nucleo.ui.tema.Tono
+import java.time.LocalDate
 
 private enum class Seccion(val titulo: String, val icono: ImageVector) {
     HOY("Hoy", Icons.Rounded.Today),
@@ -177,7 +192,7 @@ private fun NavGraphBuilder.pantallas(t: Taller, rol: Rol, nav: NavHostControlle
         PantallaEditor(t, nav, it.dato("mall"), con)
     }
     composable("recorrido/{mall}") { PantallaRecorrido(t, nav, it.dato("mall")) }
-    composable("comercial") { PantallaComercial(t, nav, dueno) }
+    composable("comercial") { if (dueno) PantallaComercial(nav) else PantallaAliados(t, nav, false) }
     composable("pruebas") { PantallaPruebas(t, nav) }
     composable("vercomo/{papel}") { PantallaVerComo(t, nav, Papel.valueOf(it.dato("papel"))) }
     composable("simular") { PantallaSimular(t, nav) }
@@ -187,6 +202,25 @@ private fun NavGraphBuilder.pantallas(t: Taller, rol: Rol, nav: NavHostControlle
     composable("ajustes") { PantallaAjustes(t, nav, dueno) }
     composable("exportar") { PantallaExportar(t, nav) }
     if (dueno) {
+        composable("aliados") { PantallaAliados(t, nav, true) }
+        composable("espacios") { PantallaEspacios(t, nav) }
+        composable("espacio/{mall}?id={id}&tipo={tipo}&clave={clave}&desde={desde}", ESPACIO) {
+            val tipo = it.opcional("tipo")?.let(TipoEspacio::valueOf)
+            val desde = it.opcional("desde")?.let(LocalDate::parse)
+            val con = DelCalendario(it.opcional("id"), tipo, it.opcional("clave"), desde)
+            PantallaEspacio(t, nav, it.dato("mall"), con)
+        }
+        composable("apertura") { PantallaApertura(t, nav) }
+        composable("publicaciones/{tipo}") {
+            PantallaPublicaciones(t, nav, TipoPublicacion.valueOf(it.dato("tipo")))
+        }
+        composable("publicacion/{mall}/{tipo}?id={id}", ID) {
+            PantallaPublicacion(t, nav, it.dato("mall"), TipoPublicacion.valueOf(it.dato("tipo")), it.opcional("id"))
+        }
+        composable("campanas") { PantallaCampanas(t, nav) }
+        composable("campana/{mall}?id={id}", ID) { PantallaCampana(t, nav, it.dato("mall"), it.opcional("id")) }
+        composable("reporte") { PantallaReporteMall(t, nav) }
+        composable("estudio") { PantallaEstudio(t, nav) }
         composable("cobros") { PantallaCobros(t, nav) }
         composable("estado") { PantallaEstadoCuenta(t, nav) }
         composable("config") { PantallaConfiguracion(t, nav) }
@@ -200,7 +234,11 @@ private fun NavGraphBuilder.pantallas(t: Taller, rol: Rol, nav: NavHostControlle
     }
 }
 
-private val EDITOR = listOf("local", "piso", "x", "y", "nuevo").map { navArgument(it) { nullable = true } }
+private fun opcionales(vararg n: String) = n.map { navArgument(it) { nullable = true } }
+
+private val EDITOR = opcionales("local", "piso", "x", "y", "nuevo")
+private val ESPACIO = opcionales("id", "tipo", "clave", "desde")
+private val ID = opcionales("id")
 
 private fun NavBackStackEntry.opcional(n: String): String? = arguments?.getString(n)
 

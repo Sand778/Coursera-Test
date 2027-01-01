@@ -3,6 +3,8 @@ package com.rutamall.creador.oficina
 import com.rutamall.creador.datos.Anotacion
 import com.rutamall.creador.datos.Cobro
 import com.rutamall.nucleo.datos.Comercio
+import com.rutamall.nucleo.datos.FichaLocal
+import com.rutamall.nucleo.datos.FotoLocal
 import com.rutamall.nucleo.datos.Suscripcion
 import kotlinx.serialization.Serializable
 
@@ -14,6 +16,33 @@ enum class Rol(val nombre: String) {
 /** Algo que alguien del equipo tiene que atender. */
 sealed interface Pendiente {
     val id: String
+
+    /** Lo que mandó un local para su ficha. */
+    data class Ficha(val ficha: FichaLocal) : Pendiente {
+        override val id
+            get() = ficha.localId
+    }
+
+    data class Foto(val foto: FotoLocal) : Pendiente {
+        override val id
+            get() = foto.id
+    }
+
+    /** Algo que una o varias personas pidieron revisar. */
+    @Serializable
+    data class Reportado(
+        val tipo: String,
+        val ref: String,
+        val localId: String,
+        val mallId: String,
+        val personas: Int = 1,
+        val motivo: String = "",
+        val texto: String = "",
+        val autor: String = "",
+    ) : Pendiente {
+        override val id
+            get() = "$tipo $ref"
+    }
 
     data class Solicitud(val comercio: Comercio) : Pendiente {
         override val id

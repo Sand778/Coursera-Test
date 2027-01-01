@@ -68,7 +68,12 @@ abstract class Pantallas : Maqueta() {
     }
 
     protected fun escribe(campo: String, t: String) {
-        r.onNode(hasText(campo) and hasSetTextAction()).performTextReplacement(t)
+        val cual = hasText(campo, substring = true) and hasSetTextAction()
+        r.waitUntil("no aparece el campo «$campo»", 6_000) {
+            ShadowLooper.idleMainLooper()
+            r.onAllNodes(cual).fetchSemanticsNodes().isNotEmpty()
+        }
+        r.onAllNodes(cual)[0].performTextReplacement(t)
         r.waitForIdle()
     }
 

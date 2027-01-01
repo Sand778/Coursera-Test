@@ -81,6 +81,9 @@ fun PantallaHoy(t: Taller, nav: NavHostController, dueno: Boolean) {
         items(l.orEmpty(), { it::class.simpleName + it.id }) { p ->
             when (p) {
                 is Pendiente.Solicitud -> TarjetaSolicitud(m, p, nav)
+                is Pendiente.Ficha -> TarjetaFicha(m, p, nav)
+                is Pendiente.Foto -> TarjetaFoto(m, p)
+                is Pendiente.Reportado -> TarjetaReportado(m, p)
                 is Pendiente.Dudosa -> TarjetaFactura(m, p)
                 is Pendiente.Posicion -> TarjetaPosicion(m, p, nav)
                 is Pendiente.Vencido -> if (dueno) TarjetaCobro(m, p, nav)

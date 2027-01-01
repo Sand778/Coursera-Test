@@ -104,14 +104,14 @@ class AjustesPantallasTest : Pantallas() {
         veo("Hay 1 cosa por atender")
         toca("Ya pagó")
         veo("Todo al día")
-        ir("comercial")
+        ir("aliados")
         veo("Sin plan")
         toca("Poner un plan")
         busca("Guardar")
         foto("plan")
         toca("Guardar")
         veo("Plan Básico hasta el")
-        foto("comercial")
+        foto("aliados")
     }
 
     @Test

@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.rutamall.creador.config.pct
 import com.rutamall.creador.datos.Cobro
+import com.rutamall.creador.datos.hojaCsv
 import com.rutamall.nucleo.datos.normalizado
 import com.rutamall.nucleo.puntos.dolares
 import com.rutamall.nucleo.ui.comun.fuerte
@@ -28,25 +29,18 @@ class EstadoCuenta(val mall: String, val mes: YearMonth, todos: List<Cobro>, val
     val nombre = "estado-${mall.normalizado().replace(' ', '-')}-$mes"
 
     /** Montos con punto decimal y sin signo de dólar: así los suma cualquier hoja de cálculo. */
-    fun csv(): String = buildString {
-        fun fila(vararg v: String) = append(v.joinToString(",") { celda(it) }).append("\r\n")
-        append('\uFEFF') // para que Excel reconozca los acentos
-        fila("Cliente", "Concepto", "Vence", "Cobrado", "Monto", "Nota")
-        (cobrados + pendientes).forEach { c ->
-            fila(c.cliente, c.concepto, c.vence, c.cobrado ?: "Pendiente", monto(c.centavos), c.nota)
-        }
-        fila("Total cobrado", "", "", "", monto(cobrado), "")
-        fila("Parte del mall (${pct(partePct)})", "", "", "", monto(parteMall), "")
-        fila("Pendiente", "", "", "", monto(pendiente), "")
-    }
-
-    private fun monto(c: Long) = BigDecimal(c).movePointLeft(2).setScale(2).toPlainString()
-
-    /** Una celda que empieza con = + - o @ se ejecutaría como fórmula al abrir el archivo. */
-    private fun celda(t: String): String {
-        val seguro = if (t.firstOrNull() in "=+-@\t\r".toList()) "'$t" else t
-        return "\"" + seguro.replace("\"", "\"\"") + "\""
-    }
+    fun csv(): String =
+        hojaCsv(
+            listOf(listOf("Cliente", "Concepto", "Vence", "Cobrado", "Monto", "Nota")) +
+                (cobrados + pendientes).map {
+                    listOf(it.cliente, it.concepto, it.vence, it.cobrado ?: "Pendiente", monto(it.centavos), it.nota)
+                } +
+                listOf(
+                    listOf("Total cobrado", "", "", "", monto(cobrado), ""),
+                    listOf("Parte del mall (${pct(partePct)})", "", "", "", monto(parteMall), ""),
+                    listOf("Pendiente", "", "", "", monto(pendiente), ""),
+                )
+        )
 
     /** Una hoja carta con la misma información, lista para enviar. */
     fun pdf(): ByteArray {
@@ -99,3 +93,5 @@ class EstadoCuenta(val mall: String, val mes: YearMonth, todos: List<Cobro>, val
         const val POR_HOJA = 32
     }
 }
+
+internal fun monto(c: Long): String = BigDecimal(c).movePointLeft(2).setScale(2).toPlainString()

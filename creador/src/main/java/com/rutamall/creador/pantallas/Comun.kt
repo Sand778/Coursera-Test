@@ -1,5 +1,6 @@
 package com.rutamall.creador.pantallas
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -21,12 +22,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -34,8 +39,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rutamall.creador.Taller
 import com.rutamall.creador.config.ErrorConfig
+import com.rutamall.creador.pantallas.comercial.titulo
 import com.rutamall.creador.pantallas.pruebas.color
 import com.rutamall.nucleo.cuenta.ErrorCuenta
+import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.puntos.ErrorPuntos
 import com.rutamall.nucleo.servidor.ErrorServidor
 import com.rutamall.nucleo.ui.comun.Encabezado
@@ -138,6 +145,7 @@ fun Campo(
     error: Boolean = false,
     antes: String? = null,
     despues: String? = null,
+    lineas: Int = 1,
     alCambiar: (String) -> Unit,
 ) =
     OutlinedTextField(
@@ -149,7 +157,8 @@ fun Campo(
         prefix = antes?.let { { Text(it) } },
         suffix = despues?.let { { Text(it) } },
         isError = error,
-        singleLine = true,
+        singleLine = lineas == 1,
+        minLines = lineas,
         shape = RoundedCornerShape(14.dp),
         keyboardOptions = KeyboardOptions(keyboardType = teclado),
     )
@@ -181,3 +190,15 @@ fun entero(t: String) = t.trim().toIntOrNull()?.takeIf { it >= 0 }
 fun decimal(t: String) = t.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it >= 0 }
 
 @Composable fun Modifier.alPie() = navigationBarsPadding().imePadding()
+
+/** El mall con las correcciones de los dueños. Nulo mientras carga. */
+@Composable
+fun ModeloTaller.mallDe(id: String): Mall? =
+    produceState<Mall?>(null, id) { t.repaso.mall(id).collect { value = it.mall } }.value
+
+/** Una foto de un local o de un anuncio. No ocupa lugar mientras no esté. */
+@Composable
+fun ModeloTaller.Foto(ruta: String, descripcion: String?, modifier: Modifier = Modifier) {
+    val img by produceState<ImageBitmap?>(null, ruta) { value = t.imagenes.leer(ruta) }
+    img?.let { Image(it, descripcion, modifier, contentScale = ContentScale.Crop) }
+}

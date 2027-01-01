@@ -112,5 +112,5 @@ fun PantallaEstadoCuenta(t: Taller, nav: NavHostController) {
     }
 }
 
-private fun nombreMes(m: YearMonth) =
+internal fun nombreMes(m: YearMonth) =
     m.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es"))).replaceFirstChar { it.uppercase() }

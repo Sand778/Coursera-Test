@@ -3,7 +3,10 @@ package com.rutamall.creador.oficina
 import com.rutamall.creador.datos.Anotacion
 import com.rutamall.creador.datos.Cobro
 import com.rutamall.creador.datos.Repaso
+import com.rutamall.creador.pantallas.ajustes.accion
 import com.rutamall.nucleo.datos.Comercio
+import com.rutamall.nucleo.datos.FichaLocal
+import com.rutamall.nucleo.datos.FotoLocal
 import com.rutamall.nucleo.datos.Punto
 import com.rutamall.nucleo.datos.Suscripcion
 import com.rutamall.nucleo.servidor.ErrorServidor
@@ -15,6 +18,8 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.put
 
 /** Con servidor: cada acción es una función que comprueba quién la pide. La app no decide permisos. */
@@ -29,6 +34,9 @@ class OficinaServidor(
         val comercios: List<Comercio>,
         val facturas: List<Pendiente.Dudosa>,
         val posiciones: List<Pendiente.Posicion>,
+        val fichas: List<FichaLocal> = emptyList(),
+        val fotos: List<FotoLocal> = emptyList(),
+        val reportes: List<Pendiente.Reportado> = emptyList(),
     )
 
     @Serializable private data class Aliados(val comercios: List<Comercio>, val planes: List<Suscripcion>)
@@ -38,7 +46,13 @@ class OficinaServidor(
     override suspend fun pendientes(): List<Pendiente> {
         val h = s.json.decodeFromJsonElement(Hoy.serializer(), llama("admin_hoy"))
         val deudas = if (rol() == Rol.DUENO) vencidos(cobros(), LocalDate.now(reloj)) else emptyList()
-        return h.comercios.map { Pendiente.Solicitud(it) } + h.facturas + h.posiciones + deudas
+        return h.comercios.map { Pendiente.Solicitud(it) } +
+            h.facturas +
+            h.fichas.map { Pendiente.Ficha(it) } +
+            h.fotos.map { Pendiente.Foto(it) } +
+            h.reportes +
+            h.posiciones +
+            deudas
     }
 
     override suspend fun decide(p: Pendiente, aprueba: Boolean) {
@@ -47,6 +61,22 @@ class OficinaServidor(
                 llama("admin_comercio") {
                     put("p_id", p.id)
                     put("p_aprobar", aprueba)
+                }
+            is Pendiente.Ficha ->
+                llama("admin_ficha") {
+                    put("p_local", p.id)
+                    put("p_aprobar", aprueba)
+                }
+            is Pendiente.Foto ->
+                llama("admin_foto") {
+                    put("p_id", p.id)
+                    put("p_aprobar", aprueba)
+                }
+            is Pendiente.Reportado ->
+                llama("admin_reporte") {
+                    put("p_tipo", p.tipo)
+                    put("p_ref", p.ref)
+                    put("p_quitar", !aprueba)
                 }
             is Pendiente.Dudosa ->
                 llama("revisar_factura") {

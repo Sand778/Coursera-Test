@@ -149,16 +149,16 @@ private fun DondeEstoy(m: SimularModelo) {
 
 /** Un plano para escoger un punto, con su selector de piso. */
 @Composable
-internal fun PlanoTocable(mall: Mall, marca: Punto?, toca: (Int, Punto) -> Unit) {
+internal fun PlanoTocable(mall: Mall, marca: Punto?, pisoMarca: Int? = null, toca: (Int, Punto) -> Unit) {
     val cam = remember(mall.id) { Camara() }
-    var piso by rememberSaveable(mall.id) { mutableIntStateOf(mall.pisos.first().id) }
+    var piso by rememberSaveable(mall.id) { mutableIntStateOf(pisoMarca ?: mall.pisos.first().id) }
     LaunchedEffect(mall.id, cam.tam) { if (!cam.lista) cam.encuadra(esquinas(mall.piso(piso))) }
     Box(Modifier.fillMaxWidth().height(340.dp).padding(16.dp).clip(RoundedCornerShape(20.dp))) {
         Plano(
             mall,
             piso,
             cam,
-            marcas = listOfNotNull(marca?.let { Marca(piso, it.x, it.y, "corregir") }),
+            marcas = listOfNotNull(marca?.let { Marca(pisoMarca ?: piso, it.x, it.y, "corregir") }),
             alTocarPunto = { toca(piso, it) },
         ) {}
         SelectorPiso(mall, piso, Modifier.align(Alignment.CenterEnd).padding(8.dp)) { piso = it }

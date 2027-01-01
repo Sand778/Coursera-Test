@@ -48,7 +48,7 @@ class HoyModelo(t: Taller) : ModeloTaller(t) {
         hacer {
             try {
                 t.oficina.decide(p, aprueba)
-                pendientes = pendientes?.filter { it.id != p.id }
+                pendientes = pendientes?.filter { it != p }
                 t.avisa(if (aprueba) "Listo." else "Descartado.")
             } finally {
                 ocupado = null
