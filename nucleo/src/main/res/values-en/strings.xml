@@ -79,6 +79,7 @@
     <string name="inicio_1_local_en">1 store in %1$s</string>
     <string name="inicio_a_donde_quieres_ir">Where do you\nwant to go?</string>
     <string name="inicio_abriendo_el_mapa">Opening the map…</string>
+    <string name="inicio_ahora_estas_en">Switched to %1$s, the mall on that code.</string>
     <string name="inicio_borrar_texto">Clear text</string>
     <string name="inicio_busca_una_tienda_o_un">Search for a store or a product</string>
     <string name="inicio_buscando_tu_ubicacion">Finding your location…</string>
@@ -89,6 +90,7 @@
     <string name="inicio_elige_el_mall">Choose the mall</string>
     <string name="inicio_en_que_mall_estas">Which mall are you in?</string>
     <string name="inicio_encuentra_el_mall_mas_cercano">Find the closest mall</string>
+    <string name="inicio_estas_en">You are at %1$s</string>
     <string name="inicio_hasta_el">Until %1$s</string>
     <string name="inicio_llegar_en_auto_a">Drive to %1$s</string>
     <string name="inicio_locales">%1$s stores</string>
@@ -96,7 +98,9 @@
     <string name="inicio_mas_en">More at %1$s</string>
     <string name="inicio_medir_texto">We count which stores and routes get used. Never who you are or where you walk.</string>
     <string name="inicio_medir_titulo">Want to help us improve?</string>
+    <string name="inicio_no_conocemos_ese_mall">We do not know the mall on that code. Update the app and try again.</string>
     <string name="inicio_no_encontramos_en">We could not find “%1$s” in %2$s</string>
+    <string name="inicio_no_encontramos_la_camara">We could not find the camera.</string>
     <string name="inicio_no_encontramos_tu_ubicacion_elige">We could not find your location. Choose the mall from the list.</string>
     <string name="inicio_no_estas_cerca_de_estos">You are not near these malls. Choose the one you want to see.</string>
     <string name="inicio_no_hay_una_app_de">There is no maps app for driving directions.</string>

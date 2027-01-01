@@ -23,7 +23,6 @@ import com.rutamall.nucleo.Piezas
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.codigoQr
-import com.rutamall.nucleo.ui.comun.mola
 import com.rutamall.nucleo.ui.tema.Tono
 import kotlinx.coroutines.delay
 
@@ -39,7 +38,8 @@ fun PantallaCodigo(z: Piezas, nav: NavHostController, id: String) {
     }
     val k = c
     Column(Modifier.fillMaxSize().background(Tono.Tinta).navigationBarsPadding()) {
-        Box(Modifier.fillMaxWidth().height(170.dp).mola().statusBarsPadding()) {
+        // sin los anillos de las demás cabeceras: el lector de la caja los confunde con las esquinas del código
+        Box(Modifier.fillMaxWidth().statusBarsPadding().height(72.dp)) {
             IconButton({ nav.popBackStack() }) {
                 Icon(Icons.Rounded.Close, txt(R.string.comun_cerrar), tint = Color.White)
             }

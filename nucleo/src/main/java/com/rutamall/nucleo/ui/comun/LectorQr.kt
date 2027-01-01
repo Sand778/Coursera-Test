@@ -3,6 +3,7 @@ package com.rutamall.nucleo.ui.comun
 import android.content.ActivityNotFoundException
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,6 +23,7 @@ import com.google.zxing.NotFoundException
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import java.io.File
 import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +77,20 @@ internal fun leerQr(f: File): String? {
     }
 }
 
+/** A veces algo que rodea al código engaña al lector: se intenta entera, solo el centro y un poco girada. */
 internal fun leerQr(b: Bitmap): String? {
+    val w = b.width
+    val h = b.height
+    val gira = Matrix().apply { postRotate(GIRO) }
+    return leeUna(b)
+        ?: leeUna(Bitmap.createBitmap(b, w / 8, h / 8, w - w / 4, h - h / 4))
+        ?: leeUna(Bitmap.createBitmap(b, 0, 0, w, h, gira, true))
+        ?: leeUna(Bitmap.createBitmap(b, w / 5, h / 5, w - 2 * (w / 5), h - 2 * (h / 5), gira, true))
+}
+
+private const val GIRO = 9f
+
+private fun leeUna(b: Bitmap): String? {
     val px = IntArray(b.width * b.height)
     b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
     val foto = BinaryBitmap(HybridBinarizer(RGBLuminanceSource(b.width, b.height, px)))
@@ -88,8 +103,11 @@ internal fun leerQr(b: Bitmap): String? {
     }
 }
 
+// con corrección media se lee aunque el letrero se ensucie un poco
+private val pistasQr = mapOf(EncodeHintType.MARGIN to 1, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M)
+
 fun codigoQr(texto: String, lado: Int = 640): ImageBitmap {
-    val m = QRCodeWriter().encode(texto, BarcodeFormat.QR_CODE, lado, lado, mapOf(EncodeHintType.MARGIN to 1))
+    val m = QRCodeWriter().encode(texto, BarcodeFormat.QR_CODE, lado, lado, pistasQr)
     val px = IntArray(lado * lado) { if (m[it % lado, it / lado]) 0xFF101B3B.toInt() else -1 }
     return android.graphics.Bitmap.createBitmap(px, lado, lado, android.graphics.Bitmap.Config.ARGB_8888)
         .asImageBitmap()

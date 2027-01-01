@@ -10,6 +10,7 @@ import com.rutamall.nucleo.ui.resumenes
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 
 class InicioModelo(z: Piezas) : Modelo(z) {
@@ -30,6 +31,12 @@ class InicioModelo(z: Piezas) : Modelo(z) {
         combine(z.ajustes.valor, abierto) { p, a -> p.recientes.mapNotNull { a?.mall?.porId?.get(it) }.take(5) }
             .distinctUntilChanged()
             .mantener(emptyList())
+    /** Dónde está la persona, si lo dijo hace poco: con un letrero, con una tienda o al llegar a un local. */
+    val origen =
+        z.malls.abiertoYOrigen
+            .map { (a, o) -> if (a == null || o == null) null else "${o.nombre} · ${a.mall.nombrePiso(o.piso)}" }
+            .distinctUntilChanged()
+            .mantener(null)
     val cierres = deLaPersona(emptyList()) { u -> q.cierresNuevos(u, z.config.actual.puntos.puntosPorDolarDescuento) }
 
     fun cierreVisto(c: CierreAnual) = hacer { q.guarda(c.copy(visto = true)) }

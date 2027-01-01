@@ -26,6 +26,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="rutamall" android:host="entrar" />
             </intent-filter>
+            <!-- Letreros «Usted está aquí» leídos con la cámara del teléfono -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="rutamall" android:host="aqui" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>

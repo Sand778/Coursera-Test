@@ -29,6 +29,7 @@ import com.rutamall.nucleo.config.Funcion
 import com.rutamall.nucleo.datos.Mall
 import com.rutamall.nucleo.datos.MallAbierto
 import com.rutamall.nucleo.datos.lugar
+import com.rutamall.nucleo.medicion.Evento
 import com.rutamall.nucleo.rutas.Aqui
 import com.rutamall.nucleo.rutas.Lugar
 import com.rutamall.nucleo.rutas.PERMISOS_GPS
@@ -165,12 +166,13 @@ private fun PorQr(z: Piezas, m: Mall, alElegir: (Lugar) -> Unit) {
                 LecturaQr.SinCodigo -> txt(R.string.ruta_no_vimos_un_codigo_en)
                 is LecturaQr.Leido -> {
                     val aqui = Aqui.de(r.texto)
-                    val s = aqui?.let { q -> m.servicios.firstOrNull { it.id == q.punto } }
+                    val s = aqui?.en(m)
                     when {
                         aqui == null -> txt(R.string.ruta_ese_codigo_no_es_de)
                         aqui.mall != m.id -> txt(R.string.ruta_ese_codigo_es_de_otro)
                         s == null -> txt(R.string.ruta_no_conocemos_ese_punto_escribe)
                         else -> {
+                            z.medicion.anota(Evento.ESCANEO_QR, clave = s.id)
                             alElegir(s.lugar())
                             null
                         }
