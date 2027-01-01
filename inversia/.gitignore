@@ -1,0 +1,11 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+# Nunca subir la llave de firma ni sus claves: con ellas cualquiera podría
+# publicar una "actualización" que Android aceptaría como legítima.
+*.jks
+*.keystore
+keystore.properties
