@@ -16,13 +16,17 @@
     "facturas_por_dia": 15, "aporte_fondo_pct": 1.0, "comision_pct": 0.5
   },
   "planes": [
-    { "id": "basico", "nombre": "Básico", "centavos_mes": 0 },
+    { "id": "basico", "nombre": "Básico", "centavos_mes": 0, "promos_mes": 1 },
     { "id": "impulso", "nombre": "Impulso", "centavos_mes": 2500 },
     { "id": "destacado", "nombre": "Destacado", "centavos_mes": 7500 }
   ],
   "codigo_usado_centavos": 50,
   "parte_mall_pct": 20,
+  "limites": {
+    "avisos_local_mes": 1, "avisos_persona_semana": 2, "avisos_hora_desde": 9, "avisos_hora_hasta": 20,
+    "parada_desvio_metros": 30, "apertura_dias": 14, "empleo_dias": 30, "minimo_reporte": 10, "fotos_por_local": 5
+  },
   "url_base": "",
-  "inicio": ["buscador", "atajos", "ofertas", "categorias", "favoritos", "recientes"],
+  "inicio": ["buscador", "atajos", "avisos", "anuncio", "ofertas", "categorias", "favoritos", "recientes", "mall"],
   "textos": {}
 }

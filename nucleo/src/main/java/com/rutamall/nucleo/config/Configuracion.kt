@@ -1,5 +1,6 @@
 package com.rutamall.nucleo.config
 
+import androidx.compose.foundation.layout.size
 import com.rutamall.nucleo.puntos.ReglaPuntos
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -21,6 +22,7 @@ data class Configuracion(
     val planes: List<Plan>,
     val codigoUsadoCentavos: Long,
     val parteMallPct: Double,
+    val limites: Limites,
     /** Dirección de la versión web. Vacía mientras no haya dominio. */
     val urlBase: String,
     /** Orden de las secciones del inicio. Las que no estén en la lista no salen. */
@@ -28,7 +30,22 @@ data class Configuracion(
     /** Textos que reemplazan a los de la app, por el nombre que tienen en `strings.xml`. */
     val textos: Map<String, String>,
 ) {
-    @Serializable data class Plan(val id: String, val nombre: String, val centavosMes: Long)
+    /** `promosMes`: cuántas ofertas puede publicar cada mes; nulo es sin límite. El primero es el de quien no paga. */
+    @Serializable data class Plan(val id: String, val nombre: String, val centavosMes: Long, val promosMes: Int? = null)
+
+    @Serializable
+    data class Limites(
+        val avisosLocalMes: Int,
+        val avisosPersonaSemana: Int,
+        val avisosHoraDesde: Int,
+        val avisosHoraHasta: Int,
+        val paradaDesvioMetros: Int,
+        val aperturaDias: Int,
+        val empleoDias: Int,
+        /** Por debajo de esto un reporte no dice la cifra. */
+        val minimoReporte: Int,
+        val fotosPorLocal: Int,
+    )
 
     /** Por qué no se puede usar, en palabras para los dueños; null si está bien. */
     fun problema(): String? =
@@ -45,6 +62,11 @@ data class Configuracion(
             puntos.aporteFondoPct !in 0.0..100.0 || puntos.comisionPct !in 0.0..100.0 || parteMallPct !in 0.0..100.0 ->
                 "Los porcentajes van de 0 a 100."
             codigoUsadoCentavos < 0 || planes.any { it.centavosMes < 0 } -> "Los precios no pueden ser negativos."
+            limites.avisosHoraDesde !in 0..23 || limites.avisosHoraHasta !in limites.avisosHoraDesde + 1..24 ->
+                "El horario de los avisos no es válido."
+            limites.minimoReporte < 10 -> "Un reporte no puede mostrar cifras de menos de 10."
+            limites.fotosPorLocal !in 1..20 || limites.aperturaDias !in 1..90 || limites.empleoDias !in 1..90 ->
+                "Hay un límite fuera de rango."
             planes.isEmpty() || planes.map { it.id }.toSet().size != planes.size ->
                 "Cada plan necesita un nombre propio."
             urlBase.isNotEmpty() && !urlBase.startsWith("https://") -> "La dirección web debe empezar con https://"
