@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -214,7 +215,7 @@ private fun Ranking(titulo: String, l: ReporteMall.Lista, minimo: Int) {
 private fun Horas(l: List<Long?>, minimo: Int) {
     val mayor = l.maxOf { it ?: 0 }
     if (mayor == 0L) return
-    var tocada by rememberSaveable(l) { mutableStateOf(l.indexOf(mayor)) }
+    var tocada by rememberSaveable(l) { mutableIntStateOf(l.indexOf(mayor)) }
     Tarjeta {
         Text("A qué hora usan la app", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         Text("${hora(tocada)}: ${cifra(l[tocada], minimo)}", style = MaterialTheme.typography.titleSmall)

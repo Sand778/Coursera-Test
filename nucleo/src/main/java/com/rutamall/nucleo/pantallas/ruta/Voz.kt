@@ -1,6 +1,7 @@
 package com.rutamall.nucleo.pantallas.ruta
 
 import android.speech.tts.TextToSpeech
+import android.util.Log
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -59,6 +60,7 @@ fun rememberVoz(activa: Boolean): (String) -> Unit {
                     }
                 }
             }
+                .onFailure { Log.i("Voz", "Este teléfono no puede leer en voz alta", it) }
                 .getOrNull()
         onDispose {
             t?.stop()

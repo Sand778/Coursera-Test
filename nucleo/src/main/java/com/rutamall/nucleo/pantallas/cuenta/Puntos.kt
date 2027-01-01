@@ -33,7 +33,7 @@ import com.rutamall.nucleo.R
 import com.rutamall.nucleo.datos.Cupon
 import com.rutamall.nucleo.datos.Factura
 import com.rutamall.nucleo.datos.Movimiento
-import com.rutamall.nucleo.puntos.Programa
+import com.rutamall.nucleo.puntos.Codigos
 import com.rutamall.nucleo.puntos.Puntos
 import com.rutamall.nucleo.puntos.ReglaPuntos
 import com.rutamall.nucleo.puntos.dolares
@@ -368,6 +368,6 @@ private fun ejemploCupon(r: ReglaPuntos): String {
     val sobran = 5L * r.puntosPorDolarDescuento
     val c = Puntos.cupones(sobran, r).first()
     return txt(R.string.cuenta_lo_que_no_usaste_se, miles(sobran)) +
-        Programa.tituloCupon(c.porcentaje, c.topeCentavos) +
+        Codigos.tituloCupon(c.porcentaje, c.topeCentavos) +
         "."
 }

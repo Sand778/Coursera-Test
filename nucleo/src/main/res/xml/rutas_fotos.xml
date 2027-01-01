@@ -1,2 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths><files-path name="facturas" path="facturas/" /><cache-path name="temporal" path="fotos/" /><cache-path name="salida" path="salida/" /><cache-path name="salida" path="salida/" /></paths>
+<paths>
+    <files-path name="facturas" path="facturas/" />
+    <cache-path name="temporal" path="fotos/" />
+    <cache-path name="salida" path="salida/" />
+</paths>

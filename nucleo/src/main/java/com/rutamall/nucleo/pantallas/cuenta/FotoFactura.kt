@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Rect
 import android.net.Uri
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -52,13 +53,15 @@ import com.rutamall.nucleo.ui.tema.*
 import java.io.File
 import java.time.*
 import kotlin.coroutines.resume
+import kotlin.math.abs
 import kotlinx.coroutines.*
 
 class Foto(val bmp: Bitmap, val archivo: File)
 
 suspend fun leerFoto(ctx: android.content.Context, u: Uri): Foto =
     withContext(Dispatchers.IO) {
-        val bytes = ctx.contentResolver.openInputStream(u)!!.use { it.readBytes() }
+        val bytes =
+            ctx.contentResolver.openInputStream(u)?.use { it.readBytes() } ?: throw java.io.IOException("imagen")
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
         if (o.outWidth <= 0) throw java.io.IOException("imagen")
@@ -86,24 +89,22 @@ suspend fun ocr(b: Bitmap): String = suspendCancellableCoroutine { c ->
     val r = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     r.process(InputImage.fromBitmap(b, 0))
         .addOnSuccessListener { t -> // junta por renglones: el lector separa las columnas del recibo
-            val l =
+            val lineas =
                 t.textBlocks
                     .flatMap { it.lines }
-                    .filter { it.boundingBox != null }
-                    .sortedBy { it.boundingBox!!.centerY() }
-            val filas = ArrayList<MutableList<com.google.mlkit.vision.text.Text.Line>>()
-            l.forEach { x ->
+                    .mapNotNull { l -> l.boundingBox?.let { caja -> caja to l.text } }
+                    .sortedBy { (caja, _) -> caja.centerY() }
+            val filas = ArrayList<MutableList<Pair<Rect, String>>>()
+            lineas.forEach { x ->
+                val (caja, _) = x
                 val f = filas.lastOrNull()
-                if (
-                    f != null &&
-                        kotlin.math.abs(f.last().boundingBox!!.centerY() - x.boundingBox!!.centerY()) <
-                            x.boundingBox!!.height() * .6
-                )
-                    f.add(x)
+                if (f != null && abs(f.last().first.centerY() - caja.centerY()) < caja.height() * .6) f.add(x)
                 else filas.add(mutableListOf(x))
             }
             c.resume(
-                filas.joinToString("\n") { f -> f.sortedBy { it.boundingBox!!.left }.joinToString("  ") { it.text } }
+                filas.joinToString("\n") { f ->
+                    f.sortedBy { (caja, _) -> caja.left }.joinToString("  ") { (_, texto) -> texto }
+                }
             )
         }
         .addOnFailureListener { c.resume("") }

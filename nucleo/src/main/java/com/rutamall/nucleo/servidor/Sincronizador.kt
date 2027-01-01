@@ -20,9 +20,8 @@ import com.rutamall.nucleo.datos.Precio
 import com.rutamall.nucleo.datos.Promo
 import com.rutamall.nucleo.datos.Publicacion
 import com.rutamall.nucleo.datos.Resena
-import com.rutamall.nucleo.datos.ZONA_PANAMA
+import com.rutamall.nucleo.datos.diaEnPanama
 import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -97,7 +96,7 @@ class Sincronizador(
     /** Manda los totales de los días que ya terminaron. No va la cuenta: se envían como visitante. */
     suspend fun enviarTotales(): Boolean {
         if (!s.activo || ajustes.valor.value.medir != true) return false
-        val hoy = LocalDate.ofInstant(reloj.instant(), ZONA_PANAMA).toString()
+        val hoy = reloj.instant().diaEnPanama().toString()
         return try {
             while (true) {
                 val l = db.p().eventosHasta(hoy).ifEmpty { break }
@@ -118,7 +117,7 @@ class Sincronizador(
 
     /** Anuncios, avisos y campañas vigentes. Reemplaza la copia para que también se note lo que se quitó. */
     private suspend fun traerVitrina(mallId: String) {
-        val hoy = LocalDate.ofInstant(reloj.instant(), ZONA_PANAMA)
+        val hoy = reloj.instant().diaEnPanama()
         val e = s.bajar("espacio", Espacio.serializer(), "mall_id=eq.$mallId&limit=500")
         // los avisos de favoritos pueden ser de un local de otro mall
         val p = s.bajar("publicacion", Publicacion.serializer(), "or=(mall_id.eq.$mallId,tipo.eq.FAVORITOS)&limit=500")
@@ -263,9 +262,10 @@ class Sincronizador(
     /** Foto de una factura: del teléfono si está, o del servidor. */
     suspend fun foto(f: Factura): ByteArray? =
         f.foto?.let { java.io.File(it) }?.takeIf { it.exists() }?.readBytes()
-            ?: if (s.conSesion) runCatching { s.bajarFoto("${f.usuarioId}/${f.id}.jpg") }.getOrNull() else null
+            ?: if (s.conSesion) runCatching { s.bajarFoto("${f.usuarioId}/${f.id}.jpg") }.onFailure(::anota).getOrNull()
+            else null
 
     suspend fun borrar(tabla: String, id: String) {
-        if (s.conSesion) runCatching { s.borrar(tabla, id) }
+        if (s.conSesion) runCatching { s.borrar(tabla, id) }.onFailure(::anota)
     }
 }

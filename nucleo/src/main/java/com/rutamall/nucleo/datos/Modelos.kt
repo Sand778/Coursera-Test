@@ -1,11 +1,16 @@
 package com.rutamall.nucleo.datos
 
 import java.text.Normalizer
+import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 val ZONA_PANAMA: ZoneId = ZoneId.of("America/Panama")
+
+/** `LocalDate.ofInstant` haría lo mismo, pero no existe antes de Android 14 y cierra la app. */
+fun Instant.diaEnPanama(): LocalDate = atZone(ZONA_PANAMA).toLocalDate()
 
 @Serializable data class Manifiesto(val schema: Int, val generated: String, val malls: List<ResumenMall>)
 

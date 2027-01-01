@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rutamall.creador.Taller
 import com.rutamall.creador.config.diferencias
@@ -33,6 +34,7 @@ import com.rutamall.creador.pantallas.Hoja
 import com.rutamall.creador.pantallas.ModeloTaller
 import com.rutamall.creador.pantallas.Nota
 import com.rutamall.creador.pantallas.Tarjeta
+import com.rutamall.creador.pantallas.comercial.uno
 import com.rutamall.creador.pantallas.comparte
 import com.rutamall.creador.pantallas.modeloDe
 import com.rutamall.nucleo.ui.comun.BotonBorde
@@ -42,6 +44,7 @@ import com.rutamall.nucleo.ui.comun.resumen
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -139,7 +142,8 @@ private const val ZIP = "application/zip"
 
 @Composable
 private fun DelMapa(c: Correcciones, t: Taller) {
-    val malls = t.mapas.manifiesto.value.malls.associate { it.id to it.name }
+    val manifiesto by t.mapas.manifiesto.collectAsStateWithLifecycle()
+    val malls = manifiesto.malls.associate { it.id to it.name }
     val ids = (c.locales.keys + c.servicios.keys).sorted()
     if (ids.isEmpty()) return
     Tarjeta {

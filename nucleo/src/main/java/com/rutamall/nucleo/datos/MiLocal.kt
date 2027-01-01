@@ -9,7 +9,6 @@ import com.rutamall.nucleo.medicion.Reportes
 import com.rutamall.nucleo.servidor.Servidor
 import com.rutamall.nucleo.textos.txt
 import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -37,7 +36,7 @@ class MiLocal(
     private val p
         get() = db.p()
 
-    private fun hoy() = LocalDate.ofInstant(reloj.instant(), ZONA_PANAMA)
+    private fun hoy() = reloj.instant().diaEnPanama()
 
     fun suscripcion(localId: String): Flow<Suscripcion?> =
         p.suscripcion(localId).map { s -> s?.takeIf { hoy().toString() in it.desde..it.hasta } }

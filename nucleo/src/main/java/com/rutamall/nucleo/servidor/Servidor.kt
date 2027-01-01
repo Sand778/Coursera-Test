@@ -3,6 +3,7 @@ package com.rutamall.nucleo.servidor
 import android.content.Context
 import android.net.Uri
 import android.util.Base64
+import android.util.Log
 import androidx.compose.ui.semantics.getOrNull
 import androidx.core.content.edit
 import com.rutamall.nucleo.BuildConfig
@@ -21,7 +22,9 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.*
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNamingStrategy
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -30,6 +33,14 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 class ErrorServidor(mensaje: String, val codigo: Int = 0) : IOException(mensaje)
+
+/** Un dato que la respuesta siempre debe traer. Si falta, el aviso es el de un servidor que falla, no un cierre. */
+internal fun JsonObject.exige(dato: String): JsonElement =
+    get(dato)?.takeIf { it !is JsonNull }
+        ?: run {
+            Log.w("Servidor", "La respuesta no trae «$dato»")
+            throw ErrorServidor(txt(R.string.servidor_el_servidor_no_responde_intenta), 502)
+        }
 
 data class SesionRemota(val id: String, val correo: String, val usuario: String, val metodo: String)
 
@@ -135,7 +146,7 @@ class Servidor(
 
     private fun guardaSesion(o: JsonObject): SesionRemota? {
         val t = o["access_token"]?.jsonPrimitive?.contentOrNull ?: return null
-        val u = o["user"]!!.jsonObject
+        val u = o.exige("user").jsonObject
         val meta = u["user_metadata"] as? JsonObject
         p.edit {
             putString("acceso", t)
@@ -148,7 +159,7 @@ class Servidor(
                 meta?.get(it)?.jsonPrimitive?.contentOrNull?.takeIf(String::isNotBlank)
             } ?: correo.substringBefore('@')
         return SesionRemota(
-            u["id"]!!.jsonPrimitive.content,
+            u.exige("id").jsonPrimitive.content,
             correo,
             nombre,
             (u["app_metadata"] as? JsonObject)?.get("provider")?.jsonPrimitive?.contentOrNull?.let {
@@ -169,7 +180,8 @@ class Servidor(
                     )
                     .jsonObject
             )
-        return p.getString("acceso", null)!!
+        return p.getString("acceso", null)
+            ?: throw ErrorServidor(txt(R.string.servidor_tu_sesion_termino_vuelve_a), 401)
     }
 
     // ── datos ──

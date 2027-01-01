@@ -18,10 +18,10 @@ import com.rutamall.nucleo.datos.Preferencias
 import com.rutamall.nucleo.datos.Usuario
 import com.rutamall.nucleo.datos.ZONA_PANAMA
 import com.rutamall.nucleo.datos.descargar
+import com.rutamall.nucleo.datos.diaEnPanama
 import com.rutamall.nucleo.servidor.Servidor
 import java.io.IOException
 import java.time.Clock
-import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -109,7 +109,7 @@ class Laboratorio(
     }
 
     suspend fun cargaEjemplos(malls: List<String>) {
-        val hoy = LocalDate.ofInstant(reloj.instant(), ZONA_PANAMA)
+        val hoy = reloj.instant().diaEnPanama()
         malls.forEach {
             val m = piezas.mapas.mall(it)
             Ejemplos.cargar(q, m, reloj.millis())

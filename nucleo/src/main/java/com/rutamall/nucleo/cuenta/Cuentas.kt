@@ -1,6 +1,7 @@
 package com.rutamall.nucleo.cuenta
 
 import android.net.Uri
+import android.util.Log
 import androidx.compose.ui.semantics.getOrNull
 import androidx.room.withTransaction
 import com.rutamall.nucleo.R
@@ -164,9 +165,9 @@ class Cuentas(
             abrir(servidor.entrar(local?.correo ?: q.lowercase(), clave))
             return
         }
-        val ok = local != null && withContext(Dispatchers.Default) { Clave.coincide(clave, local.sal, local.hash) }
-        if (!ok) throw ErrorCuenta(txt(R.string.cuenta_usuario_o_contrasena_incorrectos))
-        empezar(local!!.id)
+        if (local == null || !withContext(Dispatchers.Default) { Clave.coincide(clave, local.sal, local.hash) })
+            throw ErrorCuenta(txt(R.string.cuenta_usuario_o_contrasena_incorrectos))
+        empezar(local.id)
     }
 
     fun paginaSocial(proveedor: String): Uri = servidor.paginaSocial(proveedor)
@@ -183,6 +184,7 @@ class Cuentas(
             r.copy(
                 usuario =
                     runCatching { servidor.llamar("mi_usuario", JsonObject(emptyMap())).jsonPrimitive.contentOrNull }
+                        .onFailure { Log.i("Cuentas", "Se usa el nombre de la sesión", it) }
                         .getOrNull() ?: r.usuario
             ) // el nombre definitivo lo asigna el servidor
         val otro = db.q().usuarioPor(s.usuario)?.takeIf { it.id != s.id }

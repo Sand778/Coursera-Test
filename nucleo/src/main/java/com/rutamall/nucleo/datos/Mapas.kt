@@ -1,6 +1,7 @@
 package com.rutamall.nucleo.datos
 
 import android.content.Context
+import android.util.Log
 import com.rutamall.nucleo.BuildConfig
 import com.rutamall.nucleo.R
 import com.rutamall.nucleo.textos.txt
@@ -37,10 +38,14 @@ class Mapas(
 
     private fun manifiestoLocal(): Manifiesto {
         val apk: Manifiesto = json.decodeFromString(delApk("manifest.json").decodeToString())
-        val bajado = runCatching {
-            json.decodeFromString<Manifiesto>(File(carpeta, "manifest.json").readText())
-        }
-            .getOrNull()
+        val bajado =
+            File(carpeta, "manifest.json")
+                .takeIf { it.exists() }
+                ?.let { f ->
+                    runCatching { json.decodeFromString<Manifiesto>(f.readText()) }
+                        .onFailure { Log.w("Mapas", "Lo descargado no se puede leer: se usan los mapas del APK", it) }
+                        .getOrNull()
+                }
         // si el APK trae datos más nuevos que los descargados, mandan los del APK
         return if (
             bajado != null &&

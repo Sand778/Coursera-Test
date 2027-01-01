@@ -13,6 +13,7 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
 import android.os.Looper
+import android.util.Log
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -71,6 +72,7 @@ open class Ubicacion(private val c: Context) {
                         ?.let(oye::onLocationChanged)
                     lm.requestLocationUpdates(p, 1500, 0f, oye, Looper.getMainLooper())
                 }
+                    .onFailure { Log.i("Ubicacion", "Sin lecturas de $p", it) }
             }
         awaitClose { lm.removeUpdates(oye) }
     }

@@ -16,9 +16,9 @@ import com.rutamall.nucleo.datos.Promo
 import com.rutamall.nucleo.datos.ZONA_PANAMA
 import com.rutamall.nucleo.datos.nuevoId
 import com.rutamall.nucleo.servidor.Servidor
+import com.rutamall.nucleo.servidor.exige
 import com.rutamall.nucleo.textos.txt
 import com.rutamall.nucleo.ui.comun.donde
-import java.security.SecureRandom
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -176,7 +176,7 @@ class Programa(
                     .jsonObject
             val g =
                 f.copy(
-                    estado = dijo["estado"]!!.jsonPrimitive.content,
+                    estado = dijo.exige("estado").jsonPrimitive.content,
                     motivo = dijo["motivo"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                     puntos = dijo["puntos"]?.jsonPrimitive?.longOrNull ?: f.puntos,
                     sinc = true,
@@ -297,7 +297,7 @@ class Programa(
                 u,
                 "CUPON",
                 c.porcentaje.toLong(),
-                tituloCupon(c.porcentaje, c.topeCentavos),
+                Codigos.tituloCupon(c.porcentaje, c.topeCentavos),
                 ms() + Puntos.CODIGO_HORAS * 3_600_000,
                 ref = id,
             )
@@ -327,7 +327,7 @@ class Programa(
         vence: Long,
         ref: String? = null,
         local: String? = null,
-    ) = Canje(nuevoId(), codigo(), u, tipo, valor, 0, ref, titulo, local, ms(), vence)
+    ) = Canje(nuevoId(), Codigos.nuevo(), u, tipo, valor, 0, ref, titulo, local, ms(), vence)
 
     private suspend fun remoto(
         u: String,
@@ -374,15 +374,15 @@ class Programa(
                     "",
                     cod,
                     "",
-                    r["tipo"]!!.jsonPrimitive.content,
-                    r["valor"]!!.jsonPrimitive.long,
-                    titulo = r["titulo"]!!.jsonPrimitive.content,
+                    r.exige("tipo").jsonPrimitive.content,
+                    r.exige("valor").jsonPrimitive.long,
+                    titulo = r.exige("titulo").jsonPrimitive.content,
                     creado = 0,
                     vence = 0,
                     estado = "USADO",
                     topeCentavos = r["tope_centavos"]?.jsonPrimitive?.longOrNull,
                 )
-            return Validado(c, explica(c, compraCentavos))
+            return Validado(c, Codigos.explica(c, compraCentavos))
         }
         return db.withTransaction {
             val c = q.canjePor(cod) ?: throw ErrorPuntos(txt(R.string.puntos_ese_codigo_no_existe))
@@ -405,45 +405,11 @@ class Programa(
             q.guarda(usado)
             val (tipo, centavos) =
                 if (c.tipo == "PROMO") "CODIGO" to vigente().codigoUsadoCentavos
-                else "RECONOCIDO" to -descuento(c, compraCentavos)
+                else "RECONOCIDO" to -Codigos.descuento(c, compraCentavos)
             anotar(local.id, mallId, tipo, centavos, txt(R.string.puntos_codigo, c.codigo), c.id)
             if (c.tipo == "CUPON")
                 c.ref?.let { q.cupon(it) }?.let { q.guarda(it.copy(usado = ms(), donde = local.name)) }
-            Validado(usado, explica(c, compraCentavos))
-        }
-    }
-
-    private fun descuento(c: Canje, compra: Long) =
-        when (c.tipo) {
-            "PUNTOS" -> if (compra > 0) minOf(c.valor, compra) else c.valor
-            "CUPON" -> Puntos.aplicarCupon(compra, c.valor.toInt(), c.topeCentavos)
-            else -> 0
-        }
-
-    private fun explica(c: Canje, compra: Long): String {
-        val d = descuento(c, compra)
-        val cobra = if (compra > 0) txt(R.string.puntos_cobra, dolares(compra - d)) else ""
-        return when (c.tipo) {
-            "PUNTOS" -> txt(R.string.puntos_descuenta, dolares(d), cobra)
-            "CUPON" ->
-                if (d == c.topeCentavos) txt(R.string.puntos_descuenta_el_maximo, dolares(d), c.valor, cobra)
-                else txt(R.string.puntos_descuenta_porcentaje, c.valor, dolares(d), cobra)
-            else -> txt(R.string.puntos_aplica_la_promocion, c.titulo)
-        }
-    }
-
-    companion object {
-        /** El tope va en el título para que lo vean el cliente y el cajero. */
-        fun tituloCupon(porcentaje: Int, tope: Long?) =
-            txt(R.string.puntos_porcentaje_de_descuento, porcentaje) +
-                if (tope == null) "" else txt(R.string.puntos_hasta, dolaresCortos(tope))
-
-        private const val LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789" // sin 0/O, 1/I/L
-
-        fun codigo(): String {
-            val r = SecureRandom()
-            val t = String(CharArray(8) { LETRAS[r.nextInt(LETRAS.length)] })
-            return "RM-${t.take(4)}-${t.drop(4)}"
+            Validado(usado, Codigos.explica(c, compraCentavos))
         }
     }
 }

@@ -7,8 +7,8 @@ import com.rutamall.nucleo.datos.Espacio
 import com.rutamall.nucleo.datos.Publicacion
 import com.rutamall.nucleo.datos.TipoEspacio
 import com.rutamall.nucleo.datos.TipoPublicacion
-import com.rutamall.nucleo.datos.ZONA_PANAMA
 import com.rutamall.nucleo.datos.cadaMinuto
+import com.rutamall.nucleo.datos.diaEnPanama
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -60,10 +60,7 @@ data class Vitrina(
 /** Cambia sola a medianoche, cuando empieza o termina algo. */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun vitrinaDe(db: BaseDatos, mall: Flow<String>, funciones: Flow<Set<Funcion>>, reloj: Clock): Flow<Vitrina> {
-    val hoy =
-        cadaMinuto(reloj)
-            .map { LocalDate.ofInstant(Instant.ofEpochMilli(it), ZONA_PANAMA).toString() }
-            .distinctUntilChanged()
+    val hoy = cadaMinuto(reloj).map { Instant.ofEpochMilli(it).diaEnPanama().toString() }.distinctUntilChanged()
     val todo =
         combine(mall, hoy) { m, d -> m to d }
             .flatMapLatest { (m, d) ->
