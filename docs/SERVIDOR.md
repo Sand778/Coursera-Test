@@ -44,16 +44,25 @@ Desde ese momento puede publicar promociones y precios oficiales, validar códig
 
 ## 5. Ajustes del programa de puntos
 
-Están en la tabla `config`:
+Salen de la última configuración publicada (tabla `config_version`, canal `publico`), igual que en la app. Los valores iniciales son los de [`data/v1/config.json`](../data/v1/config.json):
 
 | Clave | Inicial | Qué hace |
 |---|---|---|
-| `auto_aprobar` | `si` | Con `no`, ninguna factura suma hasta que el comercio la confirme |
-| `revisar_desde` | `20000` | Compras desde este monto (en centavos) siempre se revisan |
+| `puntos_por_dolar` | `10` | Puntos que da cada dólar. Con 1,000 puntos por $1 de descuento, devuelve 1 % |
+| `puntos_por_dolar_descuento` | `1000` | Puntos que valen $1 |
+| `solo_aliados` | `true` | Solo suman facturas de tiendas aprobadas |
+| `cupon_tope_porcentaje` | `50` | Máximo de un cupón de fin de año |
+| `cupon_tope_por_valor` | `true` | El cupón nunca descuenta más de lo que valían los puntos que sobraron |
+| `auto_aprobar` | `false` | Con `false`, ninguna factura suma hasta que el comercio la confirme |
+| `revisar_desde_centavos` | `20000` | Compras de más de este monto siempre se revisan |
 | `facturas_por_dia` | `15` | Máximo por persona |
-| `puntos_por_dia` | `100000` | Lo que pase de aquí queda en revisión |
+| `aporte_fondo_pct`, `comision_pct` | `1.0`, `0.5` | Lo que debe la tienda por cada compra. Se anota en `fondo_movimiento`; la app no mueve dinero |
 
-**Antes de abrirlo al público pon `auto_aprobar` en `no`.** Una foto se puede alterar y hoy la app no consulta a la DGI si la factura es real. La lectura en el teléfono agiliza el registro, pero no es una prueba.
+Además, la tabla interna `config` guarda `puntos_por_dia` (`100000`, en centavos): las compras que pasen de $1,000 en un día quedan en revisión.
+
+**Deja `auto_aprobar` en `false` al abrir al público.** Una foto se puede alterar y hoy la app no consulta a la DGI si la factura es real. La lectura en el teléfono agiliza el registro, pero no es una prueba.
+
+Cambiar una regla no modifica puntos ya ganados, ni los de una factura que espera revisión.
 
 ## 6. Qué está protegido
 

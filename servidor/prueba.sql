@@ -10,6 +10,15 @@ grant usage on schema public, auth, extensions, storage to authenticated, anon;
 \set B '\'00000000-0000-0000-0000-00000000000b\''
 \set C '\'00000000-0000-0000-0000-00000000000c\''
 
+-- valores iniciales
+select pg_temp.igual('E7 · las facturas no se aprueban solas al empezar', ajuste('auto_aprobar'), 'false');
+select pg_temp.igual('la regla inicial devuelve 1 %', ajuste('puntos_por_dolar'), '10');
+select pg_temp.igual('el programa de puntos nace apagado', config_actual('publico') -> 'funciones' ->> 'puntos', 'false');
+select pg_temp.igual('en pruebas todo nace encendido', (select bool_and(v::boolean) from jsonb_each_text(config_actual('pruebas') -> 'funciones') x (k, v)), true);
+-- el resto usa la regla con la que nació la app: 1 centavo = 1 punto y aprobación automática
+insert into config_version (canal, datos) select 'publico', jsonb_set(config_actual('publico'), '{puntos}', config_actual('publico') -> 'puntos' || '{"puntos_por_dolar": 100, "auto_aprobar": true}');
+insert into comercio values (gen_random_uuid(), '00000000-0000-0000-0000-00000000000d', 'l1', 'metromall', 'Tacos', '6000-0000', 'APROBADO', 1);
+
 set role authenticated; select pg_temp.soy(:A);
 -- reseñas: la firma la pone el servidor
 insert into resena values (gen_random_uuid(), 'l1', 'metromall', :A, 'Presidente', 5, 'Bien', 1);
@@ -24,6 +33,7 @@ select pg_temp.falla('no leer puntos ajenos directo', $$select * from movimiento
 select pg_temp.falla('no ejecutar funciones internas', $$select public.saldo(auth.uid())$$, 'permission denied');
 select pg_temp.falla('promo sin comercio', $$insert into promo (id, local_id, mall_id, titulo, tipo, valor, desde, hasta) values (gen_random_uuid(), 'l1', 'm', 'x', 'PORCENTAJE', 10, 1, 9999999999999)$$, 'row-level security');
 -- facturas
+select pg_temp.falla('E5 · una tienda no aliada no suma', $$select registrar_factura(gen_random_uuid(), 'otra', 'metromall', 'Zapatos', 1000, (now() at time zone 'America/Panama')::date, true, 'Z1')$$, 'todavía no participa');
 select pg_temp.igual('factura leída suma', registrar_factura('11111111-1111-1111-1111-111111111111', 'l1', 'metromall', 'Tacos', 12345, (now() at time zone 'America/Panama')::date, true, 'F1') ->> 'estado', 'APROBADA');
 select pg_temp.falla('factura repetida', $$select registrar_factura(gen_random_uuid(), 'l1', 'metromall', 'Tacos', 12345, (now() at time zone 'America/Panama')::date, true, 'f1', '', 'otra-huella')$$, 'ya fue registrada');
 select pg_temp.igual('la misma factura con el número mal leído se revisa', registrar_factura(gen_random_uuid(), 'l1', 'metromall', 'Tacos', 12345, (now() at time zone 'America/Panama')::date, true, 'F7') ->> 'estado', 'REVISION');
@@ -54,6 +64,12 @@ select crear_canje('PROMO', 0, 'dddddddd-dddd-dddd-dddd-dddddddddddd') as promo 
 select pg_temp.igual('la promo da un solo código', crear_canje('PROMO', 0, 'dddddddd-dddd-dddd-dddd-dddddddddddd'), :'promo');
 select pg_temp.soy(:C); select pg_temp.falla('compra mínima', format($$select validar_codigo(%L, 'l1', 500)$$, :'promo'), '$10.00');
 select pg_temp.igual('promo válida', validar_codigo(:'promo', 'l1', 1500) ->> 'titulo', '2x1');
+-- libro del fondo
+reset role; select pg_temp.igual('el fondo anota aporte, comisión y descuento dado', (select array_agg(tipo || ' ' || centavos order by tipo, centavos) from fondo_movimiento), array['APORTE 123', 'APORTE 500', 'COMISION 62', 'COMISION 250', 'RECONOCIDO -1000']);
+set role authenticated; select pg_temp.falla('el fondo no se lee directo', $$select * from fondo_movimiento$$, 'permission denied'); select pg_temp.falla('la configuración no se escribe directo', $$insert into config_version (canal, datos) values ('publico', '{}')$$, 'permission denied');
+-- un cambio de regla no toca lo que espera revisión
+reset role; select pg_temp.soy(''); insert into config_version (canal, datos) select 'publico', jsonb_set(config_actual('publico'), '{puntos,puntos_por_dolar}', '10');
+select pg_temp.igual('la factura en revisión conserva sus puntos', (select puntos from factura where centavos = 100), 100::bigint);
 -- cierre de año y vencimientos (se envejecen los datos desde el panel)
 reset role; select pg_temp.soy('');
 insert into movimiento (usuario_id, puntos, fecha, tipo) values (:B, 90500, make_timestamp(extract(year from ahora_pa())::int - 1, 6, 1, 10, 0, 0), 'COMPRA');
@@ -66,6 +82,12 @@ select pg_temp.igual('el cierre deja el año en cero', (select sum((m ->> 'punto
 select mi_estado() is not null; reset role; select pg_temp.igual('cerrar dos veces no duplica', (select count(*)::int from cupon), 2); select id as cup from cupon limit 1 \gset
 set role authenticated;
 select pg_temp.falla('el cupón ajeno no sirve', format($$select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false), crear_canje('CUPON', 0, %L)$$, :'cup'), 'no existe');
+-- E4 · tope del cupón
+select pg_temp.soy(:B); reset role; update cupon set vence = ahora_pa()::date + 5; select id as cup40 from cupon where porcentaje = 40 \gset
+set role authenticated; select crear_canje('CUPON', 0, :'cup40') as k40 \gset
+select pg_temp.igual('el cupón dice su tope', (select x ->> 'titulo' from jsonb_array_elements(mi_estado() -> 'canjes') x where x ->> 'codigo' = :'k40'), '40 % de descuento, hasta $40');
+select pg_temp.soy(:C); select pg_temp.falla('el cupón pide el total', format($$select validar_codigo(%L, 'l1')$$, :'k40'), 'total de la compra');
+select pg_temp.igual('E4 · 40 % de $500 descuenta $40', validar_codigo(:'k40', 'l1', 50000) ->> 'descuento', '4000');
 -- posiciones compartidas
 select pg_temp.soy(:A); select proponer_posicion('l7', 'soho', 1, 10, 10); select pg_temp.soy(:B); select proponer_posicion('l7', 'soho', 1, 12, 10);
 select pg_temp.igual('dos personas no bastan', jsonb_array_length(posiciones_confirmadas('soho')), 0);

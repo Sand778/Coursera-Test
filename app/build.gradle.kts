@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -7,8 +5,8 @@ plugins {
     id("io.github.takahirom.roborazzi")
 }
 
-fun props(nombre: String) = Properties().apply { rootProject.file(nombre).takeIf { it.exists() }?.inputStream()?.use { load(it) } }
-val firmaReal = props("keystore.properties")         // firma de producción (opcional, nunca se sube)
+// la firma y los tipos de compilación están en el build.gradle.kts de la raíz, iguales para las dos apps
+extra["nombreApk"] = "RutaMall"
 
 android {
     namespace = "com.rutamall.app"
@@ -20,36 +18,30 @@ android {
         targetSdk = 36
         versionCode = 2
         versionName = "1.1.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         androidResources { localeFilters += listOf("es", "en") }
     }
-
-    signingConfigs {
-        // Clave de desarrollo compartida: permite instalar una versión encima de otra sin desinstalar.
-        create("desarrollo") {
-            storeFile = rootProject.file("firma/desarrollo.keystore"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android"
-        }
-        if (firmaReal.isNotEmpty()) create("produccion") {
-            storeFile = rootProject.file(firmaReal.getProperty("archivo")); storePassword = firmaReal.getProperty("clave")
-            keyAlias = firmaReal.getProperty("alias"); keyPassword = firmaReal.getProperty("claveAlias") ?: firmaReal.getProperty("clave")
-        }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    buildTypes {
-        debug { signingConfig = signingConfigs.getByName("desarrollo"); applicationIdSuffix = ".pruebas" }
-        release {
-            isMinifyEnabled = true; isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.findByName("produccion") ?: signingConfigs.getByName("desarrollo")
-            // Teléfonos reales: ARM de 64 y 32 bits
-            ndk { abiFilters += (findProperty("abis") as String?)?.split(",") ?: listOf("arm64-v8a", "armeabi-v7a") }
-        }
-    }
-    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true }
     packaging { resources.excludes += setOf("META-INF/{AL2.0,LGPL2.1}", "META-INF/*.version", "DebugProbesKt.bin") }
-    testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "2g"; it.maxParallelForks = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 3); it.systemProperty("robolectric.pixelCopyRenderMode", "hardware") } } }
-    lint { abortOnError = true; checkReleaseBuilds = false; warningsAsErrors = false }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.maxHeapSize = "2g"
+                it.maxParallelForks = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 3)
+                it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            }
+        }
+    }
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = false
+    }
 }
+
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 dependencies {

@@ -20,7 +20,9 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew revisarFormato testDebugUnitTest lintDebug :app:assembleRelease
+      - run: tools/probar_firma.sh
+      # sin la llave de producción, que nunca está en GitHub: el APK sale con la de prueba y su nombre termina en -prueba
+      - run: ./gradlew revisarFormato testDebugUnitTest lintDebug :app:assembleRelease -PfirmaDePrueba
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}

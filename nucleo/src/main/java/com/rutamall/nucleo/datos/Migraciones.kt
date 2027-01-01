@@ -25,7 +25,8 @@ val MIGRACIONES: Array<Migration> =
             )
             db.execSQL("CREATE INDEX IF NOT EXISTS `index_FondoMovimiento_localId` ON `FondoMovimiento` (`localId`)")
             db.execSQL(
-                "CREATE UNIQUE INDEX IF NOT EXISTS `index_FondoMovimiento_ref_tipo` ON `FondoMovimiento` (`ref`, `tipo`)"
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_FondoMovimiento_ref_tipo` ON `FondoMovimiento` " +
+                    "(`ref`, `tipo`)"
             )
         }
     )

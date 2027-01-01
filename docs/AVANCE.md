@@ -6,7 +6,7 @@ Para continuar: lee primero [`INSTRUCCIONES.md`](INSTRUCCIONES.md) y después es
 |---|---|
 | 0 · Punto de partida | Lista |
 | 1 · Ordenar sin cambiar el comportamiento | Lista |
-| 2 · Errores y reglas | En curso |
+| 2 · Errores y reglas | Lista |
 | 3 · Configuración e interruptores | Pendiente |
 | 4 · App pública nueva | Pendiente |
 | 5 · App del Creador | Pendiente |
@@ -37,3 +37,16 @@ Los errores E1 a E11 del encargo siguen presentes en este punto.
 - 48 pruebas en verde. De 37 capturas, 32 son idénticas y 5 cambian solo por la hora del día («abierto» o «cerrado», vencimiento del código) y por el QR, que es aleatorio.
 - Se corrigió una carrera en el cierre de las pruebas de pantallas, que las dejaba colgadas de vez en cuando.
 - Queda para la fase 4: un ViewModel por pantalla y bajar de 400 líneas `Local.kt` y `Ruta.kt`, porque esas pantallas se rehacen ahí.
+
+## Fase 2 · Errores y reglas
+
+| Error | Prueba que fallaba sin la corrección |
+|---|---|
+| E2, E3 | `tools/probar_firma.sh` |
+| E4 | `ErroresTest`, `ReglasTest` y `servidor/prueba.sql` |
+| E5, E6, E7, E8, E10 | `ErroresTest`; E5 y E7 también en `servidor/prueba.sql` |
+| E9 | `MigracionesTest`: crea cada base vieja y la abre con la app de hoy |
+
+Se comprobó quitando cada corrección por un momento y viendo fallar su prueba. E1 y E11 van en la fase 4, junto con las pantallas nuevas.
+
+Pruebas: 62 de la app y 55 comprobaciones del servidor.

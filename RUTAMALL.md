@@ -9,12 +9,30 @@ Malls incluidos: **Albrook Mall** (657 locales), **Multiplaza** (312), **Metroma
 Necesitas JDK 17 o superior y el SDK de Android 36.
 
 ```bash
-./gradlew :app:assembleRelease      # APK en app/build/outputs/apk/release/
-./gradlew spotlessApply             # da formato al código; revisarFormato lo comprueba
-./gradlew testDebugUnitTest         # pruebas de rutas, puntos, facturas, pantallas y servidor
+./gradlew :app:assembleRelease -PfirmaDePrueba   # APK de prueba en app/build/outputs/apk/release/
+./gradlew spotlessApply                          # da formato al código; revisarFormato lo comprueba
+./gradlew testDebugUnitTest                      # pruebas de rutas, puntos, facturas, pantallas y servidor
 ```
 
-El APK sale firmado con una llave de desarrollo incluida en el repositorio. Sirve para probar. Para publicar en Google Play crea tu propia llave y un archivo `keystore.properties` con `storeFile`, `storePassword`, `keyAlias` y `keyPassword`. No subas ese archivo a GitHub.
+### Firma
+
+Hay dos llaves y no se mezclan:
+
+| Llave | Para qué | Cómo se usa |
+|---|---|---|
+| De prueba | Instalar y probar. Está en el repositorio, así que **cualquiera podría firmar con ella** | `-PfirmaDePrueba`. El nombre del APK termina en `-prueba` |
+| De producción | Publicar. La creas tú y nunca se sube | Archivo `keystore.properties` |
+
+Sin `keystore.properties` y sin `-PfirmaDePrueba`, la versión `release` no compila y explica por qué. Para publicar, crea tu llave y guarda en la raíz del proyecto un archivo `keystore.properties` con estas cuatro claves:
+
+```properties
+storeFile=ruta/a/tu-llave.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+Android no deja instalar una versión firmada con otra llave encima de la anterior: quien tenga el APK de prueba debe desinstalarlo antes de instalar el de producción. `tools/probar_firma.sh` comprueba estas reglas.
 
 ## Cómo está organizado
 

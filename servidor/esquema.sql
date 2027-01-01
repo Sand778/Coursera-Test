@@ -5,13 +5,54 @@
 create extension if not exists pgcrypto with schema extensions;
 
 -- ─────────────────────────── tablas ───────────────────────────
+-- Configuración que publican los dueños: funciones encendidas, reglas de puntos, planes y textos.
+-- Cada publicación es una fila nueva; manda la última de cada canal. Así hay historial y se puede volver atrás.
+create table if not exists public.config_version (
+  id bigint generated always as identity primary key,
+  canal text not null check (canal in ('borrador', 'pruebas', 'publico')),
+  datos jsonb not null,
+  nota text not null default '',
+  autor uuid references auth.users on delete set null,
+  creado timestamptz not null default now());
+create index if not exists config_version_canal on public.config_version (canal, id desc);
+-- Los mismos valores iniciales de data/v1/config.json. En «pruebas» todas las funciones nacen encendidas.
+insert into public.config_version (canal, datos, nota)
+select canal, case when canal = 'publico' then d else
+    jsonb_set(d, '{funciones}', (select jsonb_object_agg(k, true) from jsonb_object_keys(d -> 'funciones') k)) end, 'Valores iniciales'
+from unnest(array['publico', 'pruebas']) canal, (select $json${
+  "esquema": 1,
+  "version": 1,
+  "version_minima_app": 1,
+  "funciones": {
+    "resenas": true, "precios": true, "qr_ubicacion": true,
+    "promos": false, "puntos": false, "medicion": false, "fichas_fotos": false,
+    "destacados": false, "anuncios": false, "parada_sugerida": false,
+    "avisos_favoritos": false, "avisos_mall": false, "campanas": false,
+    "empleos": false, "locales_disponibles": false, "beneficios_banco": false
+  },
+  "puntos": {
+    "puntos_por_dolar": 10, "puntos_por_dolar_descuento": 1000, "solo_aliados": true,
+    "cupon_tope_porcentaje": 50, "cupon_tope_por_valor": true,
+    "auto_aprobar": false, "revisar_desde_centavos": 20000,
+    "facturas_por_dia": 15, "aporte_fondo_pct": 1.0, "comision_pct": 0.5
+  },
+  "planes": [
+    { "id": "basico", "nombre": "Básico", "centavos_mes": 0 },
+    { "id": "impulso", "nombre": "Impulso", "centavos_mes": 2500 },
+    { "id": "destacado", "nombre": "Destacado", "centavos_mes": 7500 }
+  ],
+  "codigo_usado_centavos": 50,
+  "parte_mall_pct": 20,
+  "url_base": "",
+  "inicio": ["buscador", "atajos", "ofertas", "categorias", "favoritos", "recientes"],
+  "textos": {}
+}$json$::jsonb d) inicial
+where not exists (select 1 from public.config_version);
+
+-- Límites internos del servidor, que la app no necesita conocer.
 create table if not exists public.config (clave text primary key, valor text not null);
-insert into public.config values
-  ('auto_aprobar', 'si'),            -- 'no' = todas las facturas esperan al comercio
-  ('revisar_desde', '20000'),        -- centavos: por encima de $200 siempre se revisa
-  ('facturas_por_dia', '15'),
-  ('puntos_por_dia', '100000')       -- lo que pase de $1,000 al día queda en revisión
-on conflict do nothing;
+insert into public.config values ('puntos_por_dia', '100000') on conflict do nothing;  -- en centavos: lo que pase de $1,000 al día queda en revisión
+delete from public.config where clave in ('auto_aprobar', 'revisar_desde', 'facturas_por_dia');  -- ahora salen de config_version
 
 create table if not exists public.perfil (id uuid primary key references auth.users on delete cascade, usuario text not null check (char_length(usuario) between 3 and 20), creado timestamptz not null default now());
 create unique index if not exists perfil_usuario on public.perfil (lower(usuario));
@@ -63,10 +104,30 @@ create table if not exists public.canje (
 create index if not exists canje_usuario on public.canje (usuario_id, creado desc);
 create unique index if not exists canje_vivo on public.canje (usuario_id, ref) where estado = 'ACTIVO' and ref is not null;
 
+-- columnas agregadas después de la primera versión
+alter table public.factura add column if not exists puntos bigint not null default 0;  -- se fijan al registrar: un cambio de regla no los toca
+alter table public.cupon add column if not exists tope_centavos bigint;                -- lo máximo que descuenta
+alter table public.canje add column if not exists tope_centavos bigint;
+
+-- Libro del fondo de puntos. Positivo: lo que debe la tienda (APORTE, COMISION). Negativo: lo que se le reconoce por
+-- el descuento que dio (RECONOCIDO). Es solo un registro: nada de esto mueve dinero.
+create table if not exists public.fondo_movimiento (
+  id uuid primary key default gen_random_uuid(),
+  local_id text not null, mall_id text not null,
+  tipo text not null check (tipo in ('APORTE', 'COMISION', 'RECONOCIDO')),
+  centavos bigint not null, fecha bigint not null, detalle text not null default '', ref uuid not null, unique (ref, tipo));
+create index if not exists fondo_local on public.fondo_movimiento (local_id, fecha desc);
+
 -- ─────────────────────────── ayudas ───────────────────────────
 create or replace function public.ahora_ms() returns bigint language sql stable as $$ select (extract(epoch from now()) * 1000)::bigint $$;
 create or replace function public.ahora_pa() returns timestamp language sql stable as $$ select now() at time zone 'America/Panama' $$;
-create or replace function public.ajuste(k text) returns text language sql stable security definer set search_path = '' as $$ select valor from public.config where clave = k $$;
+-- la configuración publicada; y una regla de puntos suelta, o un límite interno
+create or replace function public.config_actual(p_canal text) returns jsonb language sql stable security definer set search_path = '' as $$
+  select datos from public.config_version where canal = p_canal order by id desc limit 1 $$;
+create or replace function public.ajuste(k text) returns text language sql stable security definer set search_path = '' as $$
+  select coalesce(public.config_actual('publico') -> 'puntos' ->> k, (select valor from public.config where clave = k)) $$;
+create or replace function public.es_aliado(p_local text) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.comercio where local_id = p_local and estado = 'APROBADO') $$;
 create or replace function public.dolares(c bigint) returns text language sql immutable as $$ select '$' || trim(to_char(c / 100.0, 'FM999,999,990.00')) $$;
 create or replace function public.yo() returns uuid language plpgsql stable as $$ begin if auth.uid() is null then raise exception 'Entra a tu cuenta para continuar.'; end if; return auth.uid(); end $$;
 create or replace function public.administra(p_local text) returns boolean language sql stable security definer set search_path = '' as $$ select exists (select 1 from public.comercio where usuario_id = auth.uid() and local_id = p_local and estado = 'APROBADO') $$;
@@ -114,7 +175,7 @@ end $$;
 drop trigger if exists cuida on public.comercio; create trigger cuida before insert or update on public.comercio for each row execute function public.cuida_comercio();
 
 -- ─────────────────────────── permisos ───────────────────────────
-do $$ declare t text; begin foreach t in array array['config', 'perfil', 'comercio', 'resena', 'comentario', 'precio', 'promo', 'correccion', 'factura', 'movimiento', 'cupon', 'cierre', 'canje'] loop
+do $$ declare t text; begin foreach t in array array['config', 'config_version', 'fondo_movimiento', 'perfil', 'comercio', 'resena', 'comentario', 'precio', 'promo', 'correccion', 'factura', 'movimiento', 'cupon', 'cierre', 'canje'] loop
   execute format('alter table public.%I enable row level security; revoke all on public.%I from anon, authenticated', t, t); end loop;
   foreach t in array array['resena', 'comentario', 'precio'] loop
     execute format('grant select on public.%I to anon, authenticated; grant insert, update, delete on public.%I to authenticated', t, t);
@@ -137,7 +198,8 @@ drop policy if exists ver on public.factura; create policy ver on public.factura
 -- ─────────────────────────── puntos ───────────────────────────
 -- Vence códigos sin usar (devuelve sus puntos) y cierra los años terminados.
 create or replace function public.poner_al_dia(u uuid) returns void language plpgsql security definer set search_path = '' as $$
-declare c record; a int; s bigint; p int; hoy date := public.ahora_pa()::date;
+declare c record; a int; s bigint; p int; n int; hoy date := public.ahora_pa()::date;
+  tope int := public.ajuste('cupon_tope_porcentaje')::int; por_valor boolean := public.ajuste('cupon_tope_por_valor')::boolean;
 begin
   perform pg_advisory_xact_lock(hashtextextended(u::text, 7));
   for c in update public.canje set estado = 'VENCIDO' where usuario_id = u and estado = 'ACTIVO' and vence < public.ahora_ms() returning * loop
@@ -148,8 +210,14 @@ begin
   for a in select distinct extract(year from fecha)::int from public.movimiento m where usuario_id = u and extract(year from fecha) < extract(year from hoy)
            and not exists (select 1 from public.cierre x where x.usuario_id = u and x.anio = extract(year from m.fecha)::int) order by 1 loop
     select greatest(coalesce(sum(puntos), 0), 0) into s from public.movimiento where usuario_id = u and extract(year from fecha) = a;
-    p := least(s / 1000, 100000)::int;                      -- 1,000 puntos = 1 %
-    while p > 0 loop insert into public.cupon (usuario_id, porcentaje, anio, vence) values (u, least(p, 50), a, make_date(a + 1, 4, 30)); p := p - least(p, 50); end loop;
+    -- los puntos que valen $1 dan 1 %, y cada cupón descuenta como máximo lo que valían esos puntos
+    p := least(s / public.ajuste('puntos_por_dolar_descuento')::int, 100000)::int;
+    while p > 0 loop
+      n := least(p, tope);
+      insert into public.cupon (usuario_id, porcentaje, anio, vence, tope_centavos)
+        values (u, n, a, make_date(a + 1, 4, 30), case when por_valor then n * 100 end);
+      p := p - n;
+    end loop;
     if s > 0 then insert into public.movimiento (usuario_id, puntos, fecha, tipo, detalle) values (u, -s, make_timestamp(a, 12, 31, 23, 59, 59), 'CIERRE', 'Cierre ' || a || ': puntos convertidos en cupones'); end if;
     insert into public.cierre values (u, a, s);
   end loop;
@@ -158,10 +226,26 @@ end $$;
 create or replace function public.saldo(u uuid) returns bigint language sql stable security definer set search_path = '' as $$
   select coalesce(sum(puntos), 0)::bigint from public.movimiento where usuario_id = u and extract(year from fecha) = extract(year from public.ahora_pa()) $$;
 
+-- una factura aprobada suma sus puntos y anota en el fondo lo que debe la tienda
+create or replace function public.sumar_factura(f public.factura) returns void language plpgsql security definer set search_path = '' as $$
+declare detalle text := 'Compra de ' || public.dolares(f.centavos);
+begin
+  insert into public.movimiento (usuario_id, puntos, fecha, tipo, detalle, ref)
+    values (f.usuario_id, f.puntos, public.ahora_pa(), 'COMPRA', f.comercio, f.id) on conflict do nothing;
+  insert into public.fondo_movimiento (local_id, mall_id, tipo, centavos, fecha, detalle, ref)
+    select f.local_id, f.mall_id, t, c, public.ahora_ms(), detalle, f.id
+    from (values ('APORTE', round(f.centavos * public.ajuste('aporte_fondo_pct')::numeric / 100)),
+                 ('COMISION', round(f.centavos * public.ajuste('comision_pct')::numeric / 100))) v (t, c)
+    where c > 0 on conflict do nothing;
+end $$;
+
 create or replace function public.registrar_factura(p_id uuid, p_local text, p_mall text, p_comercio text, p_centavos bigint, p_fecha date, p_leido boolean, p_numero text default null, p_motivo text default '', p_huella text default null) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare u uuid := public.yo(); hoy date := public.ahora_pa()::date; h text; est text; mot text := coalesce(p_motivo, ''); hechas int; pts bigint; inicio bigint;
+declare u uuid := public.yo(); hoy date := public.ahora_pa()::date; h text; est text; mot text := coalesce(p_motivo, ''); hechas int; pts bigint; inicio bigint; f public.factura;
 begin
   perform public.poner_al_dia(u);
+  if public.ajuste('solo_aliados')::boolean and not public.es_aliado(p_local) then
+    raise exception '% todavía no participa en el programa de puntos. Busca una tienda aliada.', coalesce(nullif(left(p_comercio, 80), ''), 'Esa tienda');
+  end if;
   if coalesce(p_centavos, 0) <= 0 or p_centavos > 9999999 then raise exception 'Escribe el total de la compra.'; end if;
   if p_fecha > hoy then raise exception 'La fecha de la factura todavía no llega.'; end if;
   if p_fecha < hoy - 30 then raise exception 'Solo aceptamos facturas de los últimos 30 días.'; end if;
@@ -175,13 +259,15 @@ begin
   est := case when p_leido then 'APROBADA' else 'REVISION' end;
   -- mismo local, día y monto: puede ser la misma factura con el número mal leído (la factura electrónica, de 20 o más caracteres, no se confunde)
   if est = 'APROBADA' and char_length(coalesce(p_numero, '')) < 20 and exists (select 1 from public.factura where local_id = p_local and centavos = p_centavos and fecha = p_fecha and estado <> 'RECHAZADA') then est := 'REVISION'; mot := 'Ya hay otra factura del mismo local, día y monto.'; end if;
-  if est = 'APROBADA' and public.ajuste('auto_aprobar') <> 'si' then est := 'REVISION'; mot := 'El local la confirma antes de sumar.'; end if;
-  if est = 'APROBADA' and p_centavos > public.ajuste('revisar_desde')::bigint then est := 'REVISION'; mot := 'Las compras grandes se revisan a mano.'; end if;
+  if est = 'APROBADA' and not public.ajuste('auto_aprobar')::boolean then est := 'REVISION'; mot := 'El local la confirma antes de sumar.'; end if;
+  if est = 'APROBADA' and p_centavos > public.ajuste('revisar_desde_centavos')::bigint then est := 'REVISION'; mot := 'Las compras grandes se revisan a mano.'; end if;
   if est = 'APROBADA' and pts + p_centavos > public.ajuste('puntos_por_dia')::bigint then est := 'REVISION'; mot := 'Pasaste el límite de puntos de hoy.'; end if;
   if est = 'APROBADA' and public.administra(p_local) then est := 'REVISION'; mot := 'Compraste en un local que administras.'; end if;
-  insert into public.factura values (p_id, u, p_local, p_mall, left(p_comercio, 80), p_centavos, p_fecha, p_numero, h, est, mot, public.ahora_ms());
-  if est = 'APROBADA' then insert into public.movimiento (usuario_id, puntos, fecha, tipo, detalle, ref) values (u, p_centavos, public.ahora_pa(), 'COMPRA', left(p_comercio, 80), p_id); end if;
-  return jsonb_build_object('estado', est, 'motivo', mot);
+  insert into public.factura (id, usuario_id, local_id, mall_id, comercio, centavos, fecha, numero, huella, estado, motivo, creado, puntos)
+    values (p_id, u, p_local, p_mall, left(p_comercio, 80), p_centavos, p_fecha, p_numero, h, est, mot, public.ahora_ms(),
+            p_centavos * public.ajuste('puntos_por_dolar')::int / 100) returning * into f;
+  if est = 'APROBADA' then perform public.sumar_factura(f); end if;
+  return jsonb_build_object('estado', est, 'motivo', mot, 'puntos', f.puntos);
 end $$;
 
 create or replace function public.revisar_factura(p_id uuid, p_aprobar boolean) returns void language plpgsql security definer set search_path = '' as $$
@@ -192,7 +278,7 @@ begin
   if f.usuario_id = u then raise exception 'No puedes aprobar tus propias facturas.'; end if;
   if f.estado <> 'REVISION' then return; end if;
   update public.factura set estado = case when p_aprobar then 'APROBADA' else 'RECHAZADA' end, motivo = case when p_aprobar then '' else 'El comercio no la reconoció.' end where id = p_id;
-  if p_aprobar then perform public.poner_al_dia(f.usuario_id); insert into public.movimiento (usuario_id, puntos, fecha, tipo, detalle, ref) values (f.usuario_id, f.centavos, public.ahora_pa(), 'COMPRA', f.comercio, f.id) on conflict do nothing; end if;
+  if p_aprobar then perform public.poner_al_dia(f.usuario_id); perform public.sumar_factura(f); end if;
 end $$;
 
 create or replace function public.codigo_nuevo() returns text language plpgsql volatile set search_path = '' as $$
@@ -202,13 +288,14 @@ begin while char_length(r) < 8 loop if i > 15 then b := extensions.gen_random_by
 
 create or replace function public.crear_canje(p_tipo text, p_puntos bigint default 0, p_ref uuid default null) returns text language plpgsql security definer set search_path = '' as $$
 declare u uuid := public.yo(); ms bigint := public.ahora_ms(); fin bigint; c public.cupon; p public.promo; v text; cid uuid := gen_random_uuid(); cod text := public.codigo_nuevo();
+  bloque int := public.ajuste('puntos_por_dolar_descuento')::int; vale bigint := coalesce(p_puntos, 0) / public.ajuste('puntos_por_dolar_descuento')::int * 100;
 begin
   perform public.poner_al_dia(u);
   if p_tipo = 'PUNTOS' then
-    if coalesce(p_puntos, 0) < 1000 or p_puntos % 1000 <> 0 then raise exception 'Los puntos se canjean de 1,000 en 1,000.'; end if;
+    if coalesce(p_puntos, 0) < bloque or p_puntos % bloque <> 0 then raise exception 'Los puntos se canjean de % en %.', to_char(bloque, 'FM999,999'), to_char(bloque, 'FM999,999'); end if;
     if public.saldo(u) < p_puntos then raise exception 'No tienes suficientes puntos.'; end if;
     fin := (extract(epoch from make_timestamp(extract(year from public.ahora_pa())::int, 12, 31, 23, 59, 0) at time zone 'America/Panama') * 1000)::bigint;
-    insert into public.canje (id, codigo, usuario_id, tipo, valor, puntos, titulo, creado, vence) values (cid, cod, u, 'PUNTOS', p_puntos / 10, p_puntos, public.dolares(p_puntos / 10) || ' de descuento', ms, greatest(least(ms + 86400000, fin), ms + 60000));
+    insert into public.canje (id, codigo, usuario_id, tipo, valor, puntos, titulo, creado, vence) values (cid, cod, u, 'PUNTOS', vale, p_puntos, public.dolares(vale) || ' de descuento', ms, greatest(least(ms + 86400000, fin), ms + 60000));
     insert into public.movimiento (usuario_id, puntos, fecha, tipo, detalle, ref) values (u, -p_puntos, public.ahora_pa(), 'CANJE', 'Código ' || cod, cid);
     return cod;
   end if;
@@ -216,7 +303,9 @@ begin
   if p_tipo = 'CUPON' then
     select * into c from public.cupon where id = p_ref and usuario_id = u; if c.id is null then raise exception 'Ese cupón ya no existe.'; end if;
     if c.usado is not null then raise exception 'Ese cupón ya se usó.'; end if; if c.vence < public.ahora_pa()::date then raise exception 'Ese cupón venció el 30 de abril.'; end if;
-    insert into public.canje (codigo, usuario_id, tipo, valor, ref, titulo, creado, vence) values (cod, u, 'CUPON', c.porcentaje, c.id, c.porcentaje || ' % de descuento', ms, ms + 86400000);
+    -- el tope va en el título para que lo vean el cliente y el cajero
+    insert into public.canje (codigo, usuario_id, tipo, valor, ref, titulo, creado, vence, tope_centavos)
+      values (cod, u, 'CUPON', c.porcentaje, c.id, c.porcentaje || ' % de descuento' || coalesce(', hasta ' || regexp_replace(public.dolares(c.tope_centavos), '\.00$', ''), ''), ms, ms + 86400000, c.tope_centavos);
   elsif p_tipo = 'PROMO' then
     select * into p from public.promo where id = p_ref; if p.id is null or not p.activa or p.hasta < ms or p.desde > ms then raise exception 'Esta promoción ya terminó.'; end if;
     insert into public.canje (codigo, usuario_id, tipo, valor, ref, titulo, local_id, creado, vence) values (cod, u, 'PROMO', p.valor, p.id, p.titulo, p.local_id, ms, least(ms + 7200000, p.hasta));
@@ -225,17 +314,31 @@ begin
 end $$;
 
 create or replace function public.validar_codigo(p_codigo text, p_local text, p_compra bigint default 0) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare u uuid := public.yo(); c public.canje; n text; m bigint;
+declare u uuid := public.yo(); c public.canje; n public.comercio; m bigint; compra bigint := greatest(coalesce(p_compra, 0), 0); d bigint := 0;
 begin
-  select nombre into n from public.comercio where usuario_id = u and local_id = p_local and estado = 'APROBADO'; if n is null then raise exception 'Tu local todavía no está aprobado.'; end if;
+  select * into n from public.comercio where usuario_id = u and local_id = p_local and estado = 'APROBADO';
+  if n.id is null then raise exception 'Tu local todavía no está aprobado.'; end if;
   select * into c from public.canje where codigo = upper(p_codigo) for update;
-  if c.id is null then raise exception 'Ese código no existe.'; end if; if c.estado = 'USADO' then raise exception 'Ese código ya se usó.'; end if;
+  if c.id is null then raise exception 'Ese código no existe.'; end if;
+  if c.estado = 'USADO' then raise exception 'Ese código ya se usó.'; end if;
   if c.estado = 'VENCIDO' or c.vence < public.ahora_ms() then raise exception 'Ese código venció.'; end if;
   if c.local_id is not null and c.local_id <> p_local then raise exception 'Ese código es de otra tienda.'; end if;
-  if c.tipo = 'PROMO' then select minimo into m from public.promo where id = c.ref; if coalesce(p_compra, 0) < coalesce(m, 0) then raise exception 'Esta promoción pide una compra mínima de %.', public.dolares(m); end if; end if;
-  update public.canje set estado = 'USADO', usado_en = n where id = c.id;
-  if c.tipo = 'CUPON' then update public.cupon set usado = public.ahora_ms(), donde = n where id = c.ref; end if;
-  return jsonb_build_object('tipo', c.tipo, 'valor', c.valor, 'titulo', c.titulo);
+  if c.tipo = 'PROMO' then
+    select minimo into m from public.promo where id = c.ref;
+    if compra < coalesce(m, 0) then raise exception 'Esta promoción pide una compra mínima de %.', public.dolares(m); end if;
+  elsif c.tipo = 'PUNTOS' then
+    d := case when compra > 0 then least(c.valor, compra) else c.valor end;
+  else
+    if compra = 0 then raise exception 'Escribe el total de la compra para calcular el descuento del cupón.'; end if;
+    d := least(compra * c.valor / 100, coalesce(c.tope_centavos, compra));
+    update public.cupon set usado = public.ahora_ms(), donde = n.nombre where id = c.ref;
+  end if;
+  update public.canje set estado = 'USADO', usado_en = n.nombre where id = c.id;
+  if d > 0 then
+    insert into public.fondo_movimiento (local_id, mall_id, tipo, centavos, fecha, detalle, ref)
+      values (p_local, n.mall_id, 'RECONOCIDO', -d, public.ahora_ms(), 'Código ' || c.codigo, c.id) on conflict do nothing;
+  end if;
+  return jsonb_build_object('tipo', c.tipo, 'valor', c.valor, 'titulo', c.titulo, 'tope_centavos', c.tope_centavos, 'descuento', d);
 end $$;
 
 create or replace function public.mi_estado() returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -273,7 +376,7 @@ create or replace function public.posiciones_confirmadas(p_mall text) returns js
 
 -- nadie ejecuta nada salvo lo que la app necesita
 do $$ declare f record; begin
-  for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('ahora_ms', 'ahora_pa', 'ajuste', 'dolares', 'yo', 'administra', 'al_registrar', 'sella', 'cuida_comercio', 'poner_al_dia', 'saldo', 'registrar_factura', 'revisar_factura', 'codigo_nuevo', 'crear_canje', 'validar_codigo', 'mi_estado', 'cambiar_usuario', 'mi_usuario', 'borrar_mi_cuenta', 'proponer_posicion', 'posiciones_confirmadas') loop
+  for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('ahora_ms', 'ahora_pa', 'config_actual', 'es_aliado', 'sumar_factura', 'ajuste', 'dolares', 'yo', 'administra', 'al_registrar', 'sella', 'cuida_comercio', 'poner_al_dia', 'saldo', 'registrar_factura', 'revisar_factura', 'codigo_nuevo', 'crear_canje', 'validar_codigo', 'mi_estado', 'cambiar_usuario', 'mi_usuario', 'borrar_mi_cuenta', 'proponer_posicion', 'posiciones_confirmadas') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
     if f.n in ('registrar_factura', 'revisar_factura', 'crear_canje', 'validar_codigo', 'mi_estado', 'cambiar_usuario', 'mi_usuario', 'borrar_mi_cuenta', 'proponer_posicion', 'administra') then execute format('grant execute on function %s to authenticated', f.s); end if;
     if f.n = 'posiciones_confirmadas' then execute format('grant execute on function %s to anon, authenticated', f.s); end if;
