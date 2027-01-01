@@ -5,6 +5,7 @@
     python3 tools/construir_datos.py --render   # además dibuja cada piso en PNG (tools/render/)
 
 Nivel de confianza de cada posición (campo "conf"):
+    4 = verificada en el mall por los dueños (tools/fuentes/correcciones.json)
     3 = posición GPS tomada de OpenStreetMap
     2 = ubicada por su número de local o por el plano oficial del mall
     1 = aproximada: se conoce el piso/zona, no el punto exacto
@@ -16,6 +17,7 @@ from shapely.ops import unary_union, substring
 from shapely import affinity
 from shapely.prepared import prep
 sys.path.insert(0, str(Path(__file__).parent))
+import correcciones
 import geometria as G
 import plano_albrook as PA
 
@@ -618,7 +620,7 @@ def escribe(datos):
     (SALIDA / 'manifest.json').write_text(json.dumps(man, ensure_ascii=False, indent=1))
     with open(SALIDA / 'locales_gps.csv', 'w', newline='') as fh:
         w = csv.writer(fh); w.writerow(['mall', 'local', 'categoria', 'piso', 'numero', 'zona', 'latitud', 'longitud', 'precision', 'web'])
-        et = {3: 'GPS (OpenStreetMap)', 2: 'por numero de local o plano', 1: 'aproximada'}
+        et = {4: 'verificada en sitio', 3: 'GPS (OpenStreetMap)', 2: 'por numero de local o plano', 1: 'aproximada'}
         for d in datos:
             fn = {f['id']: f['name'] for f in d['floors']}
             for s in d['stores']: w.writerow([d['name'], s['name'], s['cat'], fn[s['floor']], s.get('unit', ''), s.get('zone', ''), s['lat'], s['lon'], et[s['conf']], s.get('url', '')])
@@ -655,7 +657,9 @@ if __name__ == '__main__':
     with ProcessPoolExecutor() as ex: datos = list(ex.map(construir, INFO))
     for d in datos:
         print(f"{d['name']:20s} {len(d['stores']):4d} locales  {len(d['nodes']):4d} nodos  {len(d['edges']):4d} tramos  {len(d['pois']):3d} servicios  conf {[sum(s['conf'] == c for s in d['stores']) for c in (3, 2, 1)]}")
-    identifica(datos)
+    identifica(datos); cambios = correcciones.leer()
+    for d in datos:
+        if n := correcciones.corrige(d, cambios): print(f"{d['name']}: {n} cambios verificados por los dueños")
     escribe(datos)
     if '--render' in sys.argv:
         with ProcessPoolExecutor() as ex: list(ex.map(render, [[d] for d in datos]))
