@@ -1,7 +1,7 @@
 # Prueba la app y deja el APK listo para descargar en cada cambio.
 name: App
 on:
-  push: { branches: [master], paths: ['nucleo/**', 'app/**', 'creador/**', 'servidor/**', 'tools/**', 'data/**', '*.gradle.kts', 'gradle/**', '.github/workflows/app.yml'] }
+  push: { branches: [master], paths: ['nucleo/**', 'app/**', 'creador/**', 'servidor/**', 'tools/**', 'data/**', 'web/**', '*.gradle.kts', 'gradle/**', '.github/workflows/app.yml'] }
   pull_request:
   workflow_dispatch:
 permissions: { contents: read }
@@ -32,5 +32,14 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      # la web debe dar las mismas rutas que la app: se compara con los casos que acaban de dejar las pruebas
+      - run: node --test web/pruebas/rutas.test.mjs
       - uses: actions/upload-artifact@v4
         with: { name: RutaMall-apk, path: '*/build/outputs/apk/release/*.apk' }
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd web && npm install --no-package-lock && npx playwright install --with-deps chromium && npm run prueba:navegador

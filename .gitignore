@@ -19,3 +19,4 @@ servidor.properties
 tools/render/
 __pycache__/
 *.pyc
+node_modules/
